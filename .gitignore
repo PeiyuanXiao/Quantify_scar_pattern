@@ -3,6 +3,14 @@ archive/
 figures/
 results/
 
+# --- rendered manuscript output ---
+# templates/template.docx is the reference doc and stays tracked; these two are
+# build products of `quarto render` and are regenerated from the .qmd sources.
+paper/manuscript.docx
+paper/supplementary.docx
+.quarto/
+*_files/
+
 # --- R / RStudio ---
 .Rproj.user/
 .Rhistory

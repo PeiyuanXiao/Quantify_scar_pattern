@@ -29,6 +29,10 @@ SPHARM_bispectrum_analysis/
   results/              all tables, logs and reference values
   archive/              dropped scripts and their outputs -- nothing deleted
   tools/                the restructuring script and the Python reference maker
+  paper/                the manuscript, its supplementary, and the code that
+                        feeds them numbers
+  templates/            Quarto/pandoc machinery for the manuscript: the docx
+                        reference document, the CSL, and the Lua filters
   README.md
 ```
 
@@ -384,3 +388,46 @@ original is untouched.
 
 `tools/reorganize.sh` performed every move; `tools/reorganize_undo.sh` reverses
 it. Nothing was deleted at any point.
+
+---
+
+## The manuscript, `paper/`
+
+The paper is written in Quarto and rendered to Word. It targets the **Journal
+of Archaeological Science**; `paper/JAS-checklist.md` records that journal's
+requirements, with sources and a pre-submission checklist.
+
+| File | What it is |
+|---|---|
+| [`paper/manuscript.qmd`](paper/manuscript.qmd) | The main text. IMRaD skeleton with sections numbered from the Introduction, and the Elsevier back matter (CRediT, funding, competing interest, data availability, generative-AI declaration) in the order the journal expects. |
+| [`paper/supplementary.qmd`](paper/supplementary.qmd) | Supplementary material, with `Fig. S`/`Table S` numbering and the computational-environment table. |
+| [`paper/_analysis.R`](paper/_analysis.R) | Reads every table under `results/` and defines the reporting helpers `f()` and `fp()`. |
+| [`paper/_packages.R`](paper/_packages.R) | The packages the two documents attach for their own chunks. |
+| `paper/references.bib` | Literature. |
+| `paper/packages.bib` | Package citations, **regenerated** by the supplementary's setup chunk on every render. |
+| [`paper/JAS-checklist.md`](paper/JAS-checklist.md) | The journal's requirements and a submission checklist. |
+
+`templates/` holds the rendering machinery: `template.docx` (the reference
+document), `elsevier-harvard.csl` (author-date citations, `et al.` from three
+authors, which is the form JAS asks for), and four Lua filters --
+`scholarly-metadata.lua` and `author-info-blocks.lua` build the author and
+affiliation block, `pagebreak.lua` gives `\newpage`, and
+`supplement-numbering.lua` turns "Table S 1" into "Table S1".
+
+**One rule governs the whole thing: no number is typed into the prose.** Every
+value the text reports is computed in `_analysis.R` and referenced inline as
+`` `r name` ``, so a claim and the data behind it cannot drift apart.
+`_analysis.R` *reads* `results/`; it does not rerun the analysis, because the
+bispectrum tests take about ten minutes and must not be triggered by a render.
+Run the scripts in the order given above first.
+
+```bash
+"F:/R/R-4.6.1/bin/x64/Rscript.exe" R/bispectrum/02_bispectrum_tests.R
+```
+
+```bash
+quarto render paper/manuscript.qmd --to docx
+```
+
+`figures/` and `results/` are **not** tracked in git, so a fresh clone has to
+regenerate them before either document will render.

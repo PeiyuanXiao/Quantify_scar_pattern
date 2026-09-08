@@ -1,0 +1,397 @@
+---
+title: "TODO: title"
+author:
+  - Pei-Yuan Xiao:
+      correspondence: "yes"
+      email: pyxiao@uw.edu
+      orcid: 0009-0000-9733-5875
+      institute:
+        - ALPHA
+        - UCAS
+        - UW
+# <!-- TODO: add the remaining authors of THIS paper, with ORCIDs, and add
+#      their affiliations to the `institute` list below. Every author must have
+#      made a substantial contribution to conception and design, acquisition of
+#      data, or analysis and interpretation of data (JAS authorship policy), and
+#      each must be given a role in the CRediT statement near the end of this
+#      file. Affiliations carried over from the previous project and available
+#      to be reused:
+#        YPICRA:  Yunnan Provincial Institute of Cultural Relics and Archaeology, Kunming, Yunnan, China
+#        FERRARA: Department of Human Studies, Prehistoric and Anthropological Science Unit, University of Ferrara, Ferrara, Italy
+#        IGAG:    Consiglio Nazionale delle Ricerche---Institute of Environmental Geology and Geoengineering, Milan, Italy
+#        BCRMI:   Binchuan Cultural Relics Management Institute, Dali Bai Autonomous Prefecture, Yunnan, China
+#        DCRMI:   Dali Bai Autonomous Cultural Relics Management Institute, Dali Bai Autonomous Prefecture, Yunnan, China -->
+institute:
+  - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
+  - UCAS: University of Chinese Academy of Sciences, Beijing, China
+  - UW: Department of Anthropology, University of Washington, Seattle, WA, USA
+title-block-published: "Last updated"
+date: now
+date-format: long
+format:
+  docx:
+    reference-doc: "../templates/template.docx"
+crossref:
+  fig-title: "Fig."
+  fig-prefix: "Fig."
+  tbl-title: "Table"
+  tbl-prefix: "Table"
+# Elsevier numbers sections consecutively from the Introduction, with
+# subsections as 1.1, 1.1.1. The back matter below is marked {.unnumbered}.
+number-sections: true
+execute:
+  echo: false
+  warning: false
+  message: false
+  comment: "#>"
+  fig-dpi: 600
+filters:
+  - ../templates/scholarly-metadata.lua
+  - ../templates/author-info-blocks.lua
+  - ../templates/pagebreak.lua
+bibliography:
+  - references.bib
+  - packages.bib
+# Elsevier author-date (Harvard). Matches the JAS in-text rule: one author,
+# name and year; two authors, both names and year; three or more, first author
+# et al. and year (the style sets et-al-min = 3, et-al-use-first = 1).
+csl: "../templates/elsevier-harvard.csl"
+# JAS/Elsevier: at most 6 keywords, American spelling, no general or plural
+# terms, no multiple concepts in one keyword.
+keywords:
+  - TODO keyword 1
+  - TODO keyword 2
+  - TODO keyword 3
+abstract: |
+  TODO: abstract. 250 words maximum, one paragraph, no subheadings. State the
+  purpose of the research, the principal results and the major conclusions. It
+  is published separately from the article, so it has to stand alone: no
+  undefined abbreviations, no citations (and if one is unavoidable, author and
+  year only), and no reference to a figure, table or section number here.
+editor_options:
+  chunk_output_type: console
+---
+
+<!-- This is the format for text comments that will be ignored during rendering. Do not put R code in these comments because it will not be ignored. -->
+
+<!-- ==========================================================================
+     JAS submission requirements this file is built around. The full checklist,
+     including what is uploaded as a separate file, is in JAS-checklist.md.
+
+       * Research article: normally no more than 5000 words, excluding tables
+         and references. The word-count chunk at the foot of this file gives a
+         running estimate.
+       * Abstract: 250 words maximum. Keywords: 6 maximum.
+       * Highlights: 3-5 bullets, each 85 characters maximum including spaces.
+         Drafted below and checked automatically; uploaded as a separate Word
+         file at submission.
+       * References: any consistent style, with author names, journal or book
+         title, article or chapter title, year, volume, and article number or
+         pages. DOIs recommended. Elsevier Harvard is applied here by the CSL.
+       * Sections numbered consecutively from the Introduction (1, 1.1, 1.1.1);
+         the back matter is unnumbered.
+       * Figures: 300 dpi minimum for halftones, 500 dpi for combination
+         line/halftone, 1000 dpi for line art. figures/ in this project is
+         written at 600 dpi PNG, which clears all three.
+       * Tables: editable text, not images; no vertical rules; no cell shading.
+       * Declarations of competing interest, generative AI use, funding, CRediT
+         roles and data availability are all required; see the back matter.
+     ========================================================================== -->
+
+Keywords: `r rmarkdown::metadata$keywords`
+
+```{r}
+#| label: setup
+#| include: false
+
+# The chunks below call ggplot(), mutate() and tribble() directly, so this
+# document needs the packages attached in its own session.
+source(here::here("paper", "_packages.R"))
+
+# Every statistical result this document reports is computed by
+# paper/_analysis.R, which reads the tables the scripts under R/ have written
+# to results/. Run those scripts first, in the order given in README.md; a
+# render reads their output and never recomputes it.
+source(here::here("paper", "_analysis.R"))
+```
+
+```{=html}
+<!-- Highlights: JAS requires 3-5 bullet points, each no more than 85
+     characters including spaces. They are submitted as a separate Word file,
+     selected as "Highlights" from the file-type list at submission; they are
+     kept here so they are drafted and length-checked alongside the text. -->
+```
+
+# Highlights {.unnumbered}
+
+```{r}
+#| label: highlights
+#| results: asis
+
+highlights <- c(
+  "TODO: highlight 1",
+  "TODO: highlight 2",
+  "TODO: highlight 3"
+)
+
+# The JAS rule, enforced rather than trusted: 3-5 bullets, 85 characters each.
+stopifnot(length(highlights) >= 3, length(highlights) <= 5)
+over <- nchar(highlights) > 85
+if (any(over)) {
+  stop("Highlight(s) over the 85-character limit: ",
+       paste(sprintf("#%d (%d chars)", which(over), nchar(highlights)[over]),
+             collapse = ", "))
+}
+
+cat(paste0("- ", highlights, "\n\n"), sep = "")
+```
+
+# Introduction
+
+<!-- TODO. What the Introduction has to do here:
+
+     * State the problem: what quantitative description of core reduction is
+       missing, and why the existing descriptors are not enough.
+     * Establish the objectives of the work with an adequate background, and a
+       survey of the relevant literature that is a survey and not a catalogue.
+     * Say what is new. JAS accepts papers in which a scientific technique
+       sheds light on a clearly defined archaeological research question, so
+       the archaeological question has to be stated here, not only the method.
+     * Close on the specific aims of this paper.
+
+     Define every abbreviation at first use in the text; the abstract needs its
+     own definitions because it is read separately. Do not include results or
+     conclusions here. -->
+
+# Materials and methods
+
+<!-- TODO. Give enough detail for the work to be reproduced. Where a method is
+     already published, cite it and summarise only the modifications. -->
+
+## Sample
+
+<!-- TODO: the specimens. The core sample and its provenance, the typological
+     classes and how they were assigned, the experimental (EXP), ideal-model
+     (IM) and archaeological blocks, and the sample sizes for each analysis.
+     The counts are already derived in _analysis.R and are quoted inline, never
+     typed as literals:
+
+       `r n_core_exp`    experimental cores after the EXP convention
+       `r n_typology`    typological classes
+       `r n_periph_exp`  experimental cores in the peripheral sample
+       `r n_periph_all`  peripheral sample including the ideal models
+
+     Say what the EXP convention drops and why: IDs not prefixed EXP, Typology
+     Biface, and the four Levallois subtypes merged into one class. -->
+
+## Scar orientation recording
+
+<!-- TODO: how each removal was digitised -- the start and end points, the
+     surface normal, the coordinate frame, the software, and the operator
+     protocol. State the scar-length convention: SCAR_LEN_MIN = 1e-10 removes
+     only scars whose start and end coincide exactly, so no physical minimum
+     length is imposed. -->
+
+## Debitage parameters
+
+<!-- TODO: the five SO(3)-invariant parameters, one paragraph each, giving the
+     definition, what it measures and why it is invariant:
+
+       Rbar           |mean(v_hat)|, polar concentration of removal directions
+       Iso            lam3/lam1 of the orientation tensor, axial concentration
+       P_gird         2*(lam2 - lam3) of the start-point tensor, girdling
+       alpha_inplane  in-plane angle between v and r, centripetality
+       theta_0        angle of attack out of the ring plane
+
+     State the two gates and where they come from: P_gird >= 0.5 (PGIRD_MIN)
+     restricts alpha_inplane and theta_0 to the peripheral sample, and
+     gap = lam3/lam2 <= 0.7 (GAP_MAX) says whether the ring normal is
+     identified. Explain why alpha_inplane is measured after projection into
+     the ring plane rather than as the raw angle, since that is a departure
+     from the obvious construction and the reason is the point. -->
+
+## SPHARM bispectrum
+
+<!-- TODO: the spherical harmonic expansion of the direction and morphology
+     fields, the real-to-complex coefficient conversion, and the Wigner-3j
+     bispectral invariants B(l1,l2,l3) at lmax = `r lmax_direction`
+     (direction) and lmax = `r lmax_morphology` (morphology). Say why the
+     bispectrum rather than the power spectrum: it retains the relative phase
+     between harmonic orders, so it separates patterns the power spectrum
+     cannot, while remaining invariant to rotation. -->
+
+## Statistical comparison
+
+<!-- TODO: the distance measure, PERMANOVA for location, PERMDISP for
+     dispersion, the Welch-type Wd* statistic for the case where groups differ
+     in both, pairwise post hoc tests and the correction applied, and PCoA for
+     ordination. Give the number of permutations and the random seed. Justify
+     Wd* explicitly: PERMANOVA alone cannot separate a difference in position
+     from a difference in spread
+     [@anderson2001new; @andersonDistanceBasedTestsHomogeneity2006;
+     @alekseyenko2016; @hamidi2019]. -->
+
+## Sensitivity analyses
+
+<!-- TODO: the weight scan across the bispectrum/power-spectrum/start-point
+     blocks, and any leave-one-out or resampling checks. Report them in the
+     supplementary and point to it here. -->
+
+## Reproducibility and open materials
+
+Computational reproducibility remains a challenge in archaeological science, but it is essential for assessing the reliability of quantitative results and enabling their reuse by other researchers [@marwickComputationalReproducibilityArchaeological2017; @marwick2017openscience; @marwick2018packaging]. All analyses in this study were carried out in `r version$version.string` [@rcoreteam2025]. Package versions, permutation and resampling settings, and the random seed are reported in the supplementary material. All materials required to reproduce the analyses reported here are available in a version-controlled online repository at \[\[TODO: OSF DOI\]\], following established recommendations for reproducible data analysis workflows in R [@marwick2018packaging]. The repository includes the raw data underlying all reported results and the complete analysis code, organised with a self-contained folder structure and relative file paths so that the code runs without manual modification.
+
+# Results
+
+<!-- TODO. Results are for what was found; the interpretation belongs in the
+     Discussion. Report every number as an inline reference to a quantity
+     defined in paper/_analysis.R, so that the text cannot drift from the data.
+
+     A worked example of the idiom, for reference while drafting:
+
+       PERMANOVA separates the typological classes in the direction bispectrum
+       (*R*^2^ = `r f(bis_permanova$R2[1], 3)`, pseudo-*F* =
+       `r f(bis_permanova$F[1], 2)`, *p* `r fp(bis_permanova$p[1])`).
+
+     Figures live in figures/ and are included by relative path, for example:
+
+       ![Caption. Panels are tagged a/b/c in the image; everything explanatory
+       belongs in this caption, not in the figure.](../figures/params/p_gird.png){#fig-pgird width="5.9in"}
+
+     Tables are built with knitr::kable() in a chunk carrying a `tbl-cap`, and
+     must be editable text with no vertical rules and no cell shading. -->
+
+# Discussion
+
+<!-- TODO. The significance of the results, not a restatement of them. Avoid
+     extensive citation and discussion of published literature. A combined
+     Results and Discussion section is acceptable to Elsevier if the argument
+     is better served that way; if you merge them, delete this heading and
+     retitle the section above. -->
+
+# Conclusions
+
+<!-- TODO. Short. The main conclusions of the study, and the limits of what the
+     data can support. -->
+
+# CRediT authorship contribution statement {.unnumbered}
+
+<!-- TODO. One sentence per author, in the order of the author list, using the
+     14 CRediT roles verbatim:
+
+       Conceptualization, Methodology, Software, Validation, Formal analysis,
+       Investigation, Resources, Data curation, Writing - original draft,
+       Writing - review & editing, Visualization, Supervision,
+       Project administration, Funding acquisition.
+
+     Format: "**Given Name Family Name:** Writing - review & editing, Writing -
+     original draft, Formal analysis, Conceptualization." -->
+
+# Funding {.unnumbered}
+
+<!-- TODO. Elsevier's required wording:
+
+       This work was supported by the [funding agency] [grant number xxxx]; ...
+
+     If there was no specific funding, state instead:
+
+       This research did not receive any specific grant from funding agencies
+       in the public, commercial, or not-for-profit sectors. -->
+
+# Declaration of competing interest {.unnumbered}
+
+<!-- TODO. If there is nothing to declare, the standard wording is: "The
+     authors declare that they have no known competing financial interests or
+     personal relationships that could have appeared to influence the work
+     reported in this paper." A signed declaration is also completed in the
+     submission system. -->
+
+# Data availability {.unnumbered}
+
+<!-- TODO. Name the repository and give the DOI or URL, and the licence. Draft:
+
+       All data and code needed to reproduce the results reported here are
+       openly available. The research compendium is archived at [[OSF DOI]]
+       under a CC BY 4.0 licence, and its development version is maintained at
+       <https://github.com/PeiyuanXiao/Core_reduction_framework>. The deposit
+       holds the raw scar orientation records and SPHARM coefficients, together
+       with the code that computes every number, table and figure in this paper
+       and in the supplementary material.
+
+     Note that figures/ and results/ are not tracked in the GitHub repository;
+     the archived compendium must include them, or the deposit must state that
+     they are regenerated by running the scripts. -->
+
+# Acknowledgements {.unnumbered}
+
+<!-- TODO. Individuals who provided help, and permissions to study the
+     material. Do not list funding here; it has its own section above. -->
+
+# Appendix A. Supplementary data {.unnumbered}
+
+Supplementary material associated with this article can be found in the online version at \[\[TODO: DOI\]\].
+
+# Declaration of generative AI and AI-assisted technologies in the writing process {.unnumbered}
+
+<!-- TODO. Elsevier requires this statement immediately above the references,
+     and it is published with the article. If such tools were used, the wording
+     is:
+
+       During the preparation of this work the author(s) used [NAME OF TOOL] in
+       order to [REASON]. After using this tool, the author(s) reviewed and
+       edited the content as needed and take(s) full responsibility for the
+       content of the publication.
+
+     Basic checks of grammar, spelling and punctuation need no declaration. If
+     no generative AI was used in the writing, delete this whole section. AI
+     tools must not be listed as an author. -->
+
+\newpage
+
+# References {.unnumbered}
+
+<!-- The reference list is inserted here for Word output rather than at the very end. -->
+
+::: {#refs}
+:::
+
+\newpage
+
+## Word count {.unnumbered}
+
+```{r}
+#| label: wordcount
+#| results: asis
+
+# JAS: research articles normally no more than 5000 words, excluding tables and
+# references. This is an estimate from the source file, not from the rendered
+# document -- it strips the YAML header, code chunks, HTML comments, inline `r`
+# calls and everything from the back matter onwards, then counts what is left.
+# Treat it as a running guide while drafting and confirm the final figure in
+# Word.
+src   <- readLines(knitr::current_input(), warn = FALSE)
+yaml  <- which(grepl("^---\\s*$", src))
+if (length(yaml) >= 2) src <- src[-seq(yaml[1], yaml[2])]
+src   <- paste(src, collapse = "\n")
+src   <- sub("(?s)\n#+ CRediT authorship contribution statement.*$", "", src, perl = TRUE)
+src   <- gsub("(?s)```\\{r\\}.*?```", "", src, perl = TRUE)   # chunks
+src   <- gsub("(?s)```\\{=html\\}.*?```", "", src, perl = TRUE)
+src   <- gsub("(?s)<!--.*?-->", "", src, perl = TRUE)          # comments
+src   <- gsub("`r [^`]*`", "0", src)                           # inline results
+src   <- gsub("[][#*_()>|]", " ", src, perl = TRUE)            # markdown marks
+words <- length(strsplit(trimws(src), "\\s+")[[1]])
+
+cat(sprintf("Body text, excluding tables, captions and references: **%s words** (JAS limit: 5000).\n\n",
+            format(words, big.mark = ",")))
+```
+
+## Colophon {.unnumbered}
+
+This report was generated on `r Sys.time()` using the following computational environment and dependencies:
+
+```{r}
+#| label: colophon
+#| cache: false
+
+if ("devtools" %in% installed.packages()) devtools::session_info()
+```

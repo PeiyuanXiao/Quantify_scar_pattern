@@ -1,0 +1,204 @@
+---
+title: "Supplementary material"
+subtitle: "TODO: the title of the main text, repeated here"
+author:
+  - Pei-Yuan Xiao:
+      correspondence: "yes"
+      email: pyxiao@uw.edu
+      orcid: 0009-0000-9733-5875
+      institute:
+        - ALPHA
+        - UCAS
+        - UW
+# <!-- TODO: keep this author list identical to manuscript.qmd -->
+institute:
+  - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
+  - UCAS: University of Chinese Academy of Sciences, Beijing, China
+  - UW: Department of Anthropology, University of Washington, Seattle, WA, USA
+date: now
+date-format: long
+format:
+  docx:
+    reference-doc: "../templates/template.docx"
+crossref:
+  fig-title: "Fig. S"
+  fig-prefix: "Fig. S"
+  tbl-title: "Table S"
+  tbl-prefix: "Table S"
+# packages.bib is written by the setup chunk below from the installed packages
+bibliography:
+  - references.bib
+  - packages.bib
+csl: "../templates/elsevier-harvard.csl"
+number-sections: false
+execute:
+  echo: false
+  warning: false
+  message: false
+  comment: "#>"
+  fig-dpi: 600
+filters:
+  - ../templates/scholarly-metadata.lua
+  - ../templates/author-info-blocks.lua
+  - ../templates/pagebreak.lua
+  - quarto
+  # runs after the crossref filter, so that "Table S 1" reads "Table S1"
+  - ../templates/supplement-numbering.lua
+editor_options:
+  chunk_output_type: console
+---
+
+<!-- ==========================================================================
+     Elsevier publishes supplementary files exactly as supplied, so this
+     document has to stand on its own: every caption self-contained, every
+     abbreviation defined, and no reference to a page or section of the main
+     text that a reader without it could not follow. It is uploaded as a
+     separate file at submission and cited from the main text as
+     "Appendix A. Supplementary data".
+
+     Supplementary material does not count against the 5000-word limit, which
+     is why the detailed statistical output belongs here rather than there.
+     ========================================================================== -->
+
+```{r}
+#| label: setup
+#| include: false
+
+source(here::here("paper", "_packages.R"))
+
+# The same analysis objects the main text reports from, so that a value given
+# in both documents is the same value and not two computations of it.
+source(here::here("paper", "_analysis.R"))
+```
+
+```{r}
+#| label: si-software
+#| include: false
+
+# The package table of Part 1, and the packages.bib it writes. Add a row when
+# the analysis starts using a package; the version column is read from the
+# installation at render time, so it cannot go stale.
+# Every citation key here except ggplot22016 and hamidi2019 is one that
+# write_bib() below generates from the installed package, so the two stay in
+# step; ggplot2 asks to be cited as the book, and MicEco carries the paper that
+# describes the statistic it implements.
+si_pkg_tbl <- tribble(
+  ~Package,         ~Citation,                    ~Purpose,
+  "vegan",          "[@R-vegan]",                 "Distance matrices, PERMANOVA, PERMDISP and PCoA",
+  "MicEco",         "[@R-MicEco; @hamidi2019]",   "Welch-type distance-based MANOVA, the *W*~d~\\* statistic",
+  "RVAideMemoire",  "[@R-RVAideMemoire]",         "Pairwise permutational post hoc comparisons",
+  "gsl",            "[@R-gsl]",                   "Wigner-3j coefficients for the bispectral invariants",
+  "readxl",         "[@R-readxl]",                "Reading the scar orientation recording sheet",
+  "readr",          "[@R-readr]",                 "Reading and writing the CSV tables under results/",
+  "dplyr",          "[@R-dplyr]",                 "Data manipulation",
+  "tidyr",          "[@R-tidyr]",                 "Reshaping between wide and long form",
+  "tibble",         "[@R-tibble]",                "Table construction in this document",
+  "forcats",        "[@R-forcats]",               "Factor ordering in the figures",
+  "here",           "[@R-here]",                  "Project-relative file paths",
+  "ggplot2",        "[@ggplot22016]",             "Graphics",
+  "ggridges",       "[@R-ggridges]",              "Per-scar distributions",
+  "patchwork",      "[@R-patchwork]",             "Composition of the multi-panel figures",
+  "scales",         "[@R-scales]",                "Axis and colour-scale transformation",
+  "knitr",          "[@R-knitr]",                 "Tables and document rendering") |>
+  mutate(Version = vapply(Package, function(p) {
+    # MicEco is installed from GitHub and gsl needs a system library, so
+    # neither is guaranteed to be present. A missing package is reported as
+    # such rather than aborting the render; it must be resolved before
+    # submission, since the version column is part of the record.
+    if (requireNamespace(p, quietly = TRUE)) as.character(packageVersion(p))
+    else "NOT INSTALLED"
+  }, character(1)), .after = Package)
+
+# packages.bib is regenerated from what is actually installed, then patched:
+# write_bib() leaves package names and initialisms unbraced, which the CSL
+# would lower-case in the reference list.
+si_bib <- here("paper", "packages.bib")
+si_have <- si_pkg_tbl$Package[si_pkg_tbl$Version != "NOT INSTALLED"]
+knitr::write_bib(c("base", si_have), file = si_bib)
+si_lines <- readLines(si_bib)
+si_ttl   <- grepl("^  title = ", si_lines)
+si_lines[si_ttl] <- sub("^(  title = \\{)([^{:]+)(:)", "\\1{\\2}\\3",
+                        si_lines[si_ttl])
+si_lines[si_ttl] <- gsub(" ([A-Z])([ ,}])", " {\\1}\\2", si_lines[si_ttl])
+writeLines(si_lines, si_bib)
+
+n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+```
+
+# Introduction
+
+<!-- TODO. Say what this document contains and how it is organised, in a few
+     sentences, so that it can be read without the main text at hand. Adapt the
+     paragraph below once the parts are settled. -->
+
+This document accompanies the main text and reports the complete statistical output behind the results given there, together with the diagnostic and robustness analyses that support their interpretation. The first part describes the computational environment and the parameter settings, so that every reported value can be reproduced exactly. The second part presents the tables and figures in the order in which the main text discusses the results. The third part reports the sensitivity analyses.
+
+\newpage
+
+# Part 1: Computational environment and settings
+
+Every value reported here comes from the same data, the same analysis run and the same fixed random seed (`r SEED`) as its counterpart in the main text. The data and code needed to reproduce this document are deposited with the research compendium at \[\[TODO: OSF DOI\]\].
+
+All analyses were conducted in `r R.version.string` [@R-base], with the packages given in @tbl-software.
+
+```{r}
+#| label: tbl-software
+#| tbl-cap: "The R packages on which the reported results depend, each with the version used in the run that produced this document, the citation the package asks for, and the part of the analysis it supports. The colophon of the main text records the complete session, including the transitive dependencies left out here."
+
+pad <- function(x, n) formatC(x, width = n, flag = "-")
+
+knitr::kable(si_pkg_tbl, row.names = FALSE, align = c("l", "l", "l", "l"),
+             col.names = c(pad("Package", 15), pad("Version", 12),
+                           pad("Citation", 23), "Purpose"))
+```
+
+We set the random seed (`r SEED`) once at the start of each analysis script and reset it immediately before every permutation procedure, so that each reported result reproduces exactly whatever the order in which the analyses run. Permutation tests use `r n_fmt(N_PERM_FEATURES)` permutations in the bispectrum feature analysis and `r n_fmt(N_PERM_TESTS)` in the three-way comparison.
+
+<!-- TODO: state the multiple-comparison correction used for the pairwise post
+     hoc families, and confirm it matches what R/bispectrum/ actually applies
+     (`p.method` in the pairwise.perm.manova calls). -->
+
+Three thresholds govern which specimens enter which analysis, and all three are defined in one place, `R/utils/filters.R`:
+
+- **`SCAR_LEN_MIN` = `r format(SCAR_LEN_MIN, scientific = TRUE)`.** No physical minimum scar length is imposed. This threshold removes only scars whose start and end points coincide exactly, because a zero-length vector has no direction.
+- **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. `alpha_inplane` and `theta_0` are defined only on this sample, because off it the start-point centroid falls inside a platform and neither angle is interpretable.
+- **`GAP_MAX` = `r GAP_MAX`.** The upper bound on `gap` = $\lambda_3/\lambda_2$, at which the ring normal is taken to be identified.
+
+\newpage
+
+# Part 2: Detailed results
+
+<!-- TODO. One section per section of the main text Results, in the same order.
+     Open each with a short guide saying which table and figure answers which
+     question, then give them. Every caption must be self-contained.
+
+     The idiom, for reference while drafting:
+
+       ```{r}
+       #| label: tbl-permanova
+       #| tbl-cap: "Full PERMANOVA, PERMDISP and Wd* output for the three feature sets. R2 is the proportion of variance the typological grouping explains; PERMDISP tests whether the groups differ in dispersion, which PERMANOVA alone cannot separate from a difference in location."
+
+       knitr::kable(global_tests, row.names = FALSE, digits = 3)
+       ```
+
+     Tables must be editable text with no vertical rules and no cell shading.
+     Figures are included from figures/ by relative path, or drawn in a chunk
+     from the objects _analysis.R provides. -->
+
+## TODO: first results section
+
+\newpage
+
+# Part 3: Sensitivity analyses
+
+<!-- TODO. The weight scan across the bispectrum, power spectrum and
+     start-point blocks, and any leave-one-out or resampling checks. Say for
+     each what would count as the result being fragile, and then whether it
+     is. -->
+
+\newpage
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

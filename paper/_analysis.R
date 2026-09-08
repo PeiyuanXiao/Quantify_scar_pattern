@@ -1,0 +1,119 @@
+# paper/_analysis.R -- every number the manuscript and supplementary report.
+#
+# The rule this file exists to enforce: manuscript.qmd and supplementary.qmd
+# hold prose, figures and tables only. Nothing is computed inside a chunk that
+# is not first computed here, so that a claim in the text and the value behind
+# it cannot drift apart, and so that both documents report the same numbers.
+#
+#   source(here::here("paper", "_analysis.R"))
+#
+# It reads the tables that the analysis scripts under R/ have already written
+# to results/. It does not rerun the analysis: run the scripts in the order
+# given in README.md first. Reading, not recomputing, is deliberate -- the
+# bispectrum tests take ~10 min and must not be triggered by a render.
+
+source(here::here("R", "utils", "utils.R"))   # palette, filters, io, geometry, plotting
+
+# ---------------------------------------------------------------------------
+# 1. Reporting helpers
+# ---------------------------------------------------------------------------
+
+# A number at a fixed number of decimals, for inline `r f(x, 2)` references.
+# formatC, not round, so that 0.50 prints as "0.50" and not as "0.5".
+f <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+
+# A p value in the form the text uses: "< 0.001" below the reporting floor,
+# "= 0.032" above it. Returns the operator too, so the text reads
+# "*p* `r fp(p)`" in every case.
+fp <- function(p, digits = 3) {
+  floor_p <- 10^(-digits)
+  ifelse(p < floor_p,
+         paste0("< ", formatC(floor_p, format = "f", digits = digits)),
+         paste0("= ", formatC(p, format = "f", digits = digits)))
+}
+
+# Non-breaking indent for the sub-rows of a grouped kable.
+IND <- "  "
+
+# ---------------------------------------------------------------------------
+# 2. The result tables written by R/
+# ---------------------------------------------------------------------------
+# One object per file under results/. Names match the file names so that a
+# value in the text can be traced back to the script that produced it.
+
+.res <- function(...) here::here("results", ...)
+.rd  <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
+
+# -- the five debitage parameters, R/debitage_params/ --------------------------
+rbar          <- .rd("params", "rbar.csv")
+iso           <- .rd("params", "iso.csv")
+p_gird        <- .rd("params", "p_gird.csv")
+theta_0       <- .rd("params", "theta_0.csv")
+theta_0_scar  <- .rd("params", "theta_0_per_scar.csv")
+alpha_ip      <- .rd("params", "alpha_inplane.csv")
+alpha_ip_scar <- .rd("params", "alpha_inplane_per_scar.csv")
+
+# -- the bispectrum, R/bispectrum/01_bispectrum_features.R --------------------
+bis_dir       <- .rd("bispectrum", "direction_bispectrum_features.csv")
+bis_morph     <- .rd("bispectrum", "morphology_bispectrum_features.csv")
+bis_permanova <- .rd("bispectrum", "bispectrum_permanova_summary.csv")
+bis_pairwise  <- .rd("bispectrum", "bispectrum_pairwise_pvalues.csv")
+pcoa_dir      <- .rd("bispectrum", "pcoa_scores_direction.csv")
+pcoa_morph    <- .rd("bispectrum", "pcoa_scores_morphology.csv")
+
+# -- the three-way comparison, R/bispectrum/02_bispectrum_tests.R -------------
+global_tests  <- .rd("combined", "global_test_summary.csv")
+pairwise_p    <- .rd("combined", "pairwise_pvalues.csv")
+weight_scan   <- .rd("combined", "weight_scan.csv")
+start_scar    <- .rd("combined", "startpoint_and_scarpattern.csv")
+start_ilr     <- .rd("combined", "startpoint_pgr_ilr.csv")
+rho_descr     <- .rd("combined", "spearman_startpoint_vs_descriptors.csv")
+rho_spectra   <- .rd("combined", "spearman_startpoint_vs_spectra.csv")
+
+# -- port verification, R/verify/ ---------------------------------------------
+port_verify   <- .rd("verify", "port_verification.csv")
+regression    <- .rd("verify", "regression_checks.csv")
+
+# ---------------------------------------------------------------------------
+# 3. Settings the supplementary has to report
+# ---------------------------------------------------------------------------
+# SCAR_LEN_MIN, PGIRD_MIN and GAP_MAX come from R/utils/filters.R, sourced
+# above, and are used here as they stand. The seed and the permutation counts
+# are set inside the bispectrum scripts, so they are mirrored here; if either
+# script changes, change the value here too.
+
+SEED           <- 42L    # set.seed(42) in both R/bispectrum/ scripts
+N_PERM_FEATURES <- 999L  # N_PERM in R/bispectrum/01_bispectrum_features.R
+N_PERM_TESTS    <- 9999L # N_PERM in R/bispectrum/02_bispectrum_tests.R
+
+# ---------------------------------------------------------------------------
+# 4. Sample sizes
+# ---------------------------------------------------------------------------
+# Quoted in the abstract, the methods and the figure captions. Derived, never
+# typed as literals, so that they follow the data if the sample changes.
+
+# The EXP convention of R/utils/filters.R, applied here exactly as the analysis
+# scripts apply it: EXP specimens only, Biface dropped, Levallois subtypes
+# merged. p_gird carries every specimen, including the ideal models, so the
+# count has to be taken after filtering and not from nrow().
+p_gird_exp      <- filter_exp(p_gird)
+n_core_exp      <- nrow(p_gird_exp)
+n_typology      <- nlevels(droplevels(p_gird_exp$Typology))
+
+# The peripheral sample of alpha_inplane and theta_0 holds the ideal models
+# alongside the experimental cores, so both counts are needed: the second is
+# the archaeological claim, the first is what the table has rows for.
+n_periph_all    <- nrow(alpha_ip)
+n_periph_exp    <- sum(block_of(alpha_ip$ID) == "EXP")
+
+lmax_direction  <- 6L                                   # R/bispectrum/01, direction
+lmax_morphology <- 8L                                   # R/bispectrum/01, morphology
+
+# ---------------------------------------------------------------------------
+# 5. Derived quantities reported in the text
+# ---------------------------------------------------------------------------
+# Add one block per claim, named for what the text calls it. Keep the block
+# beside the claim it supports and comment what it is for -- these names are
+# read in the manuscript as `r name`, far from their definition.
+
+# TODO: quantities for the Results section go here.
