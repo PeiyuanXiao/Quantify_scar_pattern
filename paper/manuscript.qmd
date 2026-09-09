@@ -9,18 +9,18 @@ author:
         - ALPHA
         - UCAS
         - UW
-# <!-- TODO: add the remaining authors of THIS paper, with ORCIDs, and add
-#      their affiliations to the `institute` list below. Every author must have
-#      made a substantial contribution to conception and design, acquisition of
-#      data, or analysis and interpretation of data (JAS authorship policy), and
-#      each must be given a role in the CRediT statement near the end of this
-#      file. Affiliations carried over from the previous project and available
-#      to be reused:
-#        YPICRA:  Yunnan Provincial Institute of Cultural Relics and Archaeology, Kunming, Yunnan, China
-#        FERRARA: Department of Human Studies, Prehistoric and Anthropological Science Unit, University of Ferrara, Ferrara, Italy
-#        IGAG:    Consiglio Nazionale delle Ricerche---Institute of Environmental Geology and Geoengineering, Milan, Italy
-#        BCRMI:   Binchuan Cultural Relics Management Institute, Dali Bai Autonomous Prefecture, Yunnan, China
-#        DCRMI:   Dali Bai Autonomous Cultural Relics Management Institute, Dali Bai Autonomous Prefecture, Yunnan, China -->
+  - Hao Li:
+      correspondence: "yes"
+      email: pyxiao@uw.edu
+      orcid: 0009-0000-9733-5875
+      institute:
+        - ALPHA
+  - Ben Marwick:
+      correspondence: "yes"
+      email: bmarwick@uw.edu
+      orcid: 0009-0000-9733-5875
+      institute:
+        - UW
 institute:
   - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
   - UCAS: University of Chinese Academy of Sciences, Beijing, China
@@ -36,8 +36,6 @@ crossref:
   fig-prefix: "Fig."
   tbl-title: "Table"
   tbl-prefix: "Table"
-# Elsevier numbers sections consecutively from the Introduction, with
-# subsections as 1.1, 1.1.1. The back matter below is marked {.unnumbered}.
 number-sections: true
 execute:
   echo: false
@@ -52,22 +50,17 @@ filters:
 bibliography:
   - references.bib
   - packages.bib
-# Elsevier author-date (Harvard). Matches the JAS in-text rule: one author,
-# name and year; two authors, both names and year; three or more, first author
-# et al. and year (the style sets et-al-min = 3, et-al-use-first = 1).
 csl: "../templates/elsevier-harvard.csl"
-# JAS/Elsevier: at most 6 keywords, American spelling, no general or plural
-# terms, no multiple concepts in one keyword.
 keywords:
   - TODO keyword 1
   - TODO keyword 2
   - TODO keyword 3
 abstract: |
-  TODO: abstract. 250 words maximum, one paragraph, no subheadings. State the
   purpose of the research, the principal results and the major conclusions. It
-  is published separately from the article, so it has to stand alone: no
   undefined abbreviations, no citations (and if one is unavoidable, author and
   year only), and no reference to a figure, table or section number here.
+  TODO: abstract. 250 words maximum, one paragraph, no subheadings. State the
+  is published separately from the article, so it has to stand alone: no
 editor_options:
   chunk_output_type: console
 ---
@@ -148,131 +141,43 @@ cat(paste0("- ", highlights, "\n\n"), sep = "")
 
 # Introduction
 
-<!-- TODO. What the Introduction has to do here:
+如何运用定量方法解读物质遗存，并进一步回答考古学问题，始终是考古科学的重要关切。在石器研究领域，这一趋势尤为明显。近二十年来，旧石器时代考古学对定量分析的依赖不断加深，这不仅体现在统计方法的广泛应用，也体现在对石器技术特征本身的数值化表征。围绕不同的分析对象，研究者已经建立了多种定量指标。例如，石核消减程度可以通过片疤密度指数（Scar Density Index, SDI; Clarkson, 2013）和体积拟合方法（Lombao et al., 2020）等进行表征；修理工具的减薄与修理程度可以通过GIUR（Kuhn, 1990）、II（Clarkson et al., 2006）和ERP（Eren & Sampson, 2009）等指标进行量化；刃缘效能也已有多种计算方案（Muller & Clarkson, 2016; Key, 2016）。与此同时，三维技术的发展进一步扩大了石器可量化特征的范围。基于三维模型的参数化特征提取已经应用于石核（Muller et al., 2023; Herzlinger & Grosman, 2018）、石片（Archer et al., 2018）以及大型切割工具的技术形态分析（García-Medrano et al., 2020）。然而，与上述研究相比，剥片模式（scar pattern）的直接量化仍相对薄弱。片疤模式直接反映了打制者如何在石核表面组织剥片行为，是理解其技术行为、技能水平、认知能力等的重要证据，因此，建立能够有效量化剥片模式的分析方法，是推进石器技术研究的关键问题。
 
-     * State the problem: what quantitative description of core reduction is
-       missing, and why the existing descriptors are not enough.
-     * Establish the objectives of the work with an adequate background, and a
-       survey of the relevant literature that is a survey and not a catalogue.
-     * Say what is new. JAS accepts papers in which a scientific technique
-       sheds light on a clearly defined archaeological research question, so
-       the archaeological question has to be stated here, not only the method.
-     * Close on the specific aims of this paper.
+目前，对剥片模式的定量分析主要有三种方法。片疤模式指数（Scar Pattern Index, SPI; Clarkson et al., 2006）通过计算片疤方向单位向量的合向量长度与各向量长度之和的比值，衡量剥片方向的一致程度。在单位方向向量条件下，该指标等价于平均合向量的模长。SPI在单向剥片石核中通常取较高值，因此能够有效反映剥片方向是否趋于一致。然而，它主要描述的是方向的集中程度，而难以揭示方向之间更为复杂的组织关系。例如，在向心剥片石核中，不同方向可能具有明显的结构性组织，但这些组织仅通过合向量长度往往难以得到进一步区分。Fabric分析方法（Lin et al., 2024）则从取向张量出发，将片疤方向分布分解为三个特征值，并据此派生出伸长指数（Elongation）和各向同性指数（Isotropy）。其中，伸长指数描述方向分布沿某一轴线集中的程度，而各向同性指数则反映分布是否接近无明显结构的均匀状态。由于取向张量对方向极性不敏感，fabric分析可以弥补SPI对方向极性的依赖。例如，单向剥片石核中SPI与Elongation均较高，而双极剥片石核中，由于相反方向的向量相互抵消，SPI趋近于零，但Elongation仍可保持较高值。因此，fabric能够识别某些SPI无法揭示的方向组织结构。然而，无论SPI还是fabric，它们所描述的主要仍是方向分布的整体几何性质，对于向心模式内部的变异，尤其是勒瓦娄哇与盘状石核之间可能存在的系统性差异，仍缺乏足够的分辨能力。
 
-     Define every abbreviation at first use in the text; the abstract needs its
-     own definitions because it is read separately. Do not include results or
-     conclusions here. -->
+球谐函数方法（SP-SPHARM; Xiao et al., 2027）进一步推进了这一方向。该方法将片疤方向数据表示为球面上的连续密度分布，并通过球谐展开描述其整体结构，再由功率谱提取旋转不变的统计特征。与SPI和fabric相比，这一表示能够保留更高阶的方向组织信息，并已表现出区分勒瓦娄哇与盘状石核片疤模式的能力。然而，SP-SPHARM的结果也揭示出两个尚未解决的问题。首先，在实验石核样本中，功率谱并未将所有类型对完全分开。目前尚不清楚，这一结果究竟反映了方法本身判别力的局限，还是说明就片疤分布而言，某些技术学类型在客观上并不存在足够稳定的差异。换言之，在方法学上，不能将所有已有的技术学分类都预设为必须能够被片疤数据区分的类别。其次，也是更为根本的问题，在于结果的可解释性。球谐系数和功率谱能够对片疤分布的整体结构提供精确的数学描述，但其统计量本身并不直接对应考古学家通常使用的片疤组织概念，如向心（centripetal）、向边（chordal）或单极（unipolar）。此前研究利用球谐展开具有可逆重建的性质，将统计轴还原为三维密度形态以辅助结果解读（Xiao et al., 2027），但这种重建仍然难以直接转译为具有明确技术学含义的参数。
+
+这些局限并非彼此独立，而共同指向了剥片模式定量分析中的一个根本方法学问题：如何在保持考古学可解释性的同时，又不将既有的技术学分类体系作为先验约束强加于数据？ 一方面，可解释的参数应当能够对应已有的技术学概念，使量化结果能够直接进入石器技术研究的分析与讨论框架；但这也意味着，参数的设计往往围绕已经被认识和命名的技术学差异展开，从而可能忽略分类体系之外的结构。另一方面，不依赖预设类别的方法能够避免这一限制，并具有发现未预期模式的潜力，却往往难以将所检测到的统计结构直接转译为技术学意义。因此，剥片模式分析面临的并不是简单的“选择更好的分类器”问题，而是在两个目标之间建立合理的平衡：一方面测量具有明确技术学意义的剥片组织属性，另一方面保留对未知或尚未命名结构的开放性。
+
+针对这一问题，本研究提出一个由两个互补层次组成的剥片模式分析框架。第一层是以技术学可解释性为核心的参数体系，其目标不是直接预测既有石核类型，而是测量剥片组织的若干基本属性。该体系提出向心指数（Centripetal Index, CPI）以定量表征剥片方向向石核内部汇聚的程度，提出起点环状度指数（annularity index）以刻画片疤起点在石核表面的空间组织，从而区分周缘式与极向式的台面组织策略，同时将SPI以及fabric分析中的伸长指数和各向同性指数纳入统一框架。由此，各参数分别描述剥片组织中的不同维度，而非针对某一预设技术学类型进行优化。所有参数均由标准片疤矢量数据直接计算，并具有旋转不变性，因此不依赖标本的对齐方式、参考轴或其他人为朝向约定。这使得它们既能够保持明确的技术学解释，又能够作为独立于具体类型体系的连续变量，在不同研究和材料之间进行比较。第二层则引入双谱（bispectrum）作为不依赖预设技术学类别的检测层。功率谱虽然具有旋转不变性，但在对方位相位信息进行求和时会丢失部分不同球谐分量之间的耦合关系。双谱保留了这些高阶耦合信息，同时保持旋转不变性，因此能够进一步检验片疤方向分布中是否存在参数体系尚未显式描述的结构。由此，两类分析在框架中的作用并非相互替代，而是彼此补充：参数体系回答的是“片疤模式在技术学上表现为什么样的组织属性？”，双谱则回答“在这些已量化属性之外，片疤分布是否还包含其他系统性的结构？” 前者保证结果能够与考古学解释直接衔接，后者则为发现既有概念体系之外的潜在规律保留空间。
+
+本研究首先利用理想化模型检验各参数所测量的几何属性及其诊断条件，并进一步在实验打制石核上评估这些参数对真实剥片过程的识别能力。在此基础上，将该框架应用于考古标本，展示从片疤矢量数据采集、参数计算到结构检测与技术学解释的完整分析流程。通过这一由理想到实验、再到考古材料的验证路径，本研究旨在建立一套既具有明确技术学含义、又不受既有分类体系限制的剥片模式定量方法，并为进一步利用三维数字化数据研究石器技术行为提供一个可比较、可扩展的分析框架。
 
 # Materials and methods
 
-<!-- TODO. Give enough detail for the work to be reproduced. Where a method is
-     already published, cite it and summarise only the modifications. -->
-
 ## Sample
-
-<!-- TODO: the specimens. The core sample and its provenance, the typological
-     classes and how they were assigned, the experimental (EXP), ideal-model
-     (IM) and archaeological blocks, and the sample sizes for each analysis.
-     The counts are already derived in _analysis.R and are quoted inline, never
-     typed as literals:
-
-       `r n_core_exp`    experimental cores after the EXP convention
-       `r n_typology`    typological classes
-       `r n_periph_exp`  experimental cores in the peripheral sample
-       `r n_periph_all`  peripheral sample including the ideal models
-
-     Say what the EXP convention drops and why: IDs not prefixed EXP, Typology
-     Biface, and the four Levallois subtypes merged into one class. -->
 
 ## Scar orientation recording
 
-<!-- TODO: how each removal was digitised -- the start and end points, the
-     surface normal, the coordinate frame, the software, and the operator
-     protocol. State the scar-length convention: SCAR_LEN_MIN = 1e-10 removes
-     only scars whose start and end coincide exactly, so no physical minimum
-     length is imposed. -->
-
 ## Debitage parameters
-
-<!-- TODO: the five SO(3)-invariant parameters, one paragraph each, giving the
-     definition, what it measures and why it is invariant:
-
-       Rbar           |mean(v_hat)|, polar concentration of removal directions
-       Iso            lam3/lam1 of the orientation tensor, axial concentration
-       P_gird         2*(lam2 - lam3) of the start-point tensor, girdling
-       alpha_inplane  in-plane angle between v and r, centripetality
-       theta_0        angle of attack out of the ring plane
-
-     State the two gates and where they come from: P_gird >= 0.5 (PGIRD_MIN)
-     restricts alpha_inplane and theta_0 to the peripheral sample, and
-     gap = lam3/lam2 <= 0.7 (GAP_MAX) says whether the ring normal is
-     identified. Explain why alpha_inplane is measured after projection into
-     the ring plane rather than as the raw angle, since that is a departure
-     from the obvious construction and the reason is the point. -->
 
 ## SPHARM bispectrum
 
-<!-- TODO: the spherical harmonic expansion of the direction and morphology
-     fields, the real-to-complex coefficient conversion, and the Wigner-3j
-     bispectral invariants B(l1,l2,l3) at lmax = `r lmax_direction`
-     (direction) and lmax = `r lmax_morphology` (morphology). Say why the
-     bispectrum rather than the power spectrum: it retains the relative phase
-     between harmonic orders, so it separates patterns the power spectrum
-     cannot, while remaining invariant to rotation. -->
-
 ## Statistical comparison
-
-<!-- TODO: the distance measure, PERMANOVA for location, PERMDISP for
-     dispersion, the Welch-type Wd* statistic for the case where groups differ
-     in both, pairwise post hoc tests and the correction applied, and PCoA for
-     ordination. Give the number of permutations and the random seed. Justify
-     Wd* explicitly: PERMANOVA alone cannot separate a difference in position
-     from a difference in spread
-     [@anderson2001new; @andersonDistanceBasedTestsHomogeneity2006;
-     @alekseyenko2016; @hamidi2019]. -->
 
 ## Sensitivity analyses
 
-<!-- TODO: the weight scan across the bispectrum/power-spectrum/start-point
-     blocks, and any leave-one-out or resampling checks. Report them in the
-     supplementary and point to it here. -->
-
 ## Reproducibility and open materials
 
-Computational reproducibility remains a challenge in archaeological science, but it is essential for assessing the reliability of quantitative results and enabling their reuse by other researchers [@marwickComputationalReproducibilityArchaeological2017; @marwick2017openscience; @marwick2018packaging]. All analyses in this study were carried out in `r version$version.string` [@rcoreteam2025]. Package versions, permutation and resampling settings, and the random seed are reported in the supplementary material. All materials required to reproduce the analyses reported here are available in a version-controlled online repository at \[\[TODO: OSF DOI\]\], following established recommendations for reproducible data analysis workflows in R [@marwick2018packaging]. The repository includes the raw data underlying all reported results and the complete analysis code, organised with a self-contained folder structure and relative file paths so that the code runs without manual modification.
+可重复性。。。
 
 # Results
 
-<!-- TODO. Results are for what was found; the interpretation belongs in the
-     Discussion. Report every number as an inline reference to a quantity
-     defined in paper/_analysis.R, so that the text cannot drift from the data.
 
-     A worked example of the idiom, for reference while drafting:
-
-       PERMANOVA separates the typological classes in the direction bispectrum
-       (*R*^2^ = `r f(bis_permanova$R2[1], 3)`, pseudo-*F* =
-       `r f(bis_permanova$F[1], 2)`, *p* `r fp(bis_permanova$p[1])`).
-
-     Figures live in figures/ and are included by relative path, for example:
-
-       ![Caption. Panels are tagged a/b/c in the image; everything explanatory
-       belongs in this caption, not in the figure.](../figures/params/p_gird.png){#fig-pgird width="5.9in"}
-
-     Tables are built with knitr::kable() in a chunk carrying a `tbl-cap`, and
-     must be editable text with no vertical rules and no cell shading. -->
 
 # Discussion
 
-<!-- TODO. The significance of the results, not a restatement of them. Avoid
-     extensive citation and discussion of published literature. A combined
-     Results and Discussion section is acceptable to Elsevier if the argument
-     is better served that way; if you merge them, delete this heading and
-     retitle the section above. -->
-
 # Conclusions
-
-<!-- TODO. Short. The main conclusions of the study, and the limits of what the
-     data can support. -->
 
 # CRediT authorship contribution statement {.unnumbered}
 
@@ -300,32 +205,9 @@ Computational reproducibility remains a challenge in archaeological science, but
 
 # Declaration of competing interest {.unnumbered}
 
-<!-- TODO. If there is nothing to declare, the standard wording is: "The
-     authors declare that they have no known competing financial interests or
-     personal relationships that could have appeared to influence the work
-     reported in this paper." A signed declaration is also completed in the
-     submission system. -->
-
 # Data availability {.unnumbered}
 
-<!-- TODO. Name the repository and give the DOI or URL, and the licence. Draft:
-
-       All data and code needed to reproduce the results reported here are
-       openly available. The research compendium is archived at [[OSF DOI]]
-       under a CC BY 4.0 licence, and its development version is maintained at
-       <https://github.com/PeiyuanXiao/Core_reduction_framework>. The deposit
-       holds the raw scar orientation records and SPHARM coefficients, together
-       with the code that computes every number, table and figure in this paper
-       and in the supplementary material.
-
-     Note that figures/ and results/ are not tracked in the GitHub repository;
-     the archived compendium must include them, or the deposit must state that
-     they are regenerated by running the scripts. -->
-
 # Acknowledgements {.unnumbered}
-
-<!-- TODO. Individuals who provided help, and permissions to study the
-     material. Do not list funding here; it has its own section above. -->
 
 # Appendix A. Supplementary data {.unnumbered}
 

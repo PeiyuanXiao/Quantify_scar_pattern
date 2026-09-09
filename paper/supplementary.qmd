@@ -161,7 +161,7 @@ We set the random seed (`r SEED`) once at the start of each analysis script and 
 Three thresholds govern which specimens enter which analysis, and all three are defined in one place, `R/utils/filters.R`:
 
 - **`SCAR_LEN_MIN` = `r format(SCAR_LEN_MIN, scientific = TRUE)`.** No physical minimum scar length is imposed. This threshold removes only scars whose start and end points coincide exactly, because a zero-length vector has no direction.
-- **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. `alpha_inplane` and `theta_0` are defined only on this sample, because off it the start-point centroid falls inside a platform and neither angle is interpretable.
+- **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. `CPI` and `PRA` are defined only on this sample, because off it the start-point centroid falls inside a platform and neither angle is interpretable.
 - **`GAP_MAX` = `r GAP_MAX`.** The upper bound on `gap` = $\lambda_3/\lambda_2$, at which the ring normal is taken to be identified.
 
 \newpage

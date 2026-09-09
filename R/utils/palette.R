@@ -22,10 +22,10 @@ GROUP_ORDER  <- c("Peripheral", "Polarity")
 GROUP_COLORS <- c(Peripheral = "#3F6B7D", Polarity = "#A9762E")
 
 # --- the peripheral sample and its subtypes ----------------------------------
-# alpha_inplane and theta_0 are defined only on the peripheral cores, and there
-# Levallois subtypes are kept apart rather than merged. Discoid keeps its own
-# red; the five Levallois subtypes are shades of the Levallois blue, so the
-# two-class identity survives at a glance.
+# CPI and PRA are defined only on the peripheral cores, and there Levallois
+# subtypes are kept apart rather than merged. Discoid keeps its own red; the
+# five Levallois subtypes are shades of the Levallois blue, so the two-class
+# identity survives at a glance.
 
 CLASS_ORDER  <- c("Discoid", "Levallois")
 CLASS_COLORS <- c(Discoid = "#802520", Levallois = "#4A6E8A")

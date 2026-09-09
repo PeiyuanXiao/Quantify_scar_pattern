@@ -2,7 +2,7 @@
 
 P_gird = 2 (lam2 - lam3) of T = mean(r_hat r_hat^T), r_hat_i = unit(S_i - mean(S)).
 The index is one number; this script draws the point cloud behind it, so the
-reading can be checked by eye before it is used as a gate on alpha_med.
+reading can be checked by eye before it is used as a gate on CPI and PRA.
 
 [1] GALLERY   six real specimens spanning P_gird = 0.998 .. 0.002, each shown
     twice: looking down the fitted ring normal (e1 x e2) and edge-on (e1 x e3).
@@ -195,7 +195,7 @@ fig.text(0.5, 0.012,
          "A ring sits on the dashed circle and flattens to a band edge-on "
          "($\\lambda_3 \\to 0$, $P_{gird} \\to 1$).  A one-platform or bipolar cloud keeps "
          "depth in every view ($\\lambda_2 \\approx \\lambda_3$, $P_{gird} \\to 0$), so its "
-         "centroid is not a ring centre\nand the radius $\\hat{r}$ that $\\alpha$ is measured "
+         "centroid is not a ring centre\nand the radius $\\hat{r}$ that CPI is measured "
          f"against loses its meaning -- hence the gate at $P_{{gird}} \\geq {PGIRD_MIN}$.",
          ha="center", va="bottom", fontsize=8.2, color="#333333")
 fig.subplots_adjust(left=0.078, right=0.995, top=0.840, bottom=0.150,

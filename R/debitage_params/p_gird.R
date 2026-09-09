@@ -16,8 +16,8 @@
 #
 # Archaeological question: was the core struck from all around its periphery
 # (a ring of start points -- discoid and Levallois reduction) or from one or
-# two platforms? It is also the gate that decides where alpha_inplane and theta_0
-# are defined at all: PGIRD_MIN = 0.5.
+# two platforms? It is also the gate that decides where CPI and PRA are defined
+# at all: PGIRD_MIN = 0.5.
 #
 # Ported from: vollmer_pgird() in psi_pd_test.py:84 and start_stats() in
 #              param_matrix.py:103 (identical definitions). An R form of the

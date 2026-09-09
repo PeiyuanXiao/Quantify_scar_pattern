@@ -44,14 +44,16 @@ IND <- "  "
 .res <- function(...) here::here("results", ...)
 .rd  <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
 
-# -- the five debitage parameters, R/debitage_params/ --------------------------
-rbar          <- .rd("params", "rbar.csv")
-iso           <- .rd("params", "iso.csv")
+# -- the debitage parameters, R/debitage_params/ -------------------------------
+# fabric.csv carries SPI, Elong and Iso in one table: all three are read off
+# the same unit removal directions, so R/debitage_params/fabric.R computes them
+# together (it replaced rbar.R and iso.R on 2026-09-08).
+fabric        <- .rd("params", "fabric.csv")
 p_gird        <- .rd("params", "p_gird.csv")
-theta_0       <- .rd("params", "theta_0.csv")
-theta_0_scar  <- .rd("params", "theta_0_per_scar.csv")
-alpha_ip      <- .rd("params", "alpha_inplane.csv")
-alpha_ip_scar <- .rd("params", "alpha_inplane_per_scar.csv")
+pra           <- .rd("params", "pra.csv")
+pra_scar      <- .rd("params", "pra_per_scar.csv")
+cpi           <- .rd("params", "cpi.csv")
+cpi_scar      <- .rd("params", "cpi_per_scar.csv")
 
 # -- the bispectrum, R/bispectrum/01_bispectrum_features.R --------------------
 bis_dir       <- .rd("bispectrum", "direction_bispectrum_features.csv")
@@ -100,11 +102,11 @@ p_gird_exp      <- filter_exp(p_gird)
 n_core_exp      <- nrow(p_gird_exp)
 n_typology      <- nlevels(droplevels(p_gird_exp$Typology))
 
-# The peripheral sample of alpha_inplane and theta_0 holds the ideal models
-# alongside the experimental cores, so both counts are needed: the second is
-# the archaeological claim, the first is what the table has rows for.
-n_periph_all    <- nrow(alpha_ip)
-n_periph_exp    <- sum(block_of(alpha_ip$ID) == "EXP")
+# The peripheral sample of CPI and PRA holds the ideal models alongside the
+# experimental cores, so both counts are needed: the second is the
+# archaeological claim, the first is what the table has rows for.
+n_periph_all    <- nrow(cpi)
+n_periph_exp    <- sum(block_of(cpi$ID) == "EXP")
 
 lmax_direction  <- 6L                                   # R/bispectrum/01, direction
 lmax_morphology <- 8L                                   # R/bispectrum/01, morphology

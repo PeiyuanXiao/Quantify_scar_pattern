@@ -3,6 +3,11 @@ archive/
 figures/
 results/
 
+# --- scratch: ad-hoc & temporary analysis scripts and their output ---
+# Everything under scratch/ is exploratory. Nothing in the paper's chain of
+# evidence lives here; promote a script into R/ before it becomes load-bearing.
+scratch/
+
 # --- rendered manuscript output ---
 # templates/template.docx is the reference doc and stays tracked; these two are
 # build products of `quarto render` and are regenerated from the .qmd sources.
@@ -31,3 +36,7 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user

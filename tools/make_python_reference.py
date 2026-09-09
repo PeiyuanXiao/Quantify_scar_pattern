@@ -39,7 +39,15 @@ GAP_MAX = 0.7
 # --- verbatim from the original scripts --------------------------------------
 
 def direction_stats(D):
-    """psi_pd_test.py:119 / param_matrix.py:97 -- Rbar and Iso."""
+    """psi_pd_test.py:119 / param_matrix.py:97 -- SPI and Iso.
+
+    The first return value was called `Rbar` everywhere until 2026-09-09 and
+    is called `SPI` from then on. Same quantity, same code: the resultant
+    length of the unit removal directions, which is the unit-vector Scar
+    Pattern Index of Clarkson et al. (2006). The archived CSVs this file
+    cross-checks against still carry the `Rbar` column name, so the mappings
+    below name the new column on the left and the archived one on the right.
+    """
     tau = np.sort(np.linalg.eigvalsh(D.T @ D / len(D)))[::-1]
     return float(np.linalg.norm(D.mean(0))), float(tau[2] / tau[0])
 
@@ -50,17 +58,18 @@ def unit_rows(A):
 
 
 def ring_stats(S, D):
-    """P_gird, gap, theta_0 and both alpha definitions in one ring fit.
+    """P_gird, gap, PRA and both centripetality definitions in one ring fit.
 
-    alpha_med     -- ring_stats() in alpha_theta_map.py:83. SUPERSEDED: it takes
-                     the angle between the raw v_hat and r_hat, so it reports
-                     cos(alpha_raw) = cos(theta) * cos(alpha_inplane) and mixes
-                     centripetality with the out-of-plane inclination that
-                     theta_0 already measures. Kept here as the provenance of
-                     the earlier recorded values, no longer ported to R.
-    alpha_inplane -- the CEILING block of alpha_validity.py:277-286, which
-                     projects BOTH vectors into the ring plane first. This is
-                     the definition R/debitage_params/alpha_inplane.R ports.
+    alpha_med -- ring_stats() in alpha_theta_map.py:83. SUPERSEDED: it takes the
+                 angle between the raw v_hat and r_hat, so it reports
+                 cos(alpha_raw) = cos(PRA) * cos(CPI) and mixes centripetality
+                 with the out-of-plane inclination that PRA already measures.
+                 Kept here as the provenance of the earlier recorded values, no
+                 longer ported to R.
+    CPI       -- the CEILING block of alpha_validity.py:277-286, which projects
+                 BOTH vectors into the ring plane first. This is the definition
+                 R/debitage_params/cpi.R ports. Called `alpha_inplane` in the
+                 archived outputs, and `PRA` was `theta0`/`theta_0` there.
     """
     R = S - S.mean(0)
     r = np.linalg.norm(R, axis=1)
@@ -71,19 +80,19 @@ def ring_stats(S, D):
     lam, vec = np.linalg.eigh(U.T @ U / len(U))     # ascending
     n_hat = vec[:, 0]
     alpha = np.degrees(np.arccos(np.clip((U * V).sum(1), -1.0, 1.0)))
-    theta = np.degrees(np.arcsin(np.clip(np.abs(V @ n_hat), 0.0, 1.0)))
+    pra = np.degrees(np.arcsin(np.clip(np.abs(V @ n_hat), 0.0, 1.0)))
 
     Vp = unit_rows(V - np.outer(V @ n_hat, n_hat))
     Up = unit_rows(U - np.outer(U @ n_hat, n_hat))
-    a_in = np.degrees(np.arccos(np.clip((Vp * Up).sum(1), -1.0, 1.0)))
+    cpi = np.degrees(np.arccos(np.clip((Vp * Up).sum(1), -1.0, 1.0)))
 
     lam3, lam2, lam1 = float(lam[0]), float(lam[1]), float(lam[2])
     return dict(n_used=int(good.sum()), lam1=lam1, lam2=lam2, lam3=lam3,
                 P_gird=2.0 * (lam2 - lam3),
                 gap=(lam3 / lam2) if lam2 > 1e-12 else np.nan,
                 alpha_med=float(np.median(alpha)),
-                alpha_inplane=float(np.median(a_in)),
-                theta_0=float(np.median(theta)))
+                CPI=float(np.median(cpi)),
+                PRA=float(np.median(pra)))
 
 
 def rot_to(a, b):
@@ -162,19 +171,19 @@ for sid, g in raw.groupby("ID", sort=False):
     typ = str(g["Typology"].iloc[0]) if "Typology" in g.columns else ""
     typ = "" if typ == "nan" else typ
 
-    Rbar, Iso = (direction_stats(D) if len(D) else (np.nan, np.nan))
+    SPI, Iso = (direction_stats(D) if len(D) else (np.nan, np.nan))
     rs = ring_stats(S, D) if len(S) else None
 
     param_rows.append(dict(
         ID=sid, block=block_of(sid), Typology=typ,
         n_scar=len(L), n_kept=int(ok.sum()),
         n_good=(rs["n_used"] if rs else 0),
-        Rbar=Rbar, Iso=Iso,
+        SPI=SPI, Iso=Iso,
         P_gird=(rs["P_gird"] if rs else np.nan),
         gap=(rs["gap"] if rs else np.nan),
         alpha_med=(rs["alpha_med"] if rs else np.nan),
-        alpha_inplane=(rs["alpha_inplane"] if rs else np.nan),
-        theta_0=(rs["theta_0"] if rs else np.nan)))
+        CPI=(rs["CPI"] if rs else np.nan),
+        PRA=(rs["PRA"] if rs else np.nan)))
 
     al = align_svd(g)
     if al is None:
@@ -193,24 +202,43 @@ aligned = pd.DataFrame(align_rows)
 # --- self-check against the CSVs the original scripts left on disk ------------
 
 def cross_check(rel, mapping, key="ID"):
-    """max |new - old| for each mapped column of a legacy output file."""
+    """max |new - old| for each mapped column of a legacy output file.
+
+    FIXED 2026-09-09. This used to merge the two frames with
+    suffixes=("", "_old"), which renames only the RIGHT side on a name
+    collision: a column present in both came back as the left (new) frame's
+    column under the bare name, and the archived one as `<name>_old`. A mapping
+    entry whose two names were equal -- {"Iso": "Iso"}, {"P_gird": "P_gird"},
+    {"gap": "gap"}, {"alpha_med": "alpha_med"}, and {"Rbar": "Rbar"} before the
+    SPI rename -- therefore read the SAME column for both sides and reported 0
+    no matter what the archived file contained. Only the two mappings whose
+    names differed (CPI -> alpha_inplane, PRA -> theta0) were ever real checks,
+    which is exactly why every other column printed a clean 0.
+
+    Each column is now merged on its own with the archived side renamed out of
+    the way first, so a name collision is impossible and every entry is a real
+    comparison.
+    """
     p = ROOT / rel
     if not p.exists():
         print(f"  {rel:<45} absent -- skipped")
         return
     old = pd.read_csv(p)
-    m = params.merge(old, on=key, suffixes=("", "_old"), how="inner")
-    bits = []
+    bits, n = [], 0
     for new_col, old_col in mapping.items():
         if old_col not in old.columns:
             bits.append(f"{new_col}: column absent")
             continue
+        m = params[[key, new_col]].merge(
+            old[[key, old_col]].rename(columns={old_col: "__archived"}),
+            on=key, how="inner")
+        n = len(m)
         a = pd.to_numeric(m[new_col], errors="coerce").to_numpy(float)
-        b = pd.to_numeric(m[old_col], errors="coerce").to_numpy(float)
+        b = pd.to_numeric(m["__archived"], errors="coerce").to_numpy(float)
         both = ~(np.isnan(a) | np.isnan(b))
         diff = np.max(np.abs(a[both] - b[both])) if both.any() else np.nan
         bits.append(f"{new_col}: {diff:.3e}")
-    print(f"  {rel:<45} n = {len(m):3d}   " + ",  ".join(bits))
+    print(f"  {rel:<45} n = {n:3d}   " + ",  ".join(bits))
 
 
 print("=" * 78)
@@ -219,15 +247,15 @@ print("    (all of these must be 0 -- the code below is the same code)")
 cross_check("diagnostics/pgird_viz/pgird_values.csv",
             {"P_gird": "P_gird", "gap": "gap"})
 cross_check("archive/alpha_theta_map/alpha_theta_values.csv",
-            {"alpha_med": "alpha_med", "theta_0": "theta0",
+            {"alpha_med": "alpha_med", "PRA": "theta0",
              "P_gird": "P_gird", "gap": "gap"})
 cross_check("archive/psi_output/psi_pd_values.csv",
-            {"Rbar": "Rbar", "Iso": "Iso", "P_gird": "P_gird"})
+            {"SPI": "Rbar", "Iso": "Iso", "P_gird": "P_gird"})
 cross_check("archive/alpha_validity/anchor_ceiling.csv",
-            {"alpha_inplane": "alpha_inplane", "alpha_med": "alpha_med",
-             "theta_0": "theta0"})
+            {"CPI": "alpha_inplane", "alpha_med": "alpha_med",
+             "PRA": "theta0"})
 cross_check("archive/param_matrix/param_values.csv",
-            {"Rbar": "Rbar", "Iso": "Iso", "P_gird": "P_gird",
+            {"SPI": "Rbar", "Iso": "Iso", "P_gird": "P_gird",
              "alpha_med": "alpha_med"})
 
 # --- write --------------------------------------------------------------------

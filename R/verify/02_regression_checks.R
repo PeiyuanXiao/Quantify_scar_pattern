@@ -72,7 +72,7 @@ add_check("P_gird", "EXP by core type, Kruskal-Wallis p",
           note = sprintf("n = %d, chi2 = %.4f, df = %d",
                          nrow(pg_exp), kw$statistic, kw$parameter))
 
-# --- alpha_inplane ------------------------------------------------------------
+# --- CPI ----------------------------------------------------------------------
 #
 # SUPERSEDED, 2026-09-05. The centripetality parameter used to be `alpha_med`,
 # the angle between the raw v_hat and r_hat, and its recorded values were
@@ -81,42 +81,46 @@ add_check("P_gird", "EXP by core type, Kruskal-Wallis p",
 #     EXP Discoid 138.9 vs Levallois 129.9  (Mann-Whitney p = 0.00036)
 #
 # Those numbers are correct for that definition and are NOT failures; the
-# definition itself was replaced. cos(alpha_raw) = cos(theta)*cos(alpha_inplane),
-# so alpha_med carried the out-of-plane inclination that theta_0 already
-# measures (Spearman alpha_med vs theta_0 = -0.599 over the 26 EXP peripheral
-# cores). alpha_inplane projects both vectors into the ring plane first and
-# reports centripetality alone (Spearman vs theta_0 = +0.325).
+# definition itself was replaced. cos(alpha_raw) = cos(PRA)*cos(CPI), so
+# alpha_med carried the out-of-plane inclination that PRA already measures
+# (Spearman alpha_med vs PRA = -0.599 over the 26 EXP peripheral cores). CPI
+# projects both vectors into the ring plane first and reports centripetality
+# alone (Spearman vs PRA = +0.325).
 #
 # Cost of the change, recorded here so it is not lost: the EXP Discoid vs
 # Levallois separation weakens from p = 0.00036 to p = 0.067, because part of
 # what separated the two types was the inclination rather than the aim.
+#
+# CPI carried the name `alpha_inplane` until 2026-09-08; the archived reference
+# file named below still uses that column name.
 
-am <- read_param("alpha_inplane.csv")
+cp <- read_param("cpi.csv")
 
 # The ideal-model anchors ARE previously recorded values: they come from the
-# alpha_inplane column of archive/alpha_validity/anchor_ceiling.csv, written by
-# the CEILING block of archive/alpha_validity.py long before this restructure.
-add_check("alpha_inplane", "IM_discoid",
-          pick(am, "IM_discoid", "alpha_inplane"), 179.82, 0.005,
+# `alpha_inplane` column of archive/alpha_validity/anchor_ceiling.csv, written
+# by the CEILING block of archive/alpha_validity.py long before this
+# restructure.
+add_check("CPI", "IM_discoid",
+          pick(cp, "IM_discoid", "CPI"), 179.82, 0.005,
           note = "archive/alpha_validity/anchor_ceiling.csv")
-add_check("alpha_inplane", "IM_discoid_unifacial",
-          pick(am, "IM_discoid_unifacial", "alpha_inplane"), 179.58, 0.005,
+add_check("CPI", "IM_discoid_unifacial",
+          pick(cp, "IM_discoid_unifacial", "CPI"), 179.58, 0.005,
           note = "archive/alpha_validity/anchor_ceiling.csv")
 
-am_exp <- filter_exp(am)
-med_of <- function(t) median(am_exp$alpha_inplane[am_exp$Typology == t],
+cp_exp <- filter_exp(cp)
+med_of <- function(t) median(cp_exp$CPI[cp_exp$Typology == t],
                              na.rm = TRUE)
 
 # NOT previously published: baselines first established on 2026-09-05, recorded
 # so that a later change to the code shows up as a change here.
-add_check("alpha_inplane", "EXP Discoid, group median",
+add_check("CPI", "EXP Discoid, group median",
           med_of("Discoid"), 163.93, 0.005,
           note = sprintf("baseline 2026-09-05, n = %d, ungated",
-                         sum(am_exp$Typology == "Discoid")))
-add_check("alpha_inplane", "EXP Levallois, group median",
+                         sum(cp_exp$Typology == "Discoid")))
+add_check("CPI", "EXP Levallois, group median",
           med_of("Levallois"), 156.25, 0.005,
           note = sprintf("baseline 2026-09-05, n = %d, ungated",
-                         sum(am_exp$Typology == "Levallois")))
+                         sum(cp_exp$Typology == "Levallois")))
 
 # --- bispectrum ---------------------------------------------------------------
 

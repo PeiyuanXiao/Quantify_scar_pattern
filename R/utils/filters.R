@@ -13,7 +13,7 @@
 # scars whose start and end coincide exactly (a direction cannot be formed from
 # a zero-length vector). A 2 mm cut-off existed only in deff_fdom_test.py and
 # fdom_test.py, both of which are archived; adopting it here would change
-# P_gird, alpha_inplane and theta_0 and break the recorded regression values.
+# P_gird, CPI and PRA and break the recorded regression values.
 SCAR_LEN_MIN <- 1e-10
 
 # a start point sitting exactly on the start-cloud centroid has no defined
@@ -62,10 +62,10 @@ filter_exp <- function(df, id_col = "ID", type_col = "Typology",
 
 # --- domain gates shared by the start-point parameters ------------------------
 # Below PGIRD_MIN the start cloud is not a ring, so a radius measured from the
-# start-cloud centroid has no craft meaning and alpha_inplane / theta_0 are not
-# interpretable. Above GAP_MAX (lam3/lam2 of the start tensor) the ring normal
-# is not pinned down, which affects theta_0 only. Both values are the ones the
-# Python originals used (alpha_theta_map.py:41-42, param_matrix.py:54).
+# start-cloud centroid has no craft meaning and CPI / PRA are not interpretable.
+# Above GAP_MAX (lam3/lam2 of the start tensor) the ring normal is not pinned
+# down, which affects PRA only. Both values are the ones the Python originals
+# used (alpha_theta_map.py:41-42, param_matrix.py:54).
 PGIRD_MIN <- 0.5
 GAP_MAX   <- 0.7
 
@@ -81,7 +81,7 @@ reduction_group <- function(typology) {
          ifelse(t %in% POLARITY_TYPES, "Polarity", NA_character_))
 }
 
-# --- the peripheral sample, for alpha_inplane and theta_0 ---------------------
+# --- the peripheral sample, for CPI and PRA -----------------------------------
 # Both parameters are only defined for cores flaked from the periphery, so the
 # other three types are dropped before anything is computed. Within the sample
 # the Levallois subtypes are NOT merged: the Typology column folds Nubian into

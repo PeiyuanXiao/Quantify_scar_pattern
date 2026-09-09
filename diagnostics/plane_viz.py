@@ -3,7 +3,7 @@
 Companion to pgird_viz.py, same six specimens and the same palette.  The plane is
 the one alpha_theta_map.py:82 fits: it passes through the start-point centroid and
 its normal is the eigenvector of the smallest eigenvalue of T = mean(r_hat r_hat^T).
-It exists only to give theta a reference -- theta_i = arcsin|v_hat_i . n_hat| -- so
+It exists only to give PRA a reference -- PRA_i = arcsin|v_hat_i . n_hat| -- so
 the question the figure has to answer is not "where is the plane" but "is there a
 plane at all, and is its normal pinned down".
 
@@ -13,7 +13,7 @@ normal is vertical in every panel.  The six panels are then directly comparable.
 
 [A] row 1  start points, the fitted plane as a dashed disc, n_hat, and every removal
     v_hat drawn as a short segment from its own start point.  A removal lying in the
-    plane is flat; theta is how far it lifts off.
+    plane is flat; PRA is how far it lifts off.
 [C] row 2  the normal is refit on N_BOOT resamples of the scars and the resampled
     normals are plotted orthographically around the original one.  A tight dot means
     the plane is pinned down; a smear means lam2 and lam3 are not separated and the
@@ -87,12 +87,12 @@ def plane_fit(S, D):
     lam, vec = np.linalg.eigh(U.T @ U / len(U))          # ascending
     E = vec[:, ::-1]                                      # columns e1, e2, e3
     n_hat = vec[:, 0]
-    theta = np.degrees(np.arcsin(np.clip(np.abs(D @ n_hat), 0.0, 1.0)))
+    pra = np.degrees(np.arcsin(np.clip(np.abs(D @ n_hat), 0.0, 1.0)))
     return dict(n=int(good.sum()), U=U, D=D, n_hat=n_hat, E=E,
                 lam1=float(lam[2]), lam2=float(lam[1]), lam3=float(lam[0]),
                 P_gird=float(2.0 * (lam[1] - lam[0])),
                 gap=float(lam[0] / lam[1]) if lam[1] > 1e-12 else np.nan,
-                theta0=float(np.median(theta)),
+                PRA=float(np.median(pra)),
                 XYZ=(R @ E) / r.mean(), VEC=D @ E)
 
 
@@ -144,7 +144,7 @@ for sid, label in GALLERY:
     f["qc_ok"] = (f["P_gird"] >= PGIRD_MIN) and (f["gap"] <= GAP_MAX)
     rows.append(dict(ID=sid, label=label, n=f["n"], lam1=f["lam1"], lam2=f["lam2"],
                      lam3=f["lam3"], P_gird=f["P_gird"], gap=f["gap"],
-                     theta0=f["theta0"], tilt_med=float(np.median(tilt)),
+                     PRA=f["PRA"], tilt_med=float(np.median(tilt)),
                      tilt_p95=float(np.percentile(tilt, 95)), qc_ok=f["qc_ok"]))
 
 tab = pd.DataFrame(rows)
@@ -153,11 +153,11 @@ tab.to_csv(OUT_DIR / "plane_values.csv", index=False)
 print("=" * 78)
 print(f"[0] {xlsx.name}; ring plane refit on {N_BOOT} bootstrap resamples per specimen")
 print("    tilt = angle between a resampled normal and the full-sample normal")
-print("\n" + tab[["ID", "n", "lam1", "lam2", "lam3", "P_gird", "gap", "theta0",
+print("\n" + tab[["ID", "n", "lam1", "lam2", "lam3", "P_gird", "gap", "PRA",
                   "tilt_med", "tilt_p95", "qc_ok"]]
       .rename(columns={"gap": "lam3_lam2"})
       .round({"lam1": 3, "lam2": 3, "lam3": 3, "P_gird": 3, "lam3_lam2": 3,
-              "theta0": 1, "tilt_med": 1, "tilt_p95": 1}).to_string(index=False))
+              "PRA": 1, "tilt_med": 1, "tilt_p95": 1}).to_string(index=False))
 
 
 # =============================================================================
@@ -209,12 +209,12 @@ for j, (sid, label) in enumerate(GALLERY):
     ax.set_xlim(-LIM3, LIM3); ax.set_ylim(-LIM3, LIM3); ax.set_zlim(-LIM3, LIM3)
     ax.set_box_aspect((1, 1, 1), zoom=1.22)
     ax.view_init(elev=20, azim=-62)
-    # the vertical scale is carried by the theta_0 annotation; bare ticks only clutter
+    # the vertical scale is carried by the PRA annotation; bare ticks only clutter
     ax.set_xticks([]); ax.set_yticks([]); ax.set_zticks([])
     ax.set_title(f"{label}\n{sid}", fontsize=8.3, pad=-2, color="#222222")
     ax.text2D(0.5, -0.055,
               f"$P_{{gird}}$ = {f['P_gird']:.3f}   $\\lambda_3/\\lambda_2$ = {f['gap']:.3f}"
-              f"\n$\\theta_0$ = {f['theta0']:.0f}$\\degree$",
+              f"\nPRA = {f['PRA']:.0f}$\\degree$",
               transform=ax.transAxes, ha="center", va="top", fontsize=8.2,
               color=col, fontweight="bold", linespacing=1.35)
 
@@ -254,7 +254,7 @@ fig.suptitle("The fitted ring plane and its stability   "
              "$\\hat{n}$ vertical in every panel)", fontsize=10.5, y=0.975)
 fig.text(0.5, 0.010,
          "[A] The plane is fitted from the start directions alone -- no landmark, no "
-         "alignment.  $\\theta$ is how far a removal lifts out of it.\n"
+         "alignment.  PRA is how far a removal lifts out of it.\n"
          "[C] Each dot is $\\hat{n}$ refit on a resample of that core's scars, projected "
          "onto the plane; the cross is the full-sample normal.  A tight cluster means the "
          "plane is determined.\nWhen $\\lambda_2 \\approx \\lambda_3$ the normal is free to "

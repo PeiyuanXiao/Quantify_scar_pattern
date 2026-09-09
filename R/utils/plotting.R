@@ -1,8 +1,10 @@
-# R/utils/plotting.R -- the figure shared by the two unconditional parameters.
+# R/utils/plotting.R -- the figure shared by the unconditional parameters.
 #
-# rbar.R and iso.R draw the same thing: the parameter over the EXP sample by
-# core type, with the ideal models beside it as anchors. p_gird.R, alpha_inplane.R
-# and theta_0.R each need a figure of their own and build it in place.
+# The three fabric parameters (SPI, Elong, Iso, all from fabric.R) draw the
+# same thing: the parameter over the EXP sample by core type, with the ideal
+# models beside it as anchors. p_gird.R, cpi.R and pra.R each need a figure of
+# their own and build it in place; fabric.R also builds its combined three-panel
+# plate in place.
 #
 # Publication style: no titles, no subtitles, no annotation text. Panels are
 # tagged a/b; everything else belongs in the manuscript caption.

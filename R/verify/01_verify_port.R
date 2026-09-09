@@ -43,24 +43,32 @@ ref <- readr::read_csv(ref_params_path, show_col_types = FALSE)
 
 # --- 1. run the five parameter scripts ---------------------------------------
 
-PARAM_SCRIPTS <- c(Rbar          = "rbar.R",
-                   Iso           = "iso.R",
-                   P_gird        = "p_gird.R",
-                   alpha_inplane = "alpha_inplane.R",
-                   theta_0       = "theta_0.R")
+# SPI and Iso now come from the merged fabric.R, so the parameter -> script
+# map is many-to-one and the scripts are run over the unique set. Elong, the
+# third parameter fabric.R writes, has no Python counterpart -- it was added on
+# 2026-09-08, after make_python_reference.py was frozen -- so it is not compared
+# here; it is reported as absent from the reference rather than silently skipped.
+PARAM_SCRIPTS <- c(SPI    = "fabric.R",
+                   Iso    = "fabric.R",
+                   P_gird = "p_gird.R",
+                   CPI    = "cpi.R",
+                   PRA    = "pra.R")
 
-PARAM_OUTPUT <- c(Rbar          = "rbar.csv",
-                  Iso           = "iso.csv",
-                  P_gird        = "p_gird.csv",
-                  alpha_inplane = "alpha_inplane.csv",
-                  theta_0       = "theta_0.csv")
+PARAM_OUTPUT <- c(SPI    = "fabric.csv",
+                  Iso    = "fabric.csv",
+                  P_gird = "p_gird.csv",
+                  CPI    = "cpi.csv",
+                  PRA    = "pra.csv")
+
+# parameters fabric.R writes that the frozen Python reference does not carry
+PARAM_NO_REFERENCE <- c("Elong")
 
 cat(strrep("=", 78), "\n")
 cat("[1] running the R parameter scripts\n")
-for (nm in names(PARAM_SCRIPTS)) {
-  f <- here::here("R", "debitage_params", PARAM_SCRIPTS[[nm]])
-  cat(sprintf("\n--- %s ---\n", PARAM_SCRIPTS[[nm]]))
-  source(f, local = new.env(parent = globalenv()), echo = FALSE)
+for (f in unique(unname(PARAM_SCRIPTS))) {
+  cat(sprintf("\n--- %s ---\n", f))
+  source(here::here("R", "debitage_params", f),
+         local = new.env(parent = globalenv()), echo = FALSE)
 }
 
 # --- 2. compare each parameter ------------------------------------------------
@@ -100,6 +108,14 @@ summary_tbl <- bind_rows(lapply(res, function(r)
                         r$max_abs_diff <= TOL & r$na_mismatch == 0)))
 
 print(as.data.frame(summary_tbl), row.names = FALSE, digits = 4)
+
+# A parameter with no Python counterpart cannot pass or fail this check. Name it
+# so that its absence from the table above is a stated fact and not an oversight.
+for (nm in PARAM_NO_REFERENCE) {
+  cat(sprintf("\n  note: %s is not in the Python reference (added after\n",
+              nm))
+  cat("        tools/make_python_reference.py was frozen) -- not compared.\n")
+}
 
 for (r in res) {
   if (nrow(r$detail)) {
