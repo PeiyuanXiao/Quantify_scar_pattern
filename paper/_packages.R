@@ -22,5 +22,5 @@ suppressPackageStartupMessages({
 })
 
 # Packages used by the analysis but not attached here, called with `::` where
-# needed: vegan (PERMANOVA/PERMDISP/PCoA), MicEco (Wd* test), gsl (Wigner 3j),
+# needed: vegan (PERMANOVA/PERMDISP/PCoA), WdStar (Wd* test), gsl (Wigner 3j),
 # RVAideMemoire (pairwise post hoc), ggridges (per-scar distributions).

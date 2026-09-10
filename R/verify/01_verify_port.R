@@ -63,6 +63,26 @@ PARAM_OUTPUT <- c(SPI    = "fabric.csv",
 # parameters fabric.R writes that the frozen Python reference does not carry
 PARAM_NO_REFERENCE <- c("Elong")
 
+# Where a parameter's R column is not named after the reference parameter.
+#
+# CPI and PRA changed basis on 2026-09-09: they are now measured against the
+# peripheral outline, not against a plane fitted to the scar starts. That is a
+# change of DEFINITION, so comparing the new value against a Python reference
+# computed under the old one would be meaningless -- it would report a real
+# scientific decision as a porting bug, and no amount of correct porting could
+# make it pass.
+#
+# Both scripts still write the old value, as CPI_start / PRA_start, computed by
+# the same ported formula on the same basis as the Python original. Those are
+# what this check compares, so the port verification chain survives the change
+# of basis intact. What it no longer covers is the new basis; that is checked
+# instead by R/model_processing/01_outline_pose.R (is the outline in frame at
+# all) and, on the ideal models, by the anchor agreement check in
+# R/verify/02_regression_checks.R.
+PARAM_R_COL <- c(CPI = "CPI_start", PRA = "PRA_start")
+r_col_of <- function(param)
+  if (param %in% names(PARAM_R_COL)) PARAM_R_COL[[param]] else param
+
 cat(strrep("=", 78), "\n")
 cat("[1] running the R parameter scripts\n")
 for (f in unique(unname(PARAM_SCRIPTS))) {
@@ -76,8 +96,10 @@ for (f in unique(unname(PARAM_SCRIPTS))) {
 compare_one <- function(param) {
   got <- readr::read_csv(file.path(results_dir("params"), PARAM_OUTPUT[[param]]),
                          show_col_types = FALSE)
+  got <- got[, c("ID", r_col_of(param))]
+  names(got)[2] <- param
   m <- dplyr::inner_join(
-    got[, c("ID", param)],
+    got,
     ref[, c("ID", param)],
     by = "ID", suffix = c("_R", "_py"))
   a <- m[[paste0(param, "_R")]]
@@ -137,7 +159,20 @@ if (!file.exists(ref_align_path)) {
                               worst_ID = NA_character_, pass = NA)
 } else {
   ref_al <- readr::read_csv(ref_align_path, show_col_types = FALSE)
-  raw <- read_scar_orientation()
+  # The Python reference was computed from the workbook AS DELIVERED, so the
+  # port check must read it the same way. A pose repair is a change of input,
+  # not a change of port: feeding repaired coordinates in here would compare
+  # two different inputs and call the difference a porting bug. It would also
+  # fail loudly rather than subtly -- align_svd's frame is not rigid-invariant
+  # (its normal-sign convention follows the world z axis), so a repaired
+  # specimen comes back rotated by 180 degrees. That the PARAMETERS are
+  # unaffected is a separate claim, checked by
+  # R/model_processing/03_pose_invariance.R.
+  #
+  # `apply_pose` is io.R's pose-repair hook and is the only line in this script
+  # that knows about R/model_processing/. It stays valid after that folder is
+  # deleted -- the hook falls back to an identity stub.
+  raw <- read_scar_orientation(apply_pose = FALSE)
 
   r_rows <- bind_rows(lapply(unique(raw$ID), function(sid) {
     g <- raw[raw$ID == sid, , drop = FALSE]

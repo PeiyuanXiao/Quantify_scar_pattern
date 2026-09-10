@@ -80,12 +80,12 @@ source(here::here("paper", "_analysis.R"))
 # installation at render time, so it cannot go stale.
 # Every citation key here except ggplot22016 and hamidi2019 is one that
 # write_bib() below generates from the installed package, so the two stay in
-# step; ggplot2 asks to be cited as the book, and MicEco carries the paper that
+# step; ggplot2 asks to be cited as the book, and WdStar carries the paper that
 # describes the statistic it implements.
 si_pkg_tbl <- tribble(
   ~Package,         ~Citation,                    ~Purpose,
   "vegan",          "[@R-vegan]",                 "Distance matrices, PERMANOVA, PERMDISP and PCoA",
-  "MicEco",         "[@R-MicEco; @hamidi2019]",   "Welch-type distance-based MANOVA, the *W*~d~\\* statistic",
+  "WdStar",         "[@R-WdStar; @hamidi2019]",   "Welch-type distance-based MANOVA, the *W*~d~\\* statistic",
   "RVAideMemoire",  "[@R-RVAideMemoire]",         "Pairwise permutational post hoc comparisons",
   "gsl",            "[@R-gsl]",                   "Wigner-3j coefficients for the bispectral invariants",
   "readxl",         "[@R-readxl]",                "Reading the scar orientation recording sheet",
@@ -101,7 +101,7 @@ si_pkg_tbl <- tribble(
   "scales",         "[@R-scales]",                "Axis and colour-scale transformation",
   "knitr",          "[@R-knitr]",                 "Tables and document rendering") |>
   mutate(Version = vapply(Package, function(p) {
-    # MicEco is installed from GitHub and gsl needs a system library, so
+    # WdStar is installed from GitHub and gsl needs a system library, so
     # neither is guaranteed to be present. A missing package is reported as
     # such rather than aborting the render; it must be resolved before
     # submission, since the version column is part of the record.
@@ -120,6 +120,20 @@ si_ttl   <- grepl("^  title = ", si_lines)
 si_lines[si_ttl] <- sub("^(  title = \\{)([^{:]+)(:)", "\\1{\\2}\\3",
                         si_lines[si_ttl])
 si_lines[si_ttl] <- gsub(" ([A-Z])([ ,}])", " {\\1}\\2", si_lines[si_ttl])
+
+# WdStar's DESCRIPTION carries no Date field, so citation() cannot read a year
+# and write_bib() falls back to the year the render happens in -- correct by
+# accident in 2026, silently wrong in 2027. Pin it to the release date its
+# NEWS.md gives for the version we depend on.
+WDSTAR_YEAR <- "2026"        # WdStar 2.4.0, NEWS.md: 2026-06-17
+si_wd <- grep("^@Manual\\{R-WdStar", si_lines)
+if (length(si_wd)) {
+  si_end <- which(si_lines == "}" & seq_along(si_lines) > si_wd[1])[1]
+  si_yr  <- si_wd[1] + which(grepl("^  year = ",
+                                   si_lines[si_wd[1]:si_end])) - 1L
+  if (length(si_yr))
+    si_lines[si_yr] <- sprintf("  year = {%s},", WDSTAR_YEAR)
+}
 writeLines(si_lines, si_bib)
 
 n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -161,8 +175,8 @@ We set the random seed (`r SEED`) once at the start of each analysis script and 
 Three thresholds govern which specimens enter which analysis, and all three are defined in one place, `R/utils/filters.R`:
 
 - **`SCAR_LEN_MIN` = `r format(SCAR_LEN_MIN, scientific = TRUE)`.** No physical minimum scar length is imposed. This threshold removes only scars whose start and end points coincide exactly, because a zero-length vector has no direction.
-- **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. `CPI` and `PRA` are defined only on this sample, because off it the start-point centroid falls inside a platform and neither angle is interpretable.
-- **`GAP_MAX` = `r GAP_MAX`.** The upper bound on `gap` = $\lambda_3/\lambda_2$, at which the ring normal is taken to be identified.
+- **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. It is reported beside `CPI` and `PRA` but no longer restricts them: since both angles are measured against the core's peripheral outline rather than against a plane fitted to the scar starts, a centre and a plane exist whether or not the starts girdle the core. The archaeological restriction to peripheral reduction still stands and is applied by core type.
+- **`GAP_MAX` = `r GAP_MAX`.** The upper bound on `gap` = $\lambda_3/\lambda_2$, at which the start-cloud ring normal is taken to be identified. Reported for the same reason, and likewise no longer restricting.
 
 \newpage
 

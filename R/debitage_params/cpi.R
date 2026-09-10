@@ -3,11 +3,40 @@
 # CPI (Centripetal Index) -- how centripetal the removals are, measured IN the
 # ring plane.
 #
-#   c         = mean(S)                                start-cloud centroid
+#   c         = centroid of the area enclosed by the peripheral outline
+#   n_hat     = normal of the outline's own best-fit plane
 #   r_hat_i   = (S_i - c) / |S_i - c|                  unit start radius
 #   v_hat_i   = (E_i - S_i) / |E_i - S_i|              unit removal direction
-#   Tp        = mean_i( r_hat_i r_hat_i^T ),  eig -> lam1 >= lam2 >= lam3
-#   n_hat     = eigenvector of lam3                    the ring normal
+#
+# WHERE THE BASIS COMES FROM. Changed 2026-09-09. Until then c was the centroid
+# of the scar START CLOUD and n_hat the eigenvector of the smallest eigenvalue
+# of mean(r_hat r_hat^T) -- both read off the same scars the parameter then
+# measured. They now come from the specimen's peripheral outline
+# (data/raw/outlines/<ID>.igs), which is an independent observation of the
+# flaking surface: the closed curve the starts were digitised on.
+#
+# Three things follow.
+#   * The centre is the centre of the FLAKING SURFACE, not of whichever scars
+#     happen to have been digitised. On a real core the two differ: over the 26
+#     EXP peripheral specimens the start-cloud centroid sits a median 5% of the
+#     loop diagonal from the outline's, and CPI moves by a median +1.9 deg.
+#   * P_gird STOPS BEING A PRECONDITION. The old basis needed the starts to
+#     form a ring before a radius from their centroid meant anything, which is
+#     what PGIRD_MIN gated. An outline supplies a centre and a plane whether or
+#     not the starts ring the core, so the gate is reported below but no longer
+#     restricts the sample. EXP15 and EXP53 are the two specimens this admits.
+#   * The sample is limited to specimens WITH an outline. Since 2026-09-09 that
+#     includes the ideal models, so the anchors are measured on the same basis
+#     as everything else. They also test the change of basis directly: on a
+#     perfect ring the two bases must coincide, and on the models they do --
+#     the outline normal sits 0.0-0.1 deg from the start-cloud normal, and the
+#     starts fall a median 0.1-0.2% of the loop diagonal from the outline.
+#     (The bifacial and unifacial discoid models are one solid and share one
+#     curve; see data/raw/outlines/_shared.csv.)
+#
+# `CPI_start`, the old start-cloud value, is written alongside for every
+# specimen. It is what R/verify/01_verify_port.R checks against the frozen
+# Python reference, so the port verification survives the change of basis.
 #
 #   v_par_i   = unit( v_hat_i - (v_hat_i . n_hat) n_hat )   in-plane direction
 #   r_par_i   = unit( r_hat_i - (r_hat_i . n_hat) n_hat )   in-plane radius
@@ -42,19 +71,22 @@
 # surface? That is the defining gesture of centripetal (discoid and Levallois
 # preferential) reduction.
 #
-# SAMPLE. Peripheral reduction only: off the peripheral cores the start-cloud
-# centroid sits inside a platform, r_hat carries no craft meaning, and the angle
-# is not interpretable. The other three core types are dropped BEFORE anything
-# is computed. The sample is EXP Discoid + Levallois plus the ideal models of
-# the same two classes as anchors. Within it the Levallois subtypes are kept
-# apart, not merged -- the subtype is read from the specimen ID, because the
-# Typology column folds Nubian into preferential.
+# SAMPLE. Peripheral reduction only: off the peripheral cores the centre sits
+# inside a platform, r_hat carries no craft meaning, and the angle is not
+# interpretable. The other three core types are dropped BEFORE anything is
+# computed. The sample is the EXP Discoid + Levallois cores that have an
+# outline in frame (26 of 26 as of 2026-09-09), plus the ideal models of the
+# same two classes as anchors. Within it the Levallois subtypes are kept apart,
+# not merged -- the subtype is read from the specimen ID, because the Typology
+# column folds Nubian into preferential.
 #
-# CONDITIONING. P_gird >= PGIRD_MIN is carried per specimen as `in_domain`.
-# `PRA_max` is reported as well: as a scar's PRA approaches 90 deg its in-plane
-# component vanishes and its projected direction becomes ill-conditioned. Scars
-# with no in-plane component at all are counted in `n_undef` and excluded from
-# the median rather than contributing noise.
+# CONDITIONING. P_gird and `in_domain` are still reported, because P_gird is a
+# parameter in its own right and a reader will want to see it beside CPI, but
+# they no longer gate: see the note on the basis above. `PRA_max` is reported
+# as well: as a scar's PRA approaches 90 deg its in-plane component vanishes
+# and its projected direction becomes ill-conditioned. Scars with no in-plane
+# component at all are counted in `n_undef` and excluded from the median rather
+# than contributing noise.
 #
 # NAME. CPI was called `alpha_inplane` until 2026-09-08. The archived reference
 # outputs still carry the old column name; the port check below reads them.
@@ -82,38 +114,46 @@ suppressPackageStartupMessages({
 
 raw   <- read_scar_orientation()
 specs <- specimen_vectors(raw)
+frames <- outline_frame_check(raw = raw)          # which outlines are usable
 
-# per-scar CPI, plus the ring fit that supplies n_hat and the gate
-cpi_of <- function(sp) {
+# per-scar CPI on both bases: the outline one is the parameter, the start-cloud
+# one is kept for the anchors and for the port check
+cpi_of <- function(sid, sp) {
   if (sp$n_good < 3) return(NULL)
-  U <- sp$r_hat[sp$good, , drop = FALSE]          # r_hat, defined radii only
-  V <- sp$v_hat[sp$good, , drop = FALSE]          # matching v_hat
-  e <- eig_desc(orientation_tensor(U))
-  n_hat <- e$vec[, 3]                             # eigenvector of the smallest lam
+  sb <- start_ring_basis(sp)
+  a_start <- ring_angles(sp$S[sp$good, , drop = FALSE],
+                         sp$v_hat[sp$good, , drop = FALSE],
+                         sb$centre, sb$normal)
 
-  Vp <- project_to_plane(V, n_hat)
-  Up <- project_to_plane(U, n_hat)
-  cosa <- pmin(pmax(rowSums(Vp * Up), -1), 1)
-  cpi  <- acos(cosa) * 180 / pi
-
-  pra <- asin(pmin(pmax(abs(as.vector(V %*% n_hat)), 0), 1)) * 180 / pi
-
-  list(cpi = cpi, pra = pra, L = sp$L[sp$good],
-       P_gird = 2 * (e$lam[2] - e$lam[3]),
-       gap = if (e$lam[2] > 1e-12) e$lam[3] / e$lam[2] else NA_real_)
+  in_frame <- isTRUE(frames$in_frame[match(sid, frames$ID)])
+  a_out <- NULL
+  if (in_frame) {
+    ob <- outline_basis(outline_path(sid), 64L)
+    # every scar with a usable direction, not only those with a defined radius
+    # from the start centroid -- the outline centre is what radii are measured
+    # from now, and it does not depend on the scars at all
+    a_out <- ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
+  }
+  list(start = a_start, out = a_out, in_frame = in_frame,
+       L = sp$L, L_good = sp$L[sp$good],
+       P_gird = sb$P_gird, gap = sb$gap)
 }
 
-fits <- lapply(specs, cpi_of)
+fits <- lapply(names(specs), function(sid) cpi_of(sid, specs[[sid]]))
+names(fits) <- names(specs)
 
 all_tbl <- bind_rows(lapply(names(specs), function(sid) {
   sp <- specs[[sid]]; f <- fits[[sid]]
+  has <- !is.null(f) && f$in_frame
   tibble::tibble(
     ID = sid, block = sp$block, Typology = sp$Typology,
-    n_scar = sp$n_scar, n_used = sp$n_good,
-    CPI = if (is.null(f)) NA_real_ else median(f$cpi, na.rm = TRUE),
-    CPI_IQR = if (is.null(f)) NA_real_ else IQR(f$cpi, na.rm = TRUE),
-    n_undef = if (is.null(f)) NA_integer_ else sum(is.na(f$cpi)),
-    PRA_max = if (is.null(f)) NA_real_ else max(f$pra),
+    n_scar = sp$n_scar, n_used = if (has) sp$n_kept else if (is.null(f)) NA_integer_ else sp$n_good,
+    has_outline = has,
+    CPI = if (has) median(f$out$cpi, na.rm = TRUE) else NA_real_,
+    CPI_IQR = if (has) IQR(f$out$cpi, na.rm = TRUE) else NA_real_,
+    CPI_start = if (is.null(f)) NA_real_ else median(f$start$cpi, na.rm = TRUE),
+    n_undef = if (has) sum(is.na(f$out$cpi)) else NA_integer_,
+    PRA_max = if (has) max(f$out$pra) else NA_real_,
     P_gird = if (is.null(f)) NA_real_ else f$P_gird,
     gap = if (is.null(f)) NA_real_ else f$gap)
 }))
@@ -122,24 +162,33 @@ all_tbl <- bind_rows(lapply(names(specs), function(sid) {
 tbl <- filter_peripheral(all_tbl)
 tbl$in_domain <- tbl$P_gird >= PGIRD_MIN
 
-# one row per scar, for the same sample
-scar_tbl <- bind_rows(lapply(seq_len(nrow(tbl)), function(i) {
+# one row per scar, for the specimens the outline basis covers
+scar_tbl <- bind_rows(lapply(which(tbl$has_outline), function(i) {
   f <- fits[[tbl$ID[i]]]
   tibble::tibble(ID = tbl$ID[i], block = tbl$block[i],
                  cls = tbl$cls[i], subtype = tbl$subtype[i],
-                 scar = seq_along(f$cpi), CPI = f$cpi,
-                 PRA = f$pra, L = f$L,
+                 scar = seq_along(f$out$cpi), CPI = f$out$cpi,
+                 PRA = f$out$pra, L = f$L,
                  in_domain = tbl$in_domain[i])
 }))
 
 cat("=== CPI -- centripetality measured in the ring plane, degrees ===\n")
-cat(sprintf("  peripheral sample only: %d specimens (EXP %d, ideal models %d), %d scars\n",
-            nrow(tbl), sum(tbl$block == "EXP"), sum(tbl$block == "IM"),
-            nrow(scar_tbl)))
+cat("  basis: the specimen's peripheral outline (changed 2026-09-09; the old\n")
+cat("  start-cloud value is kept beside it as CPI_start)\n")
+cat(sprintf("  peripheral sample: %d specimens (EXP %d, ideal models %d)\n",
+            nrow(tbl), sum(tbl$block == "EXP"), sum(tbl$block == "IM")))
+cat(sprintf("  with an outline in frame: %d specimens, %d scars -- these carry CPI\n",
+            sum(tbl$has_outline), nrow(scar_tbl)))
+if (any(!tbl$has_outline)) {
+  cat(sprintf("  without an outline: %d (%s) -- CPI is NA, CPI_start still reported\n",
+              sum(!tbl$has_outline),
+              paste(tbl$ID[!tbl$has_outline], collapse = ", ")))
+}
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  in domain (P_gird >= %.1f): %d of %d\n",
+cat(sprintf("  P_gird >= %.1f holds for %d of %d -- reported, but it no longer gates:\n",
             PGIRD_MIN, sum(tbl$in_domain, na.rm = TRUE), nrow(tbl)))
+cat("  the outline supplies a centre and a plane whether or not the starts ring the core\n")
 cat(sprintf("  scars with no in-plane component: %d of %d; steepest removal in the sample: PRA = %.1f deg\n",
             sum(tbl$n_undef, na.rm = TRUE), nrow(scar_tbl), max(tbl$PRA_max, na.rm = TRUE)))
 
@@ -147,12 +196,18 @@ save_result(tbl, "cpi.csv", "params")
 save_result(scar_tbl, "cpi_per_scar.csv", "params")
 
 im <- tbl[tbl$block == "IM", ]
-cat("\n  ideal-model anchors (these should sit at 180 -- they are centripetal by construction):\n")
+cat("\n  ideal-model anchors (these should sit at 180 -- they are centripetal by\n")
+cat("  construction). CPI is on the outline basis, CPI_start on the old one;\n")
+cat("  the models are perfect rings, so the two must agree, and the gap between\n")
+cat("  these two columns is how far they do:\n")
 print(as.data.frame(im[order(im$cls, im$ID),
-                       c("ID", "cls", "subtype", "n_used", "CPI", "P_gird")]),
+                       c("ID", "cls", "subtype", "n_used", "CPI", "CPI_start",
+                         "P_gird")]),
       row.names = FALSE, digits = 5)
+cat(sprintf("  largest CPI - CPI_start over the anchors: %.3f deg\n",
+            max(abs(im$CPI - im$CPI_start), na.rm = TRUE)))
 
-exp_tbl <- tbl[tbl$block == "EXP", ]
+exp_tbl <- tbl[tbl$block == "EXP" & tbl$has_outline, ]
 
 cat(sprintf("\n  EXP by subtype (n = %d), Levallois unmerged:\n", nrow(exp_tbl)))
 exp_tbl %>%

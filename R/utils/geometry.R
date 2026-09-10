@@ -132,6 +132,49 @@ align_svd <- function(g) {
   list(S = S %*% t(R2), D = Dr %*% t(R2), L = L)
 }
 
+# --- the two ring angles, from a centre and a ring plane ----------------------
+#
+# CPI and PRA are both read off one (centre, normal) pair, and since 2026-09-09
+# that pair can come from either of two places -- the start cloud, or the
+# specimen's peripheral outline. The formulae do not change with the source, so
+# they live here once and cpi.R / pra.R each supply the basis they want.
+#
+#   r_hat_i = (S_i - centre) / |S_i - centre|
+#   CPI_i   = degrees( arccos( unit(v_par_i) . unit(r_par_i) ) )   in-plane
+#   PRA_i   = degrees( arcsin( | v_hat_i . n_hat | ) )             out-of-plane
+#
+# Scars whose start sits on the centre have no defined radius, and scars driven
+# exactly along the normal have no in-plane direction; both come back as NA in
+# `cpi` rather than as noise.
+#
+# @param S       scar start points, n x 3
+# @param v_hat   unit removal directions, n x 3
+# @param centre  the centre radii are measured from
+# @param normal  unit normal of the ring plane
+ring_angles <- function(S, v_hat, centre, normal) {
+  r <- sweep(S, 2, centre)
+  rn <- sqrt(rowSums(r^2))
+  ok <- rn > SCAR_RADIUS_MIN
+  r_hat <- matrix(NA_real_, nrow(r), 3)
+  if (any(ok)) r_hat[ok, ] <- r[ok, , drop = FALSE] / rn[ok]
+  cosa <- rowSums(project_to_plane(v_hat, normal) *
+                  project_to_plane(r_hat, normal))
+  list(cpi = acos(pmin(pmax(cosa, -1), 1)) * 180 / pi,
+       pra = asin(pmin(pmax(abs(as.vector(v_hat %*% normal)), 0), 1)) * 180 / pi,
+       r_defined = ok)
+}
+
+# The start-cloud ring basis: the centre and normal CPI/PRA used before
+# 2026-09-09, kept because the ideal models have no outline and because
+# R/verify/01_verify_port.R checks the ported formula against Python on it.
+start_ring_basis <- function(sp) {
+  U <- sp$r_hat[sp$good, , drop = FALSE]
+  e <- eig_desc(orientation_tensor(U))
+  list(centre = sp$c, normal = e$vec[, 3], lam = e$lam,
+       P_gird = 2 * (e$lam[2] - e$lam[3]),
+       gap = if (e$lam[2] > 1e-12) e$lam[3] / e$lam[2] else NA_real_)
+}
+
 # Project unit row vectors onto the plane with unit normal n, then re-normalise.
 #
 # Used to strip the out-of-plane component of a removal before its angle to the

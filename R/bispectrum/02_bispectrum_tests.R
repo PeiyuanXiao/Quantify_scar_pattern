@@ -390,20 +390,30 @@ cat(sprintf("start points from %s [%s]; %d - %d scars per specimen\n",
 # 4. TASK 1 -- PERMANOVA, PERMDISP and the Wd*-test on the five feature sets
 # ==============================================================================
 
-# MicEco::WdS.test(dm, f, nrep) -- the Hamidi et al. 2019 W*d statistic, robust
-# to unequal within-group dispersion; returns list(p.value, statistic, nrep).
-HAVE_MICECO <- requireNamespace("MicEco", quietly = TRUE)
-if (!HAVE_MICECO) {
-  message("MicEco not installed -- trying remotes::install_github(Russel88/MicEco) ...")
+# WdStar::WdS.test(dm, f, nrep) -- the Hamidi et al. 2019 W*d statistic, robust
+# to unequal within-group dispersion. WdStar is the authors' own package
+# (github.com/alekseyenko/WdStar); it returns an htest whose $statistic and
+# $p.value are read below.
+#
+# CHANGED 2026-09-09: this used to call MicEco::WdS.test. MicEco carried a copy
+# of the same code -- its WdS() statistic and its generic.distance.permutation.test()
+# are line-for-line the Alekseyenko originals -- so the swap is value-neutral:
+# on the four-parameter block at 9999 permutations the two agree to 0.000e+00 on
+# both the statistic and the p-value. The reason to prefer WdStar is provenance,
+# not numbers: it is the reference implementation the cited paper describes, it
+# is maintained by the method's authors, and MicEco was otherwise unused here.
+HAVE_WDSTAR <- requireNamespace("WdStar", quietly = TRUE)
+if (!HAVE_WDSTAR) {
+  message("WdStar not installed -- trying remotes::install_github(alekseyenko/WdStar) ...")
   if (requireNamespace("remotes", quietly = TRUE)) {
-    try(remotes::install_github("Russel88/MicEco", upgrade = "never", quiet = TRUE),
+    try(remotes::install_github("alekseyenko/WdStar", upgrade = "never", quiet = TRUE),
         silent = TRUE)
-    HAVE_MICECO <- requireNamespace("MicEco", quietly = TRUE)
+    HAVE_WDSTAR <- requireNamespace("WdStar", quietly = TRUE)
   }
 }
-if (!HAVE_MICECO)
-  cat("\nNOTE: MicEco unavailable, so the Wd* columns below are NA.",
-      "\n      Install with remotes::install_github(\"Russel88/MicEco\") and re-run.",
+if (!HAVE_WDSTAR)
+  cat("\nNOTE: WdStar unavailable, so the Wd* columns below are NA.",
+      "\n      Install with remotes::install_github(\"alekseyenko/WdStar\") and re-run.",
       "\n      No other test is substituted for it.\n")
 
 test_block <- function(X, label) {
@@ -414,9 +424,9 @@ test_block <- function(X, label) {
   set.seed(42)
   pd <- permutest(betadisper(d, grp), permutations = N_PERM)
   wd <- list(statistic = NA_real_, p.value = NA_real_)
-  if (HAVE_MICECO) {
+  if (HAVE_WDSTAR) {
     set.seed(42)
-    got <- try(MicEco::WdS.test(d, grp, nrep = N_PERM), silent = TRUE)
+    got <- try(WdStar::WdS.test(d, grp, nrep = N_PERM), silent = TRUE)
     if (inherits(got, "try-error"))
       cat(sprintf("NOTE: WdS.test failed on %s (%s)\n", label,
                   trimws(as.character(got))))

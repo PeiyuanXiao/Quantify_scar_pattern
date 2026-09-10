@@ -36,12 +36,42 @@ PATH_ALIGNED_SVD <- function() raw_path("directions_aligned_svd.csv")
 
 COORD_COLS <- c("Start_X", "Start_Y", "Start_Z", "End_X", "End_Y", "End_Z")
 
+# --- pose-repair hook -- TEMPORARY, goes with R/model_processing/ -------------
+# Some CAD models were re-posed between the session that digitised their scars
+# and the session that exported their peripheral outline, so the two do not
+# share a coordinate frame. While that is being sorted out,
+# R/model_processing/pose.R replaces the stub below with the real thing: it
+# reads data/derived/pose_repairs.csv and moves the affected specimens back
+# into frame. See that file for what a repair is and why applying one cannot
+# move any existing parameter.
+#
+# This stub is the identity, so the reader below behaves exactly as it did
+# before any of this existed. Deleting R/model_processing/ therefore needs NO
+# edit anywhere: the override simply stops happening.
+#
+# To purge the hook as well, once every model is exported in its digitising
+# pose, there are exactly three edits and this is the complete list:
+#   1. delete this block
+#   2. drop the `apply_pose` argument and the line that calls the hook, both
+#      in read_scar_orientation() below
+#   3. drop `apply_pose = FALSE` from the read in R/verify/01_verify_port.R
+# Nothing else in the project refers to any of it.
+apply_pose_repairs <- function(raw, ...) {
+  raw$pose_repaired <- FALSE
+  raw
+}
+# --- end pose-repair hook ----------------------------------------------------
+
 # Read Scar_orientation_data.xlsx, all sheets stacked.
 #
 # Mirrors `pd.concat([xf.parse(s) for s in xf.sheet_names])` in the Python
 # scripts: the three sheets (Ideal_model, Archeaogical_model, Exp_model) are
 # concatenated in file order and the ID column is trimmed. One row per scar.
-read_scar_orientation <- function(path = PATH_SCAR_XLSX()) {
+#
+# `apply_pose` belongs to the hook above: TRUE lets a loaded repair module move
+# the specimens it has transforms for, FALSE returns the coordinates exactly as
+# the workbook holds them. With no module loaded the two are the same thing.
+read_scar_orientation <- function(path = PATH_SCAR_XLSX(), apply_pose = TRUE) {
   if (!file.exists(path)) {
     stop("Scar_orientation_data.xlsx not found at ", path, call. = FALSE)
   }
@@ -67,6 +97,7 @@ read_scar_orientation <- function(path = PATH_SCAR_XLSX()) {
     out
   }))
   raw$Typology[is.na(raw$Typology) | raw$Typology == "nan"] <- ""
+  if (apply_pose) raw <- apply_pose_repairs(raw) else raw$pose_repaired <- FALSE
   raw
 }
 

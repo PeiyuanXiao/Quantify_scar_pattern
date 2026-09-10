@@ -16,13 +16,18 @@ SPHARM_bispectrum_analysis/
   data/
     raw/                Scar_orientation_data.xlsx, SPHARM_direction.csv,
                         SPHARM_morphology.csv, directions_aligned_svd.csv
+      outlines/         <ID>.igs -- peripheral outline curves, one per specimen
     derived/            intermediate results written by scripts
+      pose_repairs.csv  recovered rigid transforms, applied when the workbook
+                        is read (see "Outlines and pose repairs")
   R/
     utils/              shared layer -- sourced by everything else
     debitage_params/    one script per final parameter
     bispectrum/         bispectrum computation and the three-way tests
-    diagnostics/        reserved for R diagnostics (currently empty -- the two
-                        diagnostics that were kept are Python, see below)
+    outline/            figures built on the peripheral outlines
+    model_processing/   TEMPORARY -- the outline/pose-repair scaffolding.
+                        Delete the whole folder once every model is exported
+                        in its digitising pose; nothing else needs editing.
     verify/             port verification and regression checks
   diagnostics/          the two kept diagnostic scripts (Python) + their output
   figures/              all figures
@@ -55,8 +60,11 @@ parameters because all three are read off one set of unit removal directions.
 | [`R/debitage_params/fabric.R`](R/debitage_params/fabric.R) | `Elong` | `1 - lam2/lam1` of `T = mean(v_hat v_hat^T)` | Do the removals collapse onto **one axis**? Axial, so a bidirectional core scores high where `SPI` scores near zero. |
 | [`R/debitage_params/fabric.R`](R/debitage_params/fabric.R) | `Iso` | `lam3/lam1` of `T = mean(v_hat v_hat^T)` | Do the removals **fill the sphere** or stay on few axes? Axial, so it resolves the opposed-pair case `SPI` cannot see. |
 | [`R/debitage_params/p_gird.R`](R/debitage_params/p_gird.R) | `P_gird` | `2*(lam2 - lam3)` of `Tp = mean(r_hat r_hat^T)` | Was the core struck **all around its periphery** (a ring of start points -- discoid, Levallois) or from one or two platforms? |
-| [`R/debitage_params/cpi.R`](R/debitage_params/cpi.R) | `CPI` (Centripetal Index) | `median(degrees(acos(v_par . r_par)))`, both vectors first projected into the ring plane | Were removals aimed at the **centre** of the flaking surface? 180 = fully centripetal, 90 = chordal. |
-| [`R/debitage_params/pra.R`](R/debitage_params/pra.R) | `PRA` (Peripheral Removal Angle) | `median(degrees(asin(\|v_hat . n_hat\|)))` | Is the flaking surface invaded at a **low angle** (Levallois-style) or attacked steeply from the edge? |
+| [`R/debitage_params/cpi.R`](R/debitage_params/cpi.R) | `CPI` (Centripetal Index) | `median(degrees(acos(v_par . r_par)))`, both vectors first projected into the **outline** plane, radii measured from the **outline's** area centroid | Were removals aimed at the **centre** of the flaking surface? 180 = fully centripetal, 90 = chordal. |
+| [`R/debitage_params/pra.R`](R/debitage_params/pra.R) | `PRA` (Peripheral Removal Angle) | `median(degrees(asin(\|v_hat . n_hat\|)))`, `n_hat` from the **outline** plane | Is the flaking surface invaded at a **low angle** (Levallois-style) or attacked steeply from the edge? |
+
+`CPI` and `PRA` changed basis on 2026-09-09 — see "Changed 2026-09-09" below.
+Both scripts still write the old start-cloud value as `CPI_start` / `PRA_start`.
 
 All six are SO(3) invariants: they need no alignment and cannot be
 contaminated by an ill-conditioned reference axis.
@@ -156,12 +164,36 @@ per-core median hides the split. `pra.R` therefore writes
 figure draws the per-scar distribution for each subtype. `PRA` itself
 remains the per-core median.
 
+## The outline module, `R/outline/`
+
+Figures built on `data/raw/outlines/`. Both take their sample from
+`outline_frame_check()`, so a specimen is drawn if and only if its outline
+currently lines up with its scars — nothing is hard-coded, and adding or
+re-exporting an `.igs` changes the output without an edit. Both survive the
+deletion of `R/model_processing/`: they read the workbook through
+`read_scar_orientation()` and so simply see un-repaired coordinates once the
+repairs are gone.
+
+| Script | What it does |
+|---|---|
+| [`R/outline/01_outline_panels.R`](R/outline/01_outline_panels.R) | Every in-frame specimen twice — a 3D view of the outline with its removals, and the same seen down the outline normal. One sheet for Discoid, one per Levallois subtype. The data-inspection figure: it shows, with no statistic in the way, that Levallois preferential cores carry a ring of inward preparation removals plus one long removal across the middle, and Discoid cores carry the ring alone. |
+| [`R/outline/02_outline_pipeline.R`](R/outline/02_outline_pipeline.R) | The methods figure: (a) outline → fitted plane, area centroid, normal; (b) one removal decomposed, showing PRA; (c) the same down the normal, showing CPI. Specimens listed in `PIPELINE_IDS`. |
+| `R/outline/_outline_plot.R` | The drawing primitives both share. Not a runnable step. |
+
+Two things in `_outline_plot.R` are worth knowing before editing it. The camera
+is built from **each specimen's own fitted plane** and tilted `TILT_DEFAULT`
+off its normal, because every core sits in its own pose and one fixed world
+viewpoint renders some outlines edge-on. And the outline is drawn in two passes
+around the plane patch, so it passes *through* the plane rather than floating
+over it; on a near-planar core the dashed footprint is what actually conveys
+the relief.
+
 ## The bispectrum module
 
 | Script | What it does |
 |---|---|
 | [`R/bispectrum/01_bispectrum_features.R`](R/bispectrum/01_bispectrum_features.R) | The bispectrum itself: real `cilm` -> complex `a_lm`, Wigner-3j invariants `B(l1,l2,l3)` for direction (`lmax = 6`) and morphology (`lmax = 8`), then PERMANOVA / PERMDISP / pairwise post-hoc / PCoA. |
-| [`R/bispectrum/02_bispectrum_tests.R`](R/bispectrum/02_bispectrum_tests.R) | The three-way comparison: bispectrum vs power spectrum vs the `P_gird` start-point block. PCoA ordinations, the weight-scan line plots, and the PERMANOVA / PERMDISP / Wd* grid. Needs `MicEco::WdS.test`. |
+| [`R/bispectrum/02_bispectrum_tests.R`](R/bispectrum/02_bispectrum_tests.R) | The three-way comparison: bispectrum vs power spectrum vs the `P_gird` start-point block. PCoA ordinations, the weight-scan line plots, and the PERMANOVA / PERMDISP / Wd* grid. Needs `WdStar::WdS.test`. |
 
 ## The shared layer, `R/utils/`
 
@@ -171,9 +203,14 @@ Sourced with one line: `source(here::here("R", "utils", "utils.R"))`.
 |---|---|
 | `palette.R` | `TYPOLOGY_ORDER`, `TYPOLOGY_COLORS`, the ggplot scales and `theme_spharm()` |
 | `filters.R` | the EXP convention, `block_of()`, `merge_levallois()`, `filter_exp()`, and the `PGIRD_MIN` / `GAP_MAX` gates |
-| `io.R` | project-relative paths, the Excel/CSV readers, `save_result()`, `save_figure()` |
+| `io.R` | project-relative paths, the Excel/CSV readers, `save_result()`, `save_figure()`, and the temporary pose-repair hook |
 | `geometry.R` | `derive_scar_vectors()` (v / L / v_hat / c / r / r_hat), `orientation_tensor()`, `eig_desc()`, `rot_to()`, `align_svd()` |
+| `iges.R` | outline curves: `read_outline()`, `outline_basis()`, `resample_arclength()`, `point_to_polyline()`, `register_starts_to_outline()` |
 | `plotting.R` | `param_figure()`, the figure the three `fabric.R` parameters share |
+
+`utils.R` then sources `R/model_processing/pose.R` **if that folder still
+exists**, which replaces `io.R`'s identity hook with the real repair store. See
+"Outlines and pose repairs".
 
 ## Figures
 
@@ -211,6 +248,153 @@ archived; adopting it project-wide would change `P_gird`, `CPI` and
 
 ---
 
+## Outlines and pose repairs
+
+> **`R/model_processing/` is temporary.** It holds `pose.R`,
+> `01_outline_pose.R` and `03_pose_invariance.R` — everything that exists only
+> because some models were re-posed between digitising and export. When every
+> model has been exported in its digitising pose, **delete the folder**. No
+> other edit is needed: `R/utils/utils.R` guards its source on the file
+> existing, and `io.R`'s pose-repair hook is an identity stub without it, so
+> the reader falls straight back to the workbook as delivered. `iges.R` is
+> **not** part of that folder — reading outlines stays useful after the repairs
+> are gone.
+
+`data/raw/outlines/<ID>.igs` holds the **peripheral outline** of a specimen's
+flaking surface, exported from PTC Creo: the closed curve the scar start points
+were digitised on. It arrives as a chain of open B-spline segments of mixed
+degree, which [`R/utils/iges.R`](R/utils/iges.R) reads, strings head-to-tail,
+and hands back as one closed polyline. Coverage is the 26 EXP peripheral
+specimens — every Levallois and Discoid core, which is exactly the `cpi.R` /
+`pra.R` sample.
+
+Two exports are not one clean loop, and both are handled rather than rejected:
+`EXP15` carries a stray closed 4.5-long curve 55 units off the periphery (the
+**longest closed** component is taken, strays are reported), and `EXP53`'s
+periphery has one 0.571 gap on a 106.4 diagonal (gaps up to `OUTLINE_GAP_FRAC`
+= 1 % of the diagonal are bridged with a chord and recorded; anything larger
+still fails, because a missing stretch of periphery must not be invented).
+
+### The frame problem
+
+The workbook and the `.igs` only line up if the CAD model was in the **same
+pose** at digitising time and at export time. Nothing in either file records
+the pose, so it has to be tested geometrically.
+[`R/model_processing/01_outline_pose.R`](R/model_processing/01_outline_pose.R)
+is that test, and it works because the starts were digitised *on* the curve.
+Over all 26 specimens the answer is binary, with nothing in the middle:
+
+| | median start-to-curve, as a fraction of the loop diagonal | angle to the `cpi.R` ring normal |
+|---|---|---|
+| 13 specimens in frame as exported | **0.2 – 0.6 %** | 0.8 – 6.8° |
+| 13 specimens out of frame | **16.7 – 56.6 %** | 29 – 73° |
+
+Nearly two orders of magnitude apart, so `FRAME_OK_FRAC` is set at 3 %. The
+normal column corroborates independently: where the frame is right, the
+outline's own plane normal and the one `cpi.R` derives from the start cloud
+alone agree to a few degrees. On `EXP12` the recorded `Norm_*` column agrees
+too, at 3.6° — three independent estimates of one plane.
+
+### Repairing a lost pose
+
+Re-export in the digitising pose whenever that pose is still known: a measured
+pose beats a fitted one. When it is not — `EXP04`'s scars were digitised by
+another operator and the original pose is gone — fit it back:
+
+```r
+source(here::here("R", "utils", "utils.R"))
+fit_pose_repair("EXP04_Levallois preferential")
+```
+
+`register_starts_to_outline()` runs multi-start point-to-curve ICP (rigid only:
+no scale, no reflection) and `upsert_pose_repair()` writes the transform to
+`data/derived/pose_repairs.csv`. `data/raw/` is never touched.
+`read_scar_orientation()` applies the store on the way out and flags the
+specimens it moved in `pose_repaired`; pass `apply_pose = FALSE` for the
+coordinates exactly as delivered.
+
+The method was validated on `EXP12`, where the truth is known: scrambled by ten
+random rigid transforms it returned to the true pose every time, to **0.478°**,
+with the nearest rival minimum 9× worse. On `EXP04` a 40-fold bootstrap of the
+29 start points never left the chosen basin.
+
+### What makes a repair admissible
+
+Two gates, and the second one is not the obvious one.
+
+**The fit must be good**: median residual under 3 % of the loop diagonal.
+
+**The answer must not depend on which minimum was found.** This started as
+"the runner-up must cost at least 1.4× the best", and that test was simply
+wrong. A peripheral outline is roughly circular, so sliding the scar set round
+the rim — or flipping the near-planar loop 180° onto itself — costs almost
+nothing, and across these 26 specimens the runner-up is routinely within 1 % of
+the best. But the outline is only ever used for a **centre** and a **ring
+plane**, and both survive those moves: rotating the whole specimen about the
+ring normal carries `r_hat` and `v_hat` round together, so every angle between
+them is unchanged.
+
+Measured on the 12 out-of-frame specimens, the two tests disagree in *both*
+directions:
+
+| | runner-up cost | CPI spread across all its minima |
+|---|---|---|
+| `EXP21` | 1.00× — indistinguishable | **1.1°** |
+| `EXP15` | 1.75× — comfortably "unique" | **15.3°** |
+
+So `pose_ambiguity()` takes every distinct minimum and reports what each one
+actually produces — centre offset, ring-normal angle, outline-referenced CPI —
+and admissibility turns on the **spread** (`POSE_CPI_SPREAD_MAX` 5°,
+`POSE_NORMAL_SPREAD_MAX` 10°, `POSE_CENTRE_SPREAD_MAX` 5 % of the diagonal).
+A non-unique pose is then not a defect to report but a symmetry to note.
+
+Result over the 26: **13 in frame as exported, 9 repaired, 4 refused.** The
+four are `EXP08`, `EXP28`, `EXP52` (residual 3.4–5.0 %, over the limit) and
+`EXP15` (CPI varies 15.3° across its minima). They need re-exporting, not a
+looser threshold.
+
+### Why switching a repair on cannot move a result
+
+Every parameter here is invariant under a rigid transform — `SPI` is the norm of
+a mean unit vector, `Elong`/`Iso`/`P_gird` are orientation-tensor eigenvalues,
+`CPI`/`PRA` are angles.
+[`R/model_processing/03_pose_invariance.R`](R/model_processing/03_pose_invariance.R) asserts it
+rather than assuming it (90 of 90 checks over the 9 repaired specimens), and
+re-running the four parameter scripts with all 9 repairs active moved 1,212 of
+15,696 table cells by at most **4.1e-13** relative — floating-point noise,
+nothing else.
+
+The one thing that is *not* invariant is `align_svd()`'s own output frame: its
+`if (normal[3] < 0)` convention follows the world *z* axis, so a repair can flip
+the aligned coordinates by 180° (on `EXP04`, by 86.4). It is contained, because
+nothing consumes those coordinates — only the PGR eigenvalue triple taken off
+them, which is invariant and is checked. `01_verify_port.R` therefore reads the
+workbook with `apply_pose = FALSE`: it is testing the R port against the Python
+original on the same input, and a pose repair is a change of input, not of port.
+
+### When adding a new outline
+
+1. Drop `<ID>.igs` into `data/raw/outlines/` — the basename must equal the
+   workbook `ID` exactly.
+2. Run `R/model_processing/01_outline_pose.R`.
+3. On `FAIL`, re-export in the digitising pose if you can; otherwise
+   `fit_pose_repair("<ID>")`, then re-run step 2 and
+   `R/model_processing/03_pose_invariance.R`.
+
+**Ask the exporter to include the scar vectors as IGES type 110 lines in the
+same file.** Where they are present (as in the archaeological specimen 2001)
+they duplicate the workbook rows exactly and turn the frame check from a
+statistical inference into an exact match. The two EXP outlines have none, which
+is why `EXP04` needed the whole apparatus above.
+
+**Units.** Every outline so far declares IGES unit flag 10 (`CM`) while the
+stated maximum coordinate disagrees with the actual coordinates by three orders
+of magnitude, so the declared unit is not trustworthy. It does not matter for
+anything computed here — normals, angles and same-specimen comparisons are all
+scale-free — but settle it before reporting an absolute length from an `.igs`.
+
+---
+
 ## Running order
 
 R lives at `F:\R\R-4.6.1` (RStudio is `F:\R\rstudio.exe`); it is **not** on
@@ -227,12 +411,19 @@ path from the project root, e.g.
 3.  R/debitage_params/cpi.R         )  (fabric.R needs the spharmlithic
 4.  R/debitage_params/pra.R         )   package installed)
 
+5.  R/outline/01_outline_panels.R            needs data/raw/outlines/; ~20 s
+    R/outline/02_outline_pipeline.R          the methods figure; seconds
+
 6.  R/bispectrum/01_bispectrum_features.R    minutes
 7.  R/bispectrum/02_bispectrum_tests.R       ~10 min (the weight scan dominates;
                                              trim SCAN_CODES to shorten it)
 
 8.  R/verify/01_verify_port.R                re-runs 1-4, then compares
 9.  R/verify/02_regression_checks.R          needs 1-4 and the table from 7
+
+    while model processing lasts (R/model_processing/, seconds each):
+    R/model_processing/01_outline_pose.R     run after adding any .igs
+    R/model_processing/03_pose_invariance.R  run after storing any repair
 ```
 
 Step 8 needs the Python reference first. Run once from a shell:
@@ -411,6 +602,56 @@ dependency beyond CRAN. Install it once:
 remotes::install_github("PeiyuanXiao/spharmlithic")
 ```
 
+### Changed 2026-09-09: `CPI` and `PRA` move to the outline basis
+
+Both angles used to be measured against a ring fitted to the scar **start
+cloud** — the centre was `mean(Start)`, the normal the eigenvector of the
+smallest eigenvalue of `mean(r_hat r_hat^T)`. Both are now read off the
+specimen's **peripheral outline** in `data/raw/outlines/<ID>.igs`: the centre
+is the centroid of the enclosed area, the normal is the outline plane's.
+
+The point is that the outline is an *independent* observation of the flaking
+surface, where the old basis was derived from the same scars the parameter then
+measured. Three consequences:
+
+| | before | after |
+|---|---|---|
+| EXP Discoid, group median `CPI` | 163.93 | **164.91** |
+| EXP Levallois, group median `CPI` | 156.25 | **159.52** |
+| Specimens carrying `CPI` | 26 EXP + 5 ideal models | 26 EXP + 5 ideal models |
+| `PGIRD_MIN` / `GAP_MAX` | gated the sample | reported only — an outline needs no ring |
+
+Over the 26 EXP peripheral cores the shift is small (`CPI` +1.9° median, `PRA`
+−0.1°), because those cores have 12–37 scars each and their start clouds are
+already good rings. Two things it buys: `EXP15` and `EXP53`, which fall below
+`PGIRD_MIN` and so had no interpretable `CPI` under the old basis, now have
+one; and the parameter no longer depends on which scars happened to be
+digitised. One thing it costs, on the record: `CPI` and `PRA` become more
+correlated with each other (Spearman 0.325 → 0.428), eroding some of the
+independence the in-plane projection was introduced to create.
+
+**The ideal models have outlines too** (since 2026-09-09), so the anchors are
+measured on the same basis as everything else *and* test the change directly:
+they are perfect rings, on which the two bases must coincide — and they do, to
+**1.85° in `CPI` and 0.025° in `PRA`**, checked in
+`R/verify/02_regression_checks.R`. The bifacial and unifacial discoid models
+are one solid and share one curve; see `data/raw/outlines/_shared.csv`.
+
+**Where the change actually earns its keep** is a partial record, which the EXP
+sample does not contain. Simulated on `IM_biface` by keeping half its 24 scars
+(`scratch/outline_check/04_biface_sim.R`), the start-cloud centre moves 26% of
+the loop diagonal and `CPI` is wrong by a median **37°** (worst 52°) when the
+surviving scars are a contiguous sector; the outline basis errs by **0.6°**. A
+random half costs the start-cloud basis only 4.6°, so the damage is geometric,
+not a sample-size effect. `P_gird` does not catch it: 20 of the 24 sector
+halves still clear `PGIRD_MIN`.
+
+**Nothing was quietly re-baselined.** `CPI_start` and `PRA_start` carry the old
+values for every specimen, `R/verify/01_verify_port.R` checks *those* against
+the frozen Python reference so the port chain is intact, and
+`R/verify/02_regression_checks.R` keeps the retired 2026-09-05 baselines as
+live checks beside the new ones.
+
 ### Renamed 2026-09-09: `Rbar` -> `SPI`
 
 A naming change only -- no definition, no value, and no sample changed. The
@@ -447,6 +688,42 @@ other column used to print a clean `0`. Each column is now merged on its own
 with the archived side renamed out of the way first. The real numbers, all at
 float noise, are in "Running order" above. Nothing about the reference values
 changed -- only whether the check was actually looking.
+
+### Switched 2026-09-09: the *W*d\* test now comes from `WdStar`
+
+`R/bispectrum/02_bispectrum_tests.R` used to call `MicEco::WdS.test`. It now
+calls [`WdStar::WdS.test`](https://github.com/alekseyenko/WdStar), the authors'
+own implementation of the statistic that `@hamidi2019` describes.
+
+**The swap is value-neutral, and that was checked rather than assumed.** MicEco
+carried a copy of the same code: its `WdS()` statistic and its
+`generic.distance.permutation.test()` are the Alekseyenko originals, the latter
+byte-for-byte. Run side by side on the four-parameter block at 9999
+permutations from the same seed, the two agree to **0.000e+00 on both the
+statistic and the p-value**. Every `WdS_stat` and `WdS_p` in
+`results/combined/global_test_summary.csv` is unchanged.
+
+The reason to prefer `WdStar` is provenance, not numbers: it is the reference
+implementation maintained by the method's authors, it is what the cited paper
+describes, and `MicEco` was not used anywhere else in this project, so the
+dependency is now gone rather than duplicated.
+
+```r
+remotes::install_github("alekseyenko/WdStar")
+```
+
+Two consequences worth recording:
+
+* `WdStar::WdS.test` returns an `htest` rather than MicEco's plain list. The
+  calling code reads `$statistic` and `$p.value`, which both provide, so
+  nothing downstream changed. The `htest` additionally carries an
+  omega-squared effect size (`$estimate`) and the between-groups df, neither of
+  which is currently recorded.
+* `WdStar`'s `DESCRIPTION` has no `Date` field, so `citation()` cannot read a
+  year and `knitr::write_bib()` falls back to **the year the render happens
+  in** -- right by accident in 2026, wrong in 2027. The bib patch block in
+  `paper/supplementary.qmd` now pins it to `2026`, the release date `NEWS.md`
+  gives for version 2.4.0.
 
 Two notes on the bispectrum rows, both settled 2026-09-05:
 

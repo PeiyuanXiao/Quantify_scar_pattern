@@ -1,13 +1,22 @@
 # R/debitage_params/pra.R
 # -----------------------------------------------------------------------------
 # PRA (Peripheral Removal Angle) -- inclination of the removals relative to the
-# fitted start-point ring plane.
+# plane of the core's peripheral outline.
 #
-#   r_hat_i = (S_i - mean(S)) / |S_i - mean(S)|
-#   Tp      = mean_i( r_hat_i r_hat_i^T ),  eig(Tp) = lam1 >= lam2 >= lam3
-#   n_hat   = eigenvector of lam3                       the ring normal
+#   n_hat   = normal of the outline's own best-fit plane
 #   PRA_i   = degrees( arcsin( | v_hat_i . n_hat | ) )  0 .. 90
 #   PRA     = median_i( PRA_i )
+#
+# WHERE n_hat COMES FROM. Changed 2026-09-09, with CPI and for the same reason:
+# the plane is now read off the specimen's peripheral outline
+# (data/raw/outlines/<ID>.igs) rather than fitted to the scar start cloud that
+# PRA then measures against. See R/debitage_params/cpi.R for the argument and
+# the numbers. `PRA_start`, the old value, is written alongside and is what
+# R/verify/01_verify_port.R checks against the frozen Python reference.
+#
+# The old basis needed BOTH a ring (P_gird) and a well-separated normal
+# (gap = lam3/lam2) before n_hat was trustworthy. An outline plane needs
+# neither, so `qc_ok` is reported but no longer restricts the sample.
 #
 #   PRA =  0  the removal runs IN the ring plane (parallel debitage)
 #   PRA = 90  the removal is driven straight INTO the plane
@@ -64,28 +73,37 @@ CONARD_INCLINED <- 45   # Conard 2004 table 1, inclined removals
 
 raw   <- read_scar_orientation()
 specs <- specimen_vectors(raw)
+frames <- outline_frame_check(raw = raw)     # which outlines are usable
 
-# per-scar PRA plus the ring fit it is measured against
-pra_of <- function(sp) {
+# per-scar PRA on both bases: the outline plane is the parameter, the
+# start-cloud plane is kept for the anchors and for the port check
+pra_of <- function(sid, sp) {
   if (sp$n_good < 3) return(NULL)
-  U <- sp$r_hat[sp$good, , drop = FALSE]
-  V <- sp$v_hat[sp$good, , drop = FALSE]
-  e <- eig_desc(orientation_tensor(U))
-  n_hat <- e$vec[, 3]                          # eigenvector of the smallest lam
-  sin_t <- pmin(pmax(abs(as.vector(V %*% n_hat)), 0), 1)
-  list(pra = asin(sin_t) * 180 / pi,
-       L = sp$L[sp$good],
-       P_gird = 2 * (e$lam[2] - e$lam[3]),
-       gap = if (e$lam[2] > 1e-12) e$lam[3] / e$lam[2] else NA_real_)
+  sb <- start_ring_basis(sp)
+  a_start <- ring_angles(sp$S[sp$good, , drop = FALSE],
+                         sp$v_hat[sp$good, , drop = FALSE],
+                         sb$centre, sb$normal)
+  in_frame <- isTRUE(frames$in_frame[match(sid, frames$ID)])
+  a_out <- if (in_frame) {
+    ob <- outline_basis(outline_path(sid), 64L)
+    ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
+  } else NULL
+  list(start = a_start, out = a_out, in_frame = in_frame,
+       L = sp$L, L_good = sp$L[sp$good], P_gird = sb$P_gird, gap = sb$gap)
 }
 
-fits <- lapply(specs, pra_of)
+fits <- lapply(names(specs), function(sid) pra_of(sid, specs[[sid]]))
+names(fits) <- names(specs)
 
 all_tbl <- bind_rows(lapply(names(specs), function(sid) {
   sp <- specs[[sid]]; f <- fits[[sid]]
+  has <- !is.null(f) && f$in_frame
   tibble::tibble(ID = sid, block = sp$block, Typology = sp$Typology,
-                 n_scar = sp$n_scar, n_used = sp$n_good,
-                 PRA = if (is.null(f)) NA_real_ else median(f$pra),
+                 n_scar = sp$n_scar,
+                 n_used = if (has) sp$n_kept else if (is.null(f)) NA_integer_ else sp$n_good,
+                 has_outline = has,
+                 PRA = if (has) median(f$out$pra) else NA_real_,
+                 PRA_start = if (is.null(f)) NA_real_ else median(f$start$pra),
                  P_gird = if (is.null(f)) NA_real_ else f$P_gird,
                  gap = if (is.null(f)) NA_real_ else f$gap)
 }))
@@ -95,36 +113,44 @@ tbl <- filter_peripheral(all_tbl)
 tbl$in_domain <- tbl$P_gird >= PGIRD_MIN
 tbl$qc_ok <- tbl$in_domain & tbl$gap <= GAP_MAX
 
-# one row per scar, for the same sample
-scar_tbl <- bind_rows(lapply(seq_len(nrow(tbl)), function(i) {
+# one row per scar, for the specimens the outline basis covers
+scar_tbl <- bind_rows(lapply(which(tbl$has_outline), function(i) {
   f <- fits[[tbl$ID[i]]]
   tibble::tibble(ID = tbl$ID[i], block = tbl$block[i],
                  cls = tbl$cls[i], subtype = tbl$subtype[i],
-                 scar = seq_along(f$pra), PRA = f$pra, L = f$L,
+                 scar = seq_along(f$out$pra), PRA = f$out$pra, L = f$L,
                  in_domain = tbl$in_domain[i])
 }))
 
-cat("=== PRA -- inclination to the start-ring plane, degrees ===\n")
-cat(sprintf("  peripheral sample only: %d specimens (EXP %d, ideal models %d), %d scars\n",
-            nrow(tbl), sum(tbl$block == "EXP"), sum(tbl$block == "IM"),
-            nrow(scar_tbl)))
+cat("=== PRA -- inclination to the outline plane, degrees ===\n")
+cat("  basis: the specimen's peripheral outline (changed 2026-09-09; the old\n")
+cat("  start-cloud value is kept beside it as PRA_start)\n")
+cat(sprintf("  peripheral sample: %d specimens (EXP %d, ideal models %d)\n",
+            nrow(tbl), sum(tbl$block == "EXP"), sum(tbl$block == "IM")))
+cat(sprintf("  with an outline in frame: %d specimens, %d scars -- these carry PRA\n",
+            sum(tbl$has_outline), nrow(scar_tbl)))
+if (any(!tbl$has_outline))
+  cat(sprintf("  without an outline: %d (%s) -- PRA is NA, PRA_start still reported\n",
+              sum(!tbl$has_outline),
+              paste(tbl$ID[!tbl$has_outline], collapse = ", ")))
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  in domain (P_gird >= %.1f): %d, of which %d also pass gap <= %.1f\n",
+cat(sprintf("  P_gird >= %.1f holds for %d, of which %d also pass gap <= %.1f --\n",
             PGIRD_MIN, sum(tbl$in_domain, na.rm = TRUE),
             sum(tbl$qc_ok, na.rm = TRUE), GAP_MAX))
+cat("  reported, but neither gates any more: the outline plane needs no ring\n")
 
 save_result(tbl, "pra.csv", "params")
 save_result(scar_tbl, "pra_per_scar.csv", "params")
 
 im <- tbl[tbl$block == "IM", ]
-cat("\n  ideal-model anchors:\n")
+cat("\n  ideal-model anchors (PRA on the outline basis, PRA_start on the old one):\n")
 print(as.data.frame(im[order(im$PRA),
-                       c("ID", "cls", "subtype", "n_used", "PRA", "P_gird", "gap")]),
+                       c("ID", "cls", "subtype", "n_used", "PRA", "PRA_start", "gap")]),
       row.names = FALSE, digits = 4)
 
-exp_tbl <- tbl[tbl$block == "EXP" & tbl$in_domain %in% TRUE, ]
-cat(sprintf("\n  EXP in domain, per-core PRA by subtype (n = %d):\n", nrow(exp_tbl)))
+exp_tbl <- tbl[tbl$block == "EXP" & tbl$has_outline, ]
+cat(sprintf("\n  EXP with an outline, per-core PRA by subtype (n = %d):\n", nrow(exp_tbl)))
 exp_tbl %>%
   group_by(subtype) %>%
   summarise(n = n(),
@@ -133,7 +159,8 @@ exp_tbl %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 4)
 
-exp_scar <- scar_tbl[scar_tbl$block == "EXP" & scar_tbl$in_domain %in% TRUE, ]
+# in_domain no longer restricts the parameter, so this is the whole EXP sample
+exp_scar <- scar_tbl[scar_tbl$block == "EXP", ]
 cat(sprintf("\n  the same sample scar by scar (n = %d scars); the split the median hides:\n",
             nrow(exp_scar)))
 exp_scar %>%
@@ -177,6 +204,7 @@ p_b <- ggplot(exp_tbl, aes(x = PRA, y = fct_rev(subtype))) +
                orientation = "y") +
   geom_point(aes(colour = subtype), size = 2.1,
              position = position_jitter(height = 0.09, width = 0)) +
+
   geom_point(data = im[im$in_domain %in% TRUE, ],
              aes(x = PRA, y = fct_rev(subtype), shape = "Ideal model"),
              size = 2.3, stroke = 0.7, colour = "grey20",

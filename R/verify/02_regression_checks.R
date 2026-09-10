@@ -96,31 +96,60 @@ add_check("P_gird", "EXP by core type, Kruskal-Wallis p",
 
 cp <- read_param("cpi.csv")
 
-# The ideal-model anchors ARE previously recorded values: they come from the
-# `alpha_inplane` column of archive/alpha_validity/anchor_ceiling.csv, written
-# by the CEILING block of archive/alpha_validity.py long before this
-# restructure.
+# BASIS CHANGE, 2026-09-09. CPI is now measured against the peripheral outline
+# instead of a plane fitted to the scar starts, so the group medians recorded
+# on 2026-09-05 no longer describe the quantity this file checks. They are not
+# adjusted to fit -- they are RETIRED, with the value they had, and replaced by
+# baselines taken on the new definition. Both stay live below, so the size of
+# the change is on the record and a regression in either is still caught:
+#
+#   EXP Discoid,   group median   163.93 (start-cloud basis)  ->  164.91
+#   EXP Levallois, group median   156.25 (start-cloud basis)  ->  159.52
+#
+# The ideal-model anchors are NOT retired. They come from the `alpha_inplane`
+# column of archive/alpha_validity/anchor_ceiling.csv, written by the CEILING
+# block of archive/alpha_validity.py long before this restructure, and they
+# still hold exactly -- checked against CPI_start, the basis they were computed
+# on.
 add_check("CPI", "IM_discoid",
-          pick(cp, "IM_discoid", "CPI"), 179.82, 0.005,
-          note = "archive/alpha_validity/anchor_ceiling.csv")
+          pick(cp, "IM_discoid", "CPI_start"), 179.82, 0.005,
+          note = "archive/alpha_validity/anchor_ceiling.csv; start-cloud basis")
 add_check("CPI", "IM_discoid_unifacial",
-          pick(cp, "IM_discoid_unifacial", "CPI"), 179.58, 0.005,
-          note = "archive/alpha_validity/anchor_ceiling.csv")
+          pick(cp, "IM_discoid_unifacial", "CPI_start"), 179.58, 0.005,
+          note = "archive/alpha_validity/anchor_ceiling.csv; start-cloud basis")
+
+# The direct test of the basis change, possible since the ideal models got
+# outlines on 2026-09-09. The models are perfect rings (P_gird 0.95-0.998), and
+# on a perfect ring the outline plane and the start-cloud plane are the same
+# plane -- so the two bases must give the same angle. Drift here would be a
+# fault in the outline geometry, not a property of the cores.
+add_check("CPI", "anchors: max |CPI - CPI_start|",
+          max(abs(cp$CPI[cp$block == "IM"] - cp$CPI_start[cp$block == "IM"]),
+              na.rm = TRUE), 0, 2,
+          note = "the two bases coincide on a perfect ring; 0 +/- 2 deg")
 
 cp_exp <- filter_exp(cp)
-med_of <- function(t) median(cp_exp$CPI[cp_exp$Typology == t],
-                             na.rm = TRUE)
+med_of <- function(t, col = "CPI") median(cp_exp[[col]][cp_exp$Typology == t],
+                                          na.rm = TRUE)
 
-# NOT previously published: baselines first established on 2026-09-05, recorded
-# so that a later change to the code shows up as a change here.
+# Baselines on the outline basis, first established 2026-09-09.
 add_check("CPI", "EXP Discoid, group median",
-          med_of("Discoid"), 163.93, 0.005,
-          note = sprintf("baseline 2026-09-05, n = %d, ungated",
-                         sum(cp_exp$Typology == "Discoid")))
+          med_of("Discoid"), 164.91, 0.005,
+          note = sprintf("baseline 2026-09-09, outline basis, n = %d",
+                         sum(cp_exp$Typology == "Discoid" & cp_exp$has_outline)))
 add_check("CPI", "EXP Levallois, group median",
-          med_of("Levallois"), 156.25, 0.005,
-          note = sprintf("baseline 2026-09-05, n = %d, ungated",
-                         sum(cp_exp$Typology == "Levallois")))
+          med_of("Levallois"), 159.52, 0.005,
+          note = sprintf("baseline 2026-09-09, outline basis, n = %d",
+                         sum(cp_exp$Typology == "Levallois" & cp_exp$has_outline)))
+
+# The retired baselines, still live: the old basis is still computed, so a
+# regression in the ported formula shows up here rather than going silent.
+add_check("CPI", "EXP Discoid, group median (start-cloud basis)",
+          med_of("Discoid", "CPI_start"), 163.93, 0.005,
+          note = "retired as the parameter 2026-09-09; baseline 2026-09-05")
+add_check("CPI", "EXP Levallois, group median (start-cloud basis)",
+          med_of("Levallois", "CPI_start"), 156.25, 0.005,
+          note = "retired as the parameter 2026-09-09; baseline 2026-09-05")
 
 # --- bispectrum ---------------------------------------------------------------
 
