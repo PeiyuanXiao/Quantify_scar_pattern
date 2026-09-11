@@ -178,6 +178,29 @@ Three thresholds govern which specimens enter which analysis, and all three are 
 - **`PGIRD_MIN` = `r PGIRD_MIN`.** The girdling value at or above which a core is treated as peripherally reduced. It is reported beside `CPI` and `PRA` but no longer restricts them: since both angles are measured against the core's peripheral outline rather than against a plane fitted to the scar starts, a centre and a plane exist whether or not the starts girdle the core. The archaeological restriction to peripheral reduction still stands and is applied by core type.
 - **`GAP_MAX` = `r GAP_MAX`.** The upper bound on `gap` = $\lambda_3/\lambda_2$, at which the start-cloud ring normal is taken to be identified. Reported for the same reason, and likewise no longer restricting.
 
+## Parameter computation details
+
+<!-- Two computational details the main text refers to as "见附录 A" but does not
+     carry, so that the Debitage indices section keeps one equation per
+     parameter. Neither is a result; both are definitions. -->
+
+**剥片面与面心的数值实现。** 正文中 CPI 与 PRA 所依据的剥片面来自标本的周缘轮廓曲线（`data/raw/outlines/<ID>.igs`）。该曲线先按等弧长重采样为 $K = 64$ 个地标点，对地标点作奇异值分解拟合总体最小二乘平面，最小奇异值所对应的右奇异矢量即单位法向 $\hat{\mathbf{n}}$。面心取轮廓所围区域的面积形心：将完整轮廓投影到该平面，记其平面坐标为 $(x_k, y_k)$（$k = 1, \dots, m$，首尾相接），则
+
+$$
+A = \frac{1}{2} \sum_{k} \left( x_k y_{k+1} - x_{k+1} y_k \right), \qquad
+o_x = \frac{1}{6A} \sum_{k} \left( x_k + x_{k+1} \right) \left( x_k y_{k+1} - x_{k+1} y_k \right),
+$$
+
+$o_y$ 的计算与 $o_x$ 同理，二者再还原至三维即得面心 $\mathbf{o}$。取面积形心而非曲线形心，是因为等弧长采样会让轮廓上的长直段按其长度获得权重，从而把中心拉向直段一侧，而面积形心不受采样密度影响。实现见 `R/utils/iges.R` 的 `fit_plane()`、`polygon_centroid()` 与 `outline_basis()`。
+
+**CPI 先作投影的理由。** 将单位剥片方向沿剥片面法向分解，可知它与起点径向之间未经投影的夹角 $\alpha_i$ 满足
+
+$$
+\cos \alpha_i = \cos \left( \mathrm{PRA}_i \right) \cos \left( \mathrm{CPI}_i \right) .
+$$
+
+因此 $\alpha_i$ 同时包含了片疤的向心程度与其打入剥片面的陡度：一条完全向心而又陡峭打入的剥片，其 $\alpha_i$ 为 $180^{\circ} - \mathrm{PRA}_i$ 而非 $180^{\circ}$。陡度既已由 PRA 单独度量，若 CPI 直接采用 $\alpha_i$，两个参数便会测量部分相同的内容。先把两个矢量都投影到剥片面内再取夹角，可使 CPI 只报告向心程度。两个矢量都需投影：在理想的环形起点上径向本已落在平面内，真实石核则不然，其法向残差反映的是起点环带自身的不规则，与剥片方向无关。
+
 \newpage
 
 # Part 2: Detailed results
