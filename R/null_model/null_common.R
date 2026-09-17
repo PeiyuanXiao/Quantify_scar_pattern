@@ -49,7 +49,9 @@
 # rather than decided. See R/null_model/09_summary_confound.R.
 #
 # Sourced by every stage of this module except the gradient generator, which
-# stands alone. Writes nothing itself.
+# stands alone. Writes nothing itself. It also sources and vouches for
+# scar_baseline() (R/null_model/scar_baseline.R), the project-local lookup that
+# reads results/baseline/.
 # -----------------------------------------------------------------------------
 
 source(here::here("R", "utils", "utils.R"))
@@ -57,6 +59,41 @@ source(here::here("R", "utils", "utils.R"))
 suppressPackageStartupMessages({
   library(dplyr)
   library(spharmlithic)
+})
+
+# --- the baseline lookup ------------------------------------------------------
+# scar_baseline() belongs to this project, not to spharmlithic: it reads
+# results/baseline/, which this module's own simulation writes. It is sourced
+# here so every stage downstream gets it, and then CHECKED, because an older
+# copy of the same name is still exported by installed builds of spharmlithic
+# from before it was moved. A stale installed copy reads CSVs shipped inside
+# the package, which no longer track this project's results, so it would answer
+# plausibly and wrongly. .GlobalEnv is searched before any attached package, so
+# the source below wins -- but silently relying on search-path order is exactly
+# the kind of thing that stops being true one refactor later.
+
+source(here::here("R", "null_model", "scar_baseline.R"))
+
+local({
+  f <- get0("scar_baseline", mode = "function")
+  ok <- !is.null(f) &&
+    identical(attr(f, "scar_baseline_impl"), .SCAR_BASELINE_IMPL)
+  if (!ok) {
+    where <- if (is.null(f)) "nowhere -- it is not defined" else {
+      e <- environment(f)
+      if (isNamespace(e)) paste0("package '", environmentName(e), "'")
+      else paste(utils::find("scar_baseline"), collapse = ", ")
+    }
+    stop("scar_baseline() does not resolve to this project's definition; it ",
+         "resolves to ", where, ".\n",
+         "  The authoritative version is R/null_model/scar_baseline.R, which ",
+         "reads results/baseline/ directly.\n",
+         "  If an installed spharmlithic still exports scar_baseline(), it ",
+         "predates the move and carries its own stale copy of the baseline ",
+         "CSVs; remove it from the package and reinstall, or at minimum do ",
+         "not attach spharmlithic after sourcing null_common.R.",
+         call. = FALSE)
+  }
 })
 
 NULL_DIR <- function(...) {

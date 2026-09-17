@@ -1,0 +1,271 @@
+<!doctype html>
+<!--
+  Template for results/gradients/gradient_explorer.html, assembled by
+  R/null_model/27_gradient_explorer.R. The three @@...@@ placeholders are
+  replaced there: the JSON data, explorer.js, and plotly.js. Do not open this
+  file directly; run the R script.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient explorer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:      #f9f9f7;
+  --surface:   #fcfcfb;
+  --ink:       #0b0b0b;
+  --ink-2:     #52514e;
+  --muted:     #898781;
+  --grid:      #e1e0d9;
+  --axis:      #c3c2b7;
+  --border:    rgba(11, 11, 11, 0.10);
+  --series-1:  #2a78d6;
+  --series-1-wash: rgba(42, 120, 214, 0.14);
+  --series-2:  #eb6834;
+  --band:      rgba(137, 135, 129, 0.20);
+  --plane:     rgba(137, 135, 129, 0.16);
+  --target-wash: rgba(42, 120, 214, 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page:      #0d0d0d;
+    --surface:   #1a1a19;
+    --ink:       #ffffff;
+    --ink-2:     #c3c2b7;
+    --muted:     #898781;
+    --grid:      #2c2c2a;
+    --axis:      #383835;
+    --border:    rgba(255, 255, 255, 0.10);
+    --series-1:  #3987e5;
+    --series-1-wash: rgba(57, 135, 229, 0.22);
+    --series-2:  #d95926;
+    --band:      rgba(195, 194, 183, 0.15);
+    --plane:     rgba(195, 194, 183, 0.12);
+    --target-wash: rgba(57, 135, 229, 0.12);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page:      #0d0d0d;
+  --surface:   #1a1a19;
+  --ink:       #ffffff;
+  --ink-2:     #c3c2b7;
+  --muted:     #898781;
+  --grid:      #2c2c2a;
+  --axis:      #383835;
+  --border:    rgba(255, 255, 255, 0.10);
+  --series-1:  #3987e5;
+  --series-1-wash: rgba(57, 135, 229, 0.22);
+  --series-2:  #d95926;
+  --band:      rgba(195, 194, 183, 0.15);
+  --plane:     rgba(195, 194, 183, 0.12);
+  --target-wash: rgba(57, 135, 229, 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 40px; }
+
+header h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+header p  { margin: 0; color: var(--ink-2); max-width: 78ch; }
+
+/* ---- controls ---------------------------------------------------------- */
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 20px 0 12px;
+}
+.tab {
+  font: inherit; color: var(--ink-2); background: transparent;
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 12px; cursor: pointer; text-align: left;
+}
+.tab small { display: block; font-size: 12px; color: var(--muted); }
+.tab:hover { background: var(--surface); }
+.tab[aria-selected="true"] {
+  color: var(--ink); background: var(--surface);
+  border-color: var(--series-1); box-shadow: inset 0 -2px 0 var(--series-1);
+}
+.tab:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--series-1); outline-offset: 2px;
+}
+
+.controls {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; display: grid; gap: 10px;
+}
+.slider-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.play {
+  font: inherit; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--page); color: var(--ink);
+  cursor: pointer;
+}
+.slider-wrap input[type=range] { width: 100%; accent-color: var(--series-1); margin: 0; }
+.ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; }
+.status output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.status .pos { color: var(--muted); font-weight: 400; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; }
+.seg { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.seg button, .btn {
+  font: inherit; color: var(--ink-2); background: var(--page);
+  border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { color: var(--ink); border-color: var(--series-1); font-weight: 600; }
+.setinfo { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---- views ------------------------------------------------------------- */
+.views {
+  display: grid; gap: 12px; margin-top: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin: 0; min-width: 0;
+}
+.card h2, .card figcaption {
+  font-size: 13px; font-weight: 600; margin: 0 0 4px; color: var(--ink);
+}
+.card figcaption span, .card h2 span { font-weight: 400; color: var(--muted); }
+.plot { width: 100%; }
+.plot.square { aspect-ratio: 1 / 1; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--grid); }
+th { font-weight: 500; color: var(--muted); font-size: 12px; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:last-child { white-space: nowrap; }
+tr.target td { background: var(--target-wash); }
+tr.target td:first-child { font-weight: 600; }
+.tag {
+  display: inline-block; font-size: 11px; color: var(--ink-2); margin-left: 4px;
+  border: 1px solid var(--border); border-radius: 4px; padding: 0 4px;
+}
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+
+.curves { margin-top: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); margin: 2px 0 4px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { display: inline-block; }
+.key .line  { width: 18px; height: 2px; background: var(--series-1); border-radius: 1px; }
+.key .wash  { width: 14px; height: 10px; background: var(--series-1-wash); }
+.key .band  { width: 14px; height: 10px; background: var(--band); }
+.key .dot   { width: 9px; height: 9px; border-radius: 50%; background: var(--series-2); }
+.key .vline { width: 1px; height: 12px; background: var(--ink-2); }
+.xlab { text-align: center; color: var(--ink-2); font-size: 12px; margin: 0; }
+
+footer { margin-top: 16px; color: var(--ink-2); font-size: 13px; }
+footer h2 { font-size: 13px; margin: 0 0 4px; color: var(--ink); }
+footer ul { margin: 0; padding-left: 18px; }
+footer li { margin: 2px 0; }
+code { font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 3px; }
+
+@media (max-width: 1000px) {
+  .views { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .views .params { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .views { grid-template-columns: minmax(0, 1fr); }
+  th, td { padding: 6px 3px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Synthetic scar-pattern gradients</h1>
+    <p>Six controlled gradients on one synthetic core. Each changes one aspect of the
+      scar pattern; move along it and watch what the scars do and what the six
+      parameters read.</p>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Gradient"></nav>
+
+  <section class="controls" aria-label="Position on the gradient">
+    <div class="slider-row">
+      <button class="play" id="play" type="button" aria-label="Play">&#9654;</button>
+      <div class="slider-wrap">
+        <input type="range" id="step" min="0" max="20" step="1" value="0"
+               aria-label="Position on the gradient">
+        <div class="ends"><span id="fromLabel"></span><span id="toLabel"></span></div>
+      </div>
+    </div>
+    <div class="status">
+      <output id="stepText" for="step"></output>
+      <div class="opts">
+        <span class="seg" role="group" aria-label="Scars per core">Scars
+          <span id="nButtons"></span></span>
+        <button class="btn" id="newSet" type="button">New random set</button>
+        <span class="setinfo" id="setInfo"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="views">
+    <figure class="card">
+      <figcaption>3D view <span>&middot; drag to rotate</span></figcaption>
+      <div class="plot square" id="view3d"></div>
+    </figure>
+    <figure class="card">
+      <figcaption id="view2dTitle">Plan view</figcaption>
+      <div class="plot square" id="view2d"></div>
+    </figure>
+    <div class="card params">
+      <h2>These scars <span id="paramsSub"></span></h2>
+      <table>
+        <thead><tr><th>Parameter</th><th>Value</th><th>Random baseline, 95%</th><th>Reading</th></tr></thead>
+        <tbody id="paramRows"></tbody>
+      </table>
+      <p class="note">Organised end: high for SPI, Elong, P<sub>gird</sub> and CPI; low for Iso;
+        PRA has none, so both edges count.</p>
+    </div>
+  </section>
+
+  <section class="card curves">
+    <h2>Along the whole gradient <span id="curvesSub"></span></h2>
+    <div class="legend">
+      <span class="key"><i class="line"></i>Simulation median</span>
+      <span class="key"><i class="wash"></i>Interquartile range</span>
+      <span class="key"><i class="band"></i>Random baseline, 95%</span>
+      <span class="key"><i class="dot"></i>These scars</span>
+      <span class="key"><i class="vline"></i>Current position</span>
+    </div>
+    <div class="plot" id="curves"></div>
+    <p class="xlab" id="curvesX"></p>
+  </section>
+
+  <footer>
+    <h2>Reading this page</h2>
+    <ul>
+      <li><b>One set of random draws per gradient.</b> Every position of a set is generated
+        from the same seed, so the random numbers behind each scar are shared and only the
+        gradient variable changes. Each frame is a valid draw at its position, but not the
+        model the simulation stored: the simulation seeds every position independently.
+        The curves come from that simulation.</li>
+      <li><b>Arrows</b> are unit removal directions drawn at one fixed length. A view is a
+        projection, so in plan view a steep scar draws short, and in side view a scar
+        running along the line of sight draws short.</li>
+      <li><b>20 scars</b> is one fixed random subset of the set's 40, the same at every
+        position.</li>
+      <li><b>Every number</b> on this page was computed in R by the project's own functions
+        (<code>R/null_model/27_gradient_explorer.R</code>). To regenerate a frame, source
+        <code>R/null_model/gradient_generator.R</code> and call
+        <code>generate_gradient(family, x, 40, seed)</code> with the seed shown above; a
+        position at 0 is generated at <code>1e-9</code>.</li>
+    </ul>
+    <p class="note" id="generated"></p>
+  </footer>
+</main>
+
+<script id="explorer-data" type="application/json">@@DATA@@</script>
+<script>@@PLOTLY_JS@@</script>
+<script>@@EXPLORER_JS@@</script>
+</body>
+</html>

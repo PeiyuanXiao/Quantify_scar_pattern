@@ -39,7 +39,6 @@ source(here::here("R", "null_model", "null_common.R"))
 suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)
-  library(spharmlithic)
 })
 
 t0 <- proc.time()[["elapsed"]]
@@ -109,20 +108,20 @@ one <- function(par, value, n) {
   tibble::tibble(baseline = r$null_median, bound = bound,
                  band_lower95 = lo, band_upper95 = hi, pct = r$percentile,
                  verdict = verdict, signal_side = side, is_signal = is_signal,
-                 pkg_verdict = r$verdict, baseline_lookup = r$source)
+                 lookup_verdict = r$verdict, baseline_lookup = r$source)
 }
 
 ver <- dplyr::bind_rows(Map(one, long$parameter, long$value, long$n))
 out <- dplyr::bind_cols(long, ver)
 
-# the three-way verdict and the package's two-way one must agree on every row
-agree <- out$is_signal == (out$pkg_verdict == "non-random")
+# the three-way verdict and scar_baseline()'s two-way one must agree on every row
+agree <- out$is_signal == (out$lookup_verdict == "non-random")
 if (!all(agree)) {
   stop("three-way verdict disagrees with scar_baseline() on ", sum(!agree),
        " rows, e.g. ", paste(head(paste(out$specimen, out$parameter)[!agree], 3),
                              collapse = "; "), call. = FALSE)
 }
-out$pkg_verdict <- NULL
+out$lookup_verdict <- NULL
 
 TYPE_ORDER <- c(TYPOLOGY_ORDER, "Biface", "SDG (no type label)")
 out <- out %>%

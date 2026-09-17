@@ -401,8 +401,9 @@ HEADER <- c(
 "#       threshold only changes n. Apply the threshold, count what survives,",
 "#       and look up that n.",
 "#",
-"# Past n = 60 use the formulae in baseline_fits.csv, or spharmlithic::",
-"# scar_baseline(), which falls back to them automatically.")
+"# Past n = 60 use the formulae in baseline_fits.csv, or scar_baseline() in",
+"# R/null_model/scar_baseline.R of this project's repository, which falls back",
+"# to them automatically.")
 
 con <- file(BASE_DIR("baseline_table.csv"), open = "wt", encoding = "UTF-8")
 writeLines(HEADER, con)
@@ -419,6 +420,11 @@ supp <- dplyr::bind_rows(
     mutate(source = "analysis grid (n > 60)")) %>%
   arrange(null, factor(parameter, levels = PARAMS), n)
 readr::write_csv(supp, BASE_DIR("null_quantiles.csv"))
+
+# scar_baseline() caches results/baseline/ on first use; the files it caches
+# have just been rewritten, so drop it rather than let a later stage in the
+# same session answer from the previous baseline.
+scar_baseline_reset()
 
 cat(sprintf("  10 runtime: %.1f s (%s)\n", proc.time()[["elapsed"]] - t0,
             if (reuse) "replicates reused" else "simulated"))

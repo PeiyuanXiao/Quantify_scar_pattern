@@ -271,8 +271,9 @@ sprintf("# fitted formula extrapolates worst; past 200 its formula is off by at 
 "#       threshold only changes n. Apply the threshold, count what survives,",
 "#       and look up that n.",
 "#",
-"# Past the listed n use the formulae in baseline_fits.csv, or spharmlithic::",
-"# scar_baseline(), which falls back to them automatically and warns.")
+"# Past the listed n use the formulae in baseline_fits.csv, or scar_baseline()",
+"# in R/null_model/scar_baseline.R of this project's repository, which falls",
+"# back to them automatically and warns.")
 
 con <- file(BASE_DIR("baseline_table.csv"), open = "wt", encoding = "UTF-8")
 writeLines(HEADER, con)
@@ -294,5 +295,9 @@ supp <- dplyr::bind_rows(
   iso_supp) %>%
   arrange(null, factor(parameter, levels = PARAMS), n)
 readr::write_csv(supp, BASE_DIR("null_quantiles.csv"))
+
+# the three files scar_baseline() reads have just been superseded; drop its
+# cache so 13 and 14 cannot answer from the pre-10b baseline
+scar_baseline_reset()
 
 cat(sprintf("  10b runtime: %.1f s\n", proc.time()[["elapsed"]] - t0))

@@ -27,7 +27,6 @@ source(here::here("R", "null_model", "null_common.R"))
 
 suppressPackageStartupMessages({
   library(dplyr)
-  library(spharmlithic)
 })
 
 t0 <- proc.time()[["elapsed"]]
@@ -109,7 +108,7 @@ sprintf("3. Compare your value with `null_upper95` if `signal_side` is `above`, 
 "",
 "**A scar-size threshold needs no separate adjustment.** The threshold only changes `n`: apply it, count what survives, look up that count.",
 "",
-"Rows run to `n = 60`, and to `n = 200` for Iso; past them, use `baseline_fits.csv`. SPI's rows are its exact finite-n distribution (chi-square limit past `n = 60`). `spharmlithic::scar_baseline()` interpolates between rows and warns when it extrapolates.",
+"Rows run to `n = 60`, and to `n = 200` for Iso; past them, use `baseline_fits.csv`. SPI's rows are its exact finite-n distribution (chi-square limit past `n = 60`). `scar_baseline()` interpolates between rows and warns when it extrapolates.",
 "",
 "## What clearing the band licenses",
 "",
@@ -127,7 +126,10 @@ sprintf("One parameter clears its bound and three do not, and the difference is 
         c("one","two","three","four","five")[sum(disc_same)]),
 "",
 "```r",
-"library(spharmlithic)",
+"# scar_baseline() ships with this project's repository, not with a package. It",
+"# reads the CSVs in this folder, so it cannot answer from a different baseline.",
+"# Working directory = the project root:",
+"source(\"R/null_model/scar_baseline.R\")",
 sprintf("scar_baseline(\"SPI\",    %s, %g)", f2(vals[["SPI"]]), ns[["SPI"]]),
 sprintf("scar_baseline(\"Elong\",  %s, %g)", f2(vals[["Elong"]]), ns[["Elong"]]),
 sprintf("scar_baseline(\"Iso\",    %s, %g)", f2(vals[["Iso"]]), ns[["Iso"]]),
