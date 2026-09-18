@@ -21,10 +21,12 @@
 #     EXP peripheral specimens the start-cloud centroid sits a median 5% of the
 #     loop diagonal from the outline's, and CPI moves by a median +1.9 deg.
 #   * P_gird STOPS BEING A PRECONDITION. The old basis needed the starts to
-#     form a ring before a radius from their centroid meant anything, which is
-#     what PGIRD_MIN gated. An outline supplies a centre and a plane whether or
-#     not the starts ring the core, so the gate is reported below but no longer
-#     restricts the sample. EXP15 and EXP53 are the two specimens this admits.
+#     form a ring before a radius from their centroid meant anything, and that
+#     is what the old PGIRD_MIN gate stood for. An outline supplies a centre
+#     and a plane whether or not the starts ring the core, so the gate first
+#     stopped restricting the sample (EXP15 and EXP53 are the two specimens
+#     that admitted) and was retired outright on 2026-09-17. P_gird is now
+#     reported beside CPI and never thresholded; see R/utils/filters.R.
 #   * The sample is limited to specimens WITH an outline. Since 2026-09-09 that
 #     includes the ideal models, so the anchors are measured on the same basis
 #     as everything else. They also test the change of basis directly: on a
@@ -80,9 +82,10 @@
 # not merged -- the subtype is read from the specimen ID, because the Typology
 # column folds Nubian into preferential.
 #
-# CONDITIONING. P_gird and `in_domain` are still reported, because P_gird is a
-# parameter in its own right and a reader will want to see it beside CPI, but
-# they no longer gate: see the note on the basis above. `PRA_max` is reported
+# CONDITIONING. NONE. P_gird is reported beside CPI because it is a parameter
+# in its own right and a reader will want to see the two together, but it is
+# not thresholded: the gate was retired on 2026-09-17 (see the note at the
+# head of R/utils/filters.R). `PRA_max` is reported
 # as well: as a scar's PRA approaches 90 deg its in-plane component vanishes
 # and its projected direction becomes ill-conditioned. Scars with no in-plane
 # component at all are counted in `n_undef` and excluded from the median rather
@@ -160,7 +163,6 @@ all_tbl <- bind_rows(lapply(names(specs), function(sid) {
 
 # the peripheral sample -- everything else is dropped here, before any statistic
 tbl <- filter_peripheral(all_tbl)
-tbl$in_domain <- tbl$P_gird >= PGIRD_MIN
 
 # one row per scar, for the specimens the outline basis covers
 scar_tbl <- bind_rows(lapply(which(tbl$has_outline), function(i) {
@@ -168,8 +170,7 @@ scar_tbl <- bind_rows(lapply(which(tbl$has_outline), function(i) {
   tibble::tibble(ID = tbl$ID[i], block = tbl$block[i],
                  cls = tbl$cls[i], subtype = tbl$subtype[i],
                  scar = seq_along(f$out$cpi), CPI = f$out$cpi,
-                 PRA = f$out$pra, L = f$L,
-                 in_domain = tbl$in_domain[i])
+                 PRA = f$out$pra, L = f$L)
 }))
 
 cat("=== CPI -- centripetality measured in the ring plane, degrees ===\n")
@@ -186,8 +187,8 @@ if (any(!tbl$has_outline)) {
 }
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  P_gird >= %.1f holds for %d of %d -- reported, but it no longer gates:\n",
-            PGIRD_MIN, sum(tbl$in_domain, na.rm = TRUE), nrow(tbl)))
+cat(sprintf("  P_gird over the sample: %.3f - %.3f. Reported, never thresholded --\n",
+            min(tbl$P_gird, na.rm = TRUE), max(tbl$P_gird, na.rm = TRUE)))
 cat("  the outline supplies a centre and a plane whether or not the starts ring the core\n")
 cat(sprintf("  scars with no in-plane component: %d of %d; steepest removal in the sample: PRA = %.1f deg\n",
             sum(tbl$n_undef, na.rm = TRUE), nrow(scar_tbl), max(tbl$PRA_max, na.rm = TRUE)))
@@ -214,8 +215,7 @@ exp_tbl %>%
   group_by(subtype) %>%
   summarise(n = n(),
             median = median(CPI, na.rm = TRUE),
-            IQR = IQR(CPI, na.rm = TRUE),
-            n_in_domain = sum(in_domain, na.rm = TRUE), .groups = "drop") %>%
+            IQR = IQR(CPI, na.rm = TRUE), .groups = "drop") %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 5)
 
@@ -240,17 +240,12 @@ p_a <- ggplot(exp_tbl, aes(subtype, CPI)) +
   stat_summary(aes(colour = subtype), fun = median,
                fun.min = median, fun.max = median,
                geom = "errorbar", width = 0.5, linewidth = 0.6) +
-  geom_jitter(aes(colour = subtype, shape = in_domain),
-              width = 0.11, height = 0, size = 2.1, stroke = 0.7) +
+  geom_jitter(aes(colour = subtype), width = 0.11, height = 0, size = 2.1) +
   geom_point(data = im, aes(subtype, CPI, shape = "Ideal model"),
              size = 2.3, stroke = 0.7, colour = "grey20",
              position = position_nudge(x = 0.30)) +
   scale_colour_subtype(guide = "none") +
-  scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 1, `Ideal model` = 2),
-                     breaks = c("FALSE", "Ideal model"),
-                     labels = c(`FALSE` = expression(P[gird] < 0.5),
-                                `Ideal model` = "Ideal model"),
-                     name = NULL) +
+  scale_shape_manual(values = c(`Ideal model` = 2), name = NULL) +
   scale_x_discrete(labels = function(x) sub("^Levallois ", "L. ", x)) +
   labs(x = NULL, y = expression(CPI ~ (degree))) +
   theme_spharm() +

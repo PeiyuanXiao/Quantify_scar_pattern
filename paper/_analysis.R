@@ -55,6 +55,25 @@ pra_scar      <- .rd("params", "pra_per_scar.csv")
 cpi           <- .rd("params", "cpi.csv")
 cpi_scar      <- .rd("params", "cpi_per_scar.csv")
 
+# The archaeological cores read with the same two angles, beside the POOLED EXP
+# Discoid reference (R/debitage_params/sdg_cpi_pra.R). `grp` is "SDG" or
+# "Discoid"; no type is assigned to an SDG specimen. Both angles stay
+# continuous -- there is no binned share anywhere in these tables. The `_dunn`
+# table holds one row per SDG core per parameter: Dunn's z against the
+# reference, signed so that positive means the SDG core reads higher, with the
+# Holm-adjusted p over the 13 comparisons.
+sdg_ring      <- .rd("params", "sdg_cpi_pra.csv")
+sdg_ring_scar <- .rd("params", "sdg_cpi_pra_per_scar.csv")
+sdg_ring_dunn <- .rd("params", "sdg_cpi_pra_dunn.csv")
+
+# The same cores split into their two flaking surfaces on the rim plane
+# (R/debitage_params/sdg_faces.R). Face A is the face carrying more scars, so
+# it is "the more heavily flaked face of this core" and not a fixed side; the
+# normal's sign is arbitrary. `minor_share` is 0 for a core whose scars all
+# sit on one face.
+sdg_faces      <- .rd("params", "sdg_faces.csv")
+sdg_faces_scar <- .rd("params", "sdg_faces_per_scar.csv")
+
 # -- the bispectrum, R/bispectrum/01_bispectrum_features.R --------------------
 bis_dir       <- .rd("bispectrum", "direction_bispectrum_features.csv")
 bis_morph     <- .rd("bispectrum", "morphology_bispectrum_features.csv")
@@ -79,7 +98,7 @@ regression    <- .rd("verify", "regression_checks.csv")
 # ---------------------------------------------------------------------------
 # 3. Settings the supplementary has to report
 # ---------------------------------------------------------------------------
-# SCAR_LEN_MIN, PGIRD_MIN and GAP_MAX come from R/utils/filters.R, sourced
+# SCAR_LEN_MIN and GAP_MAX come from R/utils/filters.R, sourced
 # above, and are used here as they stand. The seed and the permutation counts
 # are set inside the bispectrum scripts, so they are mirrored here; if either
 # script changes, change the value here too.

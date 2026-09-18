@@ -15,19 +15,17 @@ suppressPackageStartupMessages({
   library(patchwork)
 })
 
-# tbl         one row per specimen; needs ID, block, Typology and `value`
-# value       name of the numeric column to draw
-# label       y-axis label (string or expression)
-# hline       optional numeric reference line
-# domain_col  optional logical column; FALSE points are drawn hollow
-param_figure <- function(tbl, value, label, hline = NULL, domain_col = NULL) {
+# tbl    one row per specimen; needs ID, block, Typology and `value`
+# value  name of the numeric column to draw
+# label  y-axis label (string or expression)
+# hline  optional numeric reference line
+#
+# There is no hollow-point state any more: the P_gird gate that produced it was
+# retired on 2026-09-17 (see R/utils/filters.R).
+param_figure <- function(tbl, value, label, hline = NULL) {
 
   tbl <- as.data.frame(tbl)
   tbl$.value <- tbl[[value]]
-  tbl$.in_domain <- if (is.null(domain_col)) TRUE else {
-    d <- tbl[[domain_col]]
-    ifelse(is.na(d), FALSE, d)
-  }
 
   exp_tbl <- filter_exp(tbl[!is.na(tbl$.value), , drop = FALSE])
   im_tbl  <- tbl[tbl$block == "IM" & !is.na(tbl$.value), , drop = FALSE]
@@ -38,9 +36,7 @@ param_figure <- function(tbl, value, label, hline = NULL, domain_col = NULL) {
   p_exp <- ggplot(exp_tbl, aes(Typology, .value)) +
     geom_boxplot(aes(fill = Typology), width = 0.6, alpha = 0.30,
                  outlier.shape = NA, colour = "grey30", linewidth = 0.4) +
-    geom_jitter(aes(colour = Typology, shape = .in_domain),
-                width = 0.12, height = 0, size = 1.7, stroke = 0.7) +
-    scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 1), guide = "none") +
+    geom_jitter(aes(colour = Typology), width = 0.12, height = 0, size = 1.7) +
     scale_fill_typology(guide = "none") +
     scale_colour_typology(guide = "none") +
     labs(x = NULL, y = label) +
@@ -50,9 +46,7 @@ param_figure <- function(tbl, value, label, hline = NULL, domain_col = NULL) {
   p_im <- ggplot(im_tbl, aes(.value, ID)) +
     geom_segment(aes(x = .x0, xend = .value, y = ID, yend = ID),
                  colour = "grey85", linewidth = 0.4) +
-    geom_point(aes(shape = .in_domain), size = 1.9, colour = "grey15",
-               fill = "white", stroke = 0.7) +
-    scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 1), guide = "none") +
+    geom_point(size = 1.9, colour = "grey15") +
     labs(x = label, y = NULL) +
     theme_spharm() +
     theme(axis.text.y = element_text(size = 7.5))

@@ -60,14 +60,34 @@ filter_exp <- function(df, id_col = "ID", type_col = "Typology",
   df
 }
 
-# --- domain gates shared by the start-point parameters ------------------------
-# Below PGIRD_MIN the start cloud is not a ring, so a radius measured from the
-# start-cloud centroid has no craft meaning and CPI / PRA are not interpretable.
-# Above GAP_MAX (lam3/lam2 of the start tensor) the ring normal is not pinned
-# down, which affects PRA only. Both values are the ones the Python originals
-# used (alpha_theta_map.py:41-42, param_matrix.py:54).
-PGIRD_MIN <- 0.5
-GAP_MAX   <- 0.7
+# --- P_gird CARRIES NO THRESHOLD -- project standard, set 2026-09-17 ----------
+# `PGIRD_MIN` (0.5, from alpha_theta_map.py:41) used to be a gate: below it the
+# start cloud was held not to be a ring, so CPI and PRA were treated as
+# uninterpretable. It was retired in two steps.
+#
+#   2026-09-09, the change of basis. CPI and PRA stopped measuring against a
+#   plane fitted to the scar starts and started measuring against the
+#   specimen's own peripheral outline. An outline supplies a centre and a plane
+#   whether or not the starts girdle the core, so the gate stopped being a
+#   precondition of anything and was only reported.
+#
+#   2026-09-17, retired outright. The restriction that matters is to
+#   peripherally reduced cores, and that restriction is a judgement about the
+#   specimen -- made by eye, from the core itself, and recorded as its type.
+#   Once a core has been judged peripheral there is nothing left for a numeric
+#   cut-off on P_gird to decide; all it can do is drop cores that were judged
+#   peripheral for good reason but read low because they carry few scars. So
+#   P_gird is now reported as what it is, a continuous reading of how far the
+#   start points girdle the core, and no script thresholds it.
+#
+# Do not reintroduce a cut-off here. If a future analysis needs one, it belongs
+# in that analysis, named for what it is for, and argued there.
+#
+# GAP_MAX survives because it is a different statement: lam3/lam2 of the start
+# tensor says whether the START-CLOUD normal is identified. That normal is no
+# longer what PRA measures against, so it gates nothing either; pra.R reports
+# `gap` beside the parameter and nothing acts on it.
+GAP_MAX <- 0.7
 
 # --- the two reduction strategies P_gird separates ----------------------------
 # Peripheral reduction initiates removals all round the circumference (Levallois

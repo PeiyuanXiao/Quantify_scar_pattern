@@ -99,8 +99,13 @@ sphere, and a girdle fabric spread over a plane is low on both.
 between *peripheral* reduction, which initiates removals all round the
 circumference (Levallois and Discoid), and *polarity*-driven reduction worked
 from one or more platforms (Unidirectional, Bidirectional, Multiplatform). It
-is computed over all five types and the figure is built around that split;
-`PGIRD_MIN = 0.5` is the gate it hands to the two conditional parameters.
+is computed over all five types and the figure is built around that split. It
+carries NO threshold: `PGIRD_MIN = 0.5` gated `CPI` and `PRA` until
+2026-09-17 and was then retired outright, because the restriction that matters
+-- to peripherally reduced cores -- is a judgement about the specimen, made by
+eye and recorded as its type, and a numeric cut-off on top of that judgement
+can only discard cores that read low for having few scars. See the note at the
+head of `R/utils/filters.R`.
 
 **`CPI` is measured in the ring plane, and that is deliberate.** The
 parameter used to be `alpha_med`, the angle between the raw `v_hat` and
@@ -123,10 +128,11 @@ the figure. The sample is EXP Discoid + Levallois (n = 26) plus the five ideal
 models of the same two classes. Within it the **Levallois subtypes are kept
 apart, not merged**: preferential, Nubian, convergent, recurrent, laminar. The
 subtype is read from the specimen ID because the Typology column folds Nubian
-into preferential. `P_gird >= 0.5` is still carried per specimen as
-`in_domain`; `PRA` also reports `gap = lam3/lam2`, whose `<= 0.7` bound
-(`GAP_MAX`) says whether the ring normal is pinned down, and `qc_ok` combines
-the two.
+into preferential. `P_gird` is carried per specimen as a continuous reading and
+is never thresholded; `PRA` also reports `gap = lam3/lam2` against the `<= 0.7`
+bound (`GAP_MAX`), which says whether the START-CLOUD normal is identified --
+not what the parameter measures against any more, so it is a note on the old
+basis and nothing acts on it either.
 
 **A second `CPI` figure: the EXP Discoid cores, scar by scar.**
 `figures/params/cpi_discoid_per_scar.png`, backed by
@@ -202,7 +208,7 @@ Sourced with one line: `source(here::here("R", "utils", "utils.R"))`.
 | File | Contents |
 |---|---|
 | `palette.R` | `TYPOLOGY_ORDER`, `TYPOLOGY_COLORS`, the ggplot scales and `theme_spharm()` |
-| `filters.R` | the EXP convention, `block_of()`, `merge_levallois()`, `filter_exp()`, and the `PGIRD_MIN` / `GAP_MAX` gates |
+| `filters.R` | the EXP convention, `block_of()`, `merge_levallois()`, `filter_exp()`, `filter_peripheral()`, and `GAP_MAX` (reported, not applied). The retired `PGIRD_MIN` gate and why it must not return are documented here. |
 | `io.R` | project-relative paths, the Excel/CSV readers, `save_result()`, `save_figure()`, and the temporary pose-repair hook |
 | `geometry.R` | `derive_scar_vectors()` (v / L / v_hat / c / r / r_hat), `orientation_tensor()`, `eig_desc()`, `rot_to()`, `align_svd()` |
 | `iges.R` | outline curves: `read_outline()`, `outline_basis()`, `resample_arclength()`, `point_to_polyline()`, `register_starts_to_outline()` |
@@ -410,6 +416,19 @@ path from the project root, e.g.
 2.  R/debitage_params/p_gird.R      )  any order, seconds each
 3.  R/debitage_params/cpi.R         )  (fabric.R needs the spharmlithic
 4.  R/debitage_params/pra.R         )   package installed)
+
+4b. R/debitage_params/sdg_cpi_pra.R    the SDG cores read with CPI and PRA
+                                       beside the pooled EXP Discoid reference,
+                                       with Kruskal-Wallis + Dunn. Needs 2-4
+                                       first: it reads p_gird.csv, and it checks
+                                       its own EXP values against the two
+                                       per-scar tables. ~40 s.
+
+4c. R/debitage_params/sdg_faces.R       the same cores split into their two
+                                       flaking surfaces on the rim plane, with
+                                       CPI and PRA compared across the split.
+                                       Needs 4b first: it takes its sample from
+                                       sdg_cpi_pra.csv. ~40 s.
 
 5.  R/outline/01_outline_panels.R            needs data/raw/outlines/; ~20 s
     R/outline/02_outline_pipeline.R          the methods figure; seconds
@@ -619,7 +638,7 @@ measured. Three consequences:
 | EXP Discoid, group median `CPI` | 163.93 | **164.91** |
 | EXP Levallois, group median `CPI` | 156.25 | **159.52** |
 | Specimens carrying `CPI` | 26 EXP + 5 ideal models | 26 EXP + 5 ideal models |
-| `PGIRD_MIN` / `GAP_MAX` | gated the sample | reported only — an outline needs no ring |
+| `PGIRD_MIN` / `GAP_MAX` | gated the sample | reported only — an outline needs no ring. `PGIRD_MIN` was then retired outright on 2026-09-17; see `R/utils/filters.R` |
 
 Over the 26 EXP peripheral cores the shift is small (`CPI` +1.9° median, `PRA`
 −0.1°), because those cores have 12–37 scars each and their start clouds are
@@ -643,8 +662,9 @@ sample does not contain. Simulated on `IM_biface` by keeping half its 24 scars
 the loop diagonal and `CPI` is wrong by a median **37°** (worst 52°) when the
 surviving scars are a contiguous sector; the outline basis errs by **0.6°**. A
 random half costs the start-cloud basis only 4.6°, so the damage is geometric,
-not a sample-size effect. `P_gird` does not catch it: 20 of the 24 sector
-halves still clear `PGIRD_MIN`.
+not a sample-size effect. `P_gird` did not catch it either: 20 of the 24 sector
+halves still cleared the `PGIRD_MIN` of the time, which is part of why that
+gate was retired on 2026-09-17.
 
 **Nothing was quietly re-baselined.** `CPI_start` and `PRA_start` carry the old
 values for every specimen, `R/verify/01_verify_port.R` checks *those* against

@@ -16,8 +16,11 @@
 #
 # Archaeological question: was the core struck from all around its periphery
 # (a ring of start points -- discoid and Levallois reduction) or from one or
-# two platforms? It is also the gate that decides where CPI and PRA are defined
-# at all: PGIRD_MIN = 0.5.
+# two platforms?
+#
+# NO THRESHOLD. P_gird is reported as a continuous reading and is not cut at
+# any value. It gated CPI and PRA until 2026-09-17; the note at the head of
+# R/utils/filters.R says why that gate was retired and why it must not return.
 #
 # Ported from: vollmer_pgird() in psi_pd_test.py:84 and start_stats() in
 #              param_matrix.py:103 (identical definitions). An R form of the
@@ -56,8 +59,7 @@ tbl <- bind_rows(lapply(specs, function(sp) {
   tibble::tibble(ID = sp$ID, block = sp$block, Typology = sp$Typology,
                  n_scar = sp$n_scar, n_used = sp$n_good,
                  lam1 = v[["lam1"]], lam2 = v[["lam2"]], lam3 = v[["lam3"]],
-                 P_gird = v[["P_gird"]], gap = v[["gap"]],
-                 ring = v[["P_gird"]] >= PGIRD_MIN)
+                 P_gird = v[["P_gird"]], gap = v[["gap"]])
 }))
 
 cat("=== P_gird -- start-point girdle strength 2*(lam2 - lam3) ===\n")
@@ -82,7 +84,7 @@ exp_tbl %>%
   summarise(n = n(),
             median = median(P_gird),
             IQR = IQR(P_gird),
-            n_above_gate = sum(ring, na.rm = TRUE), .groups = "drop") %>%
+            min = min(P_gird), max = max(P_gird), .groups = "drop") %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 4)
 
@@ -92,7 +94,7 @@ exp_tbl %>%
   summarise(n = n(),
             median = median(P_gird),
             IQR = IQR(P_gird),
-            n_above_gate = sum(ring, na.rm = TRUE), .groups = "drop") %>%
+            min = min(P_gird), max = max(P_gird), .groups = "drop") %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 4)
 
@@ -116,8 +118,6 @@ im_tbl$group <- group_factor(ifelse(
 im_tbl <- im_tbl[!is.na(im_tbl$group), ]
 
 p_a <- ggplot(exp_tbl, aes(Typology, P_gird)) +
-  geom_hline(yintercept = PGIRD_MIN, linetype = "dashed",
-             colour = COL_GATE, linewidth = 0.4) +
   geom_boxplot(aes(fill = Typology), width = 0.6, alpha = 0.30,
                outlier.shape = NA, colour = "grey30", linewidth = 0.4) +
   geom_jitter(aes(colour = Typology), width = 0.12, height = 0, size = 1.7) +
@@ -130,8 +130,6 @@ p_a <- ggplot(exp_tbl, aes(Typology, P_gird)) +
   theme(axis.text.x = element_text(angle = 25, hjust = 1))
 
 p_b <- ggplot(exp_tbl, aes(group, P_gird)) +
-  geom_hline(yintercept = PGIRD_MIN, linetype = "dashed",
-             colour = COL_GATE, linewidth = 0.4) +
   geom_violin(aes(fill = group), alpha = 0.22, colour = NA, width = 0.85) +
   geom_boxplot(width = 0.16, outlier.shape = NA,
                colour = "grey25", linewidth = 0.4, fill = "white") +

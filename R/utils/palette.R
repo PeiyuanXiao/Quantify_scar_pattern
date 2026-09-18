@@ -45,6 +45,12 @@ SUBTYPE_COLORS <- c(
 BLOCK_ORDER  <- c("IM", "EXP", "SDG")
 BLOCK_SHAPES <- c(IM = 17L, EXP = 16L, SDG = 15L)
 
+# The archaeological specimens carry no type label, and the point of reading
+# them is that no type is assumed. They therefore get a neutral dark grey --
+# deliberately NOT one of the five typology colours and not one of the
+# Levallois blues, so a reader cannot mistake an SDG series for a type.
+SDG_COLOR <- "#4D4D4D"
+
 # neutral greys used for guides, gates and out-of-domain points
 COL_GUIDE <- "#9A9A9A"
 COL_GATE  <- "#B03A2E"

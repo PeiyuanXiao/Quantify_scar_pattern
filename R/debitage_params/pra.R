@@ -16,7 +16,9 @@
 #
 # The old basis needed BOTH a ring (P_gird) and a well-separated normal
 # (gap = lam3/lam2) before n_hat was trustworthy. An outline plane needs
-# neither, so `qc_ok` is reported but no longer restricts the sample.
+# neither, so neither restricted the sample from then on. The P_gird gate was
+# retired outright on 2026-09-17 (see R/utils/filters.R); `gap` is still
+# reported beside the parameter, and nothing acts on it.
 #
 #   PRA =  0  the removal runs IN the ring plane (parallel debitage)
 #   PRA = 90  the removal is driven straight INTO the plane
@@ -41,11 +43,13 @@
 # plus the ideal models of the same two classes. The Levallois subtypes are
 # kept apart, not merged.
 #
-# CONDITIONAL, doubly:
-#   * P_gird >= PGIRD_MIN (0.5) -- without a ring there is no ring plane.
-#   * gap = lam3/lam2 <= GAP_MAX (0.7) -- above it lam2 and lam3 are not
-#     separated and the normal is free to rotate within the plane, so the
-#     reading is unstable even where a ring exists. `qc_ok` combines both.
+# CONDITIONAL ON NOTHING. Both old conditions are now reported only:
+#   * P_gird -- a continuous reading of how far the starts girdle the core,
+#     carried beside PRA and never thresholded.
+#   * gap = lam3/lam2, against GAP_MAX (0.7) -- above it lam2 and lam3 are not
+#     separated, so the START-CLOUD normal is free to rotate within its own
+#     plane. That normal is not what PRA measures against any more, so this is
+#     a note on the old basis rather than a condition on the new one.
 #
 # NAME. PRA was called `theta_0` until 2026-09-08. The archived reference
 # outputs still carry the old column name (`theta0` there).
@@ -110,16 +114,14 @@ all_tbl <- bind_rows(lapply(names(specs), function(sid) {
 
 # the peripheral sample -- everything else is dropped here
 tbl <- filter_peripheral(all_tbl)
-tbl$in_domain <- tbl$P_gird >= PGIRD_MIN
-tbl$qc_ok <- tbl$in_domain & tbl$gap <= GAP_MAX
+tbl$gap_ok <- tbl$gap <= GAP_MAX   # reported, not applied; see the header
 
 # one row per scar, for the specimens the outline basis covers
 scar_tbl <- bind_rows(lapply(which(tbl$has_outline), function(i) {
   f <- fits[[tbl$ID[i]]]
   tibble::tibble(ID = tbl$ID[i], block = tbl$block[i],
                  cls = tbl$cls[i], subtype = tbl$subtype[i],
-                 scar = seq_along(f$out$pra), PRA = f$out$pra, L = f$L,
-                 in_domain = tbl$in_domain[i])
+                 scar = seq_along(f$out$pra), PRA = f$out$pra, L = f$L)
 }))
 
 cat("=== PRA -- inclination to the outline plane, degrees ===\n")
@@ -135,10 +137,10 @@ if (any(!tbl$has_outline))
               paste(tbl$ID[!tbl$has_outline], collapse = ", ")))
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  P_gird >= %.1f holds for %d, of which %d also pass gap <= %.1f --\n",
-            PGIRD_MIN, sum(tbl$in_domain, na.rm = TRUE),
-            sum(tbl$qc_ok, na.rm = TRUE), GAP_MAX))
-cat("  reported, but neither gates any more: the outline plane needs no ring\n")
+cat(sprintf("  P_gird over the sample: %.3f - %.3f; gap <= %.1f holds for %d of %d --\n",
+            min(tbl$P_gird, na.rm = TRUE), max(tbl$P_gird, na.rm = TRUE),
+            GAP_MAX, sum(tbl$gap_ok, na.rm = TRUE), nrow(tbl)))
+cat("  both reported, neither applied: the outline plane needs no ring\n")
 
 save_result(tbl, "pra.csv", "params")
 save_result(scar_tbl, "pra_per_scar.csv", "params")
@@ -159,7 +161,7 @@ exp_tbl %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 4)
 
-# in_domain no longer restricts the parameter, so this is the whole EXP sample
+# nothing restricts the parameter, so this is the whole EXP sample
 exp_scar <- scar_tbl[scar_tbl$block == "EXP", ]
 cat(sprintf("\n  the same sample scar by scar (n = %d scars); the split the median hides:\n",
             nrow(exp_scar)))
@@ -205,7 +207,7 @@ p_b <- ggplot(exp_tbl, aes(x = PRA, y = fct_rev(subtype))) +
   geom_point(aes(colour = subtype), size = 2.1,
              position = position_jitter(height = 0.09, width = 0)) +
 
-  geom_point(data = im[im$in_domain %in% TRUE, ],
+  geom_point(data = im,
              aes(x = PRA, y = fct_rev(subtype), shape = "Ideal model"),
              size = 2.3, stroke = 0.7, colour = "grey20",
              position = position_nudge(y = 0.30)) +
