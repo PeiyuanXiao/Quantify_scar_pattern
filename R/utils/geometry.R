@@ -81,10 +81,10 @@ eig_desc <- function(TT) {
 # --- align_svd ---------------------------------------------------------------
 # Ported from align_svd.R (H:/SPHARM_analysis/analysis/scripts/r_alignment/) via
 # the Python replication in p_block_test.py, now archive/p_block_test.py:74.
-# This R form is lifted verbatim from the former bispectrum_plus_startpoint.R,
-# where it carried an SO(3)-invariance self-test; that script is now
-# R/bispectrum/02_bispectrum_tests.R and sources this file instead of
-# redefining align_svd.
+# This R form is lifted verbatim from the former bispectrum_plus_startpoint.R
+# (later R/bispectrum/02_bispectrum_tests.R, archived 2026-09-29). It is kept
+# for R/verify/01_verify_port.R, which checks it against the Python original,
+# and for the frame note in R/model_processing/03_pose_invariance.R.
 #
 # normal -> z, start+end centroid -> origin, main scar axis -> x.
 
@@ -171,7 +171,6 @@ start_ring_basis <- function(sp) {
   U <- sp$r_hat[sp$good, , drop = FALSE]
   e <- eig_desc(orientation_tensor(U))
   list(centre = sp$c, normal = e$vec[, 3], lam = e$lam,
-       P_gird = 2 * (e$lam[2] - e$lam[3]),
        gap = if (e$lam[2] > 1e-12) e$lam[3] / e$lam[2] else NA_real_)
 }
 

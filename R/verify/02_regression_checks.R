@@ -6,17 +6,11 @@
 # must reproduce them. If a check fails, report it -- do NOT adjust the code or
 # the target to make it pass.
 #
-# Prerequisites:
-#   * the five parameter scripts have been run (01_verify_port.R runs them, or
-#     source them individually) so results/params/*.csv exist
-#   * results/combined/global_test_summary.csv exists, either from the archived
-#     run that was moved there by tools/reorganize.sh or from a fresh run of
-#     R/bispectrum/02_bispectrum_tests.R
+# Prerequisite: the parameter scripts have been run (01_verify_port.R runs
+# them, or source them individually) so results/params/*.csv exist.
 #
-# On the bispectrum row: the check is written against the BIS block, per the
-# ruling of 2026-09-05. The previously circulated pair R2 = 0.443 /
-# PERMDISP p = 0.772 belongs to the "P (start point)" row of the same table,
-# not to BIS; it is carried below as a recorded value rather than as a check.
+# The two bispectrum PERMANOVA checks were dropped on 2026-09-30 with the
+# PERMANOVA itself (R/bispectrum/01_bispectrum_features.R).
 #
 # Output: results/verify/regression_checks.csv, plus the console report.
 # -----------------------------------------------------------------------------
@@ -50,27 +44,10 @@ read_param <- function(f) {
   readr::read_csv(p, show_col_types = FALSE)
 }
 
-# --- P_gird -------------------------------------------------------------------
-
-pg <- read_param("p_gird.csv")
 pick <- function(df, id, col) {
   v <- df[[col]][df$ID == id]
   if (length(v) == 1) v else NA_real_
 }
-
-add_check("P_gird", "IM_discoid (ring start cloud)",
-          pick(pg, "IM_discoid", "P_gird"), 0.998, 5e-4,
-          note = "recorded to 3 dp")
-add_check("P_gird", "IM_cylindrical_bipolar (bipolar cluster)",
-          pick(pg, "IM_cylindrical_bipolar", "P_gird"), 0.0015, 5e-5,
-          note = "recorded to 4 dp; stored value 0.00153917")
-
-pg_exp <- filter_exp(pg)
-kw <- kruskal.test(P_gird ~ Typology, data = pg_exp)
-add_check("P_gird", "EXP by core type, Kruskal-Wallis p",
-          as.numeric(kw$p.value), 6.8e-07, 0.02, relative = TRUE,
-          note = sprintf("n = %d, chi2 = %.4f, df = %d",
-                         nrow(pg_exp), kw$statistic, kw$parameter))
 
 # --- CPI ----------------------------------------------------------------------
 #
@@ -119,7 +96,7 @@ add_check("CPI", "IM_discoid_unifacial",
           note = "archive/alpha_validity/anchor_ceiling.csv; start-cloud basis")
 
 # The direct test of the basis change, possible since the ideal models got
-# outlines on 2026-09-09. The models are perfect rings (P_gird 0.95-0.998), and
+# outlines on 2026-09-09. The models are perfect rings, and
 # on a perfect ring the outline plane and the start-cloud plane are the same
 # plane -- so the two bases must give the same angle. Drift here would be a
 # fault in the outline geometry, not a property of the cores.
@@ -150,38 +127,6 @@ add_check("CPI", "EXP Discoid, group median (start-cloud basis)",
 add_check("CPI", "EXP Levallois, group median (start-cloud basis)",
           med_of("Levallois", "CPI_start"), 156.25, 0.005,
           note = "retired as the parameter 2026-09-09; baseline 2026-09-05")
-
-# --- bispectrum ---------------------------------------------------------------
-
-gts_path <- here::here("results", "combined", "global_test_summary.csv")
-if (!file.exists(gts_path)) {
-  cat("NOTE: results/combined/global_test_summary.csv absent -- ",
-      "bispectrum checks skipped.\n", sep = "")
-  bis_note <- ""
-} else {
-  gts <- readr::read_csv(gts_path, show_col_types = FALSE)
-  bis_note <- sprintf("from %s, modified %s",
-                      fs_rel(gts_path),
-                      format(file.mtime(gts_path), "%Y-%m-%d %H:%M"))
-  grab <- function(set, col) {
-    v <- gts[[col]][gts$Feature_set == set]
-    if (length(v) == 1) as.numeric(v) else NA_real_
-  }
-
-  add_check("bispectrum", "BIS single block, PERMANOVA R2",
-            grab("BIS (bispectrum)", "PERMANOVA_R2"), 0.2889, 5e-4,
-            note = bis_note)
-  add_check("bispectrum", "BIS single block, PERMDISP p",
-            grab("BIS (bispectrum)", "PERMDISP_p"), 1e-4, 1e-9,
-            note = "permutation floor at N_PERM = 9999")
-
-  cat(strrep("=", 78), "\n")
-  cat("Recorded for reference -- the P (start point) row, which is where the\n")
-  cat("previously circulated 0.443 / 0.772 pair actually comes from:\n")
-  cat(sprintf("  P (start point)  R2 = %.4f   PERMDISP p = %.4f\n",
-              grab("P (start point)", "PERMANOVA_R2"),
-              grab("P (start point)", "PERMDISP_p")))
-}
 
 # --- report -------------------------------------------------------------------
 

@@ -6,13 +6,10 @@
 # parameter this project reports is invariant under exactly that:
 #
 #   SPI          |mean(v_hat)|                    v_hat rotates, its norm does not
-#   Elong, Iso   eigenvalue ratios of mean(v v^T) eigenvalues are rotation-free
-#   P_gird       2*(lam2 - lam3) of mean(r r^T)   same, and r = S - mean(S) is
+#   ER, IR   eigenvalue ratios of mean(v v^T) eigenvalues are rotation-free
+#   gap          lam3/lam2 of mean(r r^T)         same, and r = S - mean(S) is
 #                                                 translation-free
 #   CPI, PRA     angles between derived vectors   rotations preserve angles
-#   P_clus/P_gird/P_rand from align_svd-aligned starts (the start-point block of
-#                R/bispectrum/02_bispectrum_tests.R) -- an eigenvalue triple, so
-#                invariant however align_svd happens to orient the specimen
 #
 # So switching the repairs on cannot change a single recorded number, and the
 # port verification and regression checks stay valid. This script asserts that
@@ -25,11 +22,11 @@
 # convention is tied to the world z axis, so a rigid transform that moves the
 # ring normal across the z = 0 plane flips the aligned frame by 180 degrees.
 # On EXP04 the stored repair does exactly that -- the aligned coordinates move
-# by 86.4. It is contained because nothing consumes those coordinates directly:
-# the only consumer takes the PGR eigenvalue triple off them, which is checked
-# above, and 02_bispectrum_tests.R already asserts the same thing at its
-# line 328. The row below exists so that if anything ever DOES start reading
-# align_svd's frame per specimen, the pose dependence is already on record.
+# by 86.4. It is contained because nothing in the analysis consumes those
+# coordinates: align_svd is kept only for R/verify/01_verify_port.R, which
+# reads the workbook with apply_pose = FALSE. The row below exists so that if
+# anything ever DOES start reading align_svd's frame per specimen, the pose
+# dependence is already on record.
 #
 # If a future parameter is NOT rigid-invariant -- anything that reads an
 # absolute coordinate, a world axis, or a distance to a fixed origin -- this is
@@ -67,8 +64,8 @@ params_of <- function(sp) {
   V <- sp$v_hat
   Tv <- eig_desc(orientation_tensor(V))
   out <- c(SPI = sqrt(sum(colMeans(V)^2)),
-           Elong = 1 - Tv$lam[2] / Tv$lam[1],
-           Iso = Tv$lam[3] / Tv$lam[1])
+           ER = 1 - Tv$lam[2] / Tv$lam[1],
+           IR = Tv$lam[3] / Tv$lam[1])
   if (sp$n_good >= 3) {
     U <- sp$r_hat[sp$good, , drop = FALSE]
     W <- V[sp$good, , drop = FALSE]
@@ -78,7 +75,6 @@ params_of <- function(sp) {
                               project_to_plane(U, n_hat)), -1), 1)
     pra <- asin(pmin(pmax(abs(as.vector(W %*% n_hat)), 0), 1)) * 180 / pi
     out <- c(out,
-             P_gird = 2 * (e$lam[2] - e$lam[3]),
              gap = if (e$lam[2] > 1e-12) e$lam[3] / e$lam[2] else NA_real_,
              CPI = median(acos(cosa) * 180 / pi, na.rm = TRUE),
              PRA = median(pra))
@@ -86,27 +82,10 @@ params_of <- function(sp) {
   out
 }
 
-# The start-point block of R/bispectrum/02_bispectrum_tests.R, reproduced here
-# because that script reads the workbook directly rather than through
-# read_scar_orientation(). Vollmer's PGR triple off align_svd-aligned starts.
-pgr_aligned <- function(g) {
-  S <- align_svd(g)$S
-  P <- sweep(S, 2, colMeans(S))
-  r <- sqrt(rowSums(P^2))
-  good <- r > 1e-12
-  if (sum(good) < 3) return(c(P_clus = NA_real_, P_gird_pgr = NA_real_,
-                              P_rand = NA_real_))
-  U <- P[good, , drop = FALSE] / r[good]
-  lam <- sort(eigen(crossprod(U) / sum(good), symmetric = TRUE)$values,
-              decreasing = TRUE)
-  c(P_clus = lam[1] - lam[2], P_gird_pgr = 2 * (lam[2] - lam[3]),
-    P_rand = 3 * lam[3])
-}
-
-set.seed(20260909)
+set.seed(PROJECT_SEED)
 rows <- lapply(repairs$ID, function(id) {
   g <- raw[raw$ID == id, , drop = FALSE]
-  base <- c(params_of(derive_scar_vectors(g)), pgr_aligned(g))
+  base <- params_of(derive_scar_vectors(g))
 
   R <- random_rotation()
   tv <- rnorm(3, sd = 50)
@@ -116,7 +95,7 @@ rows <- lapply(repairs$ID, function(id) {
     storage.mode(M) <- "double"
     h[, cs] <- sweep(M %*% t(R), 2, tv, "+")
   }
-  moved <- c(params_of(derive_scar_vectors(h)), pgr_aligned(h))
+  moved <- params_of(derive_scar_vectors(h))
 
   # reported, not required: align_svd's own frame (see the header)
   a1 <- align_svd(g)
@@ -148,8 +127,7 @@ cat(sprintf("\n  %d of %d required checks pass\n",
 if (any(!tbl$required)) {
   cat("  align_svd's own frame is pose-dependent by design (its normal[3] < 0\n")
   cat("  convention follows the world z axis) and is reported, not required.\n")
-  cat("  Nothing reads those coordinates: only the PGR triple above, which is\n")
-  cat("  an eigenvalue triple and is required to match.\n")
+  cat("  Nothing in the analysis reads those coordinates.\n")
 }
 if (n_bad) {
   cat("  FAILED -- a parameter here depends on the specimen's pose. Applying a\n")

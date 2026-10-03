@@ -1,6 +1,6 @@
 # R/null_model/01_analytic_anchors.R
 # -----------------------------------------------------------------------------
-# TASK A. Closed forms for the six parameters under the isotropic null, each
+# TASK A. Closed forms for the three baseline parameters under the isotropic null, each
 # checked against a large simulation THROUGH THE PROJECT'S OWN CODE. If a row
 # of the table below fails, the simulation harness is wrong and nothing
 # downstream should be believed.
@@ -13,29 +13,8 @@
 #             the exact identity; E[SPI] itself is slightly below n^(-1/2) by
 #             Jensen and is reported beside it.
 #
-#   PRA       PRA_i = asin|v . n| in degrees. By Archimedes' hat-box theorem
-#             the axial component of a uniform direction is uniform, so
-#             |v . n| ~ U(0,1), giving median 30 deg and
-#             mean = (180/pi) * int_0^1 asin(u) du = (180/pi) * (pi/2 - 1)
-#                  = 32.704 deg,  both free of n.
-#
-#   CPI       CPI_i is the angle between two in-plane unit vectors. For a
-#             uniform direction the in-plane azimuth is uniform and independent
-#             of the start radius, so CPI_i ~ U(0, 180) deg: median 90, mean 90.
-#
 #   n -> Inf  T -> I/3, so lam1 = lam2 = lam3 = 1/3 and
-#             Elong = 1 - lam2/lam1 -> 0,  Iso = lam3/lam1 -> 1,
-#             P_gird = 2(lam2 - lam3) -> 0.
-#
-#   CONSTRAINED null (directions restricted to the inward hemisphere relative
-#             to their own start point). The constraint v . r_hat < 0 involves
-#             only the in-plane part of v, and for a uniform direction the
-#             axial component is independent of the azimuth. Two consequences,
-#             both exact:
-#               CPI | inward ~ U(90, 180) deg, median 135
-#               PRA | inward  is UNCHANGED, median still 30 deg
-#             The second is the useful one: restricting scars to point onto the
-#             core cannot bias PRA at all, so PRA needs no constrained null.
+#             ER = 1 - lam2/lam1 -> 0,  IR = lam3/lam1 -> 1.
 #
 # Output: results/null_model/analytic_check.csv
 # -----------------------------------------------------------------------------
@@ -43,11 +22,10 @@
 source(here::here("R", "null_model", "null_common.R"))
 
 TOL_REL <- 0.01          # 1% relative disagreement fails a row
-N_BIG   <- 200000L       # per-scar checks
 N_SPI   <- 50000L        # replicates behind the SPI identity
 N_ASYM  <- 20000L        # the n -> Inf checks, one huge specimen each
 
-set.seed(SEED)
+set.seed(SEED + 900L)       # its own stream, clear of 02 (SEED) and 10 (SEED + n)
 t0 <- proc.time()[["elapsed"]]
 
 rows <- list()
@@ -73,35 +51,12 @@ for (n in c(5L, 12L, 30L)) {
       sprintf("E[SPI] = %.4f (below n^-1/2 by Jensen)", mean(spi)), mc_se = se)
 }
 
-# --- per-scar PRA and CPI, isotropic -----------------------------------------
-S_big <- ring_points(N_BIG)
-V_big <- rand_unit(N_BIG)
-ang   <- par_ring_scars(S_big, V_big)
-
-add("PRA  per-scar median (deg)", 30, stats::median(ang$pra), "asin|v.n|, |v.n| ~ U(0,1)")
-add("PRA  per-scar mean (deg)", 180 / pi * (pi / 2 - 1), mean(ang$pra), "pi/2 - 1 rad")
-add("PRA  P(|v.n| <= 0.5) [uniformity of |v.n|]", 0.5,
-    mean(abs(as.vector(V_big %*% RING_NORMAL)) <= 0.5), "hat-box theorem")
-add("CPI  per-scar median (deg)", 90, stats::median(ang$cpi, na.rm = TRUE), "U(0,180)")
-add("CPI  per-scar mean (deg)", 90, mean(ang$cpi, na.rm = TRUE), "U(0,180)")
-add("CPI  per-scar sd (deg)", 180 / sqrt(12), stats::sd(ang$cpi, na.rm = TRUE), "U(0,180)")
-
-# --- per-scar PRA and CPI, inward-constrained --------------------------------
-V_in  <- inward_flip(V_big, S_big)
-ang_in <- par_ring_scars(S_big, V_in)
-add("CPI  per-scar median, inward-constrained (deg)", 135,
-    stats::median(ang_in$cpi, na.rm = TRUE), "U(90,180)")
-add("CPI  per-scar min, inward-constrained (deg)", 90,
-    min(ang_in$cpi, na.rm = TRUE), "support starts at 90")
-add("PRA  per-scar median, inward-constrained (deg)", 30,
-    stats::median(ang_in$pra), "constraint is azimuthal; PRA unaffected")
-
 # --- the n -> Inf eigenvalue limits ------------------------------------------
 V_asym <- rand_unit(N_ASYM)
 f <- par_fabric(V_asym)
-add("Elong  n -> Inf", 0, f[["Elong"]], sprintf("n = %d", N_ASYM))
-add("Iso    n -> Inf", 1, f[["Iso"]], sprintf("n = %d", N_ASYM))
-add("P_gird n -> Inf", 0, par_pgird(rand_unit(N_ASYM)), sprintf("n = %d", N_ASYM))
+add("ER     n -> Inf", 0, f[["ER"]], sprintf("n = %d", N_ASYM))
+add("IR       n -> Inf", 1, f[["IR"]], sprintf("n = %d", N_ASYM))
+
 e <- eig_desc(orientation_tensor(V_asym))
 for (k in 1:3) add(sprintf("lambda%d  n -> Inf", k), 1/3, e$lam[k], "T -> I/3")
 

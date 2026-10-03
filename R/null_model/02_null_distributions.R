@@ -6,25 +6,8 @@
 # organisation, pushed through the project's own parameter code (see
 # null_common.R for the single substitution this requires).
 #
-# NULL DEFINITIONS, one per parameter block
-#   SPI / Elong / Iso   n unit removal directions uniform on S^2
-#   P_gird              n unit START RADII uniform on S^2 -- same tensor code,
-#                       a different vector set
-#   PRA                 uniform directions, plane normal fixed at (0,0,1)
-#   CPI                 uniform directions, start points held at a FIXED,
-#                       equally spaced ring. Positions are not randomised, so
-#                       the only thing the null destroys is the alignment
-#                       between direction and position, which is what CPI
-#                       measures.
-#
-# and, alongside them, the CONSTRAINED null for CPI and PRA: the same ring, but
-# each direction reflected into the inward-pointing hemisphere relative to its
-# own start point. A real scar cannot point off the core, so this, not
-# isotropy, is the honest floor for a centripetality statistic. It is three
-# lines of code, so it is reported rather than skipped.
-#
-# The minimum-scar-count criterion that used to follow here was dropped from
-# the paper and deleted with its output (2026-09-15).
+# NULL DEFINITION
+#   SPI / ER / IR   n unit removal directions uniform on S^2
 #
 # Output: results/null_model/null_replicates.rds     every replicate, raw
 #         results/null_model/null_quantiles.csv      tidy long
@@ -42,31 +25,18 @@ N_ALL <- sort(unique(c(N_GRID, N_GRID_EXT)))
 
 # one n -> a data frame of N_REP replicates for every parameter and both nulls
 simulate_n <- function(n, reps = N_REP) {
-  S <- ring_points(n)                       # fixed, shared by every replicate
   fab <- matrix(NA_real_, reps, 3L,
-                dimnames = list(NULL, c("SPI", "Elong", "Iso")))
-  pg  <- numeric(reps)
-  iso <- matrix(NA_real_, reps, 2L, dimnames = list(NULL, c("CPI", "PRA")))
-  inw <- matrix(NA_real_, reps, 2L, dimnames = list(NULL, c("CPI", "PRA")))
+                dimnames = list(NULL, c("SPI", "ER", "IR")))
   for (i in seq_len(reps)) {
     fab[i, ] <- par_fabric(rand_unit(n))    # removal directions
-    pg[i]    <- par_pgird(rand_unit(n))     # start radii
-    V        <- rand_unit(n)
-    iso[i, ] <- par_ring(S, V)
-    inw[i, ] <- par_ring(S, inward_flip(V, S))
   }
   one <- function(nl, par, v)
     tibble::tibble(null = nl, parameter = par, n = n,
                    rep = seq_len(reps), value = v)
   dplyr::bind_rows(
     one("isotropic", "SPI",    fab[, "SPI"]),
-    one("isotropic", "Elong",  fab[, "Elong"]),
-    one("isotropic", "Iso",    fab[, "Iso"]),
-    one("isotropic", "P_gird", pg),
-    one("isotropic", "CPI",    iso[, "CPI"]),
-    one("isotropic", "PRA",    iso[, "PRA"]),
-    one("inward",    "CPI",    inw[, "CPI"]),
-    one("inward",    "PRA",    inw[, "PRA"]))
+    one("isotropic", "ER",  fab[, "ER"]),
+    one("isotropic", "IR",    fab[, "IR"]))
 }
 
 # The seed is fixed, so the stored replicate file IS what a fresh run produces.
@@ -107,18 +77,17 @@ qs <- reps_tbl %>%
          par_range = PAR_RANGE[parameter],
          rel_width95 = width95 / par_range,
          asymptote = PAR_ASYMPTOTE[parameter]) %>%
-  arrange(null, factor(parameter, levels = PARAMS), n)
+  arrange(null, factor(parameter, levels = NULL_PARAMS), n)
 
 readr::write_csv(qs, NULL_DIR("null_quantiles.csv"))
 cat(sprintf("  wrote %s\n", fs_rel(NULL_DIR("null_quantiles.csv"))))
 
 # --- small-n bias -------------------------------------------------------------
 # The bias is the null median at small n minus the value the parameter takes as
-# n -> Inf. Its SIGN is the interpretive result. Iso is the only one of the six
+# n -> Inf. Its SIGN is the interpretive result. IR is the only one of the three
 # whose ORGANISED end is the low end, so an upward bias means something
 # different there than it does for SPI; both readings are printed.
-ORGANISED_IS_HIGH <- c(SPI = TRUE, Elong = TRUE, Iso = FALSE, P_gird = TRUE,
-                       CPI = TRUE, PRA = NA)   # PRA has no organised end
+ORGANISED_IS_HIGH <- c(SPI = TRUE, ER = TRUE, IR = FALSE)
 
 bias <- qs %>%
   filter(null == "isotropic", n %in% c(5, 10, 30, 40)) %>%
@@ -131,7 +100,7 @@ bias <- qs %>%
                           "LOOKS ORGANISED", "looks random")))
 
 cat("\n=== Task B: small-n bias, isotropic null (median minus the n -> Inf value) ===\n")
-print(as.data.frame(bias[match(PARAMS, bias$parameter),
+print(as.data.frame(bias[match(NULL_PARAMS, bias$parameter),
                          c("parameter", "asymptote", "q500_n5", "q500_n10",
                            "q500_n30", "bias_n10", "bias_n30", "direction",
                            "towards")]),

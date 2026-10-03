@@ -100,7 +100,7 @@ figures are ggplot objects and can be re-saved as PDF from the same scripts.
 ## Files uploaded separately at submission
 
 - Highlights, as a **Word file**, file type "Highlights"
-- Supplementary material (`supplementary.docx`), published exactly as supplied
+- Supplementary material (`supplementary_1.docx`, `supplementary_2.docx`), published exactly as supplied
 - Declaration of competing interest form
 - Figures over 10 MB
 - Graphical abstract, if used — optional, minimum 531 × 1328 px (h × w), TIFF/EPS/PDF/MS Office
@@ -108,7 +108,7 @@ figures are ggplot objects and can be re-saved as PDF from the same scripts.
 ## Before submitting — check against this project
 
 - [ ] Title, abstract (≤250 w), keywords (≤6) filled in, in `manuscript.qmd` YAML
-- [ ] Author list, ORCIDs and affiliations updated in **both** `manuscript.qmd` and `supplementary.qmd`
+- [ ] Author list, ORCIDs and affiliations updated in **all three** of `manuscript.qmd`, `supplementary_1.qmd` and `supplementary_2.qmd`
 - [ ] Highlights written, 3–5, all ≤85 characters (render checks this)
 - [ ] Body ≤5000 words (the `wordcount` chunk reports it; confirm in Word)
 - [ ] Every reported number comes from `paper/_analysis.R`, none typed as a literal

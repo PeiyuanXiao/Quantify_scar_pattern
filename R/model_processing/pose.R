@@ -30,8 +30,8 @@
 # version-controlled fact.
 #
 # WHY THIS IS SAFE FOR THE EXISTING PARAMETERS. Every debitage parameter in
-# this project is invariant under a rigid transform. P_gird, Elong and Iso are
-# eigenvalues of an orientation tensor; SPI is the length of a mean unit
+# this project is invariant under a rigid transform. ER and IR are
+# eigenvalue ratios of an orientation tensor; SPI is the length of a mean unit
 # vector; CPI and PRA are angles. Rotating and translating a whole specimen
 # changes none of them, so switching the repair on cannot move any recorded
 # result. That invariance is asserted by 03_pose_invariance.R beside this file

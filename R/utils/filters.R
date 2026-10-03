@@ -13,7 +13,7 @@
 # scars whose start and end coincide exactly (a direction cannot be formed from
 # a zero-length vector). A 2 mm cut-off existed only in deff_fdom_test.py and
 # fdom_test.py, both of which are archived; adopting it here would change
-# P_gird, CPI and PRA and break the recorded regression values.
+# CPI and PRA and break the recorded regression values.
 SCAR_LEN_MIN <- 1e-10
 
 # a start point sitting exactly on the start-cloud centroid has no defined
@@ -31,6 +31,56 @@ block_of <- function(id) {
   id <- as.character(id)
   ifelse(startsWith(id, "IM_"), "IM",
          ifelse(startsWith(id, "SDG"), "SDG", "EXP"))
+}
+
+# --- the Sandinggai analysis sample: JAMT Table 1, 49 cores -------------------
+# The scar workbook (Archeaogical_model sheet) and SDG_core_metric.xlsx both
+# hold 55 SDG specimens. The analysis sample is the 49 cores of Table 1 of the
+# JAMT paper (Xiao et al. 2026), selected exactly as that paper selected them
+# (H:/SPHARM_analysis/analysis/paper/manuscript.qmd, lines 122-139):
+#
+#   * Handaxe and Pick are EXCLUDED (manuscript.qmd line 136,
+#     `filter(!core_type %in% c("Handaxe", "Pick"))`). They are large cutting
+#     tools of the quartz-sandstone large-flake system, shaped tools rather
+#     than cores, so a core-reduction reading does not apply to them. Here:
+#     SDG_L3_1318, SDG_L3_636, SDG_L4_3341 (Pick), SDG_L4_4858 (Handaxe).
+#   * Layer 2 is EXCLUDED (manuscript.qmd lines 122 and 138, `include_layer2 <-
+#     FALSE`). It holds only two cores, too few for any layer-wise statistic,
+#     and JAMT kept them out of every analysis for that reason. Here:
+#     SDG_L2_489, SDG_L2_494.
+#
+# What is left is Table 1: Layer 3 18 cores, Layer 4 31, seven core types.
+# The parameter tables (fabric.csv, cpi.csv, pra.csv) still carry every
+# specimen in the workbook; the filter applies from the verdicts on, through
+# filter_sdg(). Type and raw material come from SDG_core_metric.xlsx
+# (read_sdg_core_types() in io.R). Decided 2026-09-30.
+SDG_EXCLUDE_TYPES <- c("Handaxe", "Pick")
+SDG_LAYERS        <- c(3L, 4L)
+SDG_N_EXPECTED    <- 49L
+SDG_TYPE_ORDER    <- c("Unifacial_unidirection", "Unifacial_centripetal",
+                       "Bifacial_adjacent", "Bifacial_independent",
+                       "Bifacial_centripetal", "Multifacial", "Core_on_flake")
+
+.sdg_cache <- new.env(parent = emptyenv())
+
+# The 49-core sample: ID, layer, core_type, raw_material (and organization,
+# blank), one row per core.
+sdg_sample <- function() {
+  if (is.null(.sdg_cache$s)) {
+    t <- read_sdg_core_types()
+    s <- t[!t$core_type %in% SDG_EXCLUDE_TYPES & t$layer %in% SDG_LAYERS, ]
+    if (nrow(s) != SDG_N_EXPECTED)
+      warning("the Sandinggai sample has ", nrow(s), " cores, not the ",
+              SDG_N_EXPECTED, " of JAMT Table 1", call. = FALSE)
+    .sdg_cache$s <- s
+  }
+  .sdg_cache$s
+}
+
+# Keep every non-SDG row, and an SDG row only if its core is in the sample.
+filter_sdg <- function(df, id_col = "ID") {
+  id <- as.character(df[[id_col]])
+  df[block_of(id) != "SDG" | id %in% sdg_sample()$ID, , drop = FALSE]
 }
 
 merge_levallois <- function(typology) {
@@ -60,46 +110,19 @@ filter_exp <- function(df, id_col = "ID", type_col = "Typology",
   df
 }
 
-# --- P_gird CARRIES NO THRESHOLD -- project standard, set 2026-09-17 ----------
-# `PGIRD_MIN` (0.5, from alpha_theta_map.py:41) used to be a gate: below it the
-# start cloud was held not to be a ring, so CPI and PRA were treated as
-# uninterpretable. It was retired in two steps.
+# --- NO SAMPLE IS GATED ON A PARAMETER VALUE ----------------------------------
+# The restriction that matters for CPI and PRA is to peripherally reduced cores,
+# and that restriction is a judgement about the specimen -- made by eye, from
+# the core itself, and recorded as its type. A numeric cut-off on top of that
+# judgement can only drop cores that were judged peripheral for good reason but
+# read low because they carry few scars. Do not introduce one here. If a future
+# analysis needs one, it belongs in that analysis, named for what it is for,
+# and argued there.
 #
-#   2026-09-09, the change of basis. CPI and PRA stopped measuring against a
-#   plane fitted to the scar starts and started measuring against the
-#   specimen's own peripheral outline. An outline supplies a centre and a plane
-#   whether or not the starts girdle the core, so the gate stopped being a
-#   precondition of anything and was only reported.
-#
-#   2026-09-17, retired outright. The restriction that matters is to
-#   peripherally reduced cores, and that restriction is a judgement about the
-#   specimen -- made by eye, from the core itself, and recorded as its type.
-#   Once a core has been judged peripheral there is nothing left for a numeric
-#   cut-off on P_gird to decide; all it can do is drop cores that were judged
-#   peripheral for good reason but read low because they carry few scars. So
-#   P_gird is now reported as what it is, a continuous reading of how far the
-#   start points girdle the core, and no script thresholds it.
-#
-# Do not reintroduce a cut-off here. If a future analysis needs one, it belongs
-# in that analysis, named for what it is for, and argued there.
-#
-# GAP_MAX survives because it is a different statement: lam3/lam2 of the start
-# tensor says whether the START-CLOUD normal is identified. That normal is no
-# longer what PRA measures against, so it gates nothing either; pra.R reports
-# `gap` beside the parameter and nothing acts on it.
+# GAP_MAX: lam3/lam2 of the start tensor says whether the START-CLOUD normal is
+# identified. That normal is no longer what PRA measures against, so it gates
+# nothing; pra.R reports `gap` beside the parameter and nothing acts on it.
 GAP_MAX <- 0.7
-
-# --- the two reduction strategies P_gird separates ----------------------------
-# Peripheral reduction initiates removals all round the circumference (Levallois
-# and Discoid); the other three types are driven from one or more platforms.
-PERIPHERAL_TYPES <- c("Levallois", "Discoid")
-POLARITY_TYPES   <- c("Unidirectional", "Bidirectional", "Multiplatform")
-
-reduction_group <- function(typology) {
-  t <- merge_levallois(typology)
-  ifelse(t %in% PERIPHERAL_TYPES, "Peripheral",
-         ifelse(t %in% POLARITY_TYPES, "Polarity", NA_character_))
-}
 
 # --- the peripheral sample, for CPI and PRA -----------------------------------
 # Both parameters are only defined for cores flaked from the periphery, so the

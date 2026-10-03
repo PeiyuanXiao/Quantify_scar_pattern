@@ -1,9 +1,9 @@
 # paper/_packages.R -- packages attached for the manuscript and supplementary.
 #
-# manuscript.qmd and supplementary.qmd call ggplot(), mutate(), tribble() and
+# manuscript.qmd and supplementary_1.qmd call ggplot(), mutate(), tribble() and
 # friends directly in their chunks, so the rendering session needs these on the
 # search path. The analysis scripts under R/ attach what they need themselves;
-# this file exists only for the two Quarto documents.
+# this file exists only for the Quarto documents.
 #
 #   source(here::here("paper", "_packages.R"))
 
@@ -14,7 +14,6 @@ suppressPackageStartupMessages({
   library(dplyr)      # data manipulation
   library(tidyr)      # wide/long reshaping
   library(tibble)     # tribble() in the table chunks
-  library(forcats)    # factor ordering in figures
   library(ggplot2)    # graphics
   library(patchwork)  # multi-panel composition
   library(scales)     # axis and colour-scale transformation
@@ -22,5 +21,5 @@ suppressPackageStartupMessages({
 })
 
 # Packages used by the analysis but not attached here, called with `::` where
-# needed: vegan (PERMANOVA/PERMDISP/PCoA), WdStar (Wd* test), gsl (Wigner 3j),
-# RVAideMemoire (pairwise post hoc), ggridges (per-scar distributions).
+# needed: spharmlithic (SPI, ER, IR), vegan (dbRDA, dispersion test),
+# WdStar (W*d test), gsl (Wigner 3j).

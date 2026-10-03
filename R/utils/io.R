@@ -113,6 +113,30 @@ read_directions_aligned_svd <- function(path = PATH_ALIGNED_SVD()) {
   readr::read_csv(path, show_col_types = FALSE)
 }
 
+PATH_SDG_METRIC <- function() raw_path("SDG_core_metric.xlsx")
+
+# The recorded core type of every SDG specimen, from SDG_core_metric.xlsx.
+#
+# `core_type` is the merged classification (Core_type_Li_merged, e.g.
+# Unifacial_centripetal, Core_on_flake) and `organization` the platform
+# organisation it implies (Peripheral / Polarity / Multi; NA for the LCTs).
+# Both are judgements made on the specimen and recorded, not derived here.
+# `raw_material` is Raw_mat, trimmed (one cell carries a trailing space);
+# `layer` is read from the ID (SDG_L<layer>_<number>).
+read_sdg_core_types <- function(path = PATH_SDG_METRIC()) {
+  if (!file.exists(path)) {
+    stop("SDG_core_metric.xlsx not found at ", path, call. = FALSE)
+  }
+  d <- readxl::read_excel(path)
+  id <- trimws(as.character(d[["ID"]]))
+  tibble::tibble(ID = id,
+                 layer = as.integer(sub("^SDG_L([0-9]+)_.*$", "\\1", id)),
+                 core_type = trimws(as.character(d[["Core_type_Li_merged"]])),
+                 raw_material = trimws(as.character(d[["Raw_mat"]])),
+                 organization = as.character(d[["Organization"]]),
+                 blank = as.character(d[["Blank"]]))
+}
+
 # path relative to the project root, for tidy console output
 fs_rel <- function(p) {
   root <- normalizePath(here::here(), winslash = "/", mustWork = FALSE)

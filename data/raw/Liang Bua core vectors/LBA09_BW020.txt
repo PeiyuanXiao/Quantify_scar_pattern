@@ -1,0 +1,240 @@
+﻿  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99843
+  name: "LINE"
+  id: 9FA1C6E7-26DC-4051-8115-07B44F520E12
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_PolylineCurve:  domain = [0,1]
+    point[ 0] = (0.019574067097406712, -2.8701498206964461e-05, 24.180024550756503), 0
+    point[ 1] = (0.019574067097406736, 28.58991228949456, 2.5531381802958695), 1
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99844
+  name: "LINE"
+  id: 78C22609-8809-4687-AA5A-00B4FF48FCCF
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (20.950549115849874, -16.234370583330382, 1.4608601747714651)
+    CV[ 1] (18.310474470775876, 11.326848857447544, -17.993231003460583)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99845
+  name: "LINE"
+  id: 51F3D9C4-778E-4ac3-A9EF-5A3239443F32
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (28.903596342691817, 3.3035909826334002, 3.3168879591527087)
+    CV[ 1] (27.328213516746331, 19.09074129407766, -10.334608453882264)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99846
+  name: "LINE"
+  id: E41FF643-2E68-43ad-877E-EC2CA339270C
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (18.203803633820055, -6.1062082942215374, 16.640682731356229)
+    CV[ 1] (23.458485700154725, 14.600380513104749, 8.0482089402598795)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99847
+  name: "LINE"
+  id: 3205C8E5-5528-409a-BAA3-835F5E19278F
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (24.451640084189002, 14.877358359341788, 7.0616547852041727)
+    CV[ 1] (21.766222695499934, 24.305560041740257, -1.4963216239968578)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99848
+  name: "LINE"
+  id: 6E956D49-3548-4835-B164-3D642EB3F629
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-11.762023674270878, 19.010004971235926, -4.1332174708708109)
+    CV[ 1] (-8.0683134230520785, 13.486979794904864, 6.9714010289953769)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99849
+  name: "LINE"
+  id: BD7DCD96-8435-490f-83FE-1789099FD2B7
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-10.945462190374515, 9.8125792421066329, 8.6137593756235376)
+    CV[ 1] (-4.0707009845380906, -3.097806202550982, 21.530760981206324)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99850
+  name: "LINE"
+  id: 1C94447A-CE70-45ad-A841-5DEC1F8CFDDC
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-15.851688405800843, 12.520864567825756, -7.1525025887114957)
+    CV[ 1] (-11.340815161971152, -4.2533658769312392, 7.6313772989541704)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99851
+  name: "LINE"
+  id: EC01DE88-8D01-4526-A8E6-A1984BD6914C
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-13.031121387909483, -6.3882829212642251, 1.2385726456308053)
+    CV[ 1] (-4.5399529092260407, -12.993835843388855, 7.7423097026801209)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99852
+  name: "LINE"
+  id: BD61AED9-6883-43b2-BBDD-53AF7B5859C5
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-16.283761278478362, 5.6668412761204561, -7.1658981482522641)
+    CV[ 1] (5.2815700213454928, -3.6606453471819882, -25.766874965991338)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99853
+  name: "LINE"
+  id: 77E41256-8868-40a7-9FB2-7632FDFF2DA5
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (10.361941369068269, 24.249320374267658, -7.0321467015272106)
+    CV[ 1] (-1.3537388789805698, 10.930581661103249, -15.420891986613174)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99854
+  name: "LINE"
+  id: 47F8EC46-78B0-4f0a-899D-A7DCCCA78D3E
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (17.423647841505208, 27.120307615798648, -2.2091430386324795)
+    CV[ 1] (9.5991219383531394, 25.090394276840957, -5.1583386596773693)
+  
+  Rhino object: curve
+  DEVELOPER DEBUGGING INFORMATION ONLY
+  Use the Rhino "What" command.
+  Runtime serial number: 99855
+  name: "LINE"
+  id: 1EB080B3-CADB-4285-94B3-0549B6D7590D
+  layer index: 6
+  render material index: -1 (from layer)
+  ON_NurbsCurve dim = 3 is_rat = 0
+          order = 2 cv_count = 2
+  Knot Vector ( 2 knots )
+  index                     value  mult       delta
+      0                        0     1
+      1                        1     1           1
+  Control Points  2 non-rational points
+    index               value
+    CV[ 0] (-0.91321903976087038, -12.614231386979327, -15.906888379002464)
+    CV[ 1] (18.039432515721572, -17.530213229164204, -2.8629292587591451)

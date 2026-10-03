@@ -14,10 +14,9 @@
 # the numbers. `PRA_start`, the old value, is written alongside and is what
 # R/verify/01_verify_port.R checks against the frozen Python reference.
 #
-# The old basis needed BOTH a ring (P_gird) and a well-separated normal
+# The old basis needed a ring of starts and a well-separated normal
 # (gap = lam3/lam2) before n_hat was trustworthy. An outline plane needs
-# neither, so neither restricted the sample from then on. The P_gird gate was
-# retired outright on 2026-09-17 (see R/utils/filters.R); `gap` is still
+# neither, so neither restricted the sample from then on. `gap` is still
 # reported beside the parameter, and nothing acts on it.
 #
 #   PRA =  0  the removal runs IN the ring plane (parallel debitage)
@@ -43,24 +42,20 @@
 # plus the ideal models of the same two classes. The Levallois subtypes are
 # kept apart, not merged.
 #
-# CONDITIONAL ON NOTHING. Both old conditions are now reported only:
-#   * P_gird -- a continuous reading of how far the starts girdle the core,
-#     carried beside PRA and never thresholded.
-#   * gap = lam3/lam2, against GAP_MAX (0.7) -- above it lam2 and lam3 are not
-#     separated, so the START-CLOUD normal is free to rotate within its own
-#     plane. That normal is not what PRA measures against any more, so this is
-#     a note on the old basis rather than a condition on the new one.
+# CONDITIONAL ON NOTHING. The old condition is now reported only:
+#   gap = lam3/lam2, against GAP_MAX (0.7) -- above it lam2 and lam3 are not
+#   separated, so the START-CLOUD normal is free to rotate within its own
+#   plane. That normal is not what PRA measures against any more, so this is
+#   a note on the old basis rather than a condition on the new one.
 #
 # NAME. PRA was called `theta_0` until 2026-09-08. The archived reference
 # outputs still carry the old column name (`theta0` there).
 #
-# Ported from: ring_stats() in alpha_theta_map.py:83; the same normal is fitted
-#              and bootstrapped in diagnostics/plane_viz.py.
+# Ported from: ring_stats() in alpha_theta_map.py:83.
 #
 # Input : data/raw/Scar_orientation_data.xlsx
 # Output: results/params/pra.csv          one row per specimen
 #         results/params/pra_per_scar.csv one row per scar
-#         figures/params/pra.png
 # -----------------------------------------------------------------------------
 
 source(here::here("R", "utils", "utils.R"))
@@ -68,8 +63,6 @@ source(here::here("R", "utils", "utils.R"))
 suppressPackageStartupMessages({
   library(dplyr)
   library(ggplot2)
-  library(ggridges)
-  library(forcats)
 })
 
 CONARD_PARALLEL <- 30   # Conard 2004 table 1, parallel removals
@@ -93,7 +86,7 @@ pra_of <- function(sid, sp) {
     ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
   } else NULL
   list(start = a_start, out = a_out, in_frame = in_frame,
-       L = sp$L, L_good = sp$L[sp$good], P_gird = sb$P_gird, gap = sb$gap)
+       L = sp$L, L_good = sp$L[sp$good], gap = sb$gap)
 }
 
 fits <- lapply(names(specs), function(sid) pra_of(sid, specs[[sid]]))
@@ -108,7 +101,6 @@ all_tbl <- bind_rows(lapply(names(specs), function(sid) {
                  has_outline = has,
                  PRA = if (has) median(f$out$pra) else NA_real_,
                  PRA_start = if (is.null(f)) NA_real_ else median(f$start$pra),
-                 P_gird = if (is.null(f)) NA_real_ else f$P_gird,
                  gap = if (is.null(f)) NA_real_ else f$gap)
 }))
 
@@ -137,10 +129,9 @@ if (any(!tbl$has_outline))
               paste(tbl$ID[!tbl$has_outline], collapse = ", ")))
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  P_gird over the sample: %.3f - %.3f; gap <= %.1f holds for %d of %d --\n",
-            min(tbl$P_gird, na.rm = TRUE), max(tbl$P_gird, na.rm = TRUE),
+cat(sprintf("  gap <= %.1f holds for %d of %d -- reported, not applied: the outline\n",
             GAP_MAX, sum(tbl$gap_ok, na.rm = TRUE), nrow(tbl)))
-cat("  both reported, neither applied: the outline plane needs no ring\n")
+cat("  plane needs no ring\n")
 
 save_result(tbl, "pra.csv", "params")
 save_result(scar_tbl, "pra_per_scar.csv", "params")
@@ -175,53 +166,3 @@ exp_scar %>%
             .groups = "drop") %>%
   as.data.frame() %>%
   print(row.names = FALSE, digits = 4)
-
-# ---- figure -----------------------------------------------------------------
-# (a) every scar as a density along PRA, one ridge per subtype, with the
-#     individual scars drawn beneath it -- a bimodal ridge is a core carrying
-#     both preparation and production removals.
-# (b) the per-core parameter itself on the same axis.
-
-p_a <- ggplot(exp_scar, aes(x = PRA, y = fct_rev(subtype))) +
-  ggridges::geom_density_ridges(
-    aes(fill = subtype, colour = subtype),
-    scale = 1.25, rel_min_height = 0.01, alpha = 0.32, linewidth = 0.45,
-    bandwidth = 4.5,
-    jittered_points = TRUE, point_size = 0.55, point_alpha = 0.45,
-    point_shape = 16,
-    position = ggridges::position_points_jitter(height = 0.045, yoffset = -0.055)) +
-  scale_fill_subtype(guide = "none") +
-  scale_colour_subtype(guide = "none") +
-  scale_x_continuous(limits = c(0, 90), breaks = seq(0, 90, 15),
-                     expand = expansion(mult = c(0.01, 0.02))) +
-  scale_y_discrete(labels = function(x) sub("^Levallois ", "L. ", x),
-                   expand = expansion(add = c(0.25, 1.15))) +
-  labs(x = expression(PRA ~ "per scar" ~ (degree)), y = NULL) +
-  theme_spharm()
-
-p_b <- ggplot(exp_tbl, aes(x = PRA, y = fct_rev(subtype))) +
-  stat_summary(aes(colour = subtype), fun = median,
-               fun.min = median, fun.max = median,
-               geom = "errorbar", width = 0.45, linewidth = 0.6,
-               orientation = "y") +
-  geom_point(aes(colour = subtype), size = 2.1,
-             position = position_jitter(height = 0.09, width = 0)) +
-
-  geom_point(data = im,
-             aes(x = PRA, y = fct_rev(subtype), shape = "Ideal model"),
-             size = 2.3, stroke = 0.7, colour = "grey20",
-             position = position_nudge(y = 0.30)) +
-  scale_colour_subtype(guide = "none") +
-  scale_shape_manual(values = c(`Ideal model` = 2), name = NULL) +
-  scale_x_continuous(limits = c(0, 90), breaks = seq(0, 90, 15)) +
-  scale_y_discrete(expand = expansion(add = c(0.25, 1.15))) +
-  labs(x = expression(PRA ~ "per core" ~ (degree)), y = NULL) +
-  theme_spharm() +
-  theme(axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        legend.position = "bottom", legend.margin = margin(t = -4))
-
-fig <- p_a + p_b +
-  patchwork::plot_layout(widths = c(1.35, 1)) +
-  patchwork::plot_annotation(tag_levels = "a")
-save_figure(fig, "pra.png", "params", width = 9.2, height = 4.6)

@@ -1,7 +1,7 @@
 """tools/make_python_reference.py -- freeze the OLD Python results as the
 port-verification reference.
 
-The five debitage parameters were originally computed in Python. This script
+The debitage parameters were originally computed in Python. This script
 re-computes them with the original code, lifted verbatim from the scripts named
 against each function below, and writes the values to
 
@@ -13,9 +13,9 @@ the maximum absolute difference per parameter. Nothing in this file is new
 maths: if a number here disagrees with the R port, the disagreement is real.
 
 Before writing, the script cross-checks itself against the CSVs the original
-scripts actually left on disk (diagnostics/pgird_viz/, and
-archive/alpha_theta_map|psi_output|param_matrix/). Those checks must pass at 0 for this file to be a fair
-reference at all.
+scripts actually left on disk (archive/alpha_theta_map|psi_output|
+alpha_validity|param_matrix/). Those checks must pass at 0 for this file to be
+a fair reference at all.
 
 Run:  py tools/make_python_reference.py
 """
@@ -32,21 +32,22 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 LEN_MIN = 1e-10      # zero-length scars only -- no physical length threshold
 RAD_MIN = 1e-12
-PGIRD_MIN = 0.5
 GAP_MAX = 0.7
 
 
 # --- verbatim from the original scripts --------------------------------------
 
 def direction_stats(D):
-    """psi_pd_test.py:119 / param_matrix.py:97 -- SPI and Iso.
+    """psi_pd_test.py:119 / param_matrix.py:97 -- SPI and IR.
 
     The first return value was called `Rbar` everywhere until 2026-09-09 and
     is called `SPI` from then on. Same quantity, same code: the resultant
     length of the unit removal directions, which is the unit-vector Scar
-    Pattern Index of Clarkson et al. (2006). The archived CSVs this file
-    cross-checks against still carry the `Rbar` column name, so the mappings
-    below name the new column on the left and the archived one on the right.
+    Pattern Index of Clarkson et al. (2006). The second, the isotropy ratio
+    lam3/lam1, is called `IR` from 2026-10-02. The archived CSVs this file
+    cross-checks against still carry the old column names (`Rbar` for SPI and
+    the old short name of the isotropy ratio for IR), so the mappings below
+    name the new column on the left and the archived one on the right.
     """
     tau = np.sort(np.linalg.eigvalsh(D.T @ D / len(D)))[::-1]
     return float(np.linalg.norm(D.mean(0))), float(tau[2] / tau[0])
@@ -58,7 +59,7 @@ def unit_rows(A):
 
 
 def ring_stats(S, D):
-    """P_gird, gap, PRA and both centripetality definitions in one ring fit.
+    """gap, PRA and both centripetality definitions in one ring fit.
 
     alpha_med -- ring_stats() in alpha_theta_map.py:83. SUPERSEDED: it takes the
                  angle between the raw v_hat and r_hat, so it reports
@@ -88,7 +89,6 @@ def ring_stats(S, D):
 
     lam3, lam2, lam1 = float(lam[0]), float(lam[1]), float(lam[2])
     return dict(n_used=int(good.sum()), lam1=lam1, lam2=lam2, lam3=lam3,
-                P_gird=2.0 * (lam2 - lam3),
                 gap=(lam3 / lam2) if lam2 > 1e-12 else np.nan,
                 alpha_med=float(np.median(alpha)),
                 CPI=float(np.median(cpi)),
@@ -154,7 +154,7 @@ def block_of(sid):
 # --- load ---------------------------------------------------------------------
 
 if not XLSX.exists():
-    raise SystemExit(f"{XLSX} not found -- run tools/reorganize.sh first.")
+    raise SystemExit(f"{XLSX} not found -- expected at data/raw/.")
 
 xf = pd.ExcelFile(XLSX)
 raw = pd.concat([xf.parse(s) for s in xf.sheet_names], ignore_index=True)
@@ -171,15 +171,14 @@ for sid, g in raw.groupby("ID", sort=False):
     typ = str(g["Typology"].iloc[0]) if "Typology" in g.columns else ""
     typ = "" if typ == "nan" else typ
 
-    SPI, Iso = (direction_stats(D) if len(D) else (np.nan, np.nan))
+    SPI, IR = (direction_stats(D) if len(D) else (np.nan, np.nan))
     rs = ring_stats(S, D) if len(S) else None
 
     param_rows.append(dict(
         ID=sid, block=block_of(sid), Typology=typ,
         n_scar=len(L), n_kept=int(ok.sum()),
         n_good=(rs["n_used"] if rs else 0),
-        SPI=SPI, Iso=Iso,
-        P_gird=(rs["P_gird"] if rs else np.nan),
+        SPI=SPI, IR=IR,
         gap=(rs["gap"] if rs else np.nan),
         alpha_med=(rs["alpha_med"] if rs else np.nan),
         CPI=(rs["CPI"] if rs else np.nan),
@@ -208,10 +207,11 @@ def cross_check(rel, mapping, key="ID"):
     suffixes=("", "_old"), which renames only the RIGHT side on a name
     collision: a column present in both came back as the left (new) frame's
     column under the bare name, and the archived one as `<name>_old`. A mapping
-    entry whose two names were equal -- {"Iso": "Iso"}, {"P_gird": "P_gird"},
-    {"gap": "gap"}, {"alpha_med": "alpha_med"}, and {"Rbar": "Rbar"} before the
-    SPI rename -- therefore read the SAME column for both sides and reported 0
-    no matter what the archived file contained. Only the two mappings whose
+    entry whose two names were equal -- the isotropy ratio's, {"gap": "gap"},
+    {"alpha_med": "alpha_med"}, and {"Rbar": "Rbar"} before the SPI rename --
+    therefore read the SAME column for
+    both sides and reported 0 no matter what the archived file contained.
+    Only the two mappings whose
     names differed (CPI -> alpha_inplane, PRA -> theta0) were ever real checks,
     which is exactly why every other column printed a clean 0.
 
@@ -241,22 +241,22 @@ def cross_check(rel, mapping, key="ID"):
     print(f"  {rel:<45} n = {n:3d}   " + ",  ".join(bits))
 
 
+# The archived CSVs name the isotropy ratio by its pre-2026-10-02 short name;
+# that column name is a fact about those frozen files, so it stays as it is.
+ARCHIVED_IR = "Iso"
+
 print("=" * 78)
 print("[1] self-check: this extraction vs the CSVs the original scripts wrote")
 print("    (all of these must be 0 -- the code below is the same code)")
-cross_check("diagnostics/pgird_viz/pgird_values.csv",
-            {"P_gird": "P_gird", "gap": "gap"})
 cross_check("archive/alpha_theta_map/alpha_theta_values.csv",
-            {"alpha_med": "alpha_med", "PRA": "theta0",
-             "P_gird": "P_gird", "gap": "gap"})
+            {"alpha_med": "alpha_med", "PRA": "theta0", "gap": "gap"})
 cross_check("archive/psi_output/psi_pd_values.csv",
-            {"SPI": "Rbar", "Iso": "Iso", "P_gird": "P_gird"})
+            {"SPI": "Rbar", "IR": ARCHIVED_IR})
 cross_check("archive/alpha_validity/anchor_ceiling.csv",
             {"CPI": "alpha_inplane", "alpha_med": "alpha_med",
              "PRA": "theta0"})
 cross_check("archive/param_matrix/param_values.csv",
-            {"SPI": "Rbar", "Iso": "Iso", "P_gird": "P_gird",
-             "alpha_med": "alpha_med"})
+            {"SPI": "Rbar", "IR": ARCHIVED_IR, "alpha_med": "alpha_med"})
 
 # --- write --------------------------------------------------------------------
 
@@ -275,7 +275,4 @@ if skipped_align:
     print(f"    align_svd skipped ({len(skipped_align)} specimens with < 3 usable "
           f"scars): {', '.join(skipped_align)}")
 print()
-print("    in-domain counts: "
-      f"P_gird >= {PGIRD_MIN}: {int((params.P_gird >= PGIRD_MIN).sum())}; "
-      f"also gap <= {GAP_MAX}: "
-      f"{int(((params.P_gird >= PGIRD_MIN) & (params.gap <= GAP_MAX)).sum())}")
+print(f"    gap <= {GAP_MAX}: {int((params.gap <= GAP_MAX).sum())} specimens")

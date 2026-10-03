@@ -1,6 +1,6 @@
 # R/null_model/gradient_generator.R
 # -----------------------------------------------------------------------------
-# Six controlled gradients of scar pattern on one synthetic core.
+# Five controlled gradients of scar pattern on one synthetic core.
 #
 # WHY THIS EXISTS. What each parameter registers used to be shown on our own
 # experimental cores, which invites the objection "these are your cores, why
@@ -20,7 +20,7 @@
 #                  configuration is degenerate
 #   directions     unit vectors, never scaled
 #
-# THE SIX FAMILIES. Each varies ONE aspect of the pattern and holds the rest at
+# THE FIVE FAMILIES. Each varies ONE aspect of the pattern and holds the rest at
 # a stated neutral setting, so a response in the matrix can be read as the
 # parameter's own sensitivity and not as a coupling the design put in.
 #
@@ -28,16 +28,13 @@
 #                        cluster (von Mises-Fisher, kappa = 40, about 13 deg)
 #                        on one in-plane axis; a fraction of scars, 0 to 50%,
 #                        flipped to the opposite pole
-#   dispersion   Elong   starts over the surface; directions bipolar on one
+#   dispersion   ER   starts over the surface; directions bipolar on one
 #                        axis (random sign), spread IN THE JUNCTION PLANE by a
 #                        uniform half-width of 0 to 90 deg. At 90 every azimuth
 #                        is covered: isotropic in plan view.
-#   filling      Iso     starts over the surface; directions uniform in azimuth
+#   filling      IR     starts over the surface; directions uniform in azimuth
 #                        and spread OUT OF THE PLANE by a band half-width of 0 to
 #                        90 deg. At 0 a flat girdle, at 90 uniform on the sphere.
-#   start_org    P_gird  starts on an arc of the periphery, half-width 10 to 180
-#                        deg (one platform to the full girdle); directions in the
-#                        plane, anywhere in the half-plane pointing ONTO the core
 #   radial       CPI     starts round the whole periphery; directions in the
 #                        plane at a set angle to the OUTWARD radial, 180 deg
 #                        (centripetal) through 90 (chordal, either sense) to 0
@@ -50,23 +47,20 @@
 # TWO DEFINITIONS WERE TIGHTENED FROM THEIR PLAIN-LANGUAGE LABELS, deliberately.
 #   * "Angular dispersion, concentrated -> isotropic" and "spherical filling,
 #     single axis -> multi-directional" would, if both ran to a full sphere,
-#     move SPI, Elong and Iso together and be the same gradient twice. They are
+#     move SPI, ER and IR together and be the same gradient twice. They are
 #     separated along the eigenvalues instead: dispersion widens the directions
 #     within the plane (lambda2 grows against lambda1, lambda3 stays near 0), and
 #     filling starts from that flat spread and fills the third axis (lambda3
 #     grows). Polarity ends where dispersion begins -- one tight, opposed axis --
 #     so the three direction gradients form one continuous path.
-#   * Start-point organisation does not use isotropic directions. Scars cannot be
-#     struck off a core, so directions are confined to the half-plane pointing
-#     onto it. That makes SPI fall as the girdle closes -- a physical coupling
-#     reported as such, not designed away.
 #
 # SEEDS. gradient_seed() maps (family, step, realisation, stream) to one
 # integer, so a figure, the simulation and a reader rerunning either get the
-# same scars.
+# same scars. The family enters through a fixed index (FAMILY_INDEX), so adding
+# or reordering families never moves the seeds of the others.
 # -----------------------------------------------------------------------------
 
-GRADIENT_SEED    <- 20260915L
+GRADIENT_SEED    <- 2226L          # = PROJECT_SEED in R/utils/settings.R
 GRADIENT_N       <- 40L
 CORE_RADIUS      <- 1
 START_JITTER     <- 0.04
@@ -126,7 +120,7 @@ GRADIENTS <- list(
     }),
 
   dispersion = list(
-    label = "Angular dispersion", target = "Elong", kind = "direction",
+    label = "Angular dispersion", target = "ER", kind = "direction",
     from = "one axis", to = "every azimuth",
     axis_label = "in-plane spread about the axis, half-width (deg)",
     steps = seq(0, 90, length.out = 21), display = identity,
@@ -137,7 +131,7 @@ GRADIENTS <- list(
     }),
 
   filling = list(
-    label = "Spherical filling", target = "Iso", kind = "direction",
+    label = "Spherical filling", target = "IR", kind = "direction",
     from = "flat girdle", to = "whole sphere",
     axis_label = "out-of-plane spread, half-width (deg)",
     steps = seq(0, 90, length.out = 21), display = identity,
@@ -147,17 +141,6 @@ GRADIENTS <- list(
       ph <- stats::runif(n, 0, 2 * pi)
       s <- sqrt(pmax(0, 1 - z^2))
       list(S = S, V = cbind(s * cos(ph), s * sin(ph), z))
-    }),
-
-  start_org = list(
-    label = "Start-point organisation", target = "P_gird", kind = "position",
-    from = "one platform", to = "full girdle",
-    axis_label = "arc of the periphery holding the starts, half-width (deg)",
-    steps = seq(10, 180, length.out = 21), display = identity,
-    generate = function(n, x) {
-      S <- .pos_arc(n, x)
-      inward <- atan2(-S[, 2], -S[, 1])
-      list(S = S, V = .flat_dir(inward + stats::runif(n, -90, 90) * .DEG))
     }),
 
   radial = list(
@@ -193,12 +176,17 @@ gradient_families <- function() names(GRADIENTS)
 
 gradient_steps <- function(family) GRADIENTS[[family]]$steps
 
+FAMILY_INDEX <- c(polarity = 1L, dispersion = 2L, filling = 3L,
+                  radial = 4L, plunge = 5L)
+stopifnot(setequal(names(FAMILY_INDEX), names(GRADIENTS)))
+
+gradient_family_index <- function(family) unname(FAMILY_INDEX[family])
+
 gradient_seed <- function(family, step, r = 0L,
-                          stream = c("realisation", "subsample", "independent",
-                                     "thumbnail")) {
+                          stream = c("realisation", "subsample", "thumbnail")) {
   stream <- match.arg(stream)
-  fi <- match(family, gradient_families())
-  si <- match(stream, c("realisation", "subsample", "independent", "thumbnail"))
+  fi <- gradient_family_index(family)
+  si <- match(stream, c("realisation", "subsample", "thumbnail"))
   as.integer(GRADIENT_SEED + si * 1e8 + fi * 1e6 + step * 1e4 + r)
 }
 
