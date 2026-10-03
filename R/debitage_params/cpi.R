@@ -20,13 +20,9 @@
 #     happen to have been digitised. On a real core the two differ: over the 26
 #     EXP peripheral specimens the start-cloud centroid sits a median 5% of the
 #     loop diagonal from the outline's, and CPI moves by a median +1.9 deg.
-#   * P_gird STOPS BEING A PRECONDITION. The old basis needed the starts to
-#     form a ring before a radius from their centroid meant anything, and that
-#     is what the old PGIRD_MIN gate stood for. An outline supplies a centre
-#     and a plane whether or not the starts ring the core, so the gate first
-#     stopped restricting the sample (EXP15 and EXP53 are the two specimens
-#     that admitted) and was retired outright on 2026-09-17. P_gird is now
-#     reported beside CPI and never thresholded; see R/utils/filters.R.
+#   * The starts no longer have to form a ring. The old basis needed them to
+#     before a radius from their centroid meant anything; an outline supplies a
+#     centre and a plane whether or not the starts ring the core.
 #   * The sample is limited to specimens WITH an outline. Since 2026-09-09 that
 #     includes the ideal models, so the anchors are measured on the same basis
 #     as everything else. They also test the change of basis directly: on a
@@ -82,11 +78,8 @@
 # not merged -- the subtype is read from the specimen ID, because the Typology
 # column folds Nubian into preferential.
 #
-# CONDITIONING. NONE. P_gird is reported beside CPI because it is a parameter
-# in its own right and a reader will want to see the two together, but it is
-# not thresholded: the gate was retired on 2026-09-17 (see the note at the
-# head of R/utils/filters.R). `PRA_max` is reported
-# as well: as a scar's PRA approaches 90 deg its in-plane component vanishes
+# CONDITIONING. NONE: no other parameter restricts the sample. `PRA_max` is
+# reported as well: as a scar's PRA approaches 90 deg its in-plane component vanishes
 # and its projected direction becomes ill-conditioned. Scars with no in-plane
 # component at all are counted in `n_undef` and excluded from the median rather
 # than contributing noise.
@@ -103,8 +96,6 @@
 # Input : data/raw/Scar_orientation_data.xlsx
 # Output: results/params/cpi.csv          one row per specimen
 #         results/params/cpi_per_scar.csv one row per scar
-#         figures/params/cpi.png
-#         figures/params/cpi_discoid_per_scar.png
 # -----------------------------------------------------------------------------
 
 source(here::here("R", "utils", "utils.R"))
@@ -112,7 +103,6 @@ source(here::here("R", "utils", "utils.R"))
 suppressPackageStartupMessages({
   library(dplyr)
   library(ggplot2)
-  library(forcats)
 })
 
 raw   <- read_scar_orientation()
@@ -138,8 +128,7 @@ cpi_of <- function(sid, sp) {
     a_out <- ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
   }
   list(start = a_start, out = a_out, in_frame = in_frame,
-       L = sp$L, L_good = sp$L[sp$good],
-       P_gird = sb$P_gird, gap = sb$gap)
+       L = sp$L, L_good = sp$L[sp$good], gap = sb$gap)
 }
 
 fits <- lapply(names(specs), function(sid) cpi_of(sid, specs[[sid]]))
@@ -157,8 +146,7 @@ all_tbl <- bind_rows(lapply(names(specs), function(sid) {
     CPI_start = if (is.null(f)) NA_real_ else median(f$start$cpi, na.rm = TRUE),
     n_undef = if (has) sum(is.na(f$out$cpi)) else NA_integer_,
     PRA_max = if (has) max(f$out$pra) else NA_real_,
-    P_gird = if (is.null(f)) NA_real_ else f$P_gird,
-    gap = if (is.null(f)) NA_real_ else f$gap)
+    gap =if (is.null(f)) NA_real_ else f$gap)
 }))
 
 # the peripheral sample -- everything else is dropped here, before any statistic
@@ -187,9 +175,6 @@ if (any(!tbl$has_outline)) {
 }
 cat(sprintf("  %d of the %d specimens in the file are not peripheral and were dropped\n",
             nrow(all_tbl) - nrow(tbl), nrow(all_tbl)))
-cat(sprintf("  P_gird over the sample: %.3f - %.3f. Reported, never thresholded --\n",
-            min(tbl$P_gird, na.rm = TRUE), max(tbl$P_gird, na.rm = TRUE)))
-cat("  the outline supplies a centre and a plane whether or not the starts ring the core\n")
 cat(sprintf("  scars with no in-plane component: %d of %d; steepest removal in the sample: PRA = %.1f deg\n",
             sum(tbl$n_undef, na.rm = TRUE), nrow(scar_tbl), max(tbl$PRA_max, na.rm = TRUE)))
 
@@ -202,8 +187,7 @@ cat("  construction). CPI is on the outline basis, CPI_start on the old one;\n")
 cat("  the models are perfect rings, so the two must agree, and the gap between\n")
 cat("  these two columns is how far they do:\n")
 print(as.data.frame(im[order(im$cls, im$ID),
-                       c("ID", "cls", "subtype", "n_used", "CPI", "CPI_start",
-                         "P_gird")]),
+                       c("ID", "cls", "subtype", "n_used", "CPI", "CPI_start")]),
       row.names = FALSE, digits = 5)
 cat(sprintf("  largest CPI - CPI_start over the anchors: %.3f deg\n",
             max(abs(im$CPI - im$CPI_start), na.rm = TRUE)))
@@ -231,117 +215,3 @@ exp_tbl %>%
 mw <- wilcox.test(CPI ~ cls, data = exp_tbl)
 cat(sprintf("  Discoid vs Levallois, Mann-Whitney: W = %.0f, p = %.4g\n",
             mw$statistic, mw$p.value))
-
-# ---- figure 1: the peripheral sample ----------------------------------------
-# n is 2 for three of the Levallois subtypes, so the subtype panel shows every
-# specimen with a median bar rather than a box.
-
-p_a <- ggplot(exp_tbl, aes(subtype, CPI)) +
-  stat_summary(aes(colour = subtype), fun = median,
-               fun.min = median, fun.max = median,
-               geom = "errorbar", width = 0.5, linewidth = 0.6) +
-  geom_jitter(aes(colour = subtype), width = 0.11, height = 0, size = 2.1) +
-  geom_point(data = im, aes(subtype, CPI, shape = "Ideal model"),
-             size = 2.3, stroke = 0.7, colour = "grey20",
-             position = position_nudge(x = 0.30)) +
-  scale_colour_subtype(guide = "none") +
-  scale_shape_manual(values = c(`Ideal model` = 2), name = NULL) +
-  scale_x_discrete(labels = function(x) sub("^Levallois ", "L. ", x)) +
-  labs(x = NULL, y = expression(CPI ~ (degree))) +
-  theme_spharm() +
-  theme(axis.text.x = element_text(angle = 25, hjust = 1),
-        legend.position = "bottom", legend.margin = margin(t = -4))
-
-p_b <- ggplot(exp_tbl, aes(cls, CPI)) +
-  geom_boxplot(aes(fill = cls), width = 0.55, alpha = 0.30,
-               outlier.shape = NA, colour = "grey30", linewidth = 0.4) +
-  geom_jitter(aes(colour = cls), width = 0.11, height = 0, size = 2.1) +
-  scale_fill_manual(values = CLASS_COLORS, guide = "none") +
-  scale_colour_manual(values = CLASS_COLORS, guide = "none") +
-  labs(x = NULL, y = NULL) +
-  theme_spharm()
-
-rng <- range(c(exp_tbl$CPI, im$CPI), na.rm = TRUE)
-rng <- c(floor(rng[1] / 5) * 5, min(180, ceiling(rng[2] / 5) * 5))
-p_a <- p_a + scale_y_continuous(limits = rng)
-p_b <- p_b + scale_y_continuous(limits = rng)
-
-fig <- p_a + p_b +
-  patchwork::plot_layout(widths = c(2, 1)) +
-  patchwork::plot_annotation(tag_levels = "a")
-save_figure(fig, "cpi.png", "params", width = 9, height = 4.5)
-
-# ---- figure 2: the EXP discoid cores, scar by scar --------------------------
-# Discoid reduction is held to alternate the direction of successive removals in
-# order to keep the flaking surface convex, which should leave BOTH centripetal
-# and chordal removals on the same core. A per-core median cannot show that, so
-# here the unit is the individual scar, the sample is the five EXP Discoid cores
-# only, and colour identifies the specimen (a colour-blind-safe set, not the
-# typology palette -- nothing in this figure encodes type).
-#
-# (a) every scar, one row per core, with the core's CPI as the bar -- the bar IS
-#     the median of the points beside it.
-# (b) the same scars as an empirical CDF per core: a single steep rise is one
-#     population of removals, a step or a long shallow tail is two.
-
-disc <- scar_tbl[scar_tbl$block == "EXP" & scar_tbl$cls == "Discoid", ]
-disc <- disc[!is.na(disc$CPI), ]
-disc$specimen <- factor(sub("_.*$", "", disc$ID))
-
-cat(sprintf("\n=== EXP Discoid, scar by scar (%d scars over %d cores) ===\n",
-            nrow(disc), dplyr::n_distinct(disc$ID)))
-disc %>%
-  group_by(specimen) %>%
-  # note: do not name any output column `CPI` here -- summarise() evaluates
-  # sequentially and later expressions would read the new scalar instead of
-  # the column
-  summarise(n_scar = n(),
-            min = min(CPI),
-            max = max(CPI),
-            median = median(CPI),
-            CPI_IQR = IQR(CPI),
-            PRA_max = max(PRA), .groups = "drop") %>%
-  as.data.frame() %>%
-  print(row.names = FALSE, digits = 4)
-cat(sprintf("  pooled: n = %d, median = %.1f, IQR = %.1f, range %.1f - %.1f\n",
-            nrow(disc), median(disc$CPI), IQR(disc$CPI),
-            min(disc$CPI), max(disc$CPI)))
-
-CPI_CHORDAL <- 90     # CPI = 90 is a removal driven along the edge
-disc_lim <- c(floor(min(disc$CPI) / 15) * 15, 180)
-show_chordal <- disc_lim[1] <= CPI_CHORDAL
-
-p_scar <- ggplot(disc, aes(CPI, fct_rev(specimen))) +
-  stat_summary(aes(colour = specimen), fun = median,
-               fun.min = median, fun.max = median,
-               geom = "errorbar", width = 0.55, linewidth = 0.7,
-               orientation = "y") +
-  geom_point(aes(colour = specimen), size = 1.9, alpha = 0.85,
-             position = position_jitter(height = 0.13, width = 0)) +
-  scale_colour_specimen(disc$specimen, guide = "none") +
-  scale_x_continuous(limits = disc_lim, breaks = seq(90, 180, 15)) +
-  labs(x = expression(CPI ~ "per scar" ~ (degree)), y = NULL) +
-  theme_spharm()
-
-p_ecdf <- ggplot(disc, aes(CPI, colour = specimen)) +
-  stat_ecdf(geom = "step", linewidth = 0.7) +
-  scale_colour_specimen(disc$specimen, name = NULL) +
-  scale_x_continuous(limits = disc_lim, breaks = seq(90, 180, 15)) +
-  scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-  labs(x = expression(CPI ~ "per scar" ~ (degree)),
-       y = "cumulative share of scars") +
-  theme_spharm()
-
-if (show_chordal) {
-  p_scar  <- p_scar  + geom_vline(xintercept = CPI_CHORDAL, linetype = "dashed",
-                                  colour = COL_GATE, linewidth = 0.4)
-  p_ecdf  <- p_ecdf  + geom_vline(xintercept = CPI_CHORDAL, linetype = "dashed",
-                                  colour = COL_GATE, linewidth = 0.4)
-}
-
-fig_disc <- p_scar + p_ecdf +
-  patchwork::plot_layout(widths = c(1, 1.05), guides = "collect") +
-  patchwork::plot_annotation(tag_levels = "a") &
-  theme(legend.position = "bottom")
-save_figure(fig_disc, "cpi_discoid_per_scar.png", "params",
-            width = 9, height = 4.4)

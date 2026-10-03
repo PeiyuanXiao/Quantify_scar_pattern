@@ -1,0 +1,114 @@
+---
+title: "Supplementary material 2"
+subtitle: "TODO: the title of the main text, repeated here"
+author:
+  - Pei-Yuan Xiao:
+      correspondence: "yes"
+      email: pyxiao@uw.edu
+      orcid: 0009-0000-9733-5875
+      institute:
+        - ALPHA
+        - UCAS
+        - UW
+# <!-- TODO: keep this author list identical to manuscript.qmd -->
+institute:
+  - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
+  - UCAS: University of Chinese Academy of Sciences, Beijing, China
+  - UW: Department of Anthropology, University of Washington, Seattle, WA, USA
+date: now
+date-format: long
+format:
+  docx:
+    reference-doc: "../templates/template.docx"
+crossref:
+  fig-title: "附图 S"
+  fig-prefix: "附图 S"
+  tbl-title: "附表 S"
+  tbl-prefix: "附表 S"
+bibliography:
+  - references.bib
+csl: "../templates/elsevier-harvard.csl"
+number-sections: false
+execute:
+  echo: false
+  warning: false
+  message: false
+  comment: "#>"
+  fig-dpi: 600
+filters:
+  - ../templates/scholarly-metadata.lua
+  - ../templates/author-info-blocks.lua
+  - ../templates/pagebreak.lua
+  - quarto
+  # runs after the crossref filter, so that "Table S 1" reads "Table S1"
+  - ../templates/supplement-numbering.lua
+editor_options:
+  chunk_output_type: console
+---
+
+<!-- ==========================================================================
+     The Sandinggai cores, group by group. Uploaded as a separate file, like
+     supplementary_1.qmd, so it has to stand on its own.
+     The numbers in this text were typed in by hand (2026-10-02); they are not
+     yet read from _analysis.R, and some come from ad hoc computations that
+     still need a script under R/.
+     ========================================================================== -->
+
+```{r}
+#| label: setup
+#| include: false
+
+source(here::here("paper", "_packages.R"))
+
+# The same analysis objects the main text reports from, so that a value given
+# in more than one document is the same value and not two computations of it.
+source(here::here("paper", "_analysis.R"))
+```
+
+# Sandinggai: scar organisation by group
+
+本节描述 Sandinggai 第 3、4 层 49 件石核的片疤组织。分组只依据两项结构特征：片疤由局部台面起始（极向）还是由周缘起始（周缘剥片），以及剥片面的数量。据此分为单面极向、双面极向、多面体与周缘剥片石核四组。各组的件数、原料、坯料，以及与 Xiao et al. (2026) 表 1 所用类型的对应关系见表 S【】。
+
+分组在读法改变的地方划定。极向石核读取片疤之间的关系，剥片面数会改变读数的含义，因此分为单面与双面；多面体石核的剥片面难以划清，需要用双谱另加检查；周缘剥片石核读取片疤相对石核的关系，单面与双面读法相同，因此不再细分。剥片方向不作为分组依据，而由参数描述。需要更细的定性分类时，可以在任一组之下继续细分，并用同样的参数读取。
+
+本节报告的 SPI、ER 与 IR 均为 rarefied 值（见正文 Reading the parameters 一节）。片疤方向完全随机时，三者的平均值约为 0.54、0.55 与 0.08。CPI 与 PRA 只在周缘剥片石核上计算。消减程度用片疤密度（SDI；Clarkson, 2013）表示；SDI 受坯料原始尺寸影响，因此只在同一原料内比较（Lombao et al., 2019）。逐件读数见表 S【】，各组代表性标本的片疤箭头图见图 S【】。
+
+## Unifacial polar cores (n = 7)
+
+单面极向石核只有一个剥片面，片疤由局部台面打下。7 件均为燧石，各有 3–9 条片疤（平均 7.0 条）。这一组的片疤方向最为一致：rarefied SPI 平均 0.843（范围 0.646–0.946），rarefied ER 平均 0.744（0.554–0.894），rarefied IR 平均 0.031。SPI 与 ER 同时较高，说明片疤既沿同一轴线排列，也朝同一方向打下。
+
+组内差异较小，主要来自少数偏离主轴的片疤。1 件有一条反向片疤，其 rarefied SPI 为全组最低（0.646）。4 件有 1–2 条与主轴近于垂直的片疤，其中 1 件方向较分散，rarefied ER 为全组最低（0.554）。其余石核的 rarefied ER 为 0.676–0.894，连续分布，没有明显分组（图 S【】）。
+
+## Bifacial polar cores (n = 11)
+
+双面极向石核有两个剥片面，各自由局部台面剥片。燧石 7 件、石英砂岩 4 件。全组 rarefied SPI 平均 0.695，rarefied ER 平均 0.656，都低于单面极向石核（0.843 与 0.744）；rarefied IR 平均 0.049，除 1 件外都低于随机水平，片疤方向大多接近一个平面。按两个剥片面是否相邻，可分为双面相邻（8 件）与双面独立（3 件）两个亚型，二者偏离单面极向石核的方式不同：双面相邻石核的 SPI 与 ER 都偏低，双面独立石核的 ER 与单面极向石核相当，只有 SPI 偏低（图 S【】）。
+
+双面相邻石核燧石与石英砂岩各 4 件，有 3–20 条片疤（平均 7.9 条）。rarefied SPI 平均 0.708（0.531–0.884），rarefied ER 平均 0.619（0.461–0.760）。ER 的高低与第二个剥片面的片疤数对应：第二个剥片面只有 1 条片疤的 4 件，rarefied ER 为 0.628–0.760，接近单面极向石核；有 2 条以上片疤的 4 件，rarefied ER 为 0.461–0.598，接近随机水平，片疤不集中于一条轴线，其中 3 件为石英砂岩。
+
+双面独立石核 3 件，均为燧石，有 7–10 条片疤。rarefied ER 为 0.673、0.744 与 0.852，与单面极向石核相当，片疤仍沿一条轴线排列。其中 2 件的 rarefied SPI 为 0.536 与 0.558，接近随机水平，片疤沿同一轴线排列，但方向相反；另 1 件为 0.885，读数接近单面极向石核。
+
+## Multifacial cores (n = 13)
+
+多面体石核有三个及以上的剥片面。燧石 6 件、石英砂岩 7 件，各有 6–21 条片疤（平均 10.8 条）。rarefied IR 平均 0.066，为四组最高；rarefied ER 平均 0.616，为四组最低。片疤方向在三维空间中分布较广。
+
+三个参数读出了 9 件的方向集中，读数组合与前两组相同：3 件 SPI 与 ER 都高，接近单面极向石核；2 件 ER 高而 SPI 低，与双面独立石核中的 2 件相同；另 4 件方向集中的程度较弱。剩下 4 件的三个参数都接近随机水平，因此再用双谱检查参数是否有遗漏（见正文 Bispectrum 一节）。双谱指出其中 2 件的方向排列不同于随机石核，即存在三个参数没有读出的组织；这类组织的分析见正文 Liang Bua 案例（Archaeological example 一节）。另 2 件双谱也未检出。
+
+两种原料之间差别明显。7 件石英砂岩石核的方向集中都由参数读出，参数未读出的 4 件全为燧石。石英砂岩石核的 rarefied ER 平均 0.684，高于燧石石核的 0.536（Welch t 检验 p = 0.008）；rarefied IR 平均 0.038，低于燧石石核的 0.099（p = 0.022）。燧石石核这两个参数的平均值与随机水平相当，可见本组片疤方向分布较广的特点主要来自燧石石核。石英砂岩石核同样大得多，表面积中位数为 36,623 mm²，燧石石核为 5,178 mm²。
+
+## Peripheral cores (n = 18)
+
+周缘剥片石核的片疤由石核周缘起始。单面 17 件、双面 1 件；燧石 17 件、石英砂岩 1 件；5 件以石片为坯。各件有 4–26 条片疤（平均 8.7 条）。这一组主要由 CPI 与 PRA 读取；它们的 SPI 主要反映片疤的陡度，不用于描述。
+
+18 件石核的 CPI 中位数为 128.1°–171.1°，15 件过半片疤的 CPI 大于 135°，片疤普遍朝核体中心推进。但向心程度低于实验石核：全组 CPI 大于 135° 的片疤占 71%，实验盘状与勒瓦娄哇石核分别为 91% 与 87%。PRA 中位数为 29.4°（各件 9.6°–48.0°），低于实验石核（38.4° 与 41.3°），片疤总体较平缓。逐件 PRA 四分位距的中位数为 21.0°，约为实验盘状石核（11.6°）的两倍（附录 S【】）。
+
+组内差异主要在向心程度上。5 件 CPI 大于 135° 的片疤占 85% 以上，与实验盘状石核相当；其余 13 件为 40%–73%，不朝向中心的片疤 CPI 多在 45°–135° 之间。此外，有 4 件的读数接近极向石核：3 件 ER 高（0.784–0.937）而 SPI 低，与两端对打的读数相同；1 件 SPI 与 ER 都高，接近单面极向石核（图 S【】）。
+
+坯料没有造成明显差异：石片坯石核与其他石核在 CPI 和 PRA 上都没有一致的差别（Welch t 检验 p = 0.42 与 0.39）。唯一一件双面石核按片疤终点位于交界平面的哪一侧区分两个面，两面并不对称：A 面 CPI 大于 135° 的片疤占 87%，PRA 中位数为 28.4°；B 面分别为 55% 与 49.7°，片疤较少朝向中心，也较陡。
+
+## Between-group comparison
+
+四组之间，只有 SPI 的差别得到检验支持。周缘剥片石核的 SPI 含义不同，不参与比较；在其余三组中，单面极向石核的 SPI 高于双面极向石核与多面体石核（Welch 方差分析 p = 0.017；Holm 校正后 p = 0.047 与 0.022）。ER、IR 与片疤数在四组之间的差别均不显著（p = 0.16、0.23 与 0.15），上文各组之间的高低只是趋势。在同一原料内，各组的组内差异都看不出与 SDI 有关（附表 S【】）。用双谱检查全部 31 件极向与多面体石核，【只有多面体组的 2 件需要双谱才能识别】。
+
+## Summary
+
+单面极向石核的片疤方向最为一致。双面极向与多面体石核的组内差异主要表现为几种 SPI 与 ER 的组合：在双面极向石核中，这些组合与两个剥片面是否相邻相对应；在两组中，它们都与原料相对应。石英砂岩石核的片疤方向普遍比燧石石核集中，尺寸也明显较大。周缘剥片石核总体朝中心推进，但向心程度低于实验石核，少数石核的读数接近极向石核。另有 2 件多面体石核的组织只有双谱才能读出。

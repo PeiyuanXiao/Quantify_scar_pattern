@@ -9,10 +9,11 @@ results/
 scratch/
 
 # --- rendered manuscript output ---
-# templates/template.docx is the reference doc and stays tracked; these two are
+# templates/template.docx is the reference doc and stays tracked; these are
 # build products of `quarto render` and are regenerated from the .qmd sources.
 paper/manuscript.docx
-paper/supplementary.docx
+paper/supplementary_1.docx
+paper/supplementary_2.docx
 .quarto/
 *_files/
 
@@ -36,25 +37,6 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
 .Rproj.user
 .Rproj.user
 .Rproj.user

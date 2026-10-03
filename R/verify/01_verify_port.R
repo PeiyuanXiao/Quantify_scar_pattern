@@ -41,27 +41,25 @@ if (!file.exists(ref_params_path)) {
 
 ref <- readr::read_csv(ref_params_path, show_col_types = FALSE)
 
-# --- 1. run the five parameter scripts ---------------------------------------
+# --- 1. run the parameter scripts ---------------------------------------------
 
-# SPI and Iso now come from the merged fabric.R, so the parameter -> script
-# map is many-to-one and the scripts are run over the unique set. Elong, the
+# SPI and IR now come from the merged fabric.R, so the parameter -> script
+# map is many-to-one and the scripts are run over the unique set. ER, the
 # third parameter fabric.R writes, has no Python counterpart -- it was added on
 # 2026-09-08, after make_python_reference.py was frozen -- so it is not compared
 # here; it is reported as absent from the reference rather than silently skipped.
-PARAM_SCRIPTS <- c(SPI    = "fabric.R",
-                   Iso    = "fabric.R",
-                   P_gird = "p_gird.R",
-                   CPI    = "cpi.R",
-                   PRA    = "pra.R")
+PARAM_SCRIPTS <- c(SPI = "fabric.R",
+                   IR = "fabric.R",
+                   CPI = "cpi.R",
+                   PRA = "pra.R")
 
-PARAM_OUTPUT <- c(SPI    = "fabric.csv",
-                  Iso    = "fabric.csv",
-                  P_gird = "p_gird.csv",
-                  CPI    = "cpi.csv",
-                  PRA    = "pra.csv")
+PARAM_OUTPUT <- c(SPI = "fabric.csv",
+                  IR = "fabric.csv",
+                  CPI = "cpi.csv",
+                  PRA = "pra.csv")
 
 # parameters fabric.R writes that the frozen Python reference does not carry
-PARAM_NO_REFERENCE <- c("Elong")
+PARAM_NO_REFERENCE <- c("ER")
 
 # Where a parameter's R column is not named after the reference parameter.
 #

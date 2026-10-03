@@ -10,10 +10,7 @@
 # the whole of the realised range in this project (SDG 3-27, EXP 10-37) with
 # headroom; past 60 the fitted approximation in section 3 takes over.
 #
-# All six parameters are densified, not only the four the table carries: CPI and
-# PRA stay out of the table (their null location does not move with n -- see
-# 11_baseline_figures.R) but scar_baseline() still needs their bounds at
-# arbitrary n, and simulating them costs almost nothing extra.
+# Only SPI, ER and IR are simulated here.
 #
 # SEED DISCIPLINE. 02_null_distributions.R drew one stream and walked the grid
 # in order. Here each n gets its own stream, set.seed(SEED + n), so a single
@@ -21,13 +18,12 @@
 # must agree to Monte Carlo error at the counts they share, and section 2 checks
 # exactly that before anything is written.
 #
-# Runtime: about 4 min for 58 counts x 5000 replicates x 4 null families,
-# single-threaded. Every integer from 3 to 60 is simulated -- no 5-step region
+# Runtime: about 4 min for 58 counts x 5000 replicates, single-threaded. Every integer from 3 to 60 is simulated -- no 5-step region
 # was needed.
 #
 # Input : results/null_model/null_quantiles.csv   (for the agreement check and
 #         for the held-out n = 80..200 rows the fits are validated against)
-# Output: results/baseline/null_quantiles.csv     dense, all six, supplement
+# Output: results/baseline/null_quantiles.csv     dense, all three, supplement
 #         results/baseline/baseline_table.csv     the reader-facing table
 #         results/baseline/baseline_fits.csv      the extrapolation formulae
 #         results/baseline/baseline_fit_check.csv accuracy of each formula
@@ -51,8 +47,8 @@ BASE_DIR <- function(...) {
 
 N_DENSE   <- 3:60
 REPS      <- N_REP                     # 5000, as in 02
-RATIO4    <- c("SPI", "Elong", "Iso", "P_gird")
-SIGNAL_SIDE <- c(SPI = "above", Elong = "above", Iso = "below", P_gird = "above")
+RATIO3    <- c("SPI", "ER", "IR")
+SIGNAL_SIDE <- c(SPI = "above", ER = "above", IR = "below")
 
 # ==============================================================================
 # 1. Simulate
@@ -60,27 +56,17 @@ SIGNAL_SIDE <- c(SPI = "above", Elong = "above", Iso = "below", P_gird = "above"
 
 simulate_one_n <- function(n) {
   set.seed(SEED + n)
-  S <- ring_points(n)
   fab <- matrix(NA_real_, REPS, 3L,
-                dimnames = list(NULL, c("SPI", "Elong", "Iso")))
-  pg  <- numeric(REPS)
-  iso <- matrix(NA_real_, REPS, 2L, dimnames = list(NULL, c("CPI", "PRA")))
-  inw <- matrix(NA_real_, REPS, 2L, dimnames = list(NULL, c("CPI", "PRA")))
+                dimnames = list(NULL, c("SPI", "ER", "IR")))
   for (i in seq_len(REPS)) {
     fab[i, ] <- par_fabric(rand_unit(n))
-    pg[i]    <- par_pgird(rand_unit(n))
-    V        <- rand_unit(n)
-    iso[i, ] <- par_ring(S, V)
-    inw[i, ] <- par_ring(S, inward_flip(V, S))
   }
   one <- function(nl, par, v)
     tibble::tibble(null = nl, parameter = par, n = n,
                    rep = seq_len(REPS), value = v)
   dplyr::bind_rows(
-    one("isotropic", "SPI", fab[, "SPI"]), one("isotropic", "Elong", fab[, "Elong"]),
-    one("isotropic", "Iso", fab[, "Iso"]), one("isotropic", "P_gird", pg),
-    one("isotropic", "CPI", iso[, "CPI"]), one("isotropic", "PRA", iso[, "PRA"]),
-    one("inward", "CPI", inw[, "CPI"]), one("inward", "PRA", inw[, "PRA"]))
+    one("isotropic", "SPI", fab[, "SPI"]), one("isotropic", "ER", fab[, "ER"]),
+    one("isotropic", "IR", fab[, "IR"]))
 }
 
 RAW <- NULL_DIR("null_replicates_dense.rds")
@@ -131,7 +117,7 @@ if (nrow(shared) && max(abs(shared$z), na.rm = TRUE) > 4) {
 # 3. Approximations for n past the table
 # ==============================================================================
 #
-# ONE SCHEME FOR ALL SIX, so the lookup function has a single fallback rule.
+# ONE SCHEME FOR ALL THREE, so the lookup function has a single fallback rule.
 # Every one of these quantities approaches a known asymptote as n grows, and the
 # departure from it decays as a power of n:
 #
@@ -139,17 +125,8 @@ if (nrow(shared) && max(abs(shared$z), na.rm = TRUE) > 4) {
 #
 #   parameter   asymptote           what decays
 #   SPI         0                   the quantile itself
-#   Elong       0                   the quantile itself
-#   P_gird      0                   the quantile itself
-#   Iso         1                   the DEFICIT 1 - q
-#   CPI         90 (135 inward)     the distance from the flat median
-#   PRA         30                  the distance from the flat median
-#
-# CPI and PRA have a FLAT median: their per-scar distributions are free of n
-# (uniform on 0..180 for CPI, arcsine of a uniform for PRA), so only the spread
-# of the specimen median narrows. That is asserted nowhere -- section 3b tests
-# it against the dense simulation before the fits are written, and the median
-# rows are then set to the asymptote exactly rather than fitted.
+#   ER       0                   the quantile itself
+#   IR         1                   the DEFICIT 1 - q
 #
 # SPI additionally has a closed form and does not need a fit at all. sum(v) is
 # asymptotically trivariate normal with variance n/3 per component, so
@@ -174,55 +151,14 @@ if (nrow(shared) && max(abs(shared$z), na.rm = TRUE) > 4) {
 chi_const <- function(q) sqrt(stats::qchisq(q, df = 3) / 3)
 
 ASYMPTOTE <- list(
-  isotropic = c(SPI = 0, Elong = 0, Iso = 1, P_gird = 0, CPI = 90, PRA = 30),
-  inward    = c(CPI = 135, PRA = 30))
-
-# the two whose null MEDIAN does not move with n
-FLAT_MEDIAN <- c("CPI", "PRA")
+  isotropic = c(SPI = 0, ER = 0, IR = 1))
 
 QCOLS <- c(q025 = "lower05", q500 = "median", q975 = "upper95")
 
 dense_q   <- qs_dense
-dense_iso <- qs_dense[qs_dense$null == "isotropic", ]
+dense_ir <- qs_dense[qs_dense$null == "isotropic", ]
 held      <- old[old$n > 60, ]
 
-# --- 3b. test the flat-median claim before relying on it ----------------------
-# Regress the dense medians on log n and measure how far they wander from the
-# asymptote. The test is deliberately one of MAGNITUDE, not of statistical
-# significance: with 58 counts at 5000 replicates each, a drift far too small to
-# matter to any reader would still come out "significant", and the question here
-# is whether treating the median as flat costs a user anything. The criterion is
-# that the total drift from n = 3 to n = 60 stays under 1% of the NARROWEST 95%
-# null band on the grid -- that is, under a hundredth of the uncertainty a
-# reader is already carrying when they use it. The slope, its standard error,
-# and the Monte Carlo error of a single simulated median are reported beside it
-# so the comparison can be made any other way as well.
-
-flat_check <- dplyr::bind_rows(lapply(FLAT_MEDIAN, function(par) {
-  dplyr::bind_rows(lapply(names(ASYMPTOTE), function(nl) {
-    d <- dense_q[dense_q$null == nl & dense_q$parameter == par, ]
-    if (!nrow(d)) return(NULL)
-    m <- stats::lm(q500 ~ log(n), data = d)
-    se_med <- 1.2533 * mean(d$sd) / sqrt(REPS)
-    slope <- unname(stats::coef(m)[2])
-    drift <- abs(slope) * diff(range(log(d$n)))     # total drift over the grid
-    tibble::tibble(parameter = par, null = nl,
-                   slope_per_log_n = slope,
-                   slope_se = unname(summary(m)$coefficients[2, 2]),
-                   total_drift_over_grid_deg = drift,
-                   narrowest_band95_deg = min(d$width95),
-                   drift_as_pct_of_band = 100 * drift / min(d$width95),
-                   mc_se_of_one_median_deg = se_med,
-                   max_abs_dev_from_asymptote_deg =
-                     max(abs(d$q500 - ASYMPTOTE[[nl]][[par]])),
-                   flat = drift < 0.01 * min(d$width95))
-  }))
-}))
-if (!all(flat_check$flat))
-  warning("a CPI/PRA median shows an n trend; the flat-median shortcut in ",
-          "baseline_fits.csv may not hold: ",
-          paste(flat_check$parameter[!flat_check$flat], collapse = ", "),
-          call. = FALSE)
 
 # --- 3c. the fine quantile grid ----------------------------------------------
 # scar_baseline() reports where a specimen sits inside the null, which needs
@@ -291,24 +227,13 @@ for (nl in names(ASYMPTOTE)) {
       qty <- unname(QTY_OF[as.character(p)])
       if (is.na(qty)) qty <- sprintf("p%s", sub("^0\\.", "", format(p)))
 
-      # CPI and PRA have a flat MEDIAN only; their other quantiles still move
-      flat_here <- par %in% FLAT_MEDIAN && abs(p - 0.5) < 1e-12
-      if (flat_here) {
-        fits[[length(fits) + 1L]] <- tibble::tibble(
-          null = nl, parameter = par, prob = p, quantity = qty,
-          form = "asymptote + s * a * n^(-b)", asymptote = asym,
-          s = 0, a = 0, b = 0)
-        pred <- function(k) rep(asym, length(k))
-        lab <- "flat: q(n) = asymptote"
-      } else {
-        ff <- fit_dev(g$n, g$q, asym)
-        fits[[length(fits) + 1L]] <- tibble::tibble(
-          null = nl, parameter = par, prob = p, quantity = qty,
-          form = "asymptote + s * a * n^(-b)", asymptote = asym,
-          s = ff$s, a = ff$a, b = ff$b)
-        pred <- ff$predict
-        lab <- "fitted a * n^(-b) on |q - asymptote|, n = 3..60"
-      }
+      ff <- fit_dev(g$n, g$q, asym)
+      fits[[length(fits) + 1L]] <- tibble::tibble(
+        null = nl, parameter = par, prob = p, quantity = qty,
+        form = "asymptote + s * a * n^(-b)", asymptote = asym,
+        s = ff$s, a = ff$a, b = ff$b)
+      pred <- ff$predict
+      lab <- "fitted a * n^(-b) on |q - asymptote|, n = 3..60"
 
       hcol <- names(held_map)[abs(held_map - p) < 1e-12]
       hn <- if (length(hcol) && nrow(h)) h$n else numeric(0)
@@ -342,34 +267,33 @@ check_tbl <- dplyr::bind_rows(checks)
 
 readr::write_csv(fit_tbl, BASE_DIR("baseline_fits.csv"))
 readr::write_csv(check_tbl, BASE_DIR("baseline_fit_check.csv"))
-readr::write_csv(flat_check, BASE_DIR("baseline_flat_median_check.csv"))
 
 # ==============================================================================
 # 4. The reader-facing table
 # ==============================================================================
-# signal_side is a literal string in every row, not a footnote: Iso's signal is
-# the LOW side and the other three are the high side, and a reader scanning the
+# signal_side is a literal string in every row, not a footnote: IR's signal is
+# the LOW side and the other two are the high side, and a reader scanning the
 # file must not have to remember which.
 
-fine_iso <- fine[fine$null == "isotropic", ]
+fine_ir <- fine[fine$null == "isotropic", ]
 pq <- function(par, p) {
-  g <- fine_iso[fine_iso$parameter == par & abs(fine_iso$prob - p) < 1e-12, ]
-  g$q[match(dense_iso$n[dense_iso$parameter == par], g$n)]
+  g <- fine_ir[fine_ir$parameter == par & abs(fine_ir$prob - p) < 1e-12, ]
+  g$q[match(dense_ir$n[dense_ir$parameter == par], g$n)]
 }
 
-tab <- dplyr::bind_rows(lapply(RATIO4, function(par) {
-  d <- dense_iso[dense_iso$parameter == par, ] %>% arrange(n)
+tab <- dplyr::bind_rows(lapply(RATIO3, function(par) {
+  d <- dense_ir[dense_ir$parameter == par, ] %>% arrange(n)
   tibble::tibble(parameter = par, n = d$n,
                  null_median = d$q500,
                  null_upper95 = d$q975, null_lower05 = d$q025,
                  signal_side = unname(SIGNAL_SIDE[par]),
                  null_p95 = pq(par, 0.95), null_p05 = pq(par, 0.05))
 })) %>%
-  mutate(parameter = factor(parameter, levels = RATIO4)) %>%
+  mutate(parameter = factor(parameter, levels = RATIO3)) %>%
   arrange(parameter, n)
 
 HEADER <- c(
-"# baseline_table.csv -- expected values of four scar-pattern parameters for a",
+"# baseline_table.csv -- expected values of three scar-pattern parameters for a",
 "# core with NO directional organisation, by the number of vectors entering the",
 "# computation. Simulated: 5000 replicates per n, directions uniform on the",
 "# sphere. Full quantiles: null_quantiles.csv (same folder).",
@@ -377,7 +301,7 @@ HEADER <- c(
 "# HOW TO READ A ROW. null_median is what an unorganised core of that n is",
 "# expected to give. signal_side says which way a real specimen has to depart",
 "# to be non-random: 'above' means compare against null_upper95, 'below' means",
-"# compare against null_lower05. Iso is the one parameter whose signal is the",
+"# compare against null_lower05. IR is the one parameter whose signal is the",
 "# LOW side.",
 "#",
 "# WHICH PERCENTILE THE BOUNDS ARE. null_upper95 and null_lower05 are the EDGES",
@@ -418,7 +342,7 @@ supp <- dplyr::bind_rows(
   old %>% filter(n > 60) %>%
     select(any_of(names(qs_dense))) %>%
     mutate(source = "analysis grid (n > 60)")) %>%
-  arrange(null, factor(parameter, levels = PARAMS), n)
+  arrange(null, factor(parameter, levels = NULL_PARAMS), n)
 readr::write_csv(supp, BASE_DIR("null_quantiles.csv"))
 
 # scar_baseline() caches results/baseline/ on first use; the files it caches

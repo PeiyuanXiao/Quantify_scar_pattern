@@ -9,10 +9,15 @@
 # moves the parameter by less than one core's worth of random scatter, and the
 # cell is unusable however clean the trend looks.
 #
+# ROWS ARE SPI, ER AND IR ONLY, the three read against a random band. The
+# two angles are shown as values along their gradients in the strip figure
+# (23) and nowhere judged. All five gradients stay as columns: the
+# radial and plunge gradients still show what they do to the three direction
+# parameters.
+#
 # n IS FIXED AT 20 for every cell. If n moved along with the gradient, a
-# parameter's response and its baseline drift would be confounded; scar count
-# is the business of the detectability maps (25). Medians are over the n = 20
-# subsample draws at each step.
+# parameter's response and its baseline drift would be confounded. Medians are
+# over the n = 20 draws at each step.
 #
 # MONOTONICITY. Spearman rho between the parameter's step medians and gradient
 # position is computed for every cell and written to the CSV, not drawn. A cell
@@ -29,11 +34,11 @@ source(here::here("R", "null_model", "gradient_plot_common.R"))
 
 t0 <- proc.time()[["elapsed"]]
 
-cur <- SIM$curves %>% filter(method == "subsample", n == N_MATRIX)
+cur <- SIM$curves %>% filter(n == N_MATRIX)
 d20 <- SIM$draws20
 
 rm_tbl <- dplyr::bind_rows(lapply(FAMILY_ORDER, function(fam) {
-  dplyr::bind_rows(lapply(PARAMS, function(par) {
+  dplyr::bind_rows(lapply(NULL_PARAMS, function(par) {
     c1 <- cur %>% filter(family == fam, parameter == par) %>% arrange(step)
     dd <- d20[d20$family == fam, ]
     w  <- band_at(par, N_MATRIX)$width
@@ -58,11 +63,13 @@ readr::write_csv(rm_tbl, GRAD_DIR("response_matrix.csv"))
 
 R_MAX <- max(rm_tbl$R_star)
 pd <- rm_tbl %>%
-  mutate(gx = match(gradient, FAMILY_ORDER), gy = 7 - match(parameter, PARAMS),
+  mutate(gx = match(gradient, FAMILY_ORDER),
+         gy = length(NULL_PARAMS) + 1 - match(parameter, NULL_PARAMS),
          lab = sprintf("%.1f", R_star), dark = R_star > 0.5 * R_MAX)
 
 col_lab <- vapply(FAMILY_ORDER, function(f)
-  sprintf("%s\n(%s)", GRADIENTS[[f]]$label, GRADIENTS[[f]]$target), character(1))
+  sprintf("%s\n(%s)", GRADIENTS[[f]]$label, PAR_NAME[[GRADIENTS[[f]]$target]]),
+  character(1))
 
 # grey and flat below R* = 1, a blue ramp above it: "unusable" and "usable"
 # should not share a hue
@@ -80,9 +87,9 @@ p <- ggplot(pd) +
   geom_text(aes(gx, gy, label = lab, colour = dark), size = 4.1, fontface = "bold") +
   scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15"), guide = "none") +
   fill_scale +
-  scale_x_continuous(breaks = 1:6, labels = col_lab, position = "top",
+  scale_x_continuous(breaks = seq_along(FAMILY_ORDER), labels = col_lab, position = "top",
                      expand = expansion(add = 0.02)) +
-  scale_y_continuous(breaks = 6:1, labels = parse(text = PAR_LAB[PARAMS] %>%
+  scale_y_continuous(breaks = rev(seq_along(NULL_PARAMS)), labels = parse(text = PAR_LAB[NULL_PARAMS] %>%
                                                     sub("~\\(degree\\)", "", .)),
                      expand = expansion(add = 0.02)) +
   coord_equal() +
@@ -95,5 +102,5 @@ p <- ggplot(pd) +
         legend.key.width = grid::unit(1.6, "cm")) +
   guides(fill = guide_colourbar(title.position = "top"))
 
-quiet(save_figure(p, "fig_response_matrix.png", "gradients", width = 8.2, height = 8.4))
+quiet(save_figure(p, "fig_response_matrix.png", "gradients", width = 7.2, height = 5.2))
 cat(sprintf("  24 runtime: %.1f s\n", proc.time()[["elapsed"]] - t0))

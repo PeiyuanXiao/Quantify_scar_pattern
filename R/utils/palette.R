@@ -1,8 +1,5 @@
 # R/utils/palette.R -- typology order, colours and the publication theme.
 # Single source of truth.
-#
-# The five typology colours are the values every script in the project used
-# before the restructure. Nothing here changes them.
 
 TYPOLOGY_ORDER <- c("Unidirectional", "Bidirectional",
                     "Levallois", "Discoid", "Multiplatform")
@@ -13,71 +10,23 @@ TYPOLOGY_COLORS <- c("Levallois"      = "#4A6E8A",
                      "Multiplatform"  = "#8A7A68",
                      "Bidirectional"  = "#788C4A")
 
-# --- the two reduction strategies -------------------------------------------
-# P_gird exists to separate peripheral reduction (removals initiated all round
-# the circumference) from platform-driven reduction. Levallois and Discoid are
-# peripheral; the other three are worked from one or more platforms.
-
-GROUP_ORDER  <- c("Peripheral", "Polarity")
-GROUP_COLORS <- c(Peripheral = "#3F6B7D", Polarity = "#A9762E")
-
 # --- the peripheral sample and its subtypes ----------------------------------
-# CPI and PRA are defined only on the peripheral cores, and there Levallois
-# subtypes are kept apart rather than merged. Discoid keeps its own red; the
-# five Levallois subtypes are shades of the Levallois blue, so the two-class
-# identity survives at a glance.
+# CPI and PRA are defined only on the peripheral cores, and there the
+# Levallois subtypes are kept apart rather than merged.
 
-CLASS_ORDER  <- c("Discoid", "Levallois")
-CLASS_COLORS <- c(Discoid = "#802520", Levallois = "#4A6E8A")
+CLASS_ORDER <- c("Discoid", "Levallois")
 
 SUBTYPE_ORDER <- c("Discoid",
                    "Levallois preferential", "Levallois Nubian",
                    "Levallois convergent", "Levallois recurrent",
                    "Levallois laminar")
 
-SUBTYPE_COLORS <- c(
-  stats::setNames("#802520", "Discoid"),
-  stats::setNames(grDevices::colorRampPalette(
-    c("#93B3C8", "#4A6E8A", "#27404F"))(5), SUBTYPE_ORDER[-1]))
-
-# --- specimen blocks ---------------------------------------------------------
-
-BLOCK_ORDER  <- c("IM", "EXP", "SDG")
-BLOCK_SHAPES <- c(IM = 17L, EXP = 16L, SDG = 15L)
-
-# The archaeological specimens carry no type label, and the point of reading
-# them is that no type is assumed. They therefore get a neutral dark grey --
-# deliberately NOT one of the five typology colours and not one of the
-# Levallois blues, so a reader cannot mistake an SDG series for a type.
-SDG_COLOR <- "#4D4D4D"
-
-# neutral greys used for guides, gates and out-of-domain points
+# neutral grey for guides
 COL_GUIDE <- "#9A9A9A"
-COL_GATE  <- "#B03A2E"
-COL_NA    <- "#D8D4CC"
 
 typology_factor <- function(x) factor(as.character(x), levels = TYPOLOGY_ORDER)
 class_factor    <- function(x) factor(as.character(x), levels = CLASS_ORDER)
 subtype_factor  <- function(x) factor(as.character(x), levels = SUBTYPE_ORDER)
-group_factor    <- function(x) factor(as.character(x), levels = GROUP_ORDER)
-
-scale_fill_typology <- function(...)
-  ggplot2::scale_fill_manual(values = TYPOLOGY_COLORS, limits = TYPOLOGY_ORDER,
-                             drop = FALSE, ...)
-
-scale_colour_typology <- function(...)
-  ggplot2::scale_colour_manual(values = TYPOLOGY_COLORS, limits = TYPOLOGY_ORDER,
-                               drop = FALSE, ...)
-
-scale_color_typology <- scale_colour_typology
-
-scale_fill_subtype <- function(...)
-  ggplot2::scale_fill_manual(values = SUBTYPE_COLORS, limits = SUBTYPE_ORDER,
-                             drop = FALSE, ...)
-
-scale_colour_subtype <- function(...)
-  ggplot2::scale_colour_manual(values = SUBTYPE_COLORS, limits = SUBTYPE_ORDER,
-                               drop = FALSE, ...)
 
 # --- publication theme -------------------------------------------------------
 # Plain axes, no panel box, no background grid, no decorative text. Figures
@@ -104,26 +53,32 @@ theme_spharm <- function(base_size = 11) {
       plot.margin      = ggplot2::margin(6, 8, 6, 8))
 }
 
-# --- individual specimens ----------------------------------------------------
-# Where colour identifies a SPECIMEN rather than a type (the per-scar discoid
-# figure), a colour-blind-safe qualitative set is used instead of the typology
-# palette, so the two encodings can never be confused.
-SPECIMEN_COLORS <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7",
-                     "#E69F00", "#56B4E9", "#7A5195", "#4D4D4D")
+# --- the organised end of SPI, ER and IR -------------------------------------
+# SPI and ER are higher, IR lower, when the scars are organised. Every figure
+# that draws a rarefied index marks that end with an arrow beside its y axis.
+ORGANISED_UP <- c(SPI = TRUE, ER = TRUE, IR = FALSE)
+ORGANISED_LABEL <- "more organised"
 
-specimen_palette <- function(n) {
-  if (n <= length(SPECIMEN_COLORS)) return(SPECIMEN_COLORS[seq_len(n)])
-  grDevices::colorRampPalette(SPECIMEN_COLORS)(n)
+# Where the arrow of one panel stands: at `x` (just inside the y axis), over
+# the upper (SPI, ER) or lower (IR) part of the panel's y range lo..hi. Add
+# the facet columns of the panel to the returned row before plotting it.
+organised_arrow <- function(param, lo, hi, x, from = 0.55, to = 0.95) {
+  span <- hi - lo
+  up <- ORGANISED_UP[[param]]
+  y0 <- if (up) lo + from * span else hi - from * span
+  y1 <- if (up) lo + to * span else hi - to * span
+  data.frame(parameter = param, x = x, y = y0, yend = y1, ymid = (y0 + y1) / 2,
+             stringsAsFactors = FALSE)
 }
 
-scale_colour_specimen <- function(ids, ...) {
-  ids <- levels(factor(ids))
-  ggplot2::scale_colour_manual(
-    values = stats::setNames(specimen_palette(length(ids)), ids), ...)
-}
-
-scale_fill_specimen <- function(ids, ...) {
-  ids <- levels(factor(ids))
-  ggplot2::scale_fill_manual(
-    values = stats::setNames(specimen_palette(length(ids)), ids), ...)
-}
+# The two layers that draw rows of organised_arrow(): the arrow and, to its
+# right, the label read along it.
+organised_arrow_layers <- function(arrows, colour = "grey35", size = 2.7) list(
+  ggplot2::geom_segment(data = arrows,
+                        ggplot2::aes(x = x, xend = x, y = y, yend = yend),
+                        inherit.aes = FALSE, colour = colour, linewidth = 0.45,
+                        arrow = grid::arrow(length = grid::unit(4.5, "pt"),
+                                            type = "closed")),
+  ggplot2::geom_text(data = arrows, ggplot2::aes(x = x, y = ymid),
+                     label = ORGANISED_LABEL, inherit.aes = FALSE, angle = 90,
+                     vjust = 1.6, size = size, colour = colour))

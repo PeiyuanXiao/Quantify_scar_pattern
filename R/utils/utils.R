@@ -3,13 +3,13 @@
 #   source(here::here("R", "utils", "utils.R"))
 #
 # Loads, in dependency order:
+#   settings.R  the project seed and the permutation count
 #   palette.R   typology order and colours
 #   filters.R   the EXP filtering convention (the only implementation)
 #   io.R        project-relative paths, data readers, result/figure writers
 #   geometry.R  v / L / v_hat / c / r / r_hat derivation, orientation tensors,
 #               align_svd
 #   iges.R      peripheral outline curves, and registering scars onto them
-#   plotting.R  the shared parameter figure
 #
 # Then, IF IT IS STILL PRESENT, the temporary model-processing module
 # R/model_processing/pose.R, which overrides io.R's inert pose-repair hook with
@@ -25,8 +25,8 @@ suppressPackageStartupMessages({
 })
 
 .spharm_utils_dir <- here::here("R", "utils")
-for (.spharm_f in c("palette.R", "filters.R", "io.R",
-                    "geometry.R", "iges.R", "plotting.R")) {
+for (.spharm_f in c("settings.R", "palette.R", "filters.R", "io.R",
+                    "geometry.R", "iges.R")) {
   source(file.path(.spharm_utils_dir, .spharm_f))
 }
 rm(.spharm_f, .spharm_utils_dir)

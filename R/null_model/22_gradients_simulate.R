@@ -1,28 +1,20 @@
 # R/null_model/22_gradients_simulate.R
 # -----------------------------------------------------------------------------
-# Simulate the six synthetic gradients: every step, every scar count 3..40,
-# by subsampling and, as a cross-check, by fresh generation.
+# Simulate the five synthetic gradients at 20 scars per core.
 #
-# SUBSAMPLING is the primary method. At each n, D_DRAWS draws each pick one of
-# R_REAL 40-scar realisations at random and keep a random n-subset of its scars.
-# Scars are never removed in a fixed order -- that would tie n to which scars
-# survive -- and a random subset reads naturally as partial preservation of one
+# At every gradient step, D_DRAWS draws each pick one of R_REAL 40-scar
+# realisations at random and keep a random 20 of its scars. Scars are never
+# removed in a fixed order -- that would tie the count to which scars survive
+# -- and a random subset reads naturally as partial preservation of one
 # knapping event.
-#
-# FRESH GENERATION at every n is the cross-check: D_DRAWS new n-scar
-# configurations from the same rule. Where the rule fixes a count (polarity
-# flips round(f x n) scars) the two can differ at small n through rounding; the
-# comparison stage reports how much.
 #
 # Parallel over (family, step). The cache is keyed on the generator and compute
 # files' md5 sums and on every constant, so any change to how scars are made or
 # measured forces a rerun, and nothing else does.
 #
-# Runtime: about 4 min on 12 workers; seconds when cached.
-#
 # Output: results/gradients/gradient_sim.rds        curves + the n = 20 draws
 #         results/gradients/gradient_curves.csv     median and IQR per
-#                                                   family x step x n x method x parameter
+#                                                   family x step x parameter
 # -----------------------------------------------------------------------------
 
 source(here::here("R", "null_model", "gradient_compute.R"))
@@ -43,7 +35,7 @@ SPEC <- list(
   md5 = unname(tools::md5sum(c(here::here("R", "null_model", "gradient_generator.R"),
                                here::here("R", "null_model", "gradient_compute.R")))),
   steps = lapply(gradient_families(), gradient_steps),
-  R_REAL = R_REAL, D_DRAWS = D_DRAWS, N_AXIS = N_AXIS, N_MATRIX = N_MATRIX,
+  R_REAL = R_REAL, D_DRAWS = D_DRAWS, N_MATRIX = N_MATRIX,
   seed = GRADIENT_SEED)
 
 RDS <- GRAD_DIR("gradient_sim.rds")

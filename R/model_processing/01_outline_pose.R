@@ -113,8 +113,7 @@ rows <- lapply(ids, function(id) {
     resid_frac = fcr$resid_frac,
     frame_ok = fcr$in_frame,
     centroid_off = sqrt(sum((cen - ob$centroid_area)^2)) / dg,
-    normal_ang = acos(min(abs(sum(e$vec[, 3] * ob$normal)), 1)) * 180 / pi,
-    P_gird = 2 * (e$lam[2] - e$lam[3]))
+    normal_ang = acos(min(abs(sum(e$vec[, 3] * ob$normal)), 1)) * 180 / pi)
 })
 tbl <- dplyr::bind_rows(rows)
 

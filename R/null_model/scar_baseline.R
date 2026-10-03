@@ -25,7 +25,7 @@
 #                                probability level, for n past the tabulated
 #                                range.
 #   baseline_table.csv           the reader-facing table. NOT a second source:
-#                                it carries only the four isotropic ratio
+#                                it carries only the three isotropic ratio
 #                                parameters, and it is read here purely as a
 #                                CHECK that the table a reader sees and the
 #                                grid this function interpolates agree exactly.
@@ -40,21 +40,17 @@
 # the fitted formula takes over and the call warns, because an extrapolation
 # should never be silent.
 #
-# THE TWO NULLS. constrained = FALSE is the isotropic null: directions uniform
-# on the sphere. constrained = TRUE is the inward null, in which a removal
-# cannot point off the core; it exists only for CPI and PRA, which are the only
-# two parameters that take a basis at all.
+# THE NULL is isotropic: directions uniform on the sphere. SPI, ER and IR
+# are the parameters it covers.
 #
 # Reads nothing but results/baseline/. Writes nothing. Sourced by null_common.R.
 # -----------------------------------------------------------------------------
 
-.BASELINE_PARAMS <- c("SPI", "Elong", "Iso", "P_gird", "CPI", "PRA")
+.BASELINE_PARAMS <- c("SPI", "ER", "IR")
 
-# Which way a real specimen has to depart to be non-random. PRA is the one
-# parameter with no organised end -- a removal can be too steep or too flat and
-# neither is "more knapped" -- so it is judged two-sided.
-.BASELINE_SIGNAL_SIDE <- c(SPI = "above", Elong = "above", Iso = "below",
-                           P_gird = "above", CPI = "above", PRA = "either")
+# Which way a real specimen has to depart to be non-random. IR's organised
+# end is the low one.
+.BASELINE_SIGNAL_SIDE <- c(SPI = "above", ER = "above", IR = "below")
 
 # marker the null_common.R assertion checks, so a stale installed copy of this
 # function cannot quietly stand in for it
@@ -78,7 +74,7 @@
   if (!file.exists(p)) {
     stop("the baseline reference has not been generated yet: '", p,
          "' is missing.\n  Run R/null_model/10b_baseline_final.R (which needs ",
-         "10a_iso_extension.R and 10_baseline_table.R before it), or the whole ",
+         "10a_ir_extension.R and 10_baseline_table.R before it), or the whole ",
          "module with R/null_model/run_all.R.", call. = FALSE)
   }
   utils::read.csv(p, stringsAsFactors = FALSE, ...)
@@ -162,7 +158,7 @@ scar_baseline_reset <- function() {
 
 # The check that results/baseline/ is internally consistent: every row of the
 # reader-facing baseline_table.csv must appear in the grid-derived table with
-# the same numbers. baseline_table.csv carries only the four isotropic ratio
+# the same numbers. baseline_table.csv carries only the three isotropic ratio
 # parameters, so this checks that subset and no more -- but it is the subset a
 # reader actually reads off the page, so it is the one that matters.
 .baseline_check_against_published <- function(tab) {
@@ -192,7 +188,7 @@ scar_baseline_reset <- function() {
 # Inside the table, linear in log n. The bands narrow roughly as a power of n,
 # so log n is the scale on which they are closest to straight, and every
 # tabulated n from 3 to 60 is an integer step anyway -- the interpolation only
-# ever bridges the gaps above 60 in Iso's five-step region.
+# ever bridges the gaps above 60 in IR's five-step region.
 .interp_logn <- function(nn, yy, n) stats::approx(log(nn), yy, xout = log(n))$y
 
 # Past the table: asymptote + s * a * n^(-b), the form fitted in 10b.
@@ -235,13 +231,12 @@ scar_baseline_reset <- function() {
 
 #' Baseline for a scar-pattern value
 #'
-#' @param parameter  one of SPI, Elong, Iso, P_gird, CPI, PRA (case-insensitive)
+#' @param parameter  one of SPI, ER, IR (case-insensitive)
 #' @param value      the observed value, one number
 #' @param n          the number of vectors that entered the computation, >= 3
-#' @param constrained TRUE for the inward-constrained null (CPI and PRA only)
 #' @return a list: null_median, bound, bound_type, bound_1sided5pct, band95,
 #'   signal_side, percentile, verdict, source, baseline_source, note
-scar_baseline <- function(parameter, value, n, constrained = FALSE) {
+scar_baseline <- function(parameter, value, n) {
   if (length(parameter) != 1L || !is.character(parameter)) {
     stop("`parameter` must be a single parameter name, one of: ",
          paste(.BASELINE_PARAMS, collapse = ", "), call. = FALSE)
@@ -261,15 +256,7 @@ scar_baseline <- function(parameter, value, n, constrained = FALSE) {
     stop("`n` must be a single number and at least 3; the baseline is not ",
          "defined below three vectors.", call. = FALSE)
   }
-  if (!isTRUE(constrained) && !isFALSE(constrained)) {
-    stop("`constrained` must be TRUE or FALSE", call. = FALSE)
-  }
-  if (constrained && !parameter %in% c("CPI", "PRA")) {
-    warning("`constrained` applies only to CPI and PRA; ignoring it for ",
-            parameter, call. = FALSE)
-    constrained <- FALSE
-  }
-  null <- if (constrained) "inward" else "isotropic"
+  null <- "isotropic"
 
   tab  <- .baseline_data("table")
   fits <- .baseline_data("fits")
@@ -288,7 +275,7 @@ scar_baseline <- function(parameter, value, n, constrained = FALSE) {
             "); values come from the fitted formula ",
             "asymptote + s * a * n^(-b). Its accuracy out of range is reported ",
             "in results/baseline/baseline_fit_check.csv and ",
-            "iso_extension_check.csv.", call. = FALSE)
+            "ir_extension_check.csv.", call. = FALSE)
     src <- "formula"
     null_median <- .from_fit(fits, null, parameter, 0.5,   n)
     lo  <- .from_fit(fits, null, parameter, 0.025, n)
@@ -327,7 +314,7 @@ scar_baseline <- function(parameter, value, n, constrained = FALSE) {
                        below  = value < lo,
                        either = value < lo || value > hi)
 
-  list(parameter = parameter, value = value, n = n, constrained = constrained,
+  list(parameter = parameter, value = value, n = n,
        null_median = unname(null_median),
        bound = bound, bound_type = bound_type, bound_1sided5pct = bound_1sided,
        band95 = c(lower05 = unname(lo), upper95 = unname(hi)),
@@ -343,3 +330,20 @@ scar_baseline <- function(parameter, value, n, constrained = FALSE) {
 }
 
 attr(scar_baseline, "scar_baseline_impl") <- .SCAR_BASELINE_IMPL
+
+# --- the random level of the rarefied indices ------------------------------------
+# A rarefied index (R/rarefied/rarefied_indices.R, m = 3) is the mean of an
+# index over 3-scar combinations, so on a core whose directions are uniform on
+# the sphere its expectation is the mean of that index over random cores of 3
+# scars, whatever the core's own scar count. That mean is read from the
+# random baseline itself (results/baseline/null_quantiles.csv, n = 3,
+# isotropic null), not typed in. Every figure that draws a rarefied index draws
+# this value as its random-level reference line.
+rarefied_random_level <- function() {
+  q <- .baseline_read("null_quantiles.csv")
+  q <- q[q$null == "isotropic" & q$n == 3L & q$parameter %in% .BASELINE_PARAMS, ]
+  if (nrow(q) != length(.BASELINE_PARAMS))
+    stop("null_quantiles.csv has no single n = 3 row for each of ",
+         paste(.BASELINE_PARAMS, collapse = ", "), call. = FALSE)
+  stats::setNames(q$mean[match(.BASELINE_PARAMS, q$parameter)], .BASELINE_PARAMS)
+}

@@ -9,10 +9,10 @@
 # Stage 10 builds them from the simulation alone; this stage makes two changes
 # to them, and nothing else downstream needs to know which stage last wrote them.
 #
-# CHANGE 1 -- ISO IS TABULATED TO n = 200.
-# Iso's signal is its lower bound, and that bound was the weakest extrapolation
-# in the set (0.066 out of range). The table now carries Iso at every integer to
-# 60 and every 5 from 65 to 200 (10a_iso_extension.R), so readers are never
+# CHANGE 1 -- IR IS TABULATED TO n = 200.
+# IR's signal is its lower bound, and that bound was the weakest extrapolation
+# in the set (0.066 out of range). The table now carries IR at every integer to
+# 60 and every 5 from 65 to 200 (10a_ir_extension.R), so readers are never
 # given the formula below 200. The formula is refitted and chosen by its error
 # at FOUR HELD-OUT COUNTS -- 250, 300, 400, 500 -- that no fit and no table row
 # ever saw; that is the only way to check an extrapolation past a table that now
@@ -40,8 +40,8 @@
 # Output: results/baseline/baseline_table.csv            (with baseline_source)
 #         results/baseline/baseline_fits.csv
 #         results/baseline/baseline_quantiles_fine.csv
-#         results/baseline/null_quantiles.csv            (Iso 65..200 added)
-#         results/baseline/iso_extension_check.csv
+#         results/baseline/null_quantiles.csv            (IR 65..200 added)
+#         results/baseline/ir_extension_check.csv
 #         results/baseline/spi_analytic_validation.csv
 #         results/null_model/spi_exact_quantiles.rds     (cache)
 # -----------------------------------------------------------------------------
@@ -61,13 +61,13 @@ BASE_DIR <- function(...) {
   p
 }
 
-RATIO4 <- c("SPI", "Elong", "Iso", "P_gird")
-SIGNAL_SIDE <- c(SPI = "above", Elong = "above", Iso = "below", P_gird = "above")
+RATIO3 <- c("SPI", "ER", "IR")
+SIGNAL_SIDE <- c(SPI = "above", ER = "above", IR = "below")
 PROBS <- c(0.001, 0.005, 0.01, 0.025, 0.05, seq(0.1, 0.9, 0.1),
            0.95, 0.975, 0.99, 0.995, 0.999)
 HEADLINE <- c(lower05 = 0.025, median = 0.5, upper95 = 0.975)
-# the worst out-of-range error any OTHER parameter's formula shows (Elong upper
-# bound, 0.024): the bar Iso's refitted formula is held to
+# the worst out-of-range error any OTHER parameter's formula shows (ER upper
+# bound, 0.024): the bar IR's refitted formula is held to
 ACCEPT <- 0.024
 
 dense <- readRDS(NULL_DIR("null_replicates_dense.rds"))
@@ -129,29 +129,29 @@ spi_val <- dplyr::bind_rows(val_rows)
 readr::write_csv(spi_val, BASE_DIR("spi_analytic_validation.csv"))
 
 # ==============================================================================
-# 2. Iso -- table to 200, refit, validate at 250..500
+# 2. IR -- table to 200, refit, validate at 250..500
 # ==============================================================================
 
-iso_reps <- dplyr::bind_rows(
-  dense %>% filter(null == "isotropic", parameter == "Iso") %>% select(n, value),
-  ext %>% filter(role == "table") %>% transmute(n, value = Iso))
-iso_q  <- qgrid(iso_reps)
-iso_vq <- qgrid(ext %>% filter(role == "validation") %>% transmute(n, value = Iso))
+ir_reps <- dplyr::bind_rows(
+  dense %>% filter(null == "isotropic", parameter == "IR") %>% select(n, value),
+  ext %>% filter(role == "table") %>% transmute(n, value = IR))
+ir_q  <- qgrid(ir_reps)
+ir_vq <- qgrid(ext %>% filter(role == "validation") %>% transmute(n, value = IR))
 
 SCHEMES <- list("n = 3..60 (the previous fit)" = c(3, 60),
                 "n = 3..200"  = c(3, 200),
                 "n = 20..200" = c(20, 200),
                 "n = 60..200" = c(60, 200))
 
-iso_check <- dplyr::bind_rows(lapply(names(SCHEMES), function(sc) {
+ir_check <- dplyr::bind_rows(lapply(names(SCHEMES), function(sc) {
   rg <- SCHEMES[[sc]]
   dplyr::bind_rows(lapply(names(HEADLINE), function(qty) {
     p <- HEADLINE[[qty]]
-    g <- iso_q[abs(iso_q$prob - p) < 1e-12, ]
+    g <- ir_q[abs(ir_q$prob - p) < 1e-12, ]
     fit_on <- g[g$n >= rg[1] & g$n <= rg[2], ]
     f <- fit_dev(fit_on$n, fit_on$q, 1)
     bt <- g[g$n > 60, ]
-    v  <- iso_vq[abs(iso_vq$prob - p) < 1e-12, ]
+    v  <- ir_vq[abs(ir_vq$prob - p) < 1e-12, ]
     tibble::tibble(scheme = sc, quantity = qty, a = f$a, b = f$b,
                    max_abs_err_65_200 = max(abs(bt$q - pred_dev(f, 1, bt$n))),
                    max_abs_err_heldout_250_500 = max(abs(v$q - pred_dev(f, 1, v$n))),
@@ -160,15 +160,15 @@ iso_check <- dplyr::bind_rows(lapply(names(SCHEMES), function(sc) {
   }))
 }))
 
-# chosen on the SIGNAL side -- Iso's lower bound -- held out
-score <- iso_check %>% filter(quantity == "lower05") %>%
+# chosen on the SIGNAL side -- IR's lower bound -- held out
+score <- ir_check %>% filter(quantity == "lower05") %>%
   arrange(max_abs_err_heldout_250_500)
 CHOSEN <- score$scheme[1]
-iso_check <- iso_check %>%
+ir_check <- ir_check %>%
   mutate(chosen = scheme == CHOSEN,
          acceptance_bar = ACCEPT,
          passes = max_abs_err_heldout_250_500 <= ACCEPT)
-readr::write_csv(iso_check, BASE_DIR("iso_extension_check.csv"))
+readr::write_csv(ir_check, BASE_DIR("ir_extension_check.csv"))
 
 # ==============================================================================
 # 3. Assemble the final files
@@ -176,19 +176,19 @@ readr::write_csv(iso_check, BASE_DIR("iso_extension_check.csv"))
 
 # --- quantile grid ------------------------------------------------------------
 fine <- dplyr::bind_rows(
-  fine0 %>% filter(!(null == "isotropic" & parameter %in% c("SPI", "Iso"))),
+  fine0 %>% filter(!(null == "isotropic" & parameter %in% c("SPI", "IR"))),
   spi_ex %>% mutate(null = "isotropic", parameter = "SPI"),
-  iso_q  %>% mutate(null = "isotropic", parameter = "Iso")) %>%
+  ir_q  %>% mutate(null = "isotropic", parameter = "IR")) %>%
   select(null, parameter, n, prob, q) %>%
-  arrange(null, factor(parameter, levels = PARAMS), n, prob)
+  arrange(null, factor(parameter, levels = NULL_PARAMS), n, prob)
 readr::write_csv(fine, BASE_DIR("baseline_quantiles_fine.csv"))
 
 # --- fits ---------------------------------------------------------------------
 rg <- SCHEMES[[CHOSEN]]
-iso_fits <- dplyr::bind_rows(lapply(PROBS, function(p) {
-  g <- iso_q[abs(iso_q$prob - p) < 1e-12 & iso_q$n >= rg[1] & iso_q$n <= rg[2], ]
+ir_fits <- dplyr::bind_rows(lapply(PROBS, function(p) {
+  g <- ir_q[abs(ir_q$prob - p) < 1e-12 & ir_q$n >= rg[1] & ir_q$n <= rg[2], ]
   f <- fit_dev(g$n, g$q, 1)
-  tibble::tibble(null = "isotropic", parameter = "Iso", prob = p,
+  tibble::tibble(null = "isotropic", parameter = "IR", prob = p,
                  form = "asymptote + s * a * n^(-b)", asymptote = 1,
                  s = f$s, a = f$a, b = f$b,
                  basis = sprintf("simulated, fitted on %s", CHOSEN))
@@ -202,12 +202,12 @@ qty_of <- function(p) dplyr::case_when(
   abs(p - 0.975) < 1e-12 ~ "upper95", abs(p - 0.05) < 1e-12 ~ "p05",
   abs(p - 0.95) < 1e-12 ~ "p95", TRUE ~ sprintf("p%g", 100 * p))
 fits <- dplyr::bind_rows(
-  fits0 %>% filter(!(null == "isotropic" & parameter %in% c("SPI", "Iso"))) %>%
+  fits0 %>% filter(!(null == "isotropic" & parameter %in% c("SPI", "IR"))) %>%
     mutate(basis = "simulated, fitted on n = 3..60"),
-  spi_fits, iso_fits) %>%
+  spi_fits, ir_fits) %>%
   mutate(quantity = qty_of(prob)) %>%
   select(null, parameter, prob, quantity, form, asymptote, s, a, b, basis) %>%
-  arrange(null, factor(parameter, levels = PARAMS), prob)
+  arrange(null, factor(parameter, levels = NULL_PARAMS), prob)
 readr::write_csv(fits, BASE_DIR("baseline_fits.csv"))
 
 # --- reader-facing table ------------------------------------------------------
@@ -215,7 +215,7 @@ pick <- function(par, p) {
   g <- fine[fine$null == "isotropic" & fine$parameter == par & abs(fine$prob - p) < 1e-12, ]
   g[order(g$n), c("n", "q")]
 }
-tab <- dplyr::bind_rows(lapply(RATIO4, function(par) {
+tab <- dplyr::bind_rows(lapply(RATIO3, function(par) {
   med <- pick(par, 0.5)
   tibble::tibble(parameter = par, n = med$n,
                  null_median  = med$q,
@@ -225,18 +225,18 @@ tab <- dplyr::bind_rows(lapply(RATIO4, function(par) {
                  null_p95 = pick(par, 0.95)$q,
                  null_p05 = pick(par, 0.05)$q,
                  baseline_source = if (par == "SPI") "analytic" else "simulated")
-})) %>% arrange(factor(parameter, levels = RATIO4), n)
+})) %>% arrange(factor(parameter, levels = RATIO3), n)
 
-iso_best <- iso_check[iso_check$chosen & iso_check$quantity == "lower05", ]
+ir_best <- ir_check[ir_check$chosen & ir_check$quantity == "lower05", ]
 HEADER <- c(
-"# baseline_table.csv -- expected values of four scar-pattern parameters for a",
+"# baseline_table.csv -- expected values of three scar-pattern parameters for a",
 "# core with NO directional organisation, by the number of vectors entering the",
 "# computation. Full quantiles: null_quantiles.csv (same folder).",
 "#",
 "# HOW TO READ A ROW. null_median is what an unorganised core of that n is",
 "# expected to give. signal_side says which way a real specimen has to depart",
 "# to be non-random: 'above' means compare against null_upper95, 'below' means",
-"# compare against null_lower05. Iso is the one parameter whose signal is the",
+"# compare against null_lower05. IR is the one parameter whose signal is the",
 "# LOW side.",
 "#",
 "# WHERE EACH ROW COMES FROM (baseline_source).",
@@ -246,13 +246,13 @@ HEADER <- c(
 "#              replicate simulation at every n is kept as its validation",
 "#              (spi_analytic_validation.csv). Its large-n limit is",
 "#              n * SPI^2 -> chisq(3)/3, which is what applies past n = 60.",
-"#   simulated  Elong, Iso, P_gird. 5000 replicates per n, directions uniform",
+"#   simulated  ER, IR. 5000 replicates per n, directions uniform",
 "#              on the sphere. No closed form exists for their eigenvalue ratios.",
 "#",
-"# WHICH n ARE LISTED. Every integer n = 3..60 for all four parameters. Iso",
+"# WHICH n ARE LISTED. Every integer n = 3..60 for all three parameters. IR",
 "# ALSO every 5 from 65 to 200, because its signal-side bound is the one whose",
-sprintf("# fitted formula extrapolates worst; past 200 its formula is off by at most %.3f", iso_best$max_abs_err_heldout_250_500),
-"# at the held-out counts 250-500 (iso_extension_check.csv).",
+sprintf("# fitted formula extrapolates worst; past 200 its formula is off by at most %.3f", ir_best$max_abs_err_heldout_250_500),
+"# at the held-out counts 250-500 (ir_extension_check.csv).",
 "#",
 "# WHICH PERCENTILE THE BOUNDS ARE. null_upper95 and null_lower05 are the EDGES",
 "# OF THE 95% CENTRAL BAND -- the 97.5th and 2.5th percentiles. Used",
@@ -280,20 +280,20 @@ writeLines(HEADER, con)
 close(con)
 readr::write_csv(tab, BASE_DIR("baseline_table.csv"), append = TRUE, col_names = TRUE)
 
-# --- supplement: add the simulated Iso rows past 60 ---------------------------
-iso_supp <- iso_reps %>% filter(n > 60) %>%
+# --- supplement: add the simulated IR rows past 60 ---------------------------
+ir_supp <- ir_reps %>% filter(n > 60) %>%
   group_by(n) %>%
   summarise(n_rep = dplyr::n(), mean = mean(value), sd = stats::sd(value),
             q025 = stats::quantile(value, 0.025), q250 = stats::quantile(value, 0.25),
             q500 = stats::quantile(value, 0.5), q750 = stats::quantile(value, 0.75),
             q975 = stats::quantile(value, 0.975), .groups = "drop") %>%
-  mutate(null = "isotropic", parameter = "Iso", width50 = q750 - q250,
+  mutate(null = "isotropic", parameter = "IR", width50 = q750 - q250,
          width95 = q975 - q025, par_range = 1, rel_width95 = width95,
-         asymptote = 1, source = "Iso extension (n = 65..200, every 5)")
+         asymptote = 1, source = "IR extension (n = 65..200, every 5)")
 supp <- dplyr::bind_rows(
-  supp0 %>% filter(!(null == "isotropic" & parameter == "Iso" & n > 60)),
-  iso_supp) %>%
-  arrange(null, factor(parameter, levels = PARAMS), n)
+  supp0 %>% filter(!(null == "isotropic" & parameter == "IR" & n > 60)),
+  ir_supp) %>%
+  arrange(null, factor(parameter, levels = NULL_PARAMS), n)
 readr::write_csv(supp, BASE_DIR("null_quantiles.csv"))
 
 # the three files scar_baseline() reads have just been superseded; drop its
