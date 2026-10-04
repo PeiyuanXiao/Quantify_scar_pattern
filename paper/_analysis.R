@@ -110,6 +110,14 @@ n_disc_exp   <- sum(cpi_desc$assemblage == "EXP" & cpi_desc$class == "Discoid")
 spi_up <- function(n) base_tab$null_upper95[base_tab$parameter == "SPI" & base_tab$n == n]
 spi_up4  <- spi_up(4); spi_up6 <- spi_up(6); spi_up20 <- spi_up(20)
 stopifnot(spi_up4 > 0.8, spi_up20 < 0.55, spi_up6 > 0.55)
+spi_up3  <- spi_up(3)
+# the mean of SPI on random cores (simulated; at n = 3 it is the random level
+# of rarefied SPI, rarefied_random_level())
+spi_mean <- function(n) base_q$mean[base_q$null == "isotropic" & base_q$parameter == "SPI" &
+                                      base_q$n == n]
+spi_mean3 <- spi_mean(3); spi_mean20 <- spi_mean(20)
+stopifnot(length(spi_mean3) == 1L, length(spi_mean20) == 1L,
+          isTRUE(all.equal(spi_mean3, RL_RAREFIED[["SPI"]])))
 
 # the gradient models at 20 scars
 g_at <- function(fam, par, step) grad$median[grad$family == fam & grad$parameter == par &
@@ -180,6 +188,12 @@ bi <- wide_exp %>% filter(type == "Bidirectional") %>%
 bi_er <- sum(bi$er_hi); bi_ir <- sum(bi$ir_lo)
 bi_both  <- sum(bi$er_hi & bi$ir_lo); bi_any <- sum(bi$er_hi | bi$ir_lo | bi$spi_hi)
 disc <- wide_exp %>% filter(type == "Discoid")
+bi_spi_in <- sum(bi$SPI == "indistinguishable")
+# cores detected by any of the three (SPI or ER above, IR below), per type
+par_any <- function(type) with(wide_exp[wide_exp$type == type, ],
+                               sum(SPI == "above" | ER == "above" | IR == "below"))
+uni_any <- par_any("Unidirectional"); multi_any <- par_any("Multiplatform")
+stopifnot(bi_any == par_any("Bidirectional"))
 
 # CPI and PRA
 cs <- function(q) cpi_sum$value[cpi_sum$quantity == q]
@@ -192,6 +206,12 @@ pra_med_disc <- cs("EXP Discoid: median of the core medians of PRA")
 pra_med_lev  <- cs("EXP Levallois: median of the core medians of PRA")
 pra_iqr_disc <- cs("EXP Discoid: median of the core IQRs of PRA")
 pra_iqr_lev  <- cs("EXP Levallois: median of the core IQRs of PRA")
+# the core IQRs of PRA behind those two medians, and their Welch t test
+pra_iqr_lev_all  <- cpi_desc$PRA_IQR[cpi_desc$assemblage == "EXP" & cpi_desc$class == "Levallois"]
+pra_iqr_disc_all <- cpi_desc$PRA_IQR[cpi_desc$assemblage == "EXP" & cpi_desc$class == "Discoid"]
+pra_iqr_p <- stats::t.test(pra_iqr_lev_all, pra_iqr_disc_all)$p.value
+stopifnot(isTRUE(all.equal(stats::median(pra_iqr_lev_all), pra_iqr_lev)),
+          isTRUE(all.equal(stats::median(pra_iqr_disc_all), pra_iqr_disc)))
 cpi_disc_lo  <- cs("EXP Discoid: lowest core median of CPI")
 cpi_disc_hi  <- cs("EXP Discoid: highest core median of CPI")
 cpi_gt135_disc <- cs("EXP Discoid (5 cores pooled): share of scars with CPI > 135")
@@ -229,6 +249,7 @@ bo_lev_cpi   <- bo_lev$CPI_median
 bo_lev_share <- bo_lev$share_cpi_gt135
 disc_bis_det <- sum(bis_verd$bispectrum_detected[bis_verd$type == "Discoid"])
 disc_par_det <- sum(bis_verd$parameters_detected[bis_verd$type == "Discoid"])
+n_disc_bis   <- bis_verd$n[bis_verd$type == "Discoid"]   # scar counts of the discoid cores
 
 bp <- function(q) bis_part$value[bis_part$quantity == q]
 wd_part_stat <- bp("W*d | covariates, statistic")
