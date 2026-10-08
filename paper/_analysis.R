@@ -4,13 +4,11 @@
 # Every value they report is read or derived here from the tables the scripts
 # under R/ wrote to results/, and referenced inline as `r name`, so a claim and
 # the output behind it cannot drift apart and both documents report the same
-# numbers. Nothing is simulated here: run R/run_all.R first.
+# numbers. Nothing is simulated here: run analysis/scripts/pipeline.R first.
 #
 #   source(here::here("paper", "_analysis.R"))
 
-source(here::here("R", "utils", "utils.R"))       # settings, palette, filters, io
-source(here::here("R", "rarefied", "rarefied_indices.R"))
-source(here::here("R", "null_model", "scar_baseline.R"))   # rarefied_random_level()
+source(here::here("analysis", "scripts", "setup.R"))   # every function file of R/
 suppressPackageStartupMessages(library(dplyr))
 
 # ---------------------------------------------------------------------------
@@ -39,42 +37,41 @@ short_id <- function(id) sub("_.*$", "", id)
 # 2. The result tables
 # ---------------------------------------------------------------------------
 
-fabric      <- .rd("params", "fabric.csv")
-cpi         <- .rd("params", "cpi.csv")
-pra         <- .rd("params", "pra.csv")
-cpi_desc    <- .rd("params", "cpi_pra_descriptive.csv")
-cpi_sum     <- .rd("params", "cpi_pra_descriptive_summary.csv")
-ir_pra     <- .rd("params", "ir_pra_check.csv")
+fabric      <- .rd("fabric", "fabric.csv")
+cpi         <- .rd("scar_angles", "cpi.csv")
+pra         <- .rd("scar_angles", "pra.csv")
+cpi_desc    <- .rd("angle_summary", "cpi_pra_descriptive.csv")
+cpi_sum     <- .rd("angle_summary", "cpi_pra_descriptive_summary.csv")
+ir_pra     <- .rd("ir_pra_check", "ir_pra_check.csv")
 
 base_tab    <- .rdc("baseline", "baseline_table.csv")
 base_q      <- .rd("baseline", "null_quantiles.csv")
-worked      <- .rd("baseline", "worked_example.csv")
+worked      <- .rd("worked_example", "worked_example.csv")
 verd        <- .rd("verdicts", "verdicts.csv")
 
 grad        <- .rd("gradients", "gradient_curves.csv")
-resp        <- .rd("gradients", "response_matrix.csv")
+resp        <- .rd("response_matrix", "response_matrix.csv")
 
-bis_bounds  <- .rd("null_model", "bispec_null_bounds.csv")
-bis_sum     <- .rd("null_model", "bispec_null_summary.csv")
-bis_part    <- .rd("null_model", "bispec_partial_dbrda.csv")
-bis_verd    <- .rd("verdicts", "bispectrum_verdicts.csv")
-bis_type    <- .rd("verdicts", "bispectrum_by_type.csv")
-bis_only    <- .rd("verdicts", "bispectrum_only_cores.csv")
-sdg_cores   <- .rd("verdicts", "sdg_cores.csv")
-sdg_type    <- .rd("verdicts", "sdg_by_type.csv")
+bis_bounds  <- .rd("legacy_bispectrum", "bispec_null_bounds.csv")
+bis_sum     <- .rd("legacy_bispectrum", "bispec_null_summary.csv")
+bis_part    <- .rd("legacy_bispectrum", "bispec_partial_dbrda.csv")
+bis_verd    <- .rd("legacy_bispectrum", "bispectrum_verdicts.csv")
+bis_type    <- .rd("legacy_bispectrum", "bispectrum_by_type.csv")
+bis_only    <- .rd("legacy_bispectrum", "bispectrum_only_cores.csv")
+sdg_cores   <- .rd("sandinggai_summary", "sdg_cores.csv")
+sdg_type    <- .rd("sandinggai_summary", "sdg_by_type.csv")
 
-bias        <- .rd("rarefied", "scar_count_bias.csv")
-eff         <- .rd("rarefied", "effect_size_rarefied.csv")
-fpg         <- .rd("rarefied", "false_positive_groups.csv")
-fpsd        <- .rd("rarefied", "false_positive_sd.csv")
-mchk        <- .rd("rarefied", "check_rarefied_indices.csv")
-demo        <- .rd("rarefied", "rarefaction_demo_by_type.csv")
+bias        <- .rd("scar_count_bias", "scar_count_bias.csv")
+eff         <- .rd("effect_size", "effect_size_rarefied.csv")
+fpg         <- .rd("false_pos_tests", "false_positive_groups.csv")
+fpsd        <- .rd("false_pos_pool", "false_positive_sd.csv")
+demo        <- .rd("rarefaction_demo", "rarefaction_demo_by_type.csv")
 
 # ---------------------------------------------------------------------------
 # 3. Settings
 # ---------------------------------------------------------------------------
 
-SEED        <- PROJECT_SEED            # R/utils/settings.R
+SEED        <- PROJECT_SEED            # R/settings.R
 N_PERM_ALL  <- N_PERM                  # every permutation test
 MAX_COMB    <- eval(formals(rarefied_indices)$max_comb)
 # the random level of the rarefied indices: mean of random cores of 3 scars
@@ -163,7 +160,7 @@ fp_rarefied_welch <- fpg$rate[fpg$value == "rarefied" & grepl("Welch", fpg$test)
 fp_rarefied_rank  <- fpg$rate[fpg$value == "rarefied" & !grepl("Welch", fpg$test)]
 
 # the rarefaction demonstration on the EXP cores with >= 15 scars
-# (R/rarefied/04_rarefaction_demo.R): cores per type, and the mean offset of
+# (analysis/scripts/rarefaction_demo.R): cores per type, and the mean offset of
 # the raw value at k = 5 from k = 15, per type and index
 demo_cores  <- with(demo[demo$k == 5L & demo$index == "SPI", ], setNames(cores, type))
 demo_k5_raw <- with(demo[demo$k == 5L, ], tapply(offset_raw, list(type, index), identity))
@@ -276,8 +273,6 @@ stopifnot(n_sdg == 49L, nrow(sdg_cores) == n_sdg)
 # 9. Design constants, read from the code that used them
 # ---------------------------------------------------------------------------
 
-source(here::here("R", "null_model", "gradient_generator.R"))   # standalone, base R
-source(here::here("R", "rarefied", "rarefied_models.R"))        # the simulation models
 n_im       <- sum(fabric$block == "IM")
 n_sdg_L2   <- sum(read_sdg_core_types()$layer == 2L)
 grad_steps <- max(grad$step)
@@ -290,13 +285,16 @@ stopifnot(length(grad_n) == 1L, length(grad_draws) == 1L)
   l <- grep(paste0("^", name, "\\s*<-"), readLines(here::here(file)), value = TRUE)
   as.numeric(sub("^[^<]*<-\\s*([0-9.]+).*$", "\\1", l[1]))
 }
-bis_h        <- .const("R/null_model/bispec_common.R", "BANDWIDTH")
+bis_h        <- .const("R/spharm_power.R", "BANDWIDTH")
 bis_kappa    <- 1 / bis_h^2
-bis_kappa_rs <- .const("R/null_model/bispec_common.R", "RESAMPLE_KAPPA")
-bis_deg      <- .rd("null_model", "bispec_analytic_degree.csv")
-bis_feat     <- .rd("null_model", "bispec_analytic_features.csv")
+bis_kappa_rs <- .const("R/spharm_power.R", "RESAMPLE_KAPPA")
+bis_deg      <- .rd("sh_coef_check", "degree_check.csv")
+bis_feat     <- .rd("legacy_bispectrum", "bispec_analytic_features.csv")
 bis_ratio_dev <- max(abs(bis_deg$ratio_corr[bis_deg$in_features] - 1))
 bis_cor_min  <- min(bis_feat$cor_corr)
+# the power spectrum P_1..P_6, closed form against the production coefficients:
+# the lowest correlation over the six degrees (58 EXP cores)
+sh_pow_cor_min <- min(.rd("sh_coef_check", "power_check.csv")$cor)
 bis_chisq    <- unique(bis_bounds$chisq28_975)
 bis_fp_per_n <- unique(bis_bounds$fp_n)
 bis_disp_F   <- bp("residual dispersion (betadisper), F")
@@ -418,3 +416,211 @@ bo_type_text  <- paste(sprintf("%s %d", TYPE_ZH[bis_only_by_type$type],
 bo_er_text <- paste(bo_er_below, collapse = " 与 ")
 stopifnot(bo_spi_ir_in, disc_bis_det == 0L, disc_par_det == 0L,
           length(bo_all_in) + length(bo_er_below) == bis_only_n)
+
+# ---------------------------------------------------------------------------
+# 11. 2026-10 新增
+# ---------------------------------------------------------------------------
+# Added 2026-10-08 for the revised text. Nothing above is changed or removed;
+# the old variables are cleaned up once the text has been switched over. Every
+# value here is read from an output file, named in the comment on its line.
+
+.rd_lb  <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
+.rd_s12 <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
+
+# 11.1 Spherical harmonics. F1 = direction power spectrum; F2 = F1 + start-position power spectrum.
+
+# false-positive rate of the group test (W*d + Freedman-Lane, 999 permutations), two groups of m cores
+# from one template, by covariates: none, n, n + SPI + ER + IR
+sh_fp_tab <- .rd("sh_false_pos", "f2_null_rates.csv")        # results/sh_false_pos/f2_null_rates.csv
+.shfp <- function(feat, cov, m) sh_fp_tab$rate[sh_fp_tab$features == feat & sh_fp_tab$covariates == cov &
+                                                 sh_fp_tab$m == m]
+sh_fp_F2_none_m10 <- .shfp("F2", "none", 10)                       # results/sh_false_pos/f2_null_rates.csv
+sh_fp_F2_n_m10    <- .shfp("F2", "n", 10)                          # results/sh_false_pos/f2_null_rates.csv
+sh_fp_F2_nfab_m10 <- .shfp("F2", "n + SPI + ER + IR", 10)          # results/sh_false_pos/f2_null_rates.csv
+sh_fp_F2_none_m20 <- .shfp("F2", "none", 20)                       # results/sh_false_pos/f2_null_rates.csv
+sh_fp_F2_n_m20    <- .shfp("F2", "n", 20)                          # results/sh_false_pos/f2_null_rates.csv
+sh_fp_F2_nfab_m20 <- .shfp("F2", "n + SPI + ER + IR", 20)          # results/sh_false_pos/f2_null_rates.csv
+sh_fp_mcse_max    <- max(sh_fp_tab$mc_se)                          # results/sh_false_pos/f2_null_rates.csv
+sh_fp_datasets    <- unique(sh_fp_tab$datasets)                    # results/sh_false_pos/f2_null_rates.csv
+sh_fp_perm        <- unique(sh_fp_tab$permutations)                # results/sh_false_pos/f2_null_rates.csv
+
+# S8 with F2: types after n, SPI, ER, IR
+s8f2_tab <- .rd("sh_type_test", "f2_s8_type_test.csv")       # results/sh_type_test/f2_s8_type_test.csv
+.s8f2 <- function(q) s8f2_tab$value[s8f2_tab$quantity == q]
+s8f2_wd_stat   <- .s8f2("W*d | covariates, statistic")                          # results/sh_type_test/f2_s8_type_test.csv
+s8f2_wd_p      <- .s8f2("W*d | covariates, p (Freedman-Lane)")                  # results/sh_type_test/f2_s8_type_test.csv
+s8f2_disp_p    <- .s8f2("residual dispersion (betadisper), p")                  # results/sh_type_test/f2_s8_type_test.csv
+s8f2_cov_share <- .s8f2("covariates, share of total inertia")                   # results/sh_type_test/f2_s8_type_test.csv
+s8f2_typ_partial <- .s8f2("Typology | covariates, share of what covariates leave (partial)")  # results/sh_type_test/f2_s8_type_test.csv
+s8f2_typ_semipartial <- .s8f2("Typology | covariates, share of total (semi-partial)")       # results/sh_type_test/f2_s8_type_test.csv
+
+# Liang Bua with F2, n the only covariate: W*d p (Freedman-Lane), the Lin et al. (2024) sample
+lbf2n_tab <- .rd("liangbua_sh_test", "f2_lb_tests_n_only.csv")   # results/liangbua_sh_test/f2_lb_tests_n_only.csv
+.lbf2n <- function(s) lbf2n_tab$p[lbf2n_tab$sample == s & lbf2n_tab$features == "F2" &
+                                    lbf2n_tab$test == "W*d, group | n (Freedman-Lane)"]
+lbf2n_wd_p_lin2024   <- .lbf2n("lin2024")                          # results/liangbua_sh_test/f2_lb_tests_n_only.csv
+
+# 11.2 Sandinggai, the four structural groups (analysis/scripts/sandinggai_groups.R)
+
+sdgg_sum  <- .rd("sandinggai_groups", "sdg_groups_summary.csv")    # results/sandinggai_groups/sdg_groups_summary.csv
+.sdgg_n <- function(g) sdgg_sum$cores[sdgg_sum$structural_group == g]
+sdgg_n_uu <- .sdgg_n("Unifacial polar")                            # results/sandinggai_groups/sdg_groups_summary.csv
+sdgg_n_bp <- .sdgg_n("Bifacial polar")                             # results/sandinggai_groups/sdg_groups_summary.csv
+sdgg_n_mf <- .sdgg_n("Multifacial")                                # results/sandinggai_groups/sdg_groups_summary.csv
+sdgg_n_pe <- .sdgg_n("Peripheral")                                 # results/sandinggai_groups/sdg_groups_summary.csv
+# the peripheral group by original type
+sdgg_rule <- .rd("sandinggai_groups", "sdg_groups_rule.csv")       # results/sandinggai_groups/sdg_groups_rule.csv
+sdgg_pe_uc <- sdgg_rule$cores[sdgg_rule$original_type == "Unifacial_centripetal"]  # results/sandinggai_groups/sdg_groups_rule.csv
+sdgg_pe_bc <- sdgg_rule$cores[sdgg_rule$original_type == "Bifacial_centripetal"]   # results/sandinggai_groups/sdg_groups_rule.csv
+sdgg_pe_cf <- sdgg_rule$cores[sdgg_rule$original_type == "Core_on_flake"]          # results/sandinggai_groups/sdg_groups_rule.csv
+stopifnot(sdgg_n_uu + sdgg_n_bp + sdgg_n_mf + sdgg_n_pe == n_sdg,
+          sdgg_pe_uc + sdgg_pe_bc + sdgg_pe_cf == sdgg_n_pe)
+
+# Welch ANOVA among the three non-peripheral groups, and Holm-corrected pairwise Welch t-tests
+sdgg_w <- .rd("sandinggai_groups", "sdg_groups_welch.csv")         # results/sandinggai_groups/sdg_groups_welch.csv
+.sdgg_w <- function(v, cmp, col = "p") sdgg_w[[col]][sdgg_w$variable == v & sdgg_w$comparison == cmp]
+.UB <- "Unifacial polar vs Bifacial polar"; .UM <- "Unifacial polar vs Multifacial"; .BM <- "Bifacial polar vs Multifacial"
+sdgg_welch_p_spi <- .sdgg_w("rarefied SPI", "Welch ANOVA, 3 groups")      # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_welch_p_er  <- .sdgg_w("rarefied ER", "Welch ANOVA, 3 groups")       # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_welch_p_ir  <- .sdgg_w("rarefied IR", "Welch ANOVA, 3 groups")       # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_welch_p_n   <- .sdgg_w("scar count", "Welch ANOVA, 3 groups")        # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_spi_uu_bp <- .sdgg_w("rarefied SPI", .UB, "p_holm")             # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_spi_uu_mf <- .sdgg_w("rarefied SPI", .UM, "p_holm")             # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_spi_bp_mf <- .sdgg_w("rarefied SPI", .BM, "p_holm")             # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_er_uu_bp  <- .sdgg_w("rarefied ER", .UB, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_er_uu_mf  <- .sdgg_w("rarefied ER", .UM, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_er_bp_mf  <- .sdgg_w("rarefied ER", .BM, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_ir_uu_bp  <- .sdgg_w("rarefied IR", .UB, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_ir_uu_mf  <- .sdgg_w("rarefied IR", .UM, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_ir_bp_mf  <- .sdgg_w("rarefied IR", .BM, "p_holm")              # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_n_uu_bp   <- .sdgg_w("scar count", .UB, "p_holm")               # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_n_uu_mf   <- .sdgg_w("scar count", .UM, "p_holm")               # results/sandinggai_groups/sdg_groups_welch.csv
+sdgg_holm_n_bp_mf   <- .sdgg_w("scar count", .BM, "p_holm")               # results/sandinggai_groups/sdg_groups_welch.csv
+
+# multifacial cores with at least one of SPI, ER, IR outside the random interval of their own n
+sdgg_mf <- .rd("sandinggai_groups", "sdg_groups_multifacial.csv")  # results/sandinggai_groups/sdg_groups_multifacial.csv
+sdgg_mf_par_det <- sdgg_mf$value[sdgg_mf$quantity ==
+  "at least one of SPI, ER, IR outside the random interval (above or below)"]  # results/sandinggai_groups/sdg_groups_multifacial.csv
+
+# peripheral cores against EXP Discoid and EXP Levallois, core by core: group means and Welch t p
+sdgpe <- .rd("sandinggai_groups", "sdg_peripheral_vs_exp.csv")    # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+.sdgpe <- function(meas, ctl, col) sdgpe[[col]][sdgpe$measure == meas & sdgpe$control == ctl]
+.SH <- "share of scars with CPI > 135"; .CM <- "CPI median (deg)"; .PM <- "PRA median (deg)"
+.PI <- "PRA interquartile range (deg)"; .DI <- "EXP Discoid"; .LE <- "EXP Levallois"
+sdgpe_share_sdg    <- .sdgpe(.SH, .DI, "mean_sdg")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_share_disc   <- .sdgpe(.SH, .DI, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_share_lev    <- .sdgpe(.SH, .LE, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_share_p_disc <- .sdgpe(.SH, .DI, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_share_p_lev  <- .sdgpe(.SH, .LE, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpi_sdg      <- .sdgpe(.CM, .DI, "mean_sdg")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpi_disc     <- .sdgpe(.CM, .DI, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpi_lev      <- .sdgpe(.CM, .LE, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpi_p_disc   <- .sdgpe(.CM, .DI, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpi_p_lev    <- .sdgpe(.CM, .LE, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pra_sdg      <- .sdgpe(.PM, .DI, "mean_sdg")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pra_disc     <- .sdgpe(.PM, .DI, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pra_lev      <- .sdgpe(.PM, .LE, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pra_p_disc   <- .sdgpe(.PM, .DI, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pra_p_lev    <- .sdgpe(.PM, .LE, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_praiqr_sdg   <- .sdgpe(.PI, .DI, "mean_sdg")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_praiqr_disc  <- .sdgpe(.PI, .DI, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_praiqr_lev   <- .sdgpe(.PI, .LE, "mean_exp")                 # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_praiqr_p_disc <- .sdgpe(.PI, .DI, "p")                       # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_praiqr_p_lev <- .sdgpe(.PI, .LE, "p")                        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+stopifnot(all(sdgpe$mean_sdg == sdgpe_share_sdg | sdgpe$measure != .SH),
+          isTRUE(all.equal(.sdgpe(.CM, .LE, "mean_sdg"), sdgpe_cpi_sdg)))
+
+# 11.3 Liang Bua (analysis/scripts/liangbua_*.R), the Lin et al. (2024) sample (lines >= 5 mm); Hf = H. floresiensis, Hs = H. sapiens
+lb_gt <- .rd_lb("liangbua_groups", "lb_group_tests.csv")                              # results/liangbua_groups/lb_group_tests.csv
+.lbg <- function(v, col) lb_gt[[col]][lb_gt$sample == "lin2024" & lb_gt$variable == v]
+lb_ir_hf   <- .lbg("IR", "mean_Hf")                                # results/liangbua_groups/lb_group_tests.csv
+lb_ir_hs   <- .lbg("IR", "mean_Hs")                                # results/liangbua_groups/lb_group_tests.csv
+lb_ir_p_mw <- .lbg("IR", "p_mw")                                   # results/liangbua_groups/lb_group_tests.csv
+lb_rep <- .rd_lb("liangbua_replication", "lin2024_replication.csv")                        # results/liangbua_replication/lin2024_replication.csv
+stopifnot(isTRUE(all.equal(lb_ir_p_mw, lb_rep$reproduced[lb_rep$quantity == "isotropy, Mann-Whitney p"])))
+lb_n_hf    <- .lbg("n", "mean_Hf")                                 # results/liangbua_groups/lb_group_tests.csv
+lb_n_hs    <- .lbg("n", "mean_Hs")                                 # results/liangbua_groups/lb_group_tests.csv
+lb_rspi_hf <- .lbg("rarefied_SPI", "mean_Hf")                      # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rspi_hs <- .lbg("rarefied_SPI", "mean_Hs")                      # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rspi_p  <- .lbg("rarefied_SPI", "p_welch")                      # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rer_hf  <- .lbg("rarefied_ER", "mean_Hf")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rer_hs  <- .lbg("rarefied_ER", "mean_Hs")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rer_p   <- .lbg("rarefied_ER", "p_welch")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rir_hf  <- .lbg("rarefied_IR", "mean_Hf")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rir_hs  <- .lbg("rarefied_IR", "mean_Hs")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rir_p   <- .lbg("rarefied_IR", "p_welch")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+
+# 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
+s12_pt <- .rd_s12("shuidonggou_tests", "sdg12_parameter_tests.csv")                     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+.s12 <- function(reading, v, col) s12_pt[[col]][s12_pt$reading == reading & s12_pt$variable == v]
+.PL <- "platform scars: rarefied index"; .MB <- "microblade scars: rarefied index"
+.BO <- "body scars: rarefied index";     .AL <- "all scars: rarefied index"
+# cores entering each comparison (the same for every index of a scar class; checked below)
+sdg12_ndol_plat_count <- .s12("platform scars: count", "n", "n_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_nch_plat_count  <- .s12("platform scars: count", "n", "n_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_ndol_plat <- .s12(.PL, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_nch_plat  <- .s12(.PL, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_ndol_mb   <- .s12(.MB, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_nch_mb    <- .s12(.MB, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_ndol_body <- .s12(.BO, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_nch_body  <- .s12(.BO, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_ndol_all  <- .s12(.AL, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_nch_all   <- .s12(.AL, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
+stopifnot(.s12(.PL, "rarefied_ER", "n_dolomite") == sdg12_ndol_plat, .s12(.PL, "rarefied_ER", "n_chert") == sdg12_nch_plat,
+          .s12("platform scars: raw", "ER", "n_dolomite") == sdg12_ndol_plat,
+          .s12("platform scars: raw", "ER", "n_chert") == sdg12_nch_plat,
+          all(vapply(c("rarefied_ER", "rarefied_IR"), function(v) .s12(.MB, v, "n_dolomite") == sdg12_ndol_mb &&
+                       .s12(.MB, v, "n_chert") == sdg12_nch_mb &&
+                       .s12(.BO, v, "n_dolomite") == sdg12_ndol_body && .s12(.BO, v, "n_chert") == sdg12_nch_body &&
+                       .s12(.AL, v, "n_dolomite") == sdg12_ndol_all && .s12(.AL, v, "n_chert") == sdg12_nch_all, TRUE)))
+# rarefied indices by scar class: dolomite mean, chert mean, Welch p
+sdg12_plat_rspi_dol <- .s12(.PL, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_rspi_ch  <- .s12(.PL, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_rspi_p   <- .s12(.PL, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_rer_dol  <- .s12(.PL, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_rer_ch   <- .s12(.PL, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_rer_p    <- .s12(.PL, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rspi_dol   <- .s12(.MB, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rspi_ch    <- .s12(.MB, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rspi_p     <- .s12(.MB, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rer_dol    <- .s12(.MB, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rer_ch     <- .s12(.MB, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rer_p      <- .s12(.MB, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rir_dol    <- .s12(.MB, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rir_ch     <- .s12(.MB, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_mb_rir_p      <- .s12(.MB, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rspi_dol <- .s12(.BO, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rspi_ch  <- .s12(.BO, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rspi_p   <- .s12(.BO, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rer_dol  <- .s12(.BO, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rer_ch   <- .s12(.BO, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rer_p    <- .s12(.BO, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rir_dol  <- .s12(.BO, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rir_ch   <- .s12(.BO, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_body_rir_p    <- .s12(.BO, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rspi_dol  <- .s12(.AL, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rspi_ch   <- .s12(.AL, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rspi_p    <- .s12(.AL, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rer_dol   <- .s12(.AL, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rer_ch    <- .s12(.AL, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rer_p     <- .s12(.AL, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rir_dol   <- .s12(.AL, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rir_ch    <- .s12(.AL, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_all_rir_p     <- .s12(.AL, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+# platform scars: raw ER (3-D), and the platform scar count
+sdg12_plat_er_dol   <- .s12("platform scars: raw", "ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_er_ch    <- .s12("platform scars: raw", "ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_er_p     <- .s12("platform scars: raw", "ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_n_dol    <- .s12("platform scars: count", "n", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_n_ch     <- .s12("platform scars: count", "n", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+# the core with scar vectors that is neither dolomite nor chert, left out of the comparisons
+s12_cores <- .rd_s12("shuidonggou_vectors", "sdg12_cores.csv")                            # results/shuidonggou_vectors/sdg12_cores.csv
+.s12_out  <- s12_cores[s12_cores$has_vectors & !s12_cores$material %in% c("dolomite", "chert"), ]
+stopifnot(nrow(.s12_out) == 1L)
+sdg12_excl_material <- .s12_out$raw_material                      # results/shuidonggou_vectors/sdg12_cores.csv
+
+# every new value is a single, non-missing value (a failed lookup would give numeric(0))
+.new_2026_10 <- grep("^(sh_fp_|s8f2_|lbf2n_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
+.new_2026_10 <- setdiff(.new_2026_10, c("sh_fp_tab", "s8f2_tab", "lbf2n_tab", "sdgg_sum", "sdgg_rule", "sdgg_w",
+                                        "sdgg_mf", "lb_gt", "lb_rep"))
+stopifnot(all(vapply(mget(.new_2026_10), function(x) length(x) == 1L && !is.na(x), TRUE)))
