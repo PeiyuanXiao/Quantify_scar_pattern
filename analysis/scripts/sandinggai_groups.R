@@ -6,7 +6,9 @@
 # Core_on_flake -> Peripheral. Welch ANOVA among the three non-peripheral groups
 # for rarefied SPI, ER, IR and n, pairwise Welch t with Holm correction; the
 # multifacial cores read against the random interval; the 18 peripheral cores
-# against EXP Discoid and EXP Levallois, core by core (Welch t).
+# against EXP Discoid and EXP Levallois, core by core (Welch t): share of scars
+# with CPI > 135, CPI and PRA medians, PRA IQR, and mean and Gini mean
+# difference of CPI and PRA.
 #
 # Input : results/sandinggai_summary/sdg_cores.csv, results/angle_summary/
 #         cpi_pra_descriptive.csv, data/raw/SDG_core_metric.xlsx
@@ -97,7 +99,9 @@ pe_ids <- d$ID[d$structural_group == "Peripheral"]
 sdg_pe <- cp[cp$assemblage == "SDG", ]
 stopifnot(length(pe_ids) == 18L, setequal(sdg_pe$ID, pe_ids))
 MEAS <- c(share_cpi_gt135 = "share of scars with CPI > 135", CPI_median = "CPI median (deg)",
-          PRA_median = "PRA median (deg)", PRA_IQR = "PRA interquartile range (deg)")
+          PRA_median = "PRA median (deg)", PRA_IQR = "PRA interquartile range (deg)",
+          CPI_mean = "CPI mean (deg)", CPI_GMD = "CPI Gini mean difference (deg)",
+          PRA_mean = "PRA mean (deg)", PRA_GMD = "PRA Gini mean difference (deg)")
 res <- do.call(rbind, lapply(c("Discoid", "Levallois"), function(cl) {
   ex <- cp[cp$assemblage == "EXP" & cp$class == cl, ]
   do.call(rbind, lapply(names(MEAS), function(m) {

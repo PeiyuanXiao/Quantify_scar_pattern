@@ -99,12 +99,26 @@ save_result <- function(df, name, sub = NULL) {
   invisible(p)
 }
 
-# Write a figure under figures/<sub>/<name> (PNG, publication resolution).
-save_figure <- function(plot, name, sub = NULL,
-                        width = 7, height = 4.6, dpi = 600) {
+FIG_DPI <- 600   # every figure of the project: PNG at this resolution
+
+# Write a figure under figures/<sub>/<name>, PNG only, at FIG_DPI. `plot` is a
+# ggplot, or a function that draws on the open device (grid or base graphics);
+# width and height are in `units`.
+save_figure <- function(plot, name, sub = NULL, width = 7, height = 4.6,
+                        units = c("in", "mm")) {
+  units <- match.arg(units)
+  if (!grepl("[.]png$", name, ignore.case = TRUE))
+    stop("save_figure() writes PNG only: ", name, call. = FALSE)
   dir <- if (is.null(sub)) figures_dir() else figures_dir(sub)
   p <- file.path(dir, name)
-  ggplot2::ggsave(p, plot, width = width, height = height, dpi = dpi)
+  if (is.function(plot)) {
+    ragg::agg_png(p, width = width, height = height, units = units, res = FIG_DPI,
+                  background = "white")
+    tryCatch(plot(), finally = grDevices::dev.off())
+  } else {
+    ggplot2::ggsave(p, plot, device = ragg::agg_png, width = width, height = height,
+                    units = units, dpi = FIG_DPI, bg = "white")
+  }
   cat(sprintf("  wrote %s\n", fs_rel(p)))
   invisible(p)
 }

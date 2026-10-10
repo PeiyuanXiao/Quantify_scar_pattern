@@ -624,3 +624,160 @@ sdg12_excl_material <- .s12_out$raw_material                      # results/shui
 .new_2026_10 <- setdiff(.new_2026_10, c("sh_fp_tab", "s8f2_tab", "lbf2n_tab", "sdgg_sum", "sdgg_rule", "sdgg_w",
                                         "sdgg_mf", "lb_gt", "lb_rep"))
 stopifnot(all(vapply(mget(.new_2026_10), function(x) length(x) == 1L && !is.na(x), TRUE)))
+
+# 11.5 CPI and PRA as mean and Gini mean difference (GMD), core by core
+# (analysis/scripts/angle_summary.R, sandinggai_groups.R, angle_bias.R, null_anchors.R)
+# (a) EXP Levallois against EXP Discoid: group means of the core values and Welch t p
+.exp_ang  <- function(cl, col) cpi_desc[[col]][cpi_desc$assemblage == "EXP" & cpi_desc$class == cl]  # results/angle_summary/cpi_pra_descriptive.csv
+.welch_ld <- function(col) stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))$p.value
+cpi_mean_lev  <- mean(.exp_ang("Levallois", "CPI_mean"))   # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_disc <- mean(.exp_ang("Discoid", "CPI_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_p    <- .welch_ld("CPI_mean")                     # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_lev   <- mean(.exp_ang("Levallois", "CPI_GMD"))    # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_disc  <- mean(.exp_ang("Discoid", "CPI_GMD"))      # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_p     <- .welch_ld("CPI_GMD")                      # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_lev  <- mean(.exp_ang("Levallois", "PRA_mean"))   # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_disc <- mean(.exp_ang("Discoid", "PRA_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_p    <- .welch_ld("PRA_mean")                     # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_lev   <- mean(.exp_ang("Levallois", "PRA_GMD"))    # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_disc  <- mean(.exp_ang("Discoid", "PRA_GMD"))      # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_p     <- .welch_ld("PRA_GMD")                      # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_lev_all  <- .exp_ang("Levallois", "PRA_GMD")       # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_disc_all <- .exp_ang("Discoid", "PRA_GMD")         # results/angle_summary/cpi_pra_descriptive.csv
+
+# (b), (c) the Sandinggai peripheral cores against EXP Discoid and EXP Levallois: group means and Welch t p
+.CMN <- "CPI mean (deg)"; .CGM <- "CPI Gini mean difference (deg)"
+.PMN <- "PRA mean (deg)"; .PGM <- "PRA Gini mean difference (deg)"
+sdgpe_cpimean_sdg    <- .sdgpe(.CMN, .DI, "mean_sdg")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpimean_disc   <- .sdgpe(.CMN, .DI, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpimean_lev    <- .sdgpe(.CMN, .LE, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpimean_p_disc <- .sdgpe(.CMN, .DI, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpimean_p_lev  <- .sdgpe(.CMN, .LE, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpigmd_sdg     <- .sdgpe(.CGM, .DI, "mean_sdg")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpigmd_disc    <- .sdgpe(.CGM, .DI, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpigmd_lev     <- .sdgpe(.CGM, .LE, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpigmd_p_disc  <- .sdgpe(.CGM, .DI, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_cpigmd_p_lev   <- .sdgpe(.CGM, .LE, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pramean_sdg    <- .sdgpe(.PMN, .DI, "mean_sdg")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pramean_disc   <- .sdgpe(.PMN, .DI, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pramean_lev    <- .sdgpe(.PMN, .LE, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pramean_p_disc <- .sdgpe(.PMN, .DI, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pramean_p_lev  <- .sdgpe(.PMN, .LE, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pragmd_sdg     <- .sdgpe(.PGM, .DI, "mean_sdg")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pragmd_disc    <- .sdgpe(.PGM, .DI, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pragmd_lev     <- .sdgpe(.PGM, .LE, "mean_exp")      # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pragmd_p_disc  <- .sdgpe(.PGM, .DI, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+sdgpe_pragmd_p_lev   <- .sdgpe(.PGM, .LE, "p")             # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+
+# the nine ideal models of the text, model by model (NA: no peripheral outline, no CPI / PRA)
+.im_ids <- c("IM_cylindrical_unipolar_cortical", "IM_cylindrical_bipolar", "IM_conical_unipolar_cortical",
+             "IM_Multiplatform", "IM_discoid_unifacial", "IM_discoid", "IM_Levallois_preferential",
+             "IM_Levallois_convergent", "IM_Levallois_laminar")
+im_ang <- .rd("angle_summary", "cpi_pra_ideal_models.csv")       # results/angle_summary/cpi_pra_ideal_models.csv
+stopifnot(all(.im_ids %in% im_tab$ID), all(im_ang$ID %in% .im_ids))
+.im_val <- function(col) stats::setNames(im_ang[[col]][match(.im_ids, im_ang$ID)], .im_ids)
+im_cpimean <- .im_val("CPI_mean")                                  # results/angle_summary/cpi_pra_ideal_models.csv
+im_cpigmd  <- .im_val("CPI_GMD")                                   # results/angle_summary/cpi_pra_ideal_models.csv
+im_pramean <- .im_val("PRA_mean")                                  # results/angle_summary/cpi_pra_ideal_models.csv
+im_pragmd  <- .im_val("PRA_GMD")                                   # results/angle_summary/cpi_pra_ideal_models.csv
+
+# drift of the core summaries on m = 3-15 of the scars of the EXP cores with >= 15 scars
+abias <- .rd("angle_bias", "angle_bias_by_class.csv")            # results/angle_bias/angle_bias_by_class.csv
+.ab <- function(cl, s, m, col) abias[[col]][abias$class == cl & abias$summary == s & abias$m == m]
+ang_iqr_shift3_pct_lev  <- .ab("Levallois", "PRA_IQR", 3, "pct_drift")   # results/angle_bias/angle_bias_by_class.csv
+ang_iqr_shift3_pct_disc <- .ab("Discoid", "PRA_IQR", 3, "pct_drift")     # results/angle_bias/angle_bias_by_class.csv
+ang_med_shift_max <- max(abs(abias$mean_drift[abias$summary %in% c("CPI_median", "PRA_median")]))  # results/angle_bias/angle_bias_by_class.csv
+ang_u_shift_max   <- max(abs(abias$mean_drift[abias$summary %in%
+                                                c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")]))  # results/angle_bias/angle_bias_by_class.csv
+# SI table: mean value on all scars and mean drift at each m, per class and summary
+si_tbl_angle_bias <- abias %>%
+  select(class, summary, cores, mean_full, m, mean_drift) %>%
+  tidyr::pivot_wider(names_from = m, values_from = mean_drift, names_prefix = "drift_m")  # results/angle_bias/angle_bias_by_class.csv
+
+# per-scar CPI and PRA of random directions: mean and GMD (closed forms, checked by simulation)
+nanch <- .rd("null_anchors", "analytic_check.csv")               # results/null_anchors/analytic_check.csv
+.nul <- function(q) { r <- nanch[nanch$quantity == q, ]; stopifnot(nrow(r) == 1L, r$pass); r$analytic }
+null_cpi_mean <- .nul("CPI per scar, random directions: mean (deg)")                   # results/null_anchors/analytic_check.csv
+null_cpi_gmd  <- .nul("CPI per scar, random directions: Gini mean difference (deg)")   # results/null_anchors/analytic_check.csv
+null_pra_mean <- .nul("PRA per scar, random directions: mean (deg)")                   # results/null_anchors/analytic_check.csv
+null_pra_gmd  <- .nul("PRA per scar, random directions: Gini mean difference (deg)")   # results/null_anchors/analytic_check.csv
+
+.new_angle <- c("cpi_mean_lev", "cpi_mean_disc", "cpi_mean_p", "cpi_gmd_lev", "cpi_gmd_disc", "cpi_gmd_p",
+                "pra_mean_lev", "pra_mean_disc", "pra_mean_p", "pra_gmd_lev", "pra_gmd_disc", "pra_gmd_p",
+                grep("^sdgpe_(cpimean|cpigmd|pramean|pragmd)_", ls(), value = TRUE),
+                "ang_iqr_shift3_pct_lev", "ang_iqr_shift3_pct_disc", "ang_med_shift_max", "ang_u_shift_max",
+                "null_cpi_mean", "null_cpi_gmd", "null_pra_mean", "null_pra_gmd")
+stopifnot(length(.new_angle) == 40L,
+          all(vapply(mget(.new_angle), function(x) length(x) == 1L && !is.na(x), TRUE)),
+          length(pra_gmd_lev_all) == sum(cpi_desc$assemblage == "EXP" & cpi_desc$class == "Levallois"),
+          length(pra_gmd_disc_all) == sum(cpi_desc$assemblage == "EXP" & cpi_desc$class == "Discoid"),
+          sum(!is.na(im_cpimean)) == 5L)
+# 11.6 The 2026-10 text: the nine ideal models, Figure 2, scar counts of the angle comparisons
+# the ideal models of the text: the nine of .im_ids (11.5); left out are the unipolar
+# cylinder and cone whose platform carries one scar (the "scarred" versions: one more
+# scar at 90 deg to the flaking direction) and the biface
+n_im   <- length(.im_ids)
+im_tab <- im_tab[match(.im_ids, im_tab$ID), ]
+im_excluded <- setdiff(fabric$ID[fabric$block == "IM"], .im_ids)          # results/fabric/fabric.csv
+stopifnot(nrow(im_tab) == n_im, !anyNA(im_tab$ID),
+          setequal(im_excluded, c("IM_cylindrical_unipolar_scarred", "IM_conical_unipolar_scarred",
+                                  "IM_biface")))
+
+# R* of SPI, ER, IR along a gradient (results/response_matrix/response_matrix.csv)
+rstar <- function(par, fam) unname(vapply(par, function(p) {
+  v <- resp$R_star[resp$parameter == p & resp$gradient == fam]
+  stopifnot(length(v) == 1L)
+  v
+}, numeric(1)))
+# change of the CPI / PRA mean along a gradient (deg): max - min of the step medians,
+# as block 2 of fig_gradients.R (results/gradients/gradient_curves.csv)
+chg <- function(par, fam) {
+  m <- grad$median[grad$family == fam & grad$parameter == par]
+  stopifnot(par %in% c("CPI", "PRA"), length(m) > 1L)
+  max(m) - min(m)
+}
+# both against the values in the cells of Figure 2b
+fig2_cells <- .rd("fig_gradients", "fig_gradients_cells.csv")         # results/fig_gradients/fig_gradients_cells.csv
+.f2c <- fig2_cells[fig2_cells$block == "change", ]
+.f2r <- fig2_cells[fig2_cells$block == "R*", ]
+stopifnot(nrow(.f2c) == 4L, nrow(.f2r) == 15L,
+          isTRUE(all.equal(unname(mapply(chg, .f2c$parameter, .f2c$gradient)), .f2c$value)),
+          isTRUE(all.equal(unname(mapply(rstar, .f2r$parameter, .f2r$gradient)), .f2r$value)))
+rstar_radial_max <- max(rstar(c("SPI", "ER", "IR"), "radial"))         # results/response_matrix/response_matrix.csv
+
+# mean scar count of the three groups of comparisons (b), (c): Sandinggai peripheral, EXP Discoid, EXP Levallois
+sdgpe_n_sdg  <- mean(cpi_desc$n_scar[cpi_desc$assemblage == "SDG"])     # results/angle_summary/cpi_pra_descriptive.csv
+sdgpe_n_disc <- mean(.exp_ang("Discoid", "n_scar"))                    # results/angle_summary/cpi_pra_descriptive.csv
+sdgpe_n_lev  <- mean(.exp_ang("Levallois", "n_scar"))                  # results/angle_summary/cpi_pra_descriptive.csv
+stopifnot(sum(cpi_desc$assemblage == "SDG") == unique(sdgpe$n_sdg),
+          length(.exp_ang("Discoid", "n_scar")) == unique(sdgpe$n_exp[sdgpe$control == .DI]),
+          length(.exp_ang("Levallois", "n_scar")) == unique(sdgpe$n_exp[sdgpe$control == .LE]))
+
+# cores subsampled by angle_bias.R
+ang_n_cores <- sum(unique(abias[c("class", "cores")])$cores)           # results/angle_bias/angle_bias_by_class.csv
+# ang_iqr_shift3_pct_* (11.5) are already percentages (pct_drift = 100 x drift / value): format with f(), not pc()
+
+# Table: the nine ideal models. SPI, ER, IR raw, "+" when outside the random interval of the
+# same n on the organised side (SPI, ER above; IR below); CPI, PRA per-scar means and GMD
+.im_short <- c(IM_cylindrical_unipolar_cortical = "Cylindrical, unipolar",
+               IM_cylindrical_bipolar           = "Cylindrical, bipolar",
+               IM_conical_unipolar_cortical     = "Conical, unipolar",
+               IM_Multiplatform                 = "Polyhedral",
+               IM_discoid_unifacial             = "Discoid, unifacial",
+               IM_discoid                       = "Discoid, bifacial",
+               IM_Levallois_preferential        = "Levallois, preferential",
+               IM_Levallois_convergent          = "Levallois, convergent",
+               IM_Levallois_laminar             = "Levallois, laminar")
+.org_side <- vapply(c("SPI", "ER", "IR"), function(p) unique(base_tab$signal_side[base_tab$parameter == p]),
+                    character(1))                                       # results/baseline/baseline_table.csv
+.idx_cell <- function(p) paste0(f(im_tab[[p]], 2), ifelse(im_tab[[paste0("v_", p)]] == .org_side[[p]], "+", ""))
+.ang_cell <- function(x) ifelse(is.na(x), "\u2014", f(x, 1))
+tbl_im <- data.frame(Model = unname(.im_short[im_tab$ID]), n = im_tab$n,
+                     SPI = .idx_cell("SPI"), ER = .idx_cell("ER"), IR = .idx_cell("IR"),
+                     `CPI mean` = .ang_cell(im_cpimean[im_tab$ID]), `CPI GMD` = .ang_cell(im_cpigmd[im_tab$ID]),
+                     `PRA mean` = .ang_cell(im_pramean[im_tab$ID]), `PRA GMD` = .ang_cell(im_pragmd[im_tab$ID]),
+                     check.names = FALSE, stringsAsFactors = FALSE)
+rownames(tbl_im) <- NULL
+stopifnot(nrow(tbl_im) == 9L, !anyNA(tbl_im$Model), length(.org_side) == 3L,
+          all(vapply(list(n_im, rstar_radial_max, sdgpe_n_sdg, sdgpe_n_disc, sdgpe_n_lev, ang_n_cores),
+                     function(x) length(x) == 1L && !is.na(x), TRUE)))

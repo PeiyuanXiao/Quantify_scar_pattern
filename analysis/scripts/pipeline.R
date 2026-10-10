@@ -9,6 +9,7 @@ UNITS <- c(
   "fabric.R",               # SPI, ER, IR of every specimen
   "scar_angles.R",          # per-scar CPI and PRA: EXP peripheral cores, ideal models, Sandinggai
   "angle_summary.R",        # CPI and PRA core by core, and the pooled readings
+  "angle_bias.R",           # scar-count drift of the CPI and PRA core summaries
   "ir_pra_check.R",         # IR against the IR implied by the per-scar PRA
   "null_anchors.R",         # analytic anchors of the random cores; stops the run if one fails
   "baseline.R",             # random intervals of SPI, ER, IR for every n = 3..200
@@ -16,6 +17,7 @@ UNITS <- c(
   "verdicts.R",             # every specimen against the random interval of its own n
   "gradients.R",            # the five synthetic gradients at 20 scars (parallel)
   "response_matrix.R",      # R* and monotonicity of each parameter along each gradient
+  "fig_gradients.R",        # Figure 2: target trends, R* and the change of CPI / PRA
   "scar_count_bias.R",      # scar-count bias of the raw values and the rarefied indices
   "effect_size.R",          # power kept by the rarefied indices (Cohen d)
   "false_pos_pool.R",       # pool of simulated cores per scar count for the group tests

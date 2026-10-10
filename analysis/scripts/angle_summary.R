@@ -1,6 +1,8 @@
 # angle_summary.R -- CPI and PRA read descriptively, core by core: CPI median
 # and the number and share of scars with CPI > 135 deg, PRA median and IQR;
-# then the pooled readings per EXP class and per Sandinggai type.
+# the mean and Gini mean difference (GMD) of each angle; then the pooled
+# readings per EXP class and per Sandinggai type. Mean and GMD of the ideal
+# models of the two peripheral classes, model by model.
 #
 # Samples: the 26 EXP peripheral cores and the 18 Sandinggai cores with an
 # outline (13 centripetal, 5 core-on-flake), types from SDG_core_metric.xlsx.
@@ -8,7 +10,8 @@
 # Input : results/scar_angles/cpi_per_scar.csv, sdg_cpi_pra_per_scar.csv;
 #         data/raw/SDG_core_metric.xlsx
 # Output: results/angle_summary/cpi_pra_descriptive.csv (one row per core),
-#         cpi_pra_descriptive_summary.csv (the pooled readings)
+#         cpi_pra_descriptive_summary.csv (the pooled readings),
+#         cpi_pra_ideal_models.csv (one row per peripheral ideal model)
 # Seed  : none
 
 source("analysis/scripts/setup.R")
@@ -36,7 +39,9 @@ core <- scar %>%
             n_cpi_gt135 = sum(CPI > CPI_CUT, na.rm = TRUE),
             share_cpi_gt135 = n_cpi_gt135 / n_cpi,
             PRA_median = median(PRA),
-            PRA_IQR = IQR(PRA), .groups = "drop") %>%
+            PRA_IQR = IQR(PRA),
+            CPI_mean = mean(CPI, na.rm = TRUE), CPI_GMD = gini_md(CPI),
+            PRA_mean = mean(PRA), PRA_GMD = gini_md(PRA), .groups = "drop") %>%
   arrange(assemblage, class, type, ID)
 stopifnot(sum(core$assemblage == "EXP") == 26L, sum(core$assemblage == "SDG") == 18L,
           !anyNA(core$type))
@@ -72,3 +77,15 @@ by_class <- bind_rows(lapply(c("Discoid", "Levallois", "All"), function(k) {
 }))
 summ <- bind_rows(share_below, disc_above, by_class, sdg_major)
 save_result(summ, "cpi_pra_descriptive_summary.csv", OUT)
+
+# ---- ideal models of the two peripheral classes ---------------------------------
+im <- read_angles("cpi_per_scar.csv") %>% filter(block == "IM") %>%
+  group_by(ID, class = cls, type = subtype) %>%
+  summarise(n_scar = n(), n_cpi = sum(!is.na(CPI)),
+            CPI_mean = mean(CPI, na.rm = TRUE), CPI_GMD = gini_md(CPI),
+            PRA_mean = mean(PRA), PRA_GMD = gini_md(PRA),
+            CPI_median = median(CPI, na.rm = TRUE), PRA_median = median(PRA),
+            .groups = "drop") %>%
+  arrange(class, type, ID)
+stopifnot(nrow(im) > 0L, !anyNA(im[c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")]))
+save_result(im, "cpi_pra_ideal_models.csv", OUT)
