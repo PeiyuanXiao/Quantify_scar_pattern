@@ -1,5 +1,5 @@
 # geometry.R -- the vector derivation shared by every parameter, orientation
-# tensors, the SVD alignment and the two ring angles.
+# tensors, the SVD alignment, the two ring angles and their core summaries.
 #
 #   v      = End - Start                the removal vector
 #   L      = |v|                        scar length
@@ -139,6 +139,25 @@ ring_angles <- function(S, v_hat, centre, normal) {
        pra = asin(pmin(pmax(abs(as.vector(v_hat %*% normal)), 0), 1)) * 180 / pi,
        r_defined = ok)
 }
+
+# --- core summaries of the ring angles ----------------------------------------
+#
+# Gini mean difference: the mean of |x_i - x_j| over all pairs of the values
+# (missing values dropped), NA below two values. Equals mean(stats::dist(x)).
+gini_md <- function(x) {
+  x <- sort(x[!is.na(x)])
+  n <- length(x)
+  if (n < 2L) return(NA_real_)
+  2 * sum((2 * seq_len(n) - n - 1) * x) / (n * (n - 1))
+}
+
+# Location and spread of the per-scar CPI and PRA of one core: mean, median,
+# Gini mean difference and IQR (stats::IQR, type 7) of each, missing CPI dropped.
+ring_angle_summary <- function(cpi, pra) c(
+  CPI_mean = mean(cpi, na.rm = TRUE), CPI_median = stats::median(cpi, na.rm = TRUE),
+  CPI_GMD = gini_md(cpi), CPI_IQR = stats::IQR(cpi, na.rm = TRUE),
+  PRA_mean = mean(pra, na.rm = TRUE), PRA_median = stats::median(pra, na.rm = TRUE),
+  PRA_GMD = gini_md(pra), PRA_IQR = stats::IQR(pra, na.rm = TRUE))
 
 # The start-cloud ring basis: the centroid of the starts and the normal of
 # their radius tensor.

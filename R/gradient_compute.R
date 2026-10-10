@@ -3,7 +3,7 @@
 #
 # Each configuration is written as the Start/End table the real data arrive in
 # and passed through derive_scar_vectors(); SPI, ER, IR come from par_fabric()
-# and CPI, PRA from ring_angles() (median over scars), with the outline centre
+# and CPI, PRA from ring_angles() (mean over scars), with the outline centre
 # and normal supplied exactly (origin, +z).
 
 R_REAL   <- 200L        # independent 40-scar realisations per gradient step
@@ -18,8 +18,8 @@ gradient_params <- function(S, V) {
   fab <- par_fabric(sp$v_hat)
   ra <- ring_angles(sp$S, sp$v_hat, RING_CENTRE, RING_NORMAL)
   c(SPI = fab[["SPI"]], ER = fab[["ER"]], IR = fab[["IR"]],
-    CPI = stats::median(ra$cpi, na.rm = TRUE),
-    PRA = stats::median(ra$pra, na.rm = TRUE))
+    CPI = mean(ra$cpi, na.rm = TRUE),
+    PRA = mean(ra$pra, na.rm = TRUE))
 }
 
 .summarise_draws <- function(vals, family, step, x, n) {
