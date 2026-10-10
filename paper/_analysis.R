@@ -781,3 +781,40 @@ rownames(tbl_im) <- NULL
 stopifnot(nrow(tbl_im) == 9L, !anyNA(tbl_im$Model), length(.org_side) == 3L,
           all(vapply(list(n_im, rstar_radial_max, sdgpe_n_sdg, sdgpe_n_disc, sdgpe_n_lev, ang_n_cores),
                      function(x) length(x) == 1L && !is.na(x), TRUE)))
+
+# 11.7 EXP Levallois against EXP Discoid: difference (Levallois - Discoid) and its 95% CI,
+# from the same Welch t test as the p values of 11.5 (a)
+.welch_ci <- function(col) {
+  tt <- stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))
+  c(diff = unname(tt$estimate[1] - tt$estimate[2]), lo = tt$conf.int[1], hi = tt$conf.int[2],
+    p = tt$p.value)
+}
+.ci_cpimean <- .welch_ci("CPI_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
+.ci_cpigmd  <- .welch_ci("CPI_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
+.ci_pramean <- .welch_ci("PRA_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
+.ci_pragmd  <- .welch_ci("PRA_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_diff  <- .ci_cpimean[["diff"]]                 # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_ci_lo <- .ci_cpimean[["lo"]]                   # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_ci_hi <- .ci_cpimean[["hi"]]                   # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_diff   <- .ci_cpigmd[["diff"]]                  # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_ci_lo  <- .ci_cpigmd[["lo"]]                    # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_ci_hi  <- .ci_cpigmd[["hi"]]                    # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_diff  <- .ci_pramean[["diff"]]                 # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_ci_lo <- .ci_pramean[["lo"]]                   # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_ci_hi <- .ci_pramean[["hi"]]                   # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_diff   <- .ci_pragmd[["diff"]]                  # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_ci_lo  <- .ci_pragmd[["lo"]]                    # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_ci_hi  <- .ci_pragmd[["hi"]]                    # results/angle_summary/cpi_pra_descriptive.csv
+# cores in the two groups
+n_disc <- length(.exp_ang("Discoid", "CPI_mean"))       # results/angle_summary/cpi_pra_descriptive.csv
+n_lev  <- length(.exp_ang("Levallois", "CPI_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
+
+.new_ci <- c(paste0(rep(c("cpi_mean", "cpi_gmd", "pra_mean", "pra_gmd"), each = 3),
+                    c("_diff", "_ci_lo", "_ci_hi")), "n_disc", "n_lev")
+stopifnot(all(vapply(mget(.new_ci), function(x) length(x) == 1L && !is.na(x), TRUE)),
+          n_disc == n_disc_exp, n_disc + n_lev == n_periph_exp,
+          isTRUE(all.equal(c(cpi_mean_diff, cpi_gmd_diff, pra_mean_diff, pra_gmd_diff),
+                           c(cpi_mean_lev - cpi_mean_disc, cpi_gmd_lev - cpi_gmd_disc,
+                             pra_mean_lev - pra_mean_disc, pra_gmd_lev - pra_gmd_disc))),
+          isTRUE(all.equal(c(.ci_cpimean[["p"]], .ci_cpigmd[["p"]], .ci_pramean[["p"]], .ci_pragmd[["p"]]),
+                           c(cpi_mean_p, cpi_gmd_p, pra_mean_p, pra_gmd_p))))
