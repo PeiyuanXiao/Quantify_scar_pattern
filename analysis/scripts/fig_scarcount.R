@@ -1,6 +1,5 @@
-# fig_scarcount.R -- Figure 3 (scar count), draft 5; layout only, not the final
-# figure; not in pipeline.R yet. (Drafts 1-4 in figures/drafts/ came from
-# earlier versions of this script.)
+# fig_scarcount.R -- Figure 3: scar count (random intervals, rarefaction and
+# the false positives of the group tests).
 #
 #   a  SPI, ER and IR against the number of scars n entering the computation
 #      (log axis): random cores as a 95% band (2.5-97.5%), a 50% band (25-75%)
@@ -26,7 +25,8 @@
 #         results/angle_bias/angle_bias_by_class.csv,
 #         results/false_pos_tests/false_positive_groups.csv,
 #         results/sh_false_pos/f2_null_rates.csv
-# Output: figures/drafts/fig_scarcount_draft5.png (600 dpi)
+# Output: figures/fig_scarcount.png (600 dpi); results/fig_scarcount/
+#         fig_scarcount_values.csv (the values drawn in c)
 # Seed  : none
 
 source("analysis/scripts/setup.R")
@@ -437,6 +437,17 @@ plot_c <- function() {
           axis.title.x = element_text(hjust = (50 - C_X[1]) / diff(C_X)))
 }
 
+# ---- the values drawn in c -----------------------------------------------------
+c_values <- rbind(
+  data.frame(block = "SPI, ER, IR", row = forest$row,
+             series = ifelse(forest$family == "rank", "Rank test", "Welch test"),
+             settings = forest$settings, min_pct = forest$lo, median_pct = forest$med,
+             max_pct = forest$hi),
+  data.frame(block = "Spherical harmonics", row = dumb$row,
+             series = paste(dumb$m, "cores per group"), settings = 1L,
+             min_pct = dumb$rate, median_pct = dumb$rate, max_pct = dumb$rate))
+save_result(c_values, "fig_scarcount_values.csv", "fig_scarcount")
+
 # ---- assemble ------------------------------------------------------------------
 cells <- c(list(row_letter("a")), lapply(SET_PARAMS, plot_a), list(legend_a()),
            list(row_letter("b")), lapply(SET_PARAMS, plot_b), list(plot_b_angle()),
@@ -448,5 +459,4 @@ heights <- unit(c(TITLE_H, ROW_H[["a"]], TITLE_H, ROW_H[["b"]], TITLE_H, C_PANEL
                 c("mm", "null", "mm", "null", "mm", "mm"))
 fig <- wrap_plots(cells, design = design, widths = rep(1, 4), heights = heights)
 
-save_figure(fig, "fig_scarcount_draft5.png", sub = "drafts",
-            width = FIG_W, height = FIG_H, units = "mm")
+save_figure(fig, "fig_scarcount.png", width = FIG_W, height = FIG_H, units = "mm")

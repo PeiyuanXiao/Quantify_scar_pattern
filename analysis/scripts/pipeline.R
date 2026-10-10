@@ -26,12 +26,14 @@ UNITS <- c(
   "sh_coef_check.R",        # closed-form coefficients against the production SPHARM file
   "sh_null_norm.R",         # power spectrum of random cores: the per-n normalisation
   "sh_false_pos.R",         # false positives of the F2 group test (parallel)
+  "fig_scarcount.R",        # Figure 3: scar count: random intervals, rarefaction, false positives
   "sh_type_test.R",         # F2: core types after n, SPI, ER, IR (W*d, dbRDA)
   "sandinggai_summary.R",   # the 49 Sandinggai cores, core by core and by type
   "sandinggai_groups.R",    # the four structural groups; peripheral cores against EXP
   "liangbua_vectors.R",     # read the Liang Bua vector files
   "liangbua_replication.R", # reproduce Lin et al. (2024)
   "liangbua_groups.R",      # H. floresiensis against H. sapiens: rarefied indices, IR, n
+  "fig_archaeo.R",          # Figure: Liang Bua, IR and ER against scar count, raw and rarefied
   "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: F2 after n
   "shuidonggou_vectors.R",  # read the Shuidonggou 12 TPS files
   "shuidonggou_tests.R"     # dolomite against chert by scar class
