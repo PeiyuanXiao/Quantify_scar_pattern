@@ -36,7 +36,8 @@ UNITS <- c(
   "fig_archaeo.R",          # Figure: Liang Bua, IR and ER against scar count, raw and rarefied
   "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: F2 after n
   "shuidonggou_vectors.R",  # read the Shuidonggou 12 TPS files
-  "shuidonggou_tests.R"     # dolomite against chert by scar class
+  "shuidonggou_tests.R",    # dolomite against chert by scar class
+  "fig_shuidonggou.R"       # Figure: Shuidonggou 12 platform SPI against platform scar count, raw and rarefied
 )
 
 rscript <- file.path(R.home("bin"), "Rscript")

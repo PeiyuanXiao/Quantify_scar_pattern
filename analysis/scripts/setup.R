@@ -1,6 +1,6 @@
 # setup.R -- the loading entry of every analysis unit: attaches the packages the
-# units use and sources every function file of R/ (in any order; none of them
-# runs code on loading). Run from the project root:
+# units use and sources every function and constant file of R/ (in any order;
+# none of them runs code on loading). Run from the project root:
 #
 #   source("analysis/scripts/setup.R")
 
