@@ -42,7 +42,7 @@ N_SUB <- c(Discoid = 5L, Preferential = 10L, Recurrent = 2L, Convergent = 5L,
            Nubian = 2L, Laminar = 2L)
 # the two classes: colour, and the group means of c and d
 GROUPS  <- c("Discoid", "Levallois")
-GRP_COL <- c(Discoid = "#CC6677", Levallois = "#882255")   # as in fig_scarcount.R
+GRP_COL <- PAL_TYPE[GROUPS]                                 # core type colours, R/palette.R
 # c, d: marker per subtype (filled shapes, no outline): circle, circle,
 # diamond, triangle, square, inverted triangle
 SHAPE <- c(Discoid = 21, Preferential = 21, Recurrent = 23, Convergent = 24,
@@ -60,7 +60,6 @@ FS_LEG    <- 6.5          # legend of c, bracket labels below b
 FS_N      <- 5            # scar counts above a
 FS_LETTER <- 10
 FRAME_COL <- "grey30"
-DARK      <- "#333333"    # core means of a and b
 N_COL     <- "grey45"     # scar counts above a
 MID_COL   <- "grey75"     # a: the line at 90 deg
 BR_COL    <- "grey55"     # brackets below b
@@ -205,7 +204,7 @@ plot_cols <- function(v) {
                size = size16(PT_SCAR), stroke = 0, alpha = A_SCAR) +
     geom_segment(data = cm, aes(x = col - CORE_MEAN_W / 2, xend = col + CORE_MEAN_W / 2,
                                 y = y, yend = y),
-                 colour = DARK, linewidth = pt(LW_CORE_MEAN), lineend = "butt") +
+                 colour = COL_DARK, linewidth = pt(LW_CORE_MEAN), lineend = "butt") +
     scale_colour_manual(values = GRP_COL) +
     scale_x_continuous(limits = X_LIM, expand = expansion(0)) +
     scale_y_continuous(limits = a$lim, breaks = a$breaks, labels = num_lab,

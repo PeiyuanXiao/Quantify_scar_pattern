@@ -549,6 +549,15 @@ lb_rer_p   <- .lbg("rarefied_ER", "p_welch")                       # results/lia
 lb_rir_hf  <- .lbg("rarefied_IR", "mean_Hf")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
 lb_rir_hs  <- .lbg("rarefied_IR", "mean_Hs")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
 lb_rir_p   <- .lbg("rarefied_IR", "p_welch")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+# raw ER (Mann-Whitney, as Lin et al.); its p is the one Lin et al. report, as reproduced
+stopifnot(isTRUE(all.equal(.lbg("ER", "p_mw"), lb_rep$reproduced[lb_rep$quantity == "elongation, Mann-Whitney p"])))
+# effect sizes, Hf against Hs: Cohen d as cohen_d() of analysis/scripts/effect_size.R, absolute,
+# |mean_Hf - mean_Hs| / sqrt((sd_Hf^2 + sd_Hs^2) / 2)
+.lbd <- function(v) abs(.lbg(v, "mean_Hf") - .lbg(v, "mean_Hs")) / sqrt((.lbg(v, "sd_Hf")^2 + .lbg(v, "sd_Hs")^2) / 2)
+lb_d_ir_raw <- .lbd("IR")                                          # results/liangbua_groups/lb_group_tests.csv
+lb_d_ir_rar <- .lbd("rarefied_IR")                                 # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_d_er_raw <- .lbd("ER")                                          # results/liangbua_groups/lb_group_tests.csv
+lb_d_er_rar <- .lbd("rarefied_ER")                                 # results/liangbua_groups/lb_group_tests.csv (m = 3)
 
 # 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
 s12_pt <- .rd_s12("shuidonggou_tests", "sdg12_parameter_tests.csv")                     # results/shuidonggou_tests/sdg12_parameter_tests.csv
@@ -613,7 +622,18 @@ sdg12_plat_er_ch    <- .s12("platform scars: raw", "ER", "mean_chert")      # re
 sdg12_plat_er_p     <- .s12("platform scars: raw", "ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
 sdg12_plat_n_dol    <- .s12("platform scars: count", "n", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
 sdg12_plat_n_ch     <- .s12("platform scars: count", "n", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-# the core with scar vectors that is neither dolomite nor chert, left out of the comparisons
+# platform scars: raw SPI, of the unit directions (this paper) and length-weighted (Clarkson et al., 2006;
+# Cao et al., 2025); the same cores as the rarefied indices of the platform scars
+.PR <- "platform scars: raw"; .PW <- "platform scars: raw, length-weighted"
+sdg12_plat_spi_dol  <- .s12(.PR, "SPI", "mean_dolomite")           # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_spi_ch   <- .s12(.PR, "SPI", "mean_chert")              # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_spi_p    <- .s12(.PR, "SPI", "p_welch")                 # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_wspi_dol <- .s12(.PW, "SPI_weighted", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_wspi_ch  <- .s12(.PW, "SPI_weighted", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+sdg12_plat_wspi_p   <- .s12(.PW, "SPI_weighted", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
+stopifnot(.s12(.PR, "SPI", "n_dolomite") == sdg12_ndol_plat, .s12(.PR, "SPI", "n_chert") == sdg12_nch_plat,
+          .s12(.PW, "SPI_weighted", "n_dolomite") == sdg12_ndol_plat,
+          .s12(.PW, "SPI_weighted", "n_chert") == sdg12_nch_plat)# the core with scar vectors that is neither dolomite nor chert, left out of the comparisons
 s12_cores <- .rd_s12("shuidonggou_vectors", "sdg12_cores.csv")                            # results/shuidonggou_vectors/sdg12_cores.csv
 .s12_out  <- s12_cores[s12_cores$has_vectors & !s12_cores$material %in% c("dolomite", "chert"), ]
 stopifnot(nrow(.s12_out) == 1L)

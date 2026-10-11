@@ -40,7 +40,7 @@ TOL <- 1e-9
 
 GROUPS   <- GROUP_ORDER                 # H. floresiensis, H. sapiens
 N_CORES  <- c(10L, 11L)
-GRP_COL  <- c("#D55E00", "#0072B2")
+GRP_COL  <- unname(PAL_GROUP[c("more", "fewer")])   # H. floresiensis has more scars
 PARS     <- c("IR", "ER")               # rows of the figure
 KINDS    <- c("raw", "rarefied")        # columns
 W_ER_LIN <- 82                          # Mann-Whitney W of raw ER (H. sapiens), Lin et al.
@@ -57,7 +57,7 @@ FS_LEG    <- 6.5          # legend of a; slope and p
 FS_P      <- 6.5          # p values over the box plots
 FS_LETTER <- 10
 FRAME_COL <- "grey30"
-FIT_COL   <- "#333333"
+FIT_COL   <- COL_DARK
 BAND_COL  <- "grey85"; BAND_ALPHA <- 0.6
 BOX_COL   <- "black"      # box plots, their means and the bracket
 # line widths, pt

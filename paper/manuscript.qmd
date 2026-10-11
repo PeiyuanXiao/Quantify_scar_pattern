@@ -195,11 +195,11 @@ CPI 在 0°–180° 之间：180° 表示片疤正对中心推进，90° 表示�
 
 每个梯度位置独立生成 `r grad_real` 个模型，而非在同一模型上逐步修改，以避免片疤数量或其他模型特征随梯度同步改变。未改变的特征固定在中性状态，但实际的几何约束无法完全消除。例如，片疤不能指向核体外侧，片疤越陡，就越一致地朝向核体内部，SPI 也随之升高。此类由几何约束产生的交叉响应不作人为消除，而在结果中报告。
 
-所有梯度均在 `r grad_n` 条片疤下进行评估。在每个位置抽取 `r grad_draws` 次，每次从 `r grad_real` 个模型中随机选择一个，随机保留 `r grad_n` 条片疤并计算五个参数（CPI 与 PRA 取逐片疤平均值），再取各位置的中位数。对 SPI、ER 与 IR，参数变化的幅度以其跨越整个梯度的变化量相对于同样片疤数下随机区间宽度的比值表示：
+所有梯度均在 `r grad_n` 条片疤下进行评估。在每个位置抽取 `r grad_draws` 次，每次从 `r grad_real` 个模型中随机选择一个，随机保留 `r grad_n` 条片疤并计算五个参数（CPI 与 PRA 取逐片疤平均值），再取各位置的中位数。对 SPI、ER 与 IR，参数变化的幅度以梯度响应比（gradient response ratio，GRR）表示，即跨越整个梯度的变化量相对于同样片疤数下随机区间宽度的比值：
 
-$$R^{*} = \frac{\max_k \tilde{y}_k - \min_k \tilde{y}_k}{w_{95}(`r grad_n`)},$$
+$$\mathrm{GRR} = \frac{\max_k \tilde{y}_k - \min_k \tilde{y}_k}{w_{95}(`r grad_n`)},$$
 
-其中 $\tilde{y}_k$ 为第 $k$ 个梯度位置的参数中位数，$w_{95}(`r grad_n`)$ 为 `r grad_n` 条片疤时该参数 95% 随机区间的宽度。$R^{*} > 1$ 表示梯度产生的整体变化超过随机石核的通常波动范围；$R^{*} < 1$ 则表示该变化仍难以与随机波动区分。另计算参数中位数与梯度位置之间的 Spearman 相关系数；若 $R^{*} \ge 1$ 而 $|\rho| \le 0.9$，则只认为参数对该特征有响应，而不能据此排出变化的程度。三个参数在五组梯度上的 $R^{*}$ 构成响应矩阵（@fig-gradients b）。三组方向梯度的终点，目标参数的读数都落在随机区间内，因此 $R^{*}$ 的大小主要取决于起点离随机区间有多远，只用于判断响应是否超出随机波动，不用于比较参数之间的强弱。CPI 与 PRA 没有随机区间，以平均值沿梯度的变化量（度）表示响应（@fig-gradients b）。
+其中 $\tilde{y}_k$ 为第 $k$ 个梯度位置的参数中位数，$w_{95}(`r grad_n`)$ 为 `r grad_n` 条片疤时该参数 95% 随机区间的宽度。$\mathrm{GRR} > 1$ 表示梯度产生的整体变化超过随机石核的通常波动范围；$\mathrm{GRR} < 1$ 则表示该变化仍难以与随机波动区分。另计算参数中位数与梯度位置之间的 Spearman 相关系数；若 $\mathrm{GRR} \ge 1$ 而 $|\rho| \le 0.9$，则只认为参数对该特征有响应，而不能据此排出变化的程度。三个参数在五组梯度上的 $\mathrm{GRR}$ 构成响应矩阵（@fig-gradients b）。三组方向梯度的终点，目标参数的读数都落在随机区间内，因此 $\mathrm{GRR}$ 的大小主要取决于起点离随机区间有多远，只用于判断响应是否超出随机波动，不用于比较参数之间的强弱。CPI 与 PRA 没有随机区间，以平均值沿梯度的变化量（度）表示响应（@fig-gradients b）。
 
 各梯度的片疤组织以示意图展示（@fig-gradients a），示意图按上述生成规则绘制。倾角梯度为侧视，其余梯度为沿交界平面法向的俯视。
 
@@ -219,11 +219,11 @@ $$R^{*} = \frac{\max_k \tilde{y}_k - \min_k \tilde{y}_k}{w_{95}(`r grad_n`)},$$
 
 ## What Each Parameter Measures {#sec-geometric}
 
-本节用梯度模型和理想数字石核检验每个参数测到了什么。梯度模型每次只改变一种片疤组织特征，五个参数都随各自的目标特征连续变化（@fig-gradients）。在极性、角度离散与球面充填梯度上，SPI、ER 与 IR 的 $R^{*}$ 分别为 `r f(rstar("SPI", "polarity"), 1)`、`r f(rstar("ER", "dispersion"), 1)` 与 `r f(rstar("IR", "filling"), 1)`。片疤由向心转为离心时，CPI 平均值由 `r f(cpi_grad_hi, 0)`° 降至 `r f(cpi_grad_lo, 0)`°；倾角由 0° 增至 90° 时，PRA 平均值由 `r f(pra_grad_lo, 0)`° 升至 `r f(pra_grad_hi, 0)`°。CPI 与 PRA 互不干扰：CPI 在倾角梯度上的变化量为 `r f(chg("CPI", "plunge"), 0)`°，PRA 在方向–径向梯度上为 `r f(chg("PRA", "radial"), 0)`°。方向–径向梯度上，SPI、ER 与 IR 的 $R^{*}$ 都不超过 `r f(rstar_radial_max, 1)`：片疤由向心变为沿边再变为离心，三个参数几乎不变，读不出向心。倾角梯度则使三个方向参数都发生变化（$R^{*}$ 分别为 `r f(rstar("SPI", "plunge"), 1)`、`r f(rstar("ER", "plunge"), 1)` 与 `r f(rstar("IR", "plunge"), 1)`）。倾角变陡时，片疤方向都转向垂直于交界平面，彼此越来越平行，因此即使俯视时片疤方向相反，SPI 与 ER 也随倾角增大而升高。同一剥片面上的片疤较陡时，SPI 或 ER 偏高未必代表剥片方向一致。IR 随倾角先升高后降低：所有片疤倾角相同时，IR 在倾角约 `r f(ir_peak_theory, 0)`° 时最高，这时片疤方向在三个维度上铺得最均匀。
+本节用梯度模型和理想数字石核检验每个参数测到了什么。梯度模型每次只改变一种片疤组织特征，五个参数都随各自的目标特征连续变化（@fig-gradients）。在极性、角度离散与球面充填梯度上，SPI、ER 与 IR 的 GRR 分别为 `r f(rstar("SPI", "polarity"), 1)`、`r f(rstar("ER", "dispersion"), 1)` 与 `r f(rstar("IR", "filling"), 1)`。片疤由向心转为离心时，CPI 平均值由 `r f(cpi_grad_hi, 0)`° 降至 `r f(cpi_grad_lo, 0)`°；倾角由 0° 增至 90° 时，PRA 平均值由 `r f(pra_grad_lo, 0)`° 升至 `r f(pra_grad_hi, 0)`°。CPI 与 PRA 互不干扰：CPI 在倾角梯度上的变化量为 `r f(chg("CPI", "plunge"), 0)`°，PRA 在方向–径向梯度上为 `r f(chg("PRA", "radial"), 0)`°。方向–径向梯度上，SPI、ER 与 IR 的 GRR 都不超过 `r f(rstar_radial_max, 1)`：片疤由向心变为沿边再变为离心，三个参数几乎不变，读不出向心。倾角梯度则使三个方向参数都发生变化（GRR 分别为 `r f(rstar("SPI", "plunge"), 1)`、`r f(rstar("ER", "plunge"), 1)` 与 `r f(rstar("IR", "plunge"), 1)`）。倾角变陡时，片疤方向都转向垂直于交界平面，彼此越来越平行，因此即使俯视时片疤方向相反，SPI 与 ER 也随倾角增大而升高。同一剥片面上的片疤较陡时，SPI 或 ER 偏高未必代表剥片方向一致。IR 随倾角先升高后降低：所有片疤倾角相同时，IR 在倾角约 `r f(ir_peak_theory, 0)`° 时最高，这时片疤方向在三个维度上铺得最均匀。
 
 ```{r}
 #| label: fig-gradients
-#| fig-cap: !expr paste0("五组梯度模型中各参数的响应（每次 ", grad_n, " 条片疤）。（a）左为各梯度的示意图，自左向右依次为梯度的起点、中点与终点；倾角梯度为侧视，其余为沿交界平面法向的俯视。右为目标参数沿梯度的变化：曲线为每个位置 ", grad_draws, " 次抽样的中位数，色带为四分位范围，灰色带为相同片疤数下方向随机时的 95% 区间（仅 SPI、ER 与 IR）；CPI 与 PRA 取逐片疤平均值。（b）上为 SPI、ER 与 IR 在五组梯度上的 $R^{*}$，即读数沿梯度的变化量与随机区间宽度之比，$R^{*} < 1$ 的格为白色；下为 CPI 与 PRA 平均值在两组周缘梯度上的变化量（°）。")
+#| fig-cap: !expr paste0("五组梯度模型中各参数的响应（每次 ", grad_n, " 条片疤）。（a）左为各梯度的示意图，自左向右依次为梯度的起点、中点与终点；倾角梯度为侧视，其余为沿交界平面法向的俯视。右为目标参数沿梯度的变化，横轴为梯度的设定值：极性梯度为反向片疤的比例，角度离散梯度为方向偏离主轴的最大角度，球面充填梯度为仰角的上限，方向–径向梯度为剥片方向与外向径向的夹角，倾角梯度为片疤相对交界平面的倾角。曲线为每个位置 ", grad_draws, " 次抽样的中位数，深灰色带为四分位范围，三个圆点对应左侧示意图的三种状态；浅灰色带为相同片疤数下方向随机时的 95% 区间（仅 SPI、ER 与 IR）；CPI 与 PRA 取逐片疤平均值。（b）SPI、ER 与 IR 三列为五组梯度上的梯度响应比（GRR），即读数沿梯度的变化量与随机区间宽度之比，GRR < 1 的为白色；CPI 与 PRA 两列只在两组周缘梯度上计算，数值为平均值沿梯度的变化量（°）。各行与（a）中的梯度对应。")
 knitr::include_graphics(here::here("figures", "fig_gradients.png"))
 ```
 
@@ -267,9 +267,21 @@ Sandinggai 第 3、4 层的 `r n_sdg` 件石核类型多样，片疤数中位数
 
 ### Comparing Groups with Different Scar Counts: Liang Bua and Shuidonggou Loc 12
 
-两个已发表的组间比较都涉及片疤数不同的石核组，可以用来演示稀疏化指数的用法（图 X）。Lin et al. (2024) 发现 Liang Bua 弗洛勒斯人与现代人多台面石核的 IR 存在差异，并结合台面转换次数推测前者更频繁地转换台面；他们也注意到，片疤数单独作为预测变量时会影响 IR。我们用作者公开的 21 件石核数据复现了原文结果（IR `r f(lb_ir_hf)` 对 `r f(lb_ir_hs)`，Mann–Whitney *U* 检验，*p* `r fp(lb_ir_p_mw)`）。弗洛勒斯人石核的片疤更多（平均 `r f(lb_n_hf, 1)` 条对 `r f(lb_n_hs, 1)` 条），台面转换次数也更多（中位数 9 对 7.5 次；Lin et al., 2024）。改用稀疏化指数后，弗洛勒斯人石核的 rarefied IR 仍高于现代人（`r f(lb_rir_hf, 3)` 对 `r f(lb_rir_hs, 3)`），但差异不再显著（Welch *t* 检验，*p* `r fp(lb_rir_p)`）；rarefied ER 的差别与原文一样处于边缘（*p* `r fp(lb_rer_p)`）。以 Cohen’s d 表示，IR 的组间差异由原始值的 r f(lb_d_ir_raw, 2) 降为稀疏化后的 r f(lb_d_ir_rar, 2)；ER 分别为 r f(lb_d_er_raw, 2) 与 r f(lb_d_er_rar, 2)，两组差别基本不变（弗洛勒斯人石核较低）。原始 IR 随片疤数升高，稀疏化后不再有这一趋势；ER 在稀疏化前后都没有随片疤数变化的趋势（图 X）。以片疤数为协变量，球谐表示也没有检出两组整体片疤模式的差异（*W*~d~\* 检验，*p* `r fp(lbf2n_wd_p_lin2024)`）。
+两个已发表的组间比较都涉及片疤数不同的石核组，可以用来演示稀疏化指数的用法（@fig-liangbua 与 @fig-shuidonggou）。Lin et al. (2024) 发现 Liang Bua 弗洛勒斯人与现代人多台面石核的 IR 存在差异，并结合台面转换次数推测前者更频繁地转换台面；他们也注意到，片疤数单独作为预测变量时会影响 IR。我们用作者公开的 21 件石核数据复现了原文结果（IR `r f(lb_ir_hf)` 对 `r f(lb_ir_hs)`，Mann–Whitney *U* 检验，*p* `r fp(lb_ir_p_mw)`）。弗洛勒斯人石核的片疤更多（平均 `r f(lb_n_hf, 1)` 条对 `r f(lb_n_hs, 1)` 条），台面转换次数也更多（中位数 9 对 7.5 次；Lin et al., 2024）。改用稀疏化指数后，弗洛勒斯人石核的 rarefied IR 仍高于现代人（`r f(lb_rir_hf, 3)` 对 `r f(lb_rir_hs, 3)`），但差异不再显著（Welch *t* 检验，*p* `r fp(lb_rir_p)`）；rarefied ER 的差别与原文一样处于边缘（*p* `r fp(lb_rer_p)`）。以 Cohen's *d* 表示，IR 的组间差异由原始值的 `r f(lb_d_ir_raw, 2)` 降为稀疏化后的 `r f(lb_d_ir_rar, 2)`；ER 分别为 `r f(lb_d_er_raw, 2)` 与 `r f(lb_d_er_rar, 2)`，两组差别基本不变（弗洛勒斯人石核较低）。原始 IR 随片疤数升高，稀疏化后不再有这一趋势；ER 在稀疏化前后都没有随片疤数变化的趋势（@fig-liangbua）。以片疤数为协变量，球谐表示也没有检出两组整体片疤模式的差异（*W*~d~\* 检验，*p* `r fp(lbf2n_wd_p_lin2024)`）。
 
-Cao et al. (2025) 认为水洞沟第 12 地点（SDG12）的白云岩和燧石细石叶石核共享同一套剥片流程，燧石石核因砾石较小而简化了部分步骤，白云岩石核的台面修理方向则更加多样。公开数据分别记录了台面、台体和细石叶片疤。由于后一判断针对的是台面修理，我们按片疤类别分别比较 `r sdg12_ndol_all` 件白云岩石核和 `r sdg12_nch_all` 件燧石石核（另 1 件为变质岩，未纳入比较；Welch *t* 检验，下同）。台体和细石叶片疤的稀疏化指数在两种原料之间没有显著差别（*p* = `r rg(c(sdg12_body_rspi_p, sdg12_body_rer_p, sdg12_body_rir_p, sdg12_mb_rspi_p, sdg12_mb_rer_p, sdg12_mb_rir_p), 2)`），细石叶片疤的 rarefied ER 分别为 `r f(sdg12_mb_rer_dol)` 与 `r f(sdg12_mb_rer_ch)`，与两种原料共享同一套剥片流程的判断相符。白云岩石核尺寸更大，台面片疤也更多（平均 `r f(sdg12_plat_n_dol, 1)` 条对 `r f(sdg12_plat_n_ch, 1)` 条）。在有 3 条以上台面片疤的石核中（白云岩 `r sdg12_ndol_plat` 件，燧石 `r sdg12_nch_plat` 件），白云岩石核台面片疤的原始 ER 较低（`r f(sdg12_plat_er_dol)` 对 `r f(sdg12_plat_er_ch)`，*p* `r fp(sdg12_plat_er_p)`），与原文观察到的修理方向更分散一致；改用稀疏化指数后，两组的差异变小且不再显著（rarefied ER `r f(sdg12_plat_rer_dol)` 对 `r f(sdg12_plat_rer_ch)`，*p* `r fp(sdg12_plat_rer_p)`）。
+```{r}
+#| label: fig-liangbua
+#| fig-cap: "Liang Bua 弗洛勒斯人与现代人多台面石核（Lin et al., 2024）的 IR、ER 与片疤数。（a）原始 IR；（b）稀疏化 IR；（c）原始 ER；（d）稀疏化 ER。散点面板中每点为一件石核（横向略作抖动），直线为全部石核的最小二乘拟合，灰带为其 95% 置信区间，角上为斜率及其 *p* 值。右侧为两组的箱线图（须为 1.5 倍四分位距，黑点为均值），上方为组间检验的 *p* 值：原始值为 Mann–Whitney *U* 检验（同 Lin et al., 2024），稀疏化指数为 Welch *t* 检验。"
+knitr::include_graphics(here::here("figures", "fig_archaeo.png"))
+```
+
+Cao et al. (2025) 根据台面片疤的 SPI 分布，认为水洞沟第 12 地点（SDG12）的白云岩细石叶石核台面修理方向比燧石石核更多样。公开数据分别记录了台面、台体和细石叶片疤。这一判断针对台面修理，我们因此只比较台面片疤，台体与细石叶片疤的结果见附录 SX。白云岩石核尺寸更大，台面片疤也更多（平均 `r f(sdg12_plat_n_dol, 1)` 条对 `r f(sdg12_plat_n_ch, 1)` 条）。比较纳入有 3 条以上台面片疤的白云岩石核 `r sdg12_ndol_plat` 件和燧石石核 `r sdg12_nch_plat` 件（另 1 件为变质岩，未纳入比较；Welch *t* 检验，下同）。白云岩石核的原始 SPI 较低（`r f(sdg12_plat_spi_dol)` 对 `r f(sdg12_plat_spi_ch)`），与原文的描述一致，但差别未达显著（*p* `r fp(sdg12_plat_spi_p)`）；按原文的长度加权形式计算，结论相同（*p* `r fp(sdg12_plat_wspi_p)`）。原始 SPI 随台面片疤数增加而下降，稀疏化后这一趋势明显减弱（@fig-shuidonggou）。改用稀疏化指数后，两组的差别进一步缩小（rarefied SPI `r f(sdg12_plat_rspi_dol)` 对 `r f(sdg12_plat_rspi_ch)`，*p* `r fp(sdg12_plat_rspi_p)`）。台面片疤的 ER 变化方向相同：原始值差别显著（*p* `r fp(sdg12_plat_er_p)`），稀疏化后不再显著（*p* `r fp(sdg12_plat_rer_p)`；附录 SX）。
+
+```{r}
+#| label: fig-shuidonggou
+#| fig-cap: !expr paste0("水洞沟第 12 地点细石叶石核台面片疤的 SPI 与台面片疤数（Cao et al., 2025；有 3 条以上台面片疤的白云岩石核 ", sdg12_ndol_plat, " 件，燧石石核 ", sdg12_nch_plat, " 件）。（a）原始 SPI；（b）稀疏化 SPI。图示方式同 @fig-liangbua，组间检验均为 Welch *t* 检验。")
+knitr::include_graphics(here::here("figures", "fig_shuidonggou.png"))
+```
 
 # Discussion
 

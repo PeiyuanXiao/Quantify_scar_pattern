@@ -49,11 +49,8 @@ WELCH_TESTS <- c("Welch t", "Welch ANOVA")
 SH_ROWS <- c("Scar count not a covariate" = "none", "Scar count as covariate" = "n")
 SH_M    <- c(10, 20)
 
-# core types: Paul Tol muted; Bidirectional takes teal #44AA99 instead of cyan
-# #88CCEE, too pale as a thin line on white
-TYPE_COL <- c(Unidirectional = "#332288", Bidirectional = "#44AA99",
-              Levallois = "#882255", Discoid = "#CC6677", Multiplatform = "#999933")
-stopifnot(identical(names(TYPE_COL), TYPOLOGY_ORDER))
+# core types: PAL_TYPE of R/palette.R
+stopifnot(identical(names(PAL_TYPE), TYPOLOGY_ORDER))
 
 LEG_GROUP2 <- c("Random scars, 50% and 95%", "Beyond the random range",
                 "Within the random range")
@@ -75,8 +72,6 @@ BAND50     <- "grey78"
 MEDIAN_COL <- "grey25"    # a: median of the random cores
 GREY_LINE  <- "grey72"    # rarefied index; means and GMDs
 KEY_PT_COL <- "grey30"    # legend of a: filled and open point
-DARK       <- "#333333"   # c: lines, dots, "10" and "20"; b legend: the threading line
-RED        <- "#D62728"   # c: the 5% line and its tick label
 SEP_COL    <- "grey80"    # c: line between the blocks
 # line widths, pt
 LW_FRAME <- 0.5; LW_ZERO <- 0.4; LW_MEDIAN <- 0.6; LW_RAW <- 0.7; LW_GREY <- 0.4
@@ -163,7 +158,7 @@ row_letter <- function(letter) {
 
 # a, fourth cell: the legend of the figure, no frame, two groups
 legend_a <- function() {
-  y1 <- LEG_STEP * (0:length(TYPE_COL))             # "Core type", then the types
+  y1 <- LEG_STEP * (0:length(PAL_TYPE))             # "Core type", then the types
   y2 <- max(y1) + LEG_STEP + LEG_GROUP_GAP + LEG_STEP * (0:2)
   top <- unit(0.5, "npc") + mm(LEG_DY + max(y2) / 2)
   yy <- function(d) top - mm(d)
@@ -177,8 +172,8 @@ legend_a <- function() {
     textGrob("Core type", mm(xk), yy(y1[1]), just = c("left", "centre"),
              gp = gpar(fontfamily = FONT, fontsize = FS_LEG, fontface = "bold")),
     circleGrob(xc, yy(y1[-1]), mm(r),
-               gp = gpar(fill = a85(TYPE_COL), col = a85(TYPE_COL), lwd = lwd_pt)),
-    textGrob(names(TYPE_COL), xt, yy(y1[-1]), just = c("left", "centre"), gp = gp_t),
+               gp = gpar(fill = a85(PAL_TYPE), col = a85(PAL_TYPE), lwd = lwd_pt)),
+    textGrob(names(PAL_TYPE), xt, yy(y1[-1]), just = c("left", "centre"), gp = gp_t),
     rectGrob(mm(xk), yy(y2[1]), mm(kw), mm(3), just = c("left", "centre"),
              gp = gpar(fill = BAND95, col = NA)),
     rectGrob(mm(xk), yy(y2[1]), mm(kw), mm(1.35), just = c("left", "centre"),
@@ -205,7 +200,7 @@ b_legend <- function(dot_cols, labels, corner) {
   xd <- x0 + mm((seq_along(dot_cols) - 0.5) / length(dot_cols) * BL_KEY_W)
   gTree(children = gList(
     segmentsGrob(x0, y1, x0 + mm(BL_KEY_W), y1,
-                 gp = gpar(col = DARK, lwd = LW_BL / 0.75, lineend = "butt")),
+                 gp = gpar(col = COL_DARK, lwd = LW_BL / 0.75, lineend = "butt")),
     circleGrob(xd, y1, mm(PT_B / 2), gp = gpar(fill = unname(dot_cols), col = NA)),
     segmentsGrob(x0, y2, x0 + mm(BL_KEY_W), y2,
                  gp = gpar(col = GREY_LINE, lwd = LW_GREY / 0.75, lineend = "butt")),
@@ -227,9 +222,9 @@ legend_c <- function() {
   r_open <- PT_C / 2 - LW_DOT * 25.4 / 72 / 2       # outline inside the 2 mm
   gTree(children = gList(
     circleGrob(x_kr + 0.5 * d, y, mm(r_open),
-               gp = gpar(fill = "white", col = DARK, lwd = LW_DOT / 0.75)),
+               gp = gpar(fill = "white", col = COL_DARK, lwd = LW_DOT / 0.75)),
     textGrob("Rank test", x_tr, y, just = c("left", "centre"), gp = gp_t),
-    circleGrob(x_kw + 0.5 * d, y, mm(PT_C / 2), gp = gpar(fill = DARK, col = NA)),
+    circleGrob(x_kw + 0.5 * d, y, mm(PT_C / 2), gp = gpar(fill = COL_DARK, col = NA)),
     textGrob("Welch test", x_tw, y, just = c("left", "centre"), gp = gp_t)))
 }
 
@@ -267,12 +262,12 @@ bound <- ifelse(cores_a$signal_side == "above", edge$hi95, edge$lo95)
 beyond <- ifelse(cores_a$signal_side == "above", cores_a$value > bound, cores_a$value < bound)
 if (any(abs(bound - cores_a$bound) > 1e-9) || any(beyond != cores_a$is_signal))
   stop("verdicts.csv does not match the 95% band drawn")
-cores_a$fill <- ifelse(cores_a$is_signal, TYPE_COL[cores_a$type], NA)
+cores_a$fill <- ifelse(cores_a$is_signal, PAL_TYPE[cores_a$type], NA)
 cores_a <- cores_a[order(cores_a$is_signal), ]       # filled points on top
 
 # ---- b: rarefaction demo ---------------------------------------------------------
 demo <- utils::read.csv(rel("rarefaction_demo", "rarefaction_demo_by_type.csv"))
-stopifnot(all(demo$type %in% names(TYPE_COL)), setequal(demo$index, SET_PARAMS),
+stopifnot(all(demo$type %in% names(PAL_TYPE)), setequal(demo$index, SET_PARAMS),
           min(demo$k) == 3, max(demo$k) == K_REF,
           all(demo$offset_raw[demo$k == K_REF] == 0),
           all(demo$offset_rarefied[demo$k == K_REF] == 0),
@@ -347,7 +342,7 @@ plot_a <- function(p) {
     geom_line(data = b, aes(x = n, y = med), colour = MEDIAN_COL, linewidth = pt(LW_MEDIAN)) +
     geom_point(data = d, aes(x = n, y = value), shape = 21,
                size = size21(PT_A, PT_A_STROKE), stroke = PT_A_STROKE,
-               colour = unname(TYPE_COL[d$type]), fill = unname(d$fill), alpha = PT_ALPHA) +
+               colour = unname(PAL_TYPE[d$type]), fill = unname(d$fill), alpha = PT_ALPHA) +
     scale_x_log10(limits = A_X, breaks = A_BREAKS[A_BREAKS <= A_X[2]], labels = num_lab,
                   expand = expansion(mult = 0.03)) +
     scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1), labels = num_lab,
@@ -369,8 +364,8 @@ plot_b <- function(p) {
     geom_line(aes(y = offset_raw, colour = type), linewidth = pt(LW_RAW)) +
     geom_point(aes(y = offset_raw, colour = type), shape = 16, size = size16(PT_B),
                stroke = 0) +
-    annotation_custom(b_legend(TYPE_COL, c("Raw", "Rarefied"), B_LEG_CORNER[[p]])) +
-    scale_colour_manual(values = TYPE_COL) +
+    annotation_custom(b_legend(PAL_TYPE, c("Raw", "Rarefied"), B_LEG_CORNER[[p]])) +
+    scale_colour_manual(values = PAL_TYPE) +
     b_x_scale +
     scale_y_continuous(labels = num_lab, breaks = scales::breaks_pretty(n = 4),
                        expand = expansion(mult = 0.06)) +
@@ -385,9 +380,9 @@ plot_b_angle <- function() {
     geom_line(data = flat, colour = GREY_LINE, linewidth = pt(LW_GREY)) +
     geom_line(data = iqr, aes(colour = class), linewidth = pt(LW_RAW)) +
     geom_point(data = iqr, aes(colour = class), shape = 16, size = size16(PT_B), stroke = 0) +
-    annotation_custom(b_legend(TYPE_COL[C_CLASSES], c("IQR", "Mean, GMD"),
+    annotation_custom(b_legend(PAL_TYPE[C_CLASSES], c("IQR", "Mean, GMD"),
                                B_LEG_CORNER[["angle"]])) +
-    scale_colour_manual(values = TYPE_COL) +
+    scale_colour_manual(values = PAL_TYPE) +
     b_x_scale +
     scale_y_continuous(labels = deg_lab, breaks = scales::breaks_pretty(n = 4),
                        expand = expansion(mult = 0.06)) +
@@ -399,26 +394,26 @@ plot_c <- function() {
   names_c <- data.frame(label = c("Raw", "Rarefied", names(SH_ROWS)),
                         y = cy[c("raw", "rar", "ign", "cov")])
   blocks <- data.frame(label = c("SPI, ER, IR", "Spherical harmonics"), y = cy[c("t1", "t2")])
-  x_lab <- ifelse(C_BREAKS == 5, sprintf('<span style="color:%s">5</span>', RED),
+  x_lab <- ifelse(C_BREAKS == 5, sprintf('<span style="color:%s">5</span>', COL_ACCENT),
                   as.character(C_BREAKS))
   s_open <- stroke_of(LW_DOT)
   ggplot() +
     annotate("segment", x = C_FRAME[1], xend = C_FRAME[2], y = cy[["sep"]], yend = cy[["sep"]],
              colour = SEP_COL, linewidth = pt(LW_SEP)) +
-    annotate("segment", x = 5, xend = 5, y = 0, yend = cy[["top"]], colour = RED,
+    annotate("segment", x = 5, xend = 5, y = 0, yend = cy[["top"]], colour = COL_ACCENT,
              linewidth = pt(LW_RED), linetype = LT_RED) +
-    geom_segment(data = forest, aes(x = lo, xend = hi, y = y, yend = y), colour = DARK,
+    geom_segment(data = forest, aes(x = lo, xend = hi, y = y, yend = y), colour = COL_DARK,
                  linewidth = pt(LW_FOREST)) +
     geom_point(data = forest[forest$family == "rank", ], aes(x = med, y = y), shape = 21,
-               size = size21(PT_C, s_open), stroke = s_open, colour = DARK, fill = "white") +
+               size = size21(PT_C, s_open), stroke = s_open, colour = COL_DARK, fill = "white") +
     geom_point(data = forest[forest$family == "welch", ], aes(x = med, y = y), shape = 16,
-               size = size16(PT_C), stroke = 0, colour = DARK) +
-    geom_line(data = dumb, aes(x = rate, y = y, group = row), colour = DARK,
+               size = size16(PT_C), stroke = 0, colour = COL_DARK) +
+    geom_line(data = dumb, aes(x = rate, y = y, group = row), colour = COL_DARK,
               linewidth = pt(LW_DUMB)) +
     geom_point(data = dumb, aes(x = rate, y = y), shape = 16, size = size16(PT_C),
-               stroke = 0, colour = DARK) +
+               stroke = 0, colour = COL_DARK) +
     geom_text(data = dumb_lab, aes(x = x, y = y, label = label, hjust = hjust, vjust = vjust),
-              colour = DARK, family = FONT, size = fs(FS_SMALL)) +
+              colour = COL_DARK, family = FONT, size = fs(FS_SMALL)) +
     geom_text(data = names_c, aes(x = C_NAME_X, y = y, label = label), hjust = 1,
               family = FONT, size = fs(FS_TICK)) +
     geom_text(data = blocks, aes(x = C_X[1], y = y, label = label), hjust = 0,
