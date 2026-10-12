@@ -15,8 +15,10 @@
 #   c  false-positive rate of "no difference" comparisons, in one frame. Upper
 #      block: per value x test family a line from the minimum to the maximum
 #      over its 12 settings (3 parameters x 2 organisations x 2 designs) and a
-#      dot at the median. Lower block: F2 spherical harmonics without and with
-#      scar count as covariate, 10 and 20 cores per group.
+#      dot at the median. Lower block: spherical harmonics, no covariate, 10 and
+#      20 cores per group: the normalised power spectrum of the directions (the
+#      published form), the pair mean of the directions, the pair mean of the
+#      directions and starts.
 #
 # Input : results/baseline/baseline_quantiles_fine.csv (95% band, median; the
 #         bounds verdicts.csv uses), results/baseline/null_quantiles.csv (50% band),
@@ -24,7 +26,7 @@
 #         results/rarefaction_demo/rarefaction_demo_by_type.csv,
 #         results/angle_bias/angle_bias_by_class.csv,
 #         results/false_pos_tests/false_positive_groups.csv,
-#         results/sh_false_pos/f2_null_rates.csv
+#         results/sh_false_pos/pm_null_rates.csv
 # Output: figures/fig_scarcount.png (600 dpi); results/fig_scarcount/
 #         fig_scarcount_values.csv (the values drawn in c)
 # Seed  : none
@@ -46,7 +48,11 @@ C_CLASSES <- c("Discoid", "Levallois")
 ANG_GREY  <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")
 RANK_TESTS  <- c("Wilcoxon", "Kruskal-Wallis")
 WELCH_TESTS <- c("Welch t", "Welch ANOVA")
-SH_ROWS <- c("Scar count not a covariate" = "none", "Scar count as covariate" = "n")
+# c, lower block, top to bottom: row name, features in pm_null_rates.csv (no
+# covariate), name of its y position in cy
+SH_ROWS <- data.frame(row = c("Normalised power, directions", "Pair mean, directions",
+                              "Pair mean, directions + starts"),
+                      features = c("NP_dir", "PM_dir", "PM"), key = c("np", "pmdir", "pm"))
 SH_M    <- c(10, 20)
 
 # core types: PAL_TYPE of R/palette.R
@@ -84,7 +90,7 @@ PT_B <- 1.0
 PT_C <- 2.0               # c: median dots and dumbbell ends
 
 # ---- geometry, mm --------------------------------------------------------------
-FIG_W <- 190; FIG_H <- 175
+FIG_W <- 190; FIG_H <- 182
 TITLE_H <- 5; TITLE_BASE <- 1; M_LEFT <- 1   # line of a panel letter
 ROW_H <- c(a = 1, b = 1.1)                   # relative panel heights of rows a, b
 B_PAD <- 0.4              # b: x room either side of 3-15 (data units)
@@ -95,9 +101,9 @@ LEG_GROUP_GAP <- 1.8; LEG_DY <- 1.2
 BL_KEY_W <- 7; BL_GAP <- 1.2; BL_STEP <- 3.2; BL_INSET <- 1.5
 # c: y in mm from the bottom of its panel, x in %
 C_ROW_H <- 7; C_TITLE_H <- 3.6; C_GAP <- 3; C_PAD <- 1; C_TOP_PAD <- 0.8
-C_PANEL_H <- C_PAD + 4 * C_ROW_H + 2 * C_TITLE_H + C_GAP + C_TOP_PAD
+C_PANEL_H <- C_PAD + 5 * C_ROW_H + 2 * C_TITLE_H + C_GAP + C_TOP_PAD
 C_FRAME <- c(-2, 102)     # x range of the frame (%)
-C_LABEL_MM <- 29.5        # left of the frame: row names and block titles
+C_LABEL_MM <- 33          # left of the frame: row names and block titles
 C_NAME_GAP <- 1.5         # row names to the frame
 C_W_MM <- FIG_W - 2.5     # width of the c panel (figure less plot margins)
 C_MM_PER_X <- (C_W_MM - C_LABEL_MM) / diff(C_FRAME)
@@ -107,14 +113,15 @@ C_NEAR <- 5               # dumbbell ends closer than this (%): labels above / b
 C_BREAKS <- c(0, 5, 25, 50, 75, 100)
 C_OFF <- 1.4              # rank line above, Welch line below the row centre
 C_LEG_GAP <- 1; C_LEG_SEP <- 3
-cy <- c(cov = C_PAD + C_ROW_H / 2,
-        ign = C_PAD + 1.5 * C_ROW_H,
-        t2  = C_PAD + 2 * C_ROW_H + C_TITLE_H / 2,
-        sep = C_PAD + 2 * C_ROW_H + C_TITLE_H + C_GAP / 2,
-        rar = C_PAD + 2.5 * C_ROW_H + C_TITLE_H + C_GAP,
-        raw = C_PAD + 3.5 * C_ROW_H + C_TITLE_H + C_GAP,
-        top = C_PAD + 4 * C_ROW_H + C_TITLE_H + C_GAP,
-        t1  = C_PAD + 4 * C_ROW_H + 1.5 * C_TITLE_H + C_GAP)
+cy <- c(pm    = C_PAD + C_ROW_H / 2,
+        pmdir = C_PAD + 1.5 * C_ROW_H,
+        np    = C_PAD + 2.5 * C_ROW_H,
+        t2  = C_PAD + 3 * C_ROW_H + C_TITLE_H / 2,
+        sep = C_PAD + 3 * C_ROW_H + C_TITLE_H + C_GAP / 2,
+        rar = C_PAD + 3.5 * C_ROW_H + C_TITLE_H + C_GAP,
+        raw = C_PAD + 4.5 * C_ROW_H + C_TITLE_H + C_GAP,
+        top = C_PAD + 5 * C_ROW_H + C_TITLE_H + C_GAP,
+        t1  = C_PAD + 5 * C_ROW_H + 1.5 * C_TITLE_H + C_GAP)
 
 # ---- helpers -------------------------------------------------------------------
 pt <- function(x) x / 0.75 / ggplot2::.pt         # line width in pt -> linewidth
@@ -314,13 +321,13 @@ forest <- fp %>%
            ifelse(family == "rank", C_OFF, -C_OFF)) %>%
   as.data.frame()
 
-sh <- utils::read.csv(rel("sh_false_pos", "f2_null_rates.csv"))
-sh <- sh[sh$features == "F2" & sh$covariates %in% SH_ROWS, ]
-if (nrow(sh) != 4 || !setequal(sh$m, SH_M) || anyDuplicated(paste(sh$m, sh$covariates)))
-  stop("f2_null_rates.csv: expected F2 without n / with n at 10 and 20 cores per group")
-dumb <- data.frame(row = names(SH_ROWS)[match(sh$covariates, SH_ROWS)], m = sh$m,
-                   rate = 100 * sh$rate)
-dumb$y <- ifelse(dumb$row == names(SH_ROWS)[1], cy[["ign"]], cy[["cov"]])
+sh <- utils::read.csv(rel("sh_false_pos", "pm_null_rates.csv"))
+sh <- sh[sh$features %in% SH_ROWS$features & sh$covariates == "none", ]
+if (nrow(sh) != 2 * nrow(SH_ROWS) || !setequal(sh$m, SH_M) || anyDuplicated(paste(sh$m, sh$features)))
+  stop("pm_null_rates.csv: expected NP_dir, PM_dir and PM without covariates at 10 and 20 cores per group")
+ix_sh <- match(sh$features, SH_ROWS$features)
+dumb <- data.frame(row = SH_ROWS$row[ix_sh], m = sh$m, rate = 100 * sh$rate,
+                   y = unname(cy[SH_ROWS$key[ix_sh]]))
 # "10" and "20": beside the two ends, or above / below them when they nearly meet
 dumb_lab <- do.call(rbind, lapply(split(dumb, dumb$row), function(d) {
   d <- d[order(d$rate), ]
@@ -391,8 +398,8 @@ plot_b_angle <- function() {
 }
 
 plot_c <- function() {
-  names_c <- data.frame(label = c("Raw", "Rarefied", names(SH_ROWS)),
-                        y = cy[c("raw", "rar", "ign", "cov")])
+  names_c <- data.frame(label = c("Raw", "Rarefied", SH_ROWS$row),
+                        y = cy[c("raw", "rar", SH_ROWS$key)])
   blocks <- data.frame(label = c("SPI, ER, IR", "Spherical harmonics"), y = cy[c("t1", "t2")])
   x_lab <- ifelse(C_BREAKS == 5, sprintf('<span style="color:%s">5</span>', COL_ACCENT),
                   as.character(C_BREAKS))

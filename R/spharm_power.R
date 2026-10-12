@@ -1,6 +1,10 @@
 # spharm_power.R -- the spherical-harmonic power spectrum of a set of unit
-# vectors, its normalisation against random cores, and the two-group W*d test
-# with Freedman-Lane permutation.
+# vectors, and the two-group W*d test with Freedman-Lane permutation that the
+# group tests of the pair-mean spectrum (pair_mean.R) use.
+#
+# The power spectrum is now used only to check the closed-form coefficients
+# against the production SPHARM chain (sh_coef_check.R) and as the published
+# form in the false-positive simulation (NP_dir, sh_false_pos.R).
 #
 # Coefficients are the closed-form expansion of the von Mises-Fisher kernel
 # density of the vectors (Funk-Hecke): a_lm = w_l mean_i Y_lm(x_i), with
@@ -9,12 +13,11 @@
 # are stored in the SHTOOLS real layout (882 columns, l <= 20; cosine terms in
 # component 0, sine terms in component 1; orthonormal real harmonics without
 # the Condon-Shortley phase) and have unit mass, a_00 = 1/sqrt(4 pi). The power
-# of degree l is P_l = sum_m a_lm^2, l = 1..6. F2 = P_1..P_6 of the removal
-# directions and P_1..P_6 of the unit start vectors, each z-scored against
-# random cores of the same scar count and then signed-log transformed.
+# of degree l is P_l = sum_m a_lm^2, l = 1..6.
 
 BANDWIDTH      <- 0.35                   # the production KDE bandwidth
-KAPPA          <- 1 / BANDWIDTH^2        # = 8.16
+KAPPA          <- 1 / BANDWIDTH^2        # = 8.16; also the concentration of the vMF
+                                         # perturbation in the false-positive simulation
 RESAMPLE_KAPPA <- 50                     # resampling kernel of the production chain
 SH_LMAX        <- 20L                    # degrees of the coefficient layout
 POWER_LMAX     <- 6L                     # degrees of the power spectrum
@@ -116,14 +119,6 @@ rand_units <- function(n, R) {
   M / sqrt(rowSums(M^2))
 }
 
-# z against the random cores of the same n, then sign(z) log(1 + |z|).
-# MU / SD: one row per n (row name = n), one column per feature.
-slog_z <- function(X, n, MU, SD) {
-  ix <- match(as.character(n), rownames(MU))
-  stopifnot(!anyNA(ix))
-  Z <- (X - MU[ix, , drop = FALSE]) / SD[ix, , drop = FALSE]
-  sign(Z) * log1p(abs(Z))
-}
 
 # Two-group W*d for Euclidean distances, |mean1 - mean2|^2 / (tr S1 / n1 +
 # tr S2 / n2) (= WdStar::WdS), on K permutations stacked column-wise:
