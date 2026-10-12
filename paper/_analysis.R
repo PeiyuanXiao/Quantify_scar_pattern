@@ -427,39 +427,58 @@ stopifnot(bo_spi_ir_in, disc_bis_det == 0L, disc_par_det == 0L,
 .rd_lb  <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
 .rd_s12 <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
 
-# 11.1 Spherical harmonics. F1 = direction power spectrum; F2 = F1 + start-position power spectrum.
+# 11.1 Spherical harmonics: the pair-mean spectrum (PM, R/pair_mean.R; 11 features, dir_1..dir_6 and
+# start_2..start_6) and the published form, the normalised power spectrum of the directions (NP_dir).
 
 # false-positive rate of the group test (W*d + Freedman-Lane, 999 permutations), two groups of m cores
-# from one template, by covariates: none, n, n + SPI + ER + IR
-sh_fp_tab <- .rd("sh_false_pos", "f2_null_rates.csv")        # results/sh_false_pos/f2_null_rates.csv
-.shfp <- function(feat, cov, m) sh_fp_tab$rate[sh_fp_tab$features == feat & sh_fp_tab$covariates == cov &
-                                                 sh_fp_tab$m == m]
-sh_fp_F2_none_m10 <- .shfp("F2", "none", 10)                       # results/sh_false_pos/f2_null_rates.csv
-sh_fp_F2_n_m10    <- .shfp("F2", "n", 10)                          # results/sh_false_pos/f2_null_rates.csv
-sh_fp_F2_nfab_m10 <- .shfp("F2", "n + SPI + ER + IR", 10)          # results/sh_false_pos/f2_null_rates.csv
-sh_fp_F2_none_m20 <- .shfp("F2", "none", 20)                       # results/sh_false_pos/f2_null_rates.csv
-sh_fp_F2_n_m20    <- .shfp("F2", "n", 20)                          # results/sh_false_pos/f2_null_rates.csv
-sh_fp_F2_nfab_m20 <- .shfp("F2", "n + SPI + ER + IR", 20)          # results/sh_false_pos/f2_null_rates.csv
-sh_fp_mcse_max    <- max(sh_fp_tab$mc_se)                          # results/sh_false_pos/f2_null_rates.csv
-sh_fp_datasets    <- unique(sh_fp_tab$datasets)                    # results/sh_false_pos/f2_null_rates.csv
-sh_fp_perm        <- unique(sh_fp_tab$permutations)                # results/sh_false_pos/f2_null_rates.csv
+# from one template, by features and covariates
+pm_fp_tab <- .rd("sh_false_pos", "pm_null_rates.csv")              # results/sh_false_pos/pm_null_rates.csv
+.pmfp <- function(feat, cov, m) pm_fp_tab$rate[pm_fp_tab$features == feat & pm_fp_tab$covariates == cov &
+                                                 pm_fp_tab$m == m]
+pm_fp_none_m10   <- .pmfp("PM", "none", 10)                         # results/sh_false_pos/pm_null_rates.csv
+pm_fp_none_m20   <- .pmfp("PM", "none", 20)                         # results/sh_false_pos/pm_null_rates.csv
+pm_fp_n_m10      <- .pmfp("PM", "n", 10)                            # results/sh_false_pos/pm_null_rates.csv
+pm_fp_n_m20      <- .pmfp("PM", "n", 20)                            # results/sh_false_pos/pm_null_rates.csv
+pm_fp_rar_m10    <- .pmfp("PM", "rarefied SPI + ER + IR", 10)       # results/sh_false_pos/pm_null_rates.csv
+pm_fp_rar_m20    <- .pmfp("PM", "rarefied SPI + ER + IR", 20)       # results/sh_false_pos/pm_null_rates.csv
+pm_fp_dir_m10    <- .pmfp("PM_dir", "none", 10)                     # results/sh_false_pos/pm_null_rates.csv
+pm_fp_dir_m20    <- .pmfp("PM_dir", "none", 20)                     # results/sh_false_pos/pm_null_rates.csv
+pm_fp_start1_m10 <- .pmfp("PM_start1", "none", 10)                  # results/sh_false_pos/pm_null_rates.csv
+pm_fp_start1_m20 <- .pmfp("PM_start1", "none", 20)                  # results/sh_false_pos/pm_null_rates.csv
+np_fp_none_m10   <- .pmfp("NP_dir", "none", 10)                     # results/sh_false_pos/pm_null_rates.csv
+np_fp_none_m20   <- .pmfp("NP_dir", "none", 20)                     # results/sh_false_pos/pm_null_rates.csv
+np_fp_n_m10      <- .pmfp("NP_dir", "n", 10)                        # results/sh_false_pos/pm_null_rates.csv
+np_fp_n_m20      <- .pmfp("NP_dir", "n", 20)                        # results/sh_false_pos/pm_null_rates.csv
+pm_fp_mcse_max   <- max(pm_fp_tab$mc_se)                            # results/sh_false_pos/pm_null_rates.csv
+pm_fp_datasets   <- unique(pm_fp_tab$datasets)                      # results/sh_false_pos/pm_null_rates.csv
+pm_fp_perm       <- unique(pm_fp_tab$permutations)                  # results/sh_false_pos/pm_null_rates.csv
 
-# S8 with F2: types after n, SPI, ER, IR
-s8f2_tab <- .rd("sh_type_test", "f2_s8_type_test.csv")       # results/sh_type_test/f2_s8_type_test.csv
-.s8f2 <- function(q) s8f2_tab$value[s8f2_tab$quantity == q]
-s8f2_wd_stat   <- .s8f2("W*d | covariates, statistic")                          # results/sh_type_test/f2_s8_type_test.csv
-s8f2_wd_p      <- .s8f2("W*d | covariates, p (Freedman-Lane)")                  # results/sh_type_test/f2_s8_type_test.csv
-s8f2_disp_p    <- .s8f2("residual dispersion (betadisper), p")                  # results/sh_type_test/f2_s8_type_test.csv
-s8f2_cov_share <- .s8f2("covariates, share of total inertia")                   # results/sh_type_test/f2_s8_type_test.csv
-s8f2_typ_partial <- .s8f2("Typology | covariates, share of what covariates leave (partial)")  # results/sh_type_test/f2_s8_type_test.csv
-s8f2_typ_semipartial <- .s8f2("Typology | covariates, share of total (semi-partial)")       # results/sh_type_test/f2_s8_type_test.csv
+# EXP core types (S8): W*d of the types alone, after the rarefied SPI, ER, IR (Freedman-Lane and on the
+# residuals), residual dispersion, and directions 3-6 / starts 2-6 after the rarefied indices
+pm_type_tab <- .rd("sh_type_test", "pm_type_test.csv")             # results/sh_type_test/pm_type_test.csv
+.pmt <- function(q) pm_type_tab$value[pm_type_tab$quantity == q]
+pm_type_p_alone     <- .pmt("W*d Typology alone, p")                                         # results/sh_type_test/pm_type_test.csv
+pm_type_p_rar       <- .pmt("W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")                 # results/sh_type_test/pm_type_test.csv
+pm_type_p_rar_plain <- .pmt("W*d | rarefied SPI, ER, IR, p (plain, WdS.test on residuals)")  # results/sh_type_test/pm_type_test.csv
+pm_type_disp_p      <- .pmt("residual dispersion (betadisper), p")                           # results/sh_type_test/pm_type_test.csv
+pm_type_p_dir36     <- .pmt("directions 3-6 (dir_3..dir_6): W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")  # results/sh_type_test/pm_type_test.csv
+pm_type_p_start     <- .pmt("starts 2-6 (start_2..start_6): W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")  # results/sh_type_test/pm_type_test.csv
 
-# Liang Bua with F2, n the only covariate: W*d p (Freedman-Lane), the Lin et al. (2024) sample
-lbf2n_tab <- .rd("liangbua_sh_test", "f2_lb_tests_n_only.csv")   # results/liangbua_sh_test/f2_lb_tests_n_only.csv
-.lbf2n <- function(s) lbf2n_tab$p[lbf2n_tab$sample == s & lbf2n_tab$features == "F2" &
-                                    lbf2n_tab$test == "W*d, group | n (Freedman-Lane)"]
-lbf2n_wd_p_lin2024   <- .lbf2n("lin2024")                          # results/liangbua_sh_test/f2_lb_tests_n_only.csv
+# EXP core types, the 10 pairs: two-group W*d without covariates, Holm over the pairs
+pm_pw_tab <- .rd("sh_type_test", "pm_type_pairwise.csv")           # results/sh_type_test/pm_type_pairwise.csv
+pm_pairs_sig   <- sum(pm_pw_tab$p_holm <= 0.05)                     # results/sh_type_test/pm_type_pairwise.csv
+pm_pairs_total <- nrow(pm_pw_tab)                                   # results/sh_type_test/pm_type_pairwise.csv
+.pm_ns <- strsplit(pm_pw_tab$pair[pm_pw_tab$p_holm > 0.05], " - ", fixed = TRUE)
+pm_pairs_ns_zh <- paste(vapply(.pm_ns, function(x) paste0(TYPE_ZH[[x[1]]], "与", TYPE_ZH[[x[2]]], "石核"), ""),
+                        collapse = "、")                             # results/sh_type_test/pm_type_pairwise.csv
 
+# Liang Bua, the Lin et al. (2024) sample: two-group W*d, no covariate
+pm_lb_tab <- .rd("liangbua_sh_test", "pm_lb_tests.csv")            # results/liangbua_sh_test/pm_lb_tests.csv
+pm_lb_p   <- pm_lb_tab$p[pm_lb_tab$sample == "lin2024" & pm_lb_tab$test == "W*d, group"]  # results/liangbua_sh_test/pm_lb_tests.csv
+
+# start degree 1 of the EXP cores: the unweighted pair mean over -1 / (n - 1), median over the cores
+pm_s1_tab <- .rd("pm_check", "pm_start1.csv")                      # results/pm_check/pm_start1.csv
+pm_start1_ratio <- pm_s1_tab$median                                 # results/pm_check/pm_start1.csv
 # 11.2 Sandinggai, the four structural groups (analysis/scripts/sandinggai_groups.R)
 
 sdgg_sum  <- .rd("sandinggai_groups", "sdg_groups_summary.csv")    # results/sandinggai_groups/sdg_groups_summary.csv
@@ -501,6 +520,11 @@ sdgg_holm_n_bp_mf   <- .sdgg_w("scar count", .BM, "p_holm")               # resu
 sdgg_mf <- .rd("sandinggai_groups", "sdg_groups_multifacial.csv")  # results/sandinggai_groups/sdg_groups_multifacial.csv
 sdgg_mf_par_det <- sdgg_mf$value[sdgg_mf$quantity ==
   "at least one of SPI, ER, IR outside the random interval (above or below)"]  # results/sandinggai_groups/sdg_groups_multifacial.csv
+# the text reads these cores as beyond the interval on the concentrated side (SPI, ER above; IR below):
+# the same count, as no multifacial core is outside on the other side only (results/verdicts/verdicts.csv)
+.mf_ids <- sdg_cores$ID[sdg_cores$core_type == "Multifacial"]
+.mf_sig <- tapply(verd$is_signal[verd$specimen %in% .mf_ids], verd$specimen[verd$specimen %in% .mf_ids], any)
+stopifnot(length(.mf_sig) == sdgg_n_mf, sdgg_mf_par_det == sum(.mf_sig))
 
 # peripheral cores against EXP Discoid and EXP Levallois, core by core: group means and Welch t p
 sdgpe <- .rd("sandinggai_groups", "sdg_peripheral_vs_exp.csv")    # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
@@ -558,6 +582,35 @@ lb_d_ir_raw <- .lbd("IR")                                          # results/lia
 lb_d_ir_rar <- .lbd("rarefied_IR")                                 # results/liangbua_groups/lb_group_tests.csv (m = 3)
 lb_d_er_raw <- .lbd("ER")                                          # results/liangbua_groups/lb_group_tests.csv
 lb_d_er_rar <- .lbd("rarefied_ER")                                 # results/liangbua_groups/lb_group_tests.csv (m = 3)
+# both tests for the raw and rarefied IR and ER: Welch t and Mann-Whitney
+lb_ir_p_welch <- .lbg("IR", "p_welch")                             # results/liangbua_groups/lb_group_tests.csv
+lb_er_p_welch <- .lbg("ER", "p_welch")                             # results/liangbua_groups/lb_group_tests.csv
+lb_er_p_mw    <- .lbg("ER", "p_mw")                                # results/liangbua_groups/lb_group_tests.csv
+lb_rir_p_mw   <- .lbg("rarefied_IR", "p_mw")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+lb_rer_p_mw   <- .lbg("rarefied_ER", "p_mw")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
+# Cohen d with its 95% interval (bootstrap stratified by group, percentile; liangbua_groups.R), point
+# estimate and interval multiplied by the sign of the observed d, so the estimate is positive and the
+# lower end may be negative
+.lb_dci <- .rd_lb("liangbua_groups", "lb_d_ci.csv")                                       # results/liangbua_groups/lb_d_ci.csv
+.lbdci <- function(v, which) {
+  r <- .lb_dci[.lb_dci$variable == v, ]
+  stopifnot(nrow(r) == 1L)
+  s <- sign(r$d)
+  x <- sort(s * c(r$ci_lo, r$ci_hi))
+  c(d = s * r$d, lo = x[1], hi = x[2])[[which]]
+}
+lb_d_ir_raw_lo <- .lbdci("IR", "lo")                               # results/liangbua_groups/lb_d_ci.csv
+lb_d_ir_raw_hi <- .lbdci("IR", "hi")                               # results/liangbua_groups/lb_d_ci.csv
+lb_d_ir_rar_lo <- .lbdci("rarefied_IR", "lo")                      # results/liangbua_groups/lb_d_ci.csv (m = 3)
+lb_d_ir_rar_hi <- .lbdci("rarefied_IR", "hi")                      # results/liangbua_groups/lb_d_ci.csv (m = 3)
+lb_d_er_raw_lo <- .lbdci("ER", "lo")                               # results/liangbua_groups/lb_d_ci.csv
+lb_d_er_raw_hi <- .lbdci("ER", "hi")                               # results/liangbua_groups/lb_d_ci.csv
+lb_d_er_rar_lo <- .lbdci("rarefied_ER", "lo")                      # results/liangbua_groups/lb_d_ci.csv (m = 3)
+lb_d_er_rar_hi <- .lbdci("rarefied_ER", "hi")                      # results/liangbua_groups/lb_d_ci.csv (m = 3)
+# the bootstrap point estimates are the Cohen d above
+stopifnot(abs(.lbdci("IR", "d") - lb_d_ir_raw) < 1e-12, abs(.lbdci("rarefied_IR", "d") - lb_d_ir_rar) < 1e-12,
+          abs(.lbdci("ER", "d") - lb_d_er_raw) < 1e-12, abs(.lbdci("rarefied_ER", "d") - lb_d_er_rar) < 1e-12,
+          all(.lb_dci$B == 9999L))
 
 # 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
 s12_pt <- .rd_s12("shuidonggou_tests", "sdg12_parameter_tests.csv")                     # results/shuidonggou_tests/sdg12_parameter_tests.csv
@@ -640,10 +693,13 @@ stopifnot(nrow(.s12_out) == 1L)
 sdg12_excl_material <- .s12_out$raw_material                      # results/shuidonggou_vectors/sdg12_cores.csv
 
 # every new value is a single, non-missing value (a failed lookup would give numeric(0))
-.new_2026_10 <- grep("^(sh_fp_|s8f2_|lbf2n_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
-.new_2026_10 <- setdiff(.new_2026_10, c("sh_fp_tab", "s8f2_tab", "lbf2n_tab", "sdgg_sum", "sdgg_rule", "sdgg_w",
-                                        "sdgg_mf", "lb_gt", "lb_rep"))
+.new_2026_10 <- grep("^(pm_|np_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
+.new_2026_10 <- setdiff(.new_2026_10, c("pm_fp_tab", "pm_type_tab", "pm_pw_tab", "pm_lb_tab", "pm_s1_tab",
+                                        "sdgg_sum", "sdgg_rule", "sdgg_w", "sdgg_mf", "lb_gt", "lb_rep"))
 stopifnot(all(vapply(mget(.new_2026_10), function(x) length(x) == 1L && !is.na(x), TRUE)))
+stopifnot(all(c(paste0("lb_d_", rep(c("ir_raw", "ir_rar", "er_raw", "er_rar"), each = 2), c("_lo", "_hi")),
+                "lb_ir_p_welch", "lb_er_p_welch", "lb_er_p_mw", "lb_rir_p_mw", "lb_rer_p_mw") %in% .new_2026_10))
+stopifnot(pm_pairs_total == 10L)
 
 # 11.5 CPI and PRA as mean and Gini mean difference (GMD), core by core
 # (analysis/scripts/angle_summary.R, sandinggai_groups.R, angle_bias.R, null_anchors.R)

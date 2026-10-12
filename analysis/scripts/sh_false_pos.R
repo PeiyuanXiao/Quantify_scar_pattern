@@ -1,16 +1,31 @@
-# sh_false_pos.R -- false positives of the F2 group test when two groups are
-# knapped identically but differ in scar count. One data set: a template drawn
-# at random from the 58 EXP cores; m cores per group (m = 10, 20); one core: n
-# drawn uniformly from 3..30 (group A) or 20..40 (group B), n (start, direction)
-# pairs drawn with replacement from the template (unit start vector r_hat,
-# unit direction v_hat), each given its own vMF perturbation (kappa = KAPPA),
-# the whole core turned by one random rotation. F2 = power spectrum of the
-# directions and of the start vectors, z against random cores of the same n,
-# signed log. W*d with Freedman-Lane, 999 permutations, designs: none; n;
-# n + SPI + ER + IR. 1000 data sets per m.
+# sh_false_pos.R -- false positives of the spherical-harmonic group tests when
+# two groups are knapped identically but differ in scar count. One data set: a
+# template drawn at random from the 58 EXP cores; m cores per group (m = 10,
+# 20); one core: n drawn uniformly from 3..30 (group A) or 20..40 (group B), n
+# scars drawn with replacement from the template. Directions: the template
+# v_hat of the drawn scars. Starts: the start points of the drawn scars,
+# measured from their own centroid and normalised (drawn again, and counted,
+# when a start sits on the centroid, as when all drawn starts coincide). Each
+# vector gets its own vMF perturbation (kappa = KAPPA), the whole core one
+# random rotation. W*d with Freedman-Lane, 999 permutations shared by every
+# test of a data set; 1000 data sets per m.
 #
-# Input : data/raw/Scar_orientation_data.xlsx, results/sh_null_norm/power_null_fits.rds
-# Output: results/sh_false_pos/f2_null_rates.csv
+#   PM         pair mean, the 11 features of pair_mean_features(), no covariate
+#   PM.n       the same, covariate n
+#   PM.rar     the same, covariates rarefied SPI, ER, IR (drawn after every
+#              other random draw of the data set)
+#   PM_dir     directions only, dir_1..dir_6, no covariate
+#   PM_start1  the 11 features and start_1 (12), no covariate
+#   NP_dir     the published form (Xiao et al., 2026): direction power spectrum
+#              P_1..P_6 as log-ratios, clr = log P - mean log P, no covariate.
+#              The Euclidean distance on the clr equals that on the ilr; the
+#              normalisation by the total power of l = 1..20 cancels in the
+#              log-ratios.
+#   NP_dir.n   the same, covariate n
+#
+# Input : data/raw/Scar_orientation_data.xlsx
+# Output: results/sh_false_pos/pm_null_rates.csv (share of p <= 0.05 per m,
+#         features and covariates), pm_null_redraws.csv (start redraws per m)
 # Seed  : PROJECT_SEED + 1500000 + 10000 x m index + data set
 
 source("analysis/scripts/setup.R")
@@ -20,56 +35,88 @@ OUT <- "sh_false_pos"
 SEED_PF <- PROJECT_SEED + 1500000L
 D_SETS <- 1000L; B <- 999L; MS <- c(10L, 20L); RANGES <- list(c(3L, 30L), c(20L, 40L))
 WORKERS <- 14L
+TESTS <- data.frame(
+  key        = c("PM.none", "PM.n", "PM.rar", "PM_dir.none", "PM_start1.none", "NP_dir.none", "NP_dir.n"),
+  features   = c("PM", "PM", "PM", "PM_dir", "PM_start1", "NP_dir", "NP_dir"),
+  covariates = c("none", "n", "rarefied SPI + ER + IR", "none", "none", "none", "n"))
 
 specs <- specimen_vectors(read_scar_orientation())
 meta  <- filter_exp(tibble::tibble(ID = names(specs), Typology = vapply(specs, `[[`, "", "Typology")))
 TV <- lapply(meta$ID, function(i) specs[[i]]$v_hat)
-TP <- lapply(meta$ID, function(i) specs[[i]]$r_hat)
-stopifnot(all(vapply(TP, function(x) !anyNA(x), TRUE)))
-pnul <- readRDS(here::here("results", "sh_null_norm", "power_null_fits.rds"))
-WEIGHT <- pnul$weight
+TS <- lapply(meta$ID, function(i) specs[[i]]$S)
+stopifnot(length(TV) == 58L, all(vapply(seq_along(TV), function(k) nrow(TS[[k]]) == nrow(TV[[k]]), TRUE)))
+
+# one simulated core of n scars from a template (tv: unit directions, ts: start
+# points, rows aligned). Order of draws: scar indices, direction vMF, start
+# vMF, rotation.
+gen_core <- function(tv, ts, n) {
+  redraws <- 0L
+  repeat {
+    ix <- sample.int(nrow(tv), n, TRUE)
+    S <- ts[ix, , drop = FALSE]
+    r <- sweep(S, 2, colMeans(S))
+    rn <- sqrt(rowSums(r^2))
+    if (all(rn > SCAR_RADIUS_MIN)) break
+    redraws <- redraws + 1L
+  }
+  v <- rvmf_about(tv[ix, , drop = FALSE], KAPPA)
+  p <- rvmf_about(r / rn, KAPPA)
+  R <- rand_rotation()
+  list(v = v %*% t(R), p = p %*% t(R), redraws = redraws)
+}
 
 one_dataset <- function(im, d) {
   m <- MS[im]
   set.seed(SEED_PF + 10000L * im + d)
   t <- sample.int(length(TV), 1L)
   ns <- c(sample(seq(RANGES[[1]][1], RANGES[[1]][2]), m, TRUE), sample(seq(RANGES[[2]][1], RANGES[[2]][2]), m, TRUE))
-  V <- vector("list", 2L * m); P <- V
+  V <- vector("list", 2L * m); P <- V; rdw <- 0L
   for (k in seq_len(2L * m)) {
-    ix <- sample.int(nrow(TV[[t]]), ns[k], TRUE)
-    v <- rvmf_about(TV[[t]][ix, , drop = FALSE], KAPPA)
-    p <- rvmf_about(TP[[t]][ix, , drop = FALSE], KAPPA)
-    R <- rand_rotation()
-    V[[k]] <- v %*% t(R); P[[k]] <- p %*% t(R)
+    cr <- gen_core(TV[[t]], TS[[t]], ns[k])
+    V[[k]] <- cr$v; P[[k]] <- cr$p; rdw <- rdw + cr$redraws
   }
   perms <- replicate(B, sample.int(2L * m))
-  Sv <- slog_z(power_rows(sh_coef_list(V, WEIGHT)), ns, pnul$MU, pnul$SD)
-  Sp <- slog_z(power_rows(sh_coef_list(P, WEIGHT)), ns, pnul$MU, pnul$SD)
-  fab <- t(vapply(V, par_fabric, numeric(3)))
+  rar <- t(vapply(V, function(v)
+    unlist(rarefied_indices(list(v_hat = v), m = 3L, seed = NULL)[c("rarefied_SPI", "rarefied_ER", "rarefied_IR")]),
+    numeric(3)))
+  stopifnot(!anyNA(rar))
+  PM <- t(vapply(seq_along(V), function(k) pair_mean_features(list(v_hat = V[[k]], r_hat = P[[k]])),
+                 numeric(length(PM_FEATURES))))
+  start_1 <- vapply(P, function(p) pair_mean(p)[[1]], 1)
+  Pw <- power_rows(sh_coef_list(V, SH_WEIGHT))
+  stopifnot(all(Pw > 0))
+  NP <- log(Pw) - rowMeans(log(Pw))
   g1 <- rep(c(TRUE, FALSE), each = m)
-  DS <- list(none = matrix(1, 2L * m, 1), n = cbind(1, ns), n_SPI_ER_IR = cbind(1, ns, fab))
-  X <- cbind(Sv, Sp)
-  out <- vapply(DS, function(D) fl_p(X, D, g1, perms)[["p"]], 1)
-  names(out) <- paste("F2", names(DS), sep = ".")
-  c(m = m, d = d, template = t, out)
+  D0 <- matrix(1, 2L * m, 1); Dn <- cbind(1, ns); Dr <- cbind(1, rar)
+  X <- list(PM.none        = list(PM, D0),
+            PM.n           = list(PM, Dn),
+            PM.rar         = list(PM, Dr),
+            PM_dir.none    = list(PM[, paste0("dir_", 1:6)], D0),
+            PM_start1.none = list(cbind(PM, start_1), D0),
+            NP_dir.none    = list(NP, D0),
+            NP_dir.n       = list(NP, Dn))
+  stopifnot(identical(names(X), TESTS$key))
+  c(m = m, d = d, template = t, redraws = rdw,
+    vapply(X, function(x) fl_p(x[[1]], x[[2]], g1, perms)[["p"]], 1))
 }
 
 cl <- parallel::makeCluster(WORKERS)
 invisible(parallel::clusterEvalQ(cl, suppressMessages(source(here::here("analysis", "scripts", "setup.R")))))
 jobs <- expand.grid(d = seq_len(D_SETS), im = seq_along(MS))
-parallel::clusterExport(cl, c("TV", "TP", "WEIGHT", "pnul", "SEED_PF", "MS", "RANGES", "B", "one_dataset", "jobs"))
-P <- do.call(rbind, parallel::parLapplyLB(cl, seq_len(nrow(jobs)), function(r) one_dataset(jobs$im[r], jobs$d[r]),
-                                          chunk.size = 25L))
+parallel::clusterExport(cl, c("TV", "TS", "TESTS", "SEED_PF", "MS", "RANGES", "B", "gen_core", "one_dataset", "jobs"))
+res <- do.call(rbind, parallel::parLapplyLB(cl, seq_len(nrow(jobs)), function(r) one_dataset(jobs$im[r], jobs$d[r]),
+                                            chunk.size = 25L))
 parallel::stopCluster(cl)
-P <- as.data.frame(P)
+res <- as.data.frame(res)
 
-cols <- grep("^F2[.]", names(P), value = TRUE)
-rates <- do.call(rbind, lapply(MS, function(m) do.call(rbind, lapply(cols, function(cn) {
-  p <- P[[cn]][P$m == m]; r <- mean(p <= 0.05)
-  sp <- strsplit(cn, ".", fixed = TRUE)[[1]]
-  data.frame(m = m, features = sp[1], covariates = sp[2], rate = r,
+rates <- do.call(rbind, lapply(MS, function(m) do.call(rbind, lapply(seq_len(nrow(TESTS)), function(j) {
+  p <- res[[TESTS$key[j]]][res$m == m]; r <- mean(p <= 0.05)
+  data.frame(m = m, features = TESTS$features[j], covariates = TESTS$covariates[j], rate = r,
              mc_se = sqrt(r * (1 - r) / length(p)), datasets = length(p), permutations = B)
 }))))
-rates$covariates <- c(none = "none", n = "n", n_SPI_ER_IR = "n + SPI + ER + IR")[rates$covariates]
-utils::write.csv(rates, file.path(results_dir(OUT), "f2_null_rates.csv"), row.names = FALSE)
+redraws <- data.frame(m = MS, cores = vapply(MS, function(m) 2L * m * sum(res$m == m), 1L),
+                      redraws = vapply(MS, function(m) sum(res$redraws[res$m == m]), 1))
+save_result(rates, "pm_null_rates.csv", OUT)
+save_result(redraws, "pm_null_redraws.csv", OUT)
 print(rates, digits = 3, row.names = FALSE)
+print(redraws, row.names = FALSE)
