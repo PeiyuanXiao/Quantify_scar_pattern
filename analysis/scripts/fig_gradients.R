@@ -17,7 +17,12 @@
 #      Equal bubbles over dashed lines through the row and column centres. Both
 #      frames and both bars are as wide, flush left and right, the columns of
 #      each block spread evenly across it; together they fill the height of the
-#      trend panels.
+#      trend panels. The target cell of each gradient (TARGET: polarity-SPI,
+#      dispersion-ER, filling-IR in the upper block, radial-CPI, plunge-PRA in
+#      the lower) is outlined in COL_DARK, LWD_TARGET (0.8 pt) wide, on the
+#      bubble edge (radius BUBBLE_D / 2, the bubble size unchanged); the outline
+#      takes the place of the grey outline of a white bubble, and is drawn after
+#      the fill and before the number. The other cells are drawn as before.
 #
 # Input : results/gradients/gradient_curves.csv, results/baseline/baseline_table.csv,
 #         results/response_matrix/response_matrix.csv; asset/<gradient>.png (the
@@ -32,11 +37,13 @@ suppressPackageStartupMessages(library(grid))
 
 N_FIG    <- 20
 FAMILIES <- c("polarity", "dispersion", "filling", "radial", "plunge")
-ROW_LABEL <- c(polarity = "Polarity", dispersion = "Angular dispersion",
-               filling = "Spherical filling", radial = "Direction\u2013radial",
-               plunge = "Plunge")
-SHORT_LABEL <- c(polarity = "Polarity", dispersion = "Dispersion",
-                 filling = "Filling", radial = "Radial", plunge = "Plunge")
+ROW_LABEL <- c(polarity   = "Reversal: unidirectional \u2192 bidirectional",
+               dispersion = "In-plane spread: one axis \u2192 multi-directions in the plane",
+               filling    = "Out-of-plane spread: flat \u2192 multi-directions in space",
+               radial     = "Centripetal \u2192 centrifugal",
+               plunge     = "Plunge: flat \u2192 perpendicular")
+SHORT_LABEL <- c(polarity = "Reversal", dispersion = "In-plane", filling = "Out-of-plane",
+                 radial = "Centri", plunge = "Plunge")
 SET_PARAMS <- c("SPI", "ER", "IR")                     # carry a random interval
 ANG_PARAMS <- c("CPI", "PRA")
 ALL_PARAMS <- c(SET_PARAMS, ANG_PARAMS)
@@ -80,6 +87,7 @@ FS_TITLE   <- 8
 FS_LETTER  <- 10
 LWD        <- 0.5 / 0.75          # 0.5 pt (lwd 1 = 1/96 in)
 LWD_THIN   <- 0.4 / 0.75          # 0.4 pt: dashed lines of b, bubble outline
+LWD_TARGET <- 0.8 / 0.75          # 0.8 pt: outline of the target cells of b
 TICK       <- 1                   # tick length, mm
 PAD        <- 0.04                # axis expansion, share of the range
 DOT_D      <- 1.4                 # state dots: diameter, mm
@@ -148,6 +156,14 @@ stopifnot(BOX_W > 0, BUBBLE_D < STEP, BUBBLE_D < ROW_STEP, abs(B_GAP - GAP_PART)
           isTRUE(all.equal(col_c(1:3, 3), FRAME_X0 + PAD_X + (0:2) * STEP)),
           text_w(c(CB_TITLE[[1]][1], CB_TITLE[[2]]), FS_CB) <= BLK_W,
           text_w(CB_TITLE[[1]][2], FS_CB_SUB) <= BLK_W)
+# each row title of a against the width of its sketch box: the widths are
+# printed, and the run stops if one is wider than the box
+row_label_w <- vapply(ROW_LABEL, text_w, numeric(1), size = FS_TITLE)
+cat(sprintf("  row titles of a at %g pt; sketch box %.2f mm wide:\n", FS_TITLE, BOX_W))
+for (f in FAMILIES) cat(sprintf("    %-11s %6.2f mm\n", f, row_label_w[[f]]))
+if (any(row_label_w > BOX_W))
+  stop(sprintf("row title wider than the sketch box (%.2f mm): %s", BOX_W,
+               paste(FAMILIES[row_label_w[FAMILIES] > BOX_W], collapse = ", ")))
 # ---- data --------------------------------------------------------------------
 # the sketches of a: one image per gradient, all of the same shape, so they are
 # drawn at one scale
@@ -276,6 +292,10 @@ cells <- rbind(
   data.frame(block = "change", gradient = rep(POSITION_ROWS, times = length(ANG_PARAMS)),
              parameter = rep(ANG_PARAMS, each = length(POSITION_ROWS)), value = as.vector(change)))
 save_result(cells, "fig_gradients_cells.csv", "fig_gradients")
+# the target cells of b, one per gradient
+n_target <- sum(outer(FAMILIES, SET_PARAMS, function(f, p) TARGET[f] == p)) +
+  sum(outer(POSITION_ROWS, ANG_PARAMS, function(f, p) TARGET[f] == p))
+stopifnot(n_target == length(FAMILIES))
 # ---- colours -----------------------------------------------------------------
 ramp_fill <- function(t, lo, hi) {
   m <- grDevices::colorRamp(c(lo, hi), space = "Lab")(pmin(pmax(t, 0), 1))
@@ -362,10 +382,15 @@ draw_trend <- function(x0, y0, fam, par, x_title) {
   popViewport()
 }
 
-# b: one bubble; a white bubble carries the thin grey outline and grey text
-draw_bubble <- function(x, y, fill, label, pale) {
+# b: one bubble; a white bubble carries the thin grey outline and grey text. A
+# target cell: the fill, then the dark outline on the bubble edge in place of
+# the grey one, then the number
+draw_bubble <- function(x, y, fill, label, pale, target = FALSE) {
   grid.circle(mm(x), mm(y), mm(BUBBLE_D / 2),
-              gp = gpar(fill = fill, col = if (pale) GRID_COL else NA, lwd = LWD_THIN))
+              gp = gpar(fill = fill, col = if (pale && !target) GRID_COL else NA, lwd = LWD_THIN))
+  if (target)
+    grid.circle(mm(x), mm(y), mm(BUBBLE_D / 2),
+                gp = gpar(fill = NA, col = COL_DARK, lwd = LWD_TARGET))
   grid.text(label, mm(x), mm(y),
             gp = gpar(fontsize = FS_BUBBLE, col = if (pale) LOW_TEXT else text_on(fill)))
 }
@@ -409,7 +434,8 @@ draw_block <- function(top, rows, params, value, fill_fun, label_fun, pale_fun) 
   for (r in seq_along(rows)) for (j in seq_along(params)) {
     v <- value[rows[r], params[j]]
     fill <- fill_fun(v)
-    draw_bubble(xc[j], yc[r], fill, label_fun(v), pale_fun(v, fill))
+    draw_bubble(xc[j], yc[r], fill, label_fun(v), pale_fun(v, fill),
+                target = TARGET[[rows[r]]] == params[j])
   }
   grid.rect(mm(FRAME_X0), mm(top - h), mm(BLK_W), mm(h), just = c("left", "bottom"),
             gp = gpar(fill = NA, col = FRAME_COL, lwd = LWD))

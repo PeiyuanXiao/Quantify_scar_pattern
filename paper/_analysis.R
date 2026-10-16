@@ -124,7 +124,32 @@ cpi_grad_hi <- g_at("radial", "CPI", 1);  cpi_grad_lo <- g_at("radial", "CPI", g
 pra_grad_lo <- g_at("plunge", "PRA", 1);  pra_grad_hi <- g_at("plunge", "PRA", g_last("plunge"))
 ir_plunge  <- grad[grad$family == "plunge" & grad$parameter == "IR", ]
 ir_peak_grad <- ir_plunge$x[which.max(ir_plunge$median)]
-# where the IR implied by a centripetal plunge peaks: tan^2(theta) = 1/2
+# IR of random directions at the scar count of the gradients (grad_n, section 9)
+ir_med_grad <- base_tab$null_median[base_tab$parameter == "IR" &
+                                      base_tab$n == unique(grad$n)]   # results/baseline/baseline_table.csv
+stopifnot(length(ir_med_grad) == 1L, ir_med_grad > 0.40, ir_med_grad < 0.55)
+# IR, PRA mean and PRA GMD (medians of the draws) where IR peaks on the plunge
+# gradient, and at the last step of the out-of-plane spread (filling) gradient
+.irpra    <- .rd("ir_pra_gradients", "ir_pra_gradients.csv")   # results/ir_pra_gradients/ir_pra_gradients.csv
+.irpra_at <- function(fam, par, step) .irpra$median[.irpra$family == fam & .irpra$parameter == par &
+                                                     .irpra$step == step]
+.ir_pl    <- .irpra[.irpra$family == "plunge" & .irpra$parameter == "IR", ]
+.pk_step  <- .ir_pl$step[which.max(.ir_pl$median)]
+.fill_end <- max(.irpra$step[.irpra$family == "filling"])
+stopifnot(.ir_pl$x[which.max(.ir_pl$median)] == ir_peak_grad)
+ir_plunge_pk      <- .irpra_at("plunge", "IR", .pk_step)            # results/ir_pra_gradients/ir_pra_gradients.csv
+pramean_plunge_pk <- .irpra_at("plunge", "PRA_mean", .pk_step)      # results/ir_pra_gradients/ir_pra_gradients.csv
+pragmd_plunge_pk  <- .irpra_at("plunge", "PRA_GMD", .pk_step)       # results/ir_pra_gradients/ir_pra_gradients.csv
+ir_fill_end       <- .irpra_at("filling", "IR", .fill_end)          # results/ir_pra_gradients/ir_pra_gradients.csv
+pramean_fill_end  <- .irpra_at("filling", "PRA_mean", .fill_end)    # results/ir_pra_gradients/ir_pra_gradients.csv
+pragmd_fill_end   <- .irpra_at("filling", "PRA_GMD", .fill_end)     # results/ir_pra_gradients/ir_pra_gradients.csv
+stopifnot(all(lengths(list(ir_plunge_pk, pramean_plunge_pk, pragmd_plunge_pk,
+                           ir_fill_end, pramean_fill_end, pragmd_fill_end)) == 1L))
+# the text: at the IR peak of the plunge gradient, IR and the PRA mean are close to
+# those at the end of the out-of-plane spread gradient; the PRA GMD tells them apart
+stopifnot(abs(ir_plunge_pk - ir_fill_end) < 0.05,
+          abs(pramean_plunge_pk - pramean_fill_end) < 5,
+          pragmd_plunge_pk < pragmd_fill_end / 2)# where the IR implied by a centripetal plunge peaks: tan^2(theta) = 1/2
 ir_peak_theory <- atan(sqrt(0.5)) * 180 / pi
 
 # ideal models: the three verdicts and the two angles
@@ -165,6 +190,16 @@ fp_rarefied_rank  <- fpg$rate[fpg$value == "rarefied" & !grepl("Welch", fpg$test
 demo_cores  <- with(demo[demo$k == 5L & demo$index == "SPI", ], setNames(cores, type))
 demo_k5_raw <- with(demo[demo$k == 5L, ], tapply(offset_raw, list(type, index), identity))
 demo_rarefied_max <- max(abs(demo$offset_rarefied))
+# the numbers these replace in the text (45 cores; offsets at k = 5 as printed by f())
+stopifnot(sum(demo_cores) == 45,
+          f(demo_k5_raw["Unidirectional", "SPI"]) == "0.05", f(demo_k5_raw["Discoid", "SPI"]) == "0.20",
+          f(demo_k5_raw["Discoid", "ER"]) == "0.21", f(demo_k5_raw["Discoid", "IR"]) == "-0.28",
+          f(demo_k5_raw["Bidirectional", "SPI"]) == "0.16",
+          abs(demo_k5_raw["Unidirectional", "ER"]) < 0.02)               # "ER 几乎不变"
+# the text's upper bound on the rarefied drift: demo_rarefied_max rounded up to 3 decimals,
+# so that "均不超过" holds (rounding to nearest would print 0.012 < 0.0125)
+demo_rarefied_bound <- ceiling(demo_rarefied_max * 1000) / 1000
+stopifnot(demo_rarefied_bound >= demo_rarefied_max)
 
 # ---------------------------------------------------------------------------
 # 6. 3.2 Experimental validation
@@ -611,6 +646,9 @@ lb_d_er_rar_hi <- .lbdci("rarefied_ER", "hi")                      # results/lia
 stopifnot(abs(.lbdci("IR", "d") - lb_d_ir_raw) < 1e-12, abs(.lbdci("rarefied_IR", "d") - lb_d_ir_rar) < 1e-12,
           abs(.lbdci("ER", "d") - lb_d_er_raw) < 1e-12, abs(.lbdci("rarefied_ER", "d") - lb_d_er_rar) < 1e-12,
           all(.lb_dci$B == 9999L))
+# range of the four ER p values (raw and rarefied ER; Welch t and Mann-Whitney), for the text
+lb_er_p_min <- min(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results/liangbua_groups/lb_group_tests.csv
+lb_er_p_max <- max(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results/liangbua_groups/lb_group_tests.csv
 
 # 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
 s12_pt <- .rd_s12("shuidonggou_tests", "sdg12_parameter_tests.csv")                     # results/shuidonggou_tests/sdg12_parameter_tests.csv
@@ -805,6 +843,8 @@ rstar <- function(par, fam) unname(vapply(par, function(p) {
   stopifnot(length(v) == 1L)
   v
 }, numeric(1)))
+# the text: GRR > 1 of SPI, ER and IR on their own gradients (reversal, in-plane, out-of-plane)
+stopifnot(rstar("SPI", "polarity") > 1, rstar("ER", "dispersion") > 1, rstar("IR", "filling") > 1)
 # change of the CPI / PRA mean along a gradient (deg): max - min of the step medians,
 # as block 2 of fig_gradients.R (results/gradients/gradient_curves.csv)
 chg <- function(par, fam) {
@@ -885,8 +925,20 @@ pra_gmd_ci_hi  <- .ci_pragmd[["hi"]]                    # results/angle_summary/
 n_disc <- length(.exp_ang("Discoid", "CPI_mean"))       # results/angle_summary/cpi_pra_descriptive.csv
 n_lev  <- length(.exp_ang("Levallois", "CPI_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
 
+# smallest and largest |difference| (deg) among the CPI / PRA group comparisons of the text with
+# Welch p <= 0.05: EXP Levallois - EXP Discoid (11.5 (a)) and the Sandinggai peripheral cores
+# - EXP Discoid / EXP Levallois (11.5 (b), (c)); four summaries each, 12 comparisons
+.ang_d_ld <- c(cpi_mean_diff, cpi_gmd_diff, pra_mean_diff, pra_gmd_diff)   # results/angle_summary/cpi_pra_descriptive.csv
+.ang_p_ld <- c(cpi_mean_p, cpi_gmd_p, pra_mean_p, pra_gmd_p)               # results/angle_summary/cpi_pra_descriptive.csv
+.ang_pe   <- sdgpe[sdgpe$measure %in% c(.CMN, .CGM, .PMN, .PGM), ]        # results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+.ang_sig  <- abs(c(.ang_d_ld, .ang_pe$mean_sdg - .ang_pe$mean_exp))[c(.ang_p_ld, .ang_pe$p) <= 0.05]  # both files above
+ang_diff_sig_min <- min(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+ang_diff_sig_max <- max(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
+stopifnot(nrow(.ang_pe) == 8L, setequal(.ang_pe$control, c(.DI, .LE)),
+          abs(ang_diff_sig_min - 7.5) <= 0.05, abs(ang_diff_sig_max - 15.5) <= 0.05)
+
 .new_ci <- c(paste0(rep(c("cpi_mean", "cpi_gmd", "pra_mean", "pra_gmd"), each = 3),
-                    c("_diff", "_ci_lo", "_ci_hi")), "n_disc", "n_lev")
+                    c("_diff", "_ci_lo", "_ci_hi")), "n_disc", "n_lev", "ang_diff_sig_min", "ang_diff_sig_max")
 stopifnot(all(vapply(mget(.new_ci), function(x) length(x) == 1L && !is.na(x), TRUE)),
           n_disc == n_disc_exp, n_disc + n_lev == n_periph_exp,
           isTRUE(all.equal(c(cpi_mean_diff, cpi_gmd_diff, pra_mean_diff, pra_gmd_diff),
