@@ -16,6 +16,7 @@ UNITS <- c(
   "worked_example.R",       # EXP16 read against the random intervals
   "verdicts.R",             # every specimen against the random interval of its own n
   "gradients.R",            # the five synthetic gradients at 20 scars (parallel)
+  "ir_pra_gradients.R",     # IR and the PRA mean and GMD along the out-of-plane spread and plunge gradients
   "response_matrix.R",      # R* and monotonicity of each parameter along each gradient
   "fig_gradients.R",        # Figure 2: target trends, R* and the change of CPI / PRA
   "scar_count_bias.R",      # scar-count bias of the raw values and the rarefied indices
