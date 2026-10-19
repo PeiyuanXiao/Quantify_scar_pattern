@@ -462,8 +462,11 @@ stopifnot(bo_spi_ir_in, disc_bis_det == 0L, disc_par_det == 0L,
 .rd_lb  <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
 .rd_s12 <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
 
-# 11.1 Spherical harmonics: the pair-mean spectrum (PM, R/pair_mean.R; 11 features, dir_1..dir_6 and
-# start_2..start_6) and the published form, the normalised power spectrum of the directions (NP_dir).
+# 11.1 Spherical harmonics: the SP-SPHARM features (PM, R/pair_mean.R; 22 features, dir_1..dir_6,
+# start_2..start_6, same_1..same_6 and diff_2..diff_6) and the published form, the normalised power
+# spectrum of the directions (NP_dir).
+
+pm_n_feat <- length(PM_FEATURES)                                    # PM_FEATURES of R/pair_mean.R
 
 # false-positive rate of the group test (W*d + Freedman-Lane, 999 permutations), two groups of m cores
 # from one template, by features and covariates
@@ -474,12 +477,12 @@ pm_fp_none_m10   <- .pmfp("PM", "none", 10)                         # results/sh
 pm_fp_none_m20   <- .pmfp("PM", "none", 20)                         # results/sh_false_pos/pm_null_rates.csv
 pm_fp_n_m10      <- .pmfp("PM", "n", 10)                            # results/sh_false_pos/pm_null_rates.csv
 pm_fp_n_m20      <- .pmfp("PM", "n", 20)                            # results/sh_false_pos/pm_null_rates.csv
-pm_fp_rar_m10    <- .pmfp("PM", "rarefied SPI + ER + IR", 10)       # results/sh_false_pos/pm_null_rates.csv
-pm_fp_rar_m20    <- .pmfp("PM", "rarefied SPI + ER + IR", 20)       # results/sh_false_pos/pm_null_rates.csv
 pm_fp_dir_m10    <- .pmfp("PM_dir", "none", 10)                     # results/sh_false_pos/pm_null_rates.csv
 pm_fp_dir_m20    <- .pmfp("PM_dir", "none", 20)                     # results/sh_false_pos/pm_null_rates.csv
 pm_fp_start1_m10 <- .pmfp("PM_start1", "none", 10)                  # results/sh_false_pos/pm_null_rates.csv
 pm_fp_start1_m20 <- .pmfp("PM_start1", "none", 20)                  # results/sh_false_pos/pm_null_rates.csv
+pm_fp_diff1_m10  <- .pmfp("PM_diff1", "none", 10)                   # results/sh_false_pos/pm_null_rates.csv
+pm_fp_diff1_m20  <- .pmfp("PM_diff1", "none", 20)                   # results/sh_false_pos/pm_null_rates.csv
 np_fp_none_m10   <- .pmfp("NP_dir", "none", 10)                     # results/sh_false_pos/pm_null_rates.csv
 np_fp_none_m20   <- .pmfp("NP_dir", "none", 20)                     # results/sh_false_pos/pm_null_rates.csv
 np_fp_n_m10      <- .pmfp("NP_dir", "n", 10)                        # results/sh_false_pos/pm_null_rates.csv
@@ -488,16 +491,10 @@ pm_fp_mcse_max   <- max(pm_fp_tab$mc_se)                            # results/sh
 pm_fp_datasets   <- unique(pm_fp_tab$datasets)                      # results/sh_false_pos/pm_null_rates.csv
 pm_fp_perm       <- unique(pm_fp_tab$permutations)                  # results/sh_false_pos/pm_null_rates.csv
 
-# EXP core types (S8): W*d of the types alone, after the rarefied SPI, ER, IR (Freedman-Lane and on the
-# residuals), residual dispersion, and directions 3-6 / starts 2-6 after the rarefied indices
+# EXP core types (S8): W*d of the types, no covariate
 pm_type_tab <- .rd("sh_type_test", "pm_type_test.csv")             # results/sh_type_test/pm_type_test.csv
 .pmt <- function(q) pm_type_tab$value[pm_type_tab$quantity == q]
 pm_type_p_alone     <- .pmt("W*d Typology alone, p")                                         # results/sh_type_test/pm_type_test.csv
-pm_type_p_rar       <- .pmt("W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")                 # results/sh_type_test/pm_type_test.csv
-pm_type_p_rar_plain <- .pmt("W*d | rarefied SPI, ER, IR, p (plain, WdS.test on residuals)")  # results/sh_type_test/pm_type_test.csv
-pm_type_disp_p      <- .pmt("residual dispersion (betadisper), p")                           # results/sh_type_test/pm_type_test.csv
-pm_type_p_dir36     <- .pmt("directions 3-6 (dir_3..dir_6): W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")  # results/sh_type_test/pm_type_test.csv
-pm_type_p_start     <- .pmt("starts 2-6 (start_2..start_6): W*d | rarefied SPI, ER, IR, p (Freedman-Lane)")  # results/sh_type_test/pm_type_test.csv
 
 # EXP core types, the 10 pairs: two-group W*d without covariates, Holm over the pairs
 pm_pw_tab <- .rd("sh_type_test", "pm_type_pairwise.csv")           # results/sh_type_test/pm_type_pairwise.csv

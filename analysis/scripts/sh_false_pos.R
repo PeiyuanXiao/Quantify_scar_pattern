@@ -5,17 +5,18 @@
 # scars drawn with replacement from the template. Directions: the template
 # v_hat of the drawn scars. Starts: the start points of the drawn scars,
 # measured from their own centroid and normalised (drawn again, and counted,
-# when a start sits on the centroid, as when all drawn starts coincide). Each
-# vector gets its own vMF perturbation (kappa = KAPPA), the whole core one
-# random rotation. W*d with Freedman-Lane, 999 permutations shared by every
-# test of a data set; 1000 data sets per m.
+# when a start sits on the centroid, as when all drawn starts coincide). The
+# direction and the start vector of a scar stay on the same row (the cross
+# spectrum pairs them). Each vector gets its own vMF perturbation
+# (kappa = KAPPA), the whole core one random rotation. W*d with Freedman-Lane,
+# 999 permutations shared by every test of a data set; 1000 data sets per m.
 #
-#   PM         pair mean, the 11 features of pair_mean_features(), no covariate
+#   PM         the 22 SP-SPHARM features of pair_mean_features() (dir_1..dir_6,
+#              start_2..start_6, same_1..same_6, diff_2..diff_6), no covariate
 #   PM.n       the same, covariate n
-#   PM.rar     the same, covariates rarefied SPI, ER, IR (drawn after every
-#              other random draw of the data set)
 #   PM_dir     directions only, dir_1..dir_6, no covariate
-#   PM_start1  the 11 features and start_1 (12), no covariate
+#   PM_start1  the 22 features and start_1 (23), no covariate
+#   PM_diff1   the 22 features and diff_1 (23; pair_mean_diff1()), no covariate
 #   NP_dir     the published form (Xiao et al., 2026): direction power spectrum
 #              P_1..P_6 as log-ratios, clr = log P - mean log P, no covariate.
 #              The Euclidean distance on the clr equals that on the ilr; the
@@ -25,8 +26,10 @@
 #
 # Input : data/raw/Scar_orientation_data.xlsx
 # Output: results/sh_false_pos/pm_null_rates.csv (share of p <= 0.05 per m,
-#         features and covariates), pm_null_redraws.csv (start redraws per m)
-# Seed  : PROJECT_SEED + 1500000 + 10000 x m index + data set
+#         features and covariates), pm_null_redraws.csv (start redraws per m),
+#         pm_null_pvalues.csv (every p of every data set, with its template)
+# Seed  : PROJECT_SEED + 1500000 + 10000 x m index + data set; draws in the
+#         order template, n, cores, permutations
 
 source("analysis/scripts/setup.R")
 suppressPackageStartupMessages(library(parallel))
@@ -36,9 +39,9 @@ SEED_PF <- PROJECT_SEED + 1500000L
 D_SETS <- 1000L; B <- 999L; MS <- c(10L, 20L); RANGES <- list(c(3L, 30L), c(20L, 40L))
 WORKERS <- 14L
 TESTS <- data.frame(
-  key        = c("PM.none", "PM.n", "PM.rar", "PM_dir.none", "PM_start1.none", "NP_dir.none", "NP_dir.n"),
-  features   = c("PM", "PM", "PM", "PM_dir", "PM_start1", "NP_dir", "NP_dir"),
-  covariates = c("none", "n", "rarefied SPI + ER + IR", "none", "none", "none", "n"))
+  key        = c("PM.none", "PM.n", "PM_dir.none", "PM_start1.none", "PM_diff1.none", "NP_dir.none", "NP_dir.n"),
+  features   = c("PM", "PM", "PM_dir", "PM_start1", "PM_diff1", "NP_dir", "NP_dir"),
+  covariates = c("none", "n", "none", "none", "none", "none", "n"))
 
 specs <- specimen_vectors(read_scar_orientation())
 meta  <- filter_exp(tibble::tibble(ID = names(specs), Typology = vapply(specs, `[[`, "", "Typology")))
@@ -76,23 +79,21 @@ one_dataset <- function(im, d) {
     V[[k]] <- cr$v; P[[k]] <- cr$p; rdw <- rdw + cr$redraws
   }
   perms <- replicate(B, sample.int(2L * m))
-  rar <- t(vapply(V, function(v)
-    unlist(rarefied_indices(list(v_hat = v), m = 3L, seed = NULL)[c("rarefied_SPI", "rarefied_ER", "rarefied_IR")]),
-    numeric(3)))
-  stopifnot(!anyNA(rar))
   PM <- t(vapply(seq_along(V), function(k) pair_mean_features(list(v_hat = V[[k]], r_hat = P[[k]])),
                  numeric(length(PM_FEATURES))))
   start_1 <- vapply(P, function(p) pair_mean(p)[[1]], 1)
+  diff_1  <- vapply(seq_along(V), function(k) pair_mean_diff1(list(v_hat = V[[k]], r_hat = P[[k]])), 1)
+  stopifnot(!anyNA(PM), !anyNA(start_1), !anyNA(diff_1))
   Pw <- power_rows(sh_coef_list(V, SH_WEIGHT))
   stopifnot(all(Pw > 0))
   NP <- log(Pw) - rowMeans(log(Pw))
   g1 <- rep(c(TRUE, FALSE), each = m)
-  D0 <- matrix(1, 2L * m, 1); Dn <- cbind(1, ns); Dr <- cbind(1, rar)
+  D0 <- matrix(1, 2L * m, 1); Dn <- cbind(1, ns)
   X <- list(PM.none        = list(PM, D0),
             PM.n           = list(PM, Dn),
-            PM.rar         = list(PM, Dr),
-            PM_dir.none    = list(PM[, paste0("dir_", 1:6)], D0),
+            PM_dir.none    = list(PM[, PM_DIR], D0),
             PM_start1.none = list(cbind(PM, start_1), D0),
+            PM_diff1.none  = list(cbind(PM, diff_1), D0),
             NP_dir.none    = list(NP, D0),
             NP_dir.n       = list(NP, Dn))
   stopifnot(identical(names(X), TESTS$key))
@@ -116,7 +117,10 @@ rates <- do.call(rbind, lapply(MS, function(m) do.call(rbind, lapply(seq_len(nro
 }))))
 redraws <- data.frame(m = MS, cores = vapply(MS, function(m) 2L * m * sum(res$m == m), 1L),
                       redraws = vapply(MS, function(m) sum(res$redraws[res$m == m]), 1))
+pvalues <- data.frame(res[c("m", "d", "template")], template_ID = meta$ID[res$template],
+                      res[c("redraws", TESTS$key)], check.names = FALSE)
 save_result(rates, "pm_null_rates.csv", OUT)
 save_result(redraws, "pm_null_redraws.csv", OUT)
+save_result(pvalues, "pm_null_pvalues.csv", OUT)
 print(rates, digits = 3, row.names = FALSE)
 print(redraws, row.names = FALSE)

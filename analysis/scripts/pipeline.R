@@ -26,17 +26,17 @@ UNITS <- c(
   "rarefaction_demo.R",     # EXP cores read on fewer and fewer of their own scars
   "sh_coef_check.R",        # closed-form coefficients against the production SPHARM file
   "pm_check.R",             # pair-mean spectrum: identities and random directions; stops the run if one fails
-  "sh_false_pos.R",         # false positives of the spherical-harmonic group tests: pair mean, published form (parallel)
+  "sh_false_pos.R",         # false positives of the spherical-harmonic group tests: SP-SPHARM features (22), published form (parallel)
   "fig_scarcount.R",        # Figure 3: scar count: random intervals, rarefaction, false positives
-  "sh_type_test.R",         # pair mean: core types, after the rarefied SPI, ER, IR, and pairwise (W*d, dbRDA)
-  "fig_sh_lda.R",           # Figure: LDA of the 58 EXP cores, pair-mean spectrum and the published power spectrum
+  "sh_type_test.R",         # SP-SPHARM features (22): core types, overall and pairwise (W*d)
+  "fig_sh_lda.R",           # Figure: LDA of the 58 EXP cores, SP-SPHARM features (22) and the published power spectrum
   "sandinggai_summary.R",   # the 49 Sandinggai cores, core by core and by type
   "sandinggai_groups.R",    # the four structural groups; peripheral cores against EXP
   "liangbua_vectors.R",     # read the Liang Bua vector files
   "liangbua_replication.R", # reproduce Lin et al. (2024)
   "liangbua_groups.R",      # H. floresiensis against H. sapiens: rarefied indices, IR, n
   "fig_archaeo.R",          # Figure: Liang Bua, IR and ER against scar count, raw and rarefied
-  "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: pair mean, no covariate (W*d, dbRDA)
+  "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: SP-SPHARM features (22), no covariate (W*d)
   "shuidonggou_vectors.R",  # read the Shuidonggou 12 TPS files
   "shuidonggou_tests.R",    # dolomite against chert by scar class
   "fig_shuidonggou.R"       # Figure: Shuidonggou 12 platform SPI against platform scar count, raw and rarefied

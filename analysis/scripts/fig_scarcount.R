@@ -17,8 +17,8 @@
 #      over its 12 settings (3 parameters x 2 organisations x 2 designs) and a
 #      dot at the median. Lower block: spherical harmonics, no covariate, 10 and
 #      20 cores per group: the normalised power spectrum of the directions (the
-#      published form), the pair mean of the directions, the pair mean of the
-#      directions and starts.
+#      published form), the pair mean of the directions, the 22 SP-SPHARM
+#      features (directions, starts and cross spectrum; the name on two lines).
 #
 # Input : results/baseline/baseline_quantiles_fine.csv (95% band, median; the
 #         bounds verdicts.csv uses), results/baseline/null_quantiles.csv (50% band),
@@ -48,10 +48,12 @@ C_CLASSES <- c("Discoid", "Levallois")
 ANG_GREY  <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")
 RANK_TESTS  <- c("Wilcoxon", "Kruskal-Wallis")
 WELCH_TESTS <- c("Welch t", "Welch ANOVA")
-# c, lower block, top to bottom: row name, features in pm_null_rates.csv (no
-# covariate), name of its y position in cy
+# c, lower block, top to bottom: row name, its label in the panel, features in
+# pm_null_rates.csv (no covariate), name of its y position in cy
 SH_ROWS <- data.frame(row = c("Normalised power, directions", "Pair mean, directions",
-                              "Pair mean, directions + starts"),
+                              "SP-SPHARM: directions, starts and cross spectrum"),
+                      label = c("Normalised power, directions", "Pair mean, directions",
+                                "SP-SPHARM: directions,\nstarts and cross spectrum"),
                       features = c("NP_dir", "PM_dir", "PM"), key = c("np", "pmdir", "pm"))
 SH_M    <- c(10, 20)
 
@@ -398,7 +400,7 @@ plot_b_angle <- function() {
 }
 
 plot_c <- function() {
-  names_c <- data.frame(label = c("Raw", "Rarefied", SH_ROWS$row),
+  names_c <- data.frame(label = c("Raw", "Rarefied", SH_ROWS$label),
                         y = cy[c("raw", "rar", SH_ROWS$key)])
   blocks <- data.frame(label = c("SPI, ER, IR", "Spherical harmonics"), y = cy[c("t1", "t2")])
   x_lab <- ifelse(C_BREAKS == 5, sprintf('<span style="color:%s">5</span>', COL_ACCENT),
