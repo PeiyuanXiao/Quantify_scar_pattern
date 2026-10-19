@@ -1,8 +1,9 @@
 # fig_sh_lda.R -- linear discriminant analysis (LDA) of the five core types of
 # the 58 EXP cores, in two representations of the scar pattern:
 #
-#   a, b  the pair-mean spectrum (11 features: dir_1..dir_6, start_2..start_6;
-#         R/pair_mean.R). Each axis is oriented so that the feature most
+#   a, b  the SP-SPHARM features (22: dir_1..dir_6, start_2..start_6,
+#         same_1..same_6, diff_2..diff_6; R/pair_mean.R): directions, starts and
+#         their cross spectrum. Each axis is oriented so that the feature most
 #         correlated with it correlates positively.
 #   c, d  the published form (Xiao et al., 2026, Fig. 7c): the production
 #         power spectrum of the directions, P_1..P_6 of SPHARM_direction.csv,
@@ -181,7 +182,8 @@ X_np <- make_ilr(prod[ix, paste0("power_l", 1:6)])
 typ_pub <- droplevels(as.factor(as.character(typ)))      # as the published script: alphabetical levels
 
 SETS <- list(
-  pm = list(label = "Pair mean, directions + starts", letters = c("a", "b"),
+  pm = list(label = sprintf("SP-SPHARM: directions, starts and cross spectrum (%d features)",
+                    length(PM_FEATURES)), letters = c("a", "b"),
             view = lda_view(X_pm, typ, flip = TRUE)),
   np = list(label = "Normalised power, directions (ILR; Xiao et al., 2026)", letters = c("c", "d"),
             view = lda_view(X_np, typ_pub, flip = FALSE)))

@@ -1,5 +1,5 @@
-# pm_check.R -- checks of the pair-mean spectrum (R/pair_mean.R); the run stops
-# if (a), (b) or (c) fails.
+# pm_check.R -- checks of the SP-SPHARM features (R/pair_mean.R); the run stops
+# if (a), (b), (c), (e) or (f) fails.
 #   (a) identity with the power spectrum: on the 58 EXP cores, directions and
 #       start vectors, P_l of sh_coef() with SH_WEIGHT equals
 #       SH_WEIGHT[l + 1]^2 (2l + 1) / (4 pi) (1 / n + (n - 1) / n rho_l),
@@ -11,16 +11,25 @@
 #       (|SD sqrt(n (n - 1)) - 1| < 0.05)
 #   (d) start degree 1: the unweighted pair mean of r_hat over -1 / (n - 1);
 #       median, minimum and maximum over the 58 EXP cores (reported only)
+#   (e) diff_1 identity: on the 58 EXP cores, core by core,
+#       diff_1 = -same_1 / (n - 1) + w_1 (sum_i v_i) . (sum_j u_j) / (n (n - 1));
+#       largest absolute error below 1e-12
+#   (f) random directions and start vectors, independent and uniform, the n
+#       and N_REP of (c): same_1..same_6 and diff_2..diff_6 have mean 0
+#       (|mean| < 4 SD / sqrt(N_REP)); their SD is reported
 #
 # Input : data/raw/Scar_orientation_data.xlsx, results/fabric/fabric.csv
-# Output: results/pm_check/pm_identity.csv, pm_random.csv, pm_start1.csv
-# Seed  : SEED + 3150 + n, one stream per scar count of (c)
+# Output: results/pm_check/pm_identity.csv, pm_random.csv, pm_start1.csv,
+#         pm_diff1.csv, pm_cross_random.csv
+# Seed  : SEED + 3150 + n, one stream per scar count of (c); (f) uses the same
+#         seed and draws the directions of (c), then the start vectors
 
 source("analysis/scripts/setup.R")
 OUT <- "pm_check"
 
 TOL_IDENTITY <- 1e-10
 TOL_SPI      <- 1e-10
+TOL_DIFF1    <- 1e-12
 N_RANDOM     <- c(3L, 5L, 10L, 20L, 40L)
 Z_MEAN       <- 4        # (c): |mean| below this many Monte Carlo SE
 TOL_SD       <- 0.05     # (c): SD sqrt(n (n - 1)) within this of 1
@@ -81,6 +90,41 @@ start1 <- data.frame(cores = length(ids), median = stats::median(ratio), min = m
                      max = max(ratio))
 save_result(start1, "pm_start1.csv", OUT)
 
+# ---- (e) diff_1 identity ------------------------------------------------------------------
+diff1 <- do.call(rbind, lapply(ids, function(i) {
+  V <- specs[[i]]$v_hat
+  U <- specs[[i]]$r_hat
+  ok <- stats::complete.cases(V) & stats::complete.cases(U)
+  n <- sum(ok)
+  d1 <- pair_mean_diff1(specs[[i]][c("v_hat", "r_hat")])
+  s1 <- pair_mean_features(specs[[i]][c("v_hat", "r_hat")])[["same_1"]]
+  dot <- sum(colSums(V[ok, , drop = FALSE]) * colSums(U[ok, , drop = FALSE]))
+  rhs <- -s1 / (n - 1) + PM_W[1] * dot / (n * (n - 1))
+  data.frame(ID = i, n = n, diff_1 = d1, same_1 = s1, sum_v_dot_sum_u = dot, identity = rhs,
+             abs_error = abs(d1 - rhs))
+}))
+save_result(diff1, "pm_diff1.csv", OUT)
+pass_e <- max(diff1$abs_error) < TOL_DIFF1
+
+# ---- (f) random directions and start vectors ---------------------------------------------------
+CROSS <- c(PM_SAME, PM_DIFF)
+cross_rand <- do.call(rbind, lapply(N_RANDOM, function(n) {
+  set.seed(SEED + 3150L + n)
+  U <- rand_units(n, N_REP)          # the directions of (c)
+  W <- rand_units(n, N_REP)          # the start vectors
+  R <- t(vapply(seq_len(N_REP), function(r) {
+    ix <- (r - 1L) * n + seq_len(n)
+    cr <- pair_mean_cross(U[ix, , drop = FALSE], W[ix, , drop = FALSE])
+    c(cr$same, cr$diff)[CROSS]
+  }, numeric(length(CROSS))))
+  mu <- unname(colMeans(R))
+  sdv <- unname(apply(R, 2, stats::sd))
+  data.frame(n = n, feature = CROSS, cores = N_REP, mean = mu, sd = sdv, mc_se = sdv / sqrt(N_REP),
+             mean_ok = abs(mu) < Z_MEAN * sdv / sqrt(N_REP))
+}))
+save_result(cross_rand, "pm_cross_random.csv", OUT)
+pass_f <- all(cross_rand$mean_ok)
+
 # ---- summary ------------------------------------------------------------------------------
 cat(sprintf("\n  (a) power spectrum identity, %d cores x 2 vector sets x %d degrees: largest relative error %.2g (limit %g) -- %s\n",
             length(ids), PM_LMAX, max(ident$rel_error), TOL_IDENTITY, if (pass_a) "pass" else "FAIL"))
@@ -91,9 +135,19 @@ cat(sprintf("  (c) random directions, n = %s, %d cores each: largest |mean| / SE
             min(rand$sd_scaled), max(rand$sd_scaled), TOL_SD, if (pass_c) "pass" else "FAIL"))
 cat(sprintf("  (d) start degree 1 over -1/(n-1), %d cores: median %.3f, min %.3f, max %.3f (reported)\n",
             length(ids), start1$median, start1$min, start1$max))
+cat(sprintf("  (e) diff_1 identity, %d cores: largest absolute error %.2g (limit %g) -- %s\n",
+            length(ids), max(diff1$abs_error), TOL_DIFF1, if (pass_e) "pass" else "FAIL"))
+cat(sprintf("  (f) random directions and start vectors, n = %s, %d cores each, %d features: largest |mean| / SE %.2f (limit %g) -- %s\n",
+            paste(N_RANDOM, collapse = ", "), N_REP, length(CROSS), max(abs(cross_rand$mean) / cross_rand$mc_se),
+            Z_MEAN, if (pass_f) "pass" else "FAIL"))
 if (!pass_a) stop("(a) failed: see results/pm_check/pm_identity.csv")
 if (!pass_b) stop("(b) failed: dir_1 does not match SPI")
 if (!pass_c) {
   print(rand[!(rand$mean_ok & rand$sd_ok), ], row.names = FALSE)
   stop("(c) failed: see the rows above")
+}
+if (!pass_e) stop("(e) failed: see results/pm_check/pm_diff1.csv")
+if (!pass_f) {
+  print(cross_rand[!cross_rand$mean_ok, ], row.names = FALSE)
+  stop("(f) failed: see the rows above")
 }
