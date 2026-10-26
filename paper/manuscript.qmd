@@ -214,11 +214,13 @@ knitr::kable(idx_tbl, align = c("l", "l", "c", "c", "l", "l"))
 
 ### Targeted indices
 
-#### Clarkson's SPI and Lin's fabric metrics
-
 We use five targeted indices which grouped by what they measure (Fig. xx): directional relationships among scars (SPI, ER and IR) and the relationship between scar direction and position (CPI and PRA). The first group considers scar directions alone and applies to all cores. Each index is calculated for a set of scars, usually an entire core, and yields a summary value. The second group uses the plane of intersection of the core as a reference and applies only when such a plane can be defined, as in discoidal, Levallois and other prepared cores. These indices are calculated for individual scars. Their measurements can be interpreted individually or summarised at the core level using measures of central tendency and dispersion.
 
-SPI is the length of the resultant of the unit scar directions divided by the number of scars; it ranges from 0 to 1 and measures whether scar directions are concentrated on one side (Clarkson et al., 2006). We computed SPI without weighting by scar length (Bretzke and Conard, 2012). ER and IR are both computed from the eigenvalues of the orientation tensor of the scar directions (McPherron, 2018; Lin et al., 2024). ER measures the degree to which scars are aligned along a single axis, whether their directions are the same or opposite; IR measures how far scar directions spread in three dimensions, with lower IR values indicating that scar directions are concentrated in a plane or along an axis.
+#### Clarkson's SPI and Lin's fabric metrics
+
+SPI is the length of the resultant of the unit scar directions divided by the number of scars; it ranges from 0 to 1 and measures whether scar directions are concentrated on one side (Clarkson et al., 2006). We computed SPI without weighting by scar length (Bretzke and Conard, 2012).
+
+ER and IR are both computed from the eigenvalues of the orientation tensor of the scar directions (McPherron, 2018; Lin et al., 2024). ER measures the degree to which scars are aligned along a single axis, whether their directions are the same or opposite; IR measures how far scar directions spread in three dimensions, with lower IR values indicating that scar directions are concentrated in a plane or along an axis.
 
 #### Centripetality Index and Plane-Relative Angle
 
