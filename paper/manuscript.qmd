@@ -399,7 +399,7 @@ ER behaved differently. ER was lower in the *H. floresiensis* cores, and the dif
 
 ```{r}
 #| label: fig-liangbua
-#| fig-cap: "IR, ER and scar count of the multiplatform cores of *H. floresiensis* and *H. sapiens* at Liang Bua (Lin et al., 2024). (a) Raw IR; (b) rarefied IR; (c) raw ER; (d) rarefied ER. In the scatter plots each point is one core, slightly jittered horizontally; solid lines are least-squares fits, grey bands 95% confidence intervals, and the labels give the slope and its *p* value. The box plots on the right show the distribution of each index in the two groups, with whiskers at 1.5 times the interquartile range and black dots marking means; all group comparisons use Welch's *t* test."
+#| fig-cap: "IR, ER and scar count of the multiplatform cores of *H. floresiensis* and *H. sapiens* at Liang Bua (Lin et al., 2024). (a) Raw IR; (b) rarefied IR; (c) raw ER; (d) rarefied ER. In the scatter plots each point is one core, slightly jittered horizontally; solid lines are least-squares fits, grey bands 95% confidence intervals, and the labels give the slope and its *p* value. The strips above the scatter plots show the kernel density of scar count in each group, with dashed lines at the group means. The box plots on the right show the distribution of each index in the two groups, with whiskers at 1.5 times the interquartile range and black dots marking means; all group comparisons, including that of scar count in the strips, use Welch's *t* test."
 knitr::include_graphics(here::here("figures", "fig_archaeo.png"))
 ```
 

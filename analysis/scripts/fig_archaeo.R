@@ -9,11 +9,17 @@
 #   corner. On the right, same y axis, half as wide: the cores of each group as
 #   light jittered dots under a black box plot (1.5 IQR whiskers, mean as a
 #   black dot), and a bracket over the two boxes with the p value of the group
-#   test.
-#   a  raw IR; group p of the Mann-Whitney test (as Lin et al.).
-#   b  rarefied IR (m = 3); group p of the Welch t test.
-#   c  raw ER; group p of the Mann-Whitney test (as Lin et al.).
-#   d  rarefied ER (m = 3); group p of the Welch t test.
+#   test. Over each scatter panel, as wide as it and on its x axis, a strip
+#   with the kernel density of scar count in each group (default bandwidth,
+#   light group colours, no outline), a dashed line from the axis to the curve
+#   at each group mean, and
+#   the p of the Welch t test of scar count.
+#   a  raw IR.
+#   b  rarefied IR (m = 3).
+#   c  raw ER.
+#   d  rarefied ER (m = 3).
+#   All group p values are of the Welch t test, as in the text; the
+#   Mann-Whitney W of raw ER is still checked against Lin et al.
 #   The core values are recomputed here as in liangbua_groups.R and checked
 #   against its table; group p values are read from the result tables. The
 #   slope of raw IR is checked against the regression of Lin et al. as
@@ -65,12 +71,15 @@ LW_FRAME <- 0.5; LW_FIT <- 0.6
 LW_BOX <- 0.5; LW_MEDIAN <- 1.1; LW_BRACKET <- 0.4
 # points: diameter, mm
 PT_CORE <- 1.6; A_CORE <- 0.7             # scatter panels
-PT_BOX_DOT <- 1.3; A_BOX_DOT <- 0.45      # cores under the box plots
+PT_BOX_DOT <- 1.3                         # cores under the box plots, opacity A_CORE
 PT_BOX_MEAN <- 1.8                        # group mean on the box plots
 JIT <- 0.2                # scatter: horizontal jitter, +- scars
 BOX_W <- 0.55             # box width (x units of the box-plot panel)
 BOX_JIT <- 0.22           # dots under the box plots: horizontal jitter, +-
 N_GRID <- 101             # points along the fitted line and its band
+A_DENS <- 0.18            # density strips: fill opacity, no outline
+LW_DENS_MEAN <- 0.5; LT_DENS_MEAN <- "22"   # dashed lines at the group means
+N_DENS <- 512             # points along each density curve
 
 # ---- geometry ------------------------------------------------------------------
 FIG_W <- 190              # mm; the height follows from square scatter panels
@@ -78,6 +87,9 @@ TITLE_H <- 5; TITLE_BASE <- 1; M_LEFT <- 1   # line of a panel letter, mm
 BOX_FRAC <- 0.5           # box-plot panel width, share of the scatter panel side
 BOX_GAP <- 1              # scatter frame to box-plot frame, mm
 BOX_X <- c(0.4, 2.6)      # x range of the box-plot panel: boxes at 1 and 2
+DENS_FRAC <- 0.25         # density strip height, share of the scatter panel side;
+                          # 1 mm (the scatter top margin) from the scatter frame
+DENS_HEAD <- 0.35         # room above the highest density, share of it
 # y room beyond the data and the band, shares of their range: default, on the
 # side of the slope text; the bracket above the highest core, its end ticks,
 # its label, and the room above the bracket
@@ -164,21 +176,27 @@ grp_n <- unname(vapply(GROUPS, function(g) sum(vals$group == g), integer(1)))
 # Mann-Whitney W of raw ER, H. sapiens first (as liangbua_groups.R)
 w_er <- unname(suppressWarnings(stats::wilcox.test(vals$raw_ER[vals$slot == 2],
                                                    vals$raw_ER[vals$slot == 1]))$statistic)
-r_n <- lb_row("n"); r_ir <- lb_row("IR")
+r_n <- lb_row("n"); r_ir <- lb_row("IR"); r_er <- lb_row("ER")
 r_rir <- lb_row("rarefied_IR"); r_rer <- lb_row("rarefied_ER")
 stopifnot(
   identical(grp_n, N_CORES), nrow(vals) == nrow(lb_cores),
   near(grp_mean("n"),           c(r_n$mean_Hf, r_n$mean_Hs)),
   near(grp_mean("raw_IR"),      c(r_ir$mean_Hf, r_ir$mean_Hs)),
+  near(grp_mean("raw_ER"),      c(r_er$mean_Hf, r_er$mean_Hs)),
   near(grp_mean("rarefied_IR"), c(r_rir$mean_Hf, r_rir$mean_Hs)),
   near(grp_mean("rarefied_ER"), c(r_rer$mean_Hf, r_rer$mean_Hs)),
   w_er == rep_val("elongation, Mann-Whitney W"), w_er == W_ER_LIN)
+# scar count: p of the Welch t test, from the result table
+P_N <- r_n$p_welch
+stopifnot(near(stats::t.test(vals$n[vals$slot == 1], vals$n[vals$slot == 2])$p.value, P_N))
 
 # group p values of the four panels, from the result tables
-P_VAL <- list(IR = c(raw = r_ir$p_mw, rarefied = r_rir$p_welch),
-              ER = c(raw = rep_val("elongation, Mann-Whitney p"), rarefied = r_rer$p_welch))
-P_TEST <- c(raw = "Mann-Whitney", rarefied = "Welch t")
+P_VAL <- list(IR = c(raw = r_ir$p_welch, rarefied = r_rir$p_welch),
+              ER = c(raw = r_er$p_welch, rarefied = r_rer$p_welch))
+P_TEST <- c(raw = "Welch t", rarefied = "Welch t")
 p_of <- function(v) P_VAL[[sub("^[a-z]+_", "", v)]][[sub("_.*$", "", v)]]
+p_welch <- function(v) stats::t.test(vals[[v]][vals$slot == 1], vals[[v]][vals$slot == 2])$p.value
+stopifnot(all(vapply(VARS, function(v) near(p_welch(v), p_of(v)), logical(1))))
 
 # ---- fitted lines: value ~ scar count, all 21 cores ------------------------------------
 n_grid <- data.frame(n = seq(min(vals$n), max(vals$n), length.out = N_GRID))
@@ -214,6 +232,15 @@ set.seed(SEED_JIT)
 vals$x <- vals$n + stats::runif(nrow(vals), -JIT, JIT)
 vals$x_box <- vals$slot + stats::runif(nrow(vals), -BOX_JIT, BOX_JIT)
 X_LIM <- range(vals$n) + c(-1, 1)                      # one x range for all four panels
+# kernel density of scar count in each group over that range; the group means
+# and the height of the curve there
+dens <- do.call(rbind, lapply(1:2, function(s) {
+  k <- stats::density(vals$n[vals$slot == s], from = X_LIM[1], to = X_LIM[2], n = N_DENS)
+  data.frame(slot = s, n = k$x, y = k$y, bw = k$bw)
+}))
+dens_mean <- data.frame(slot = 1:2, n = grp_mean("n"))
+dens_mean$y <- vapply(1:2, function(s)
+  stats::approx(dens$n[dens$slot == s], dens$y[dens$slot == s], dens_mean$n[s])$y, numeric(1))
 # range of the cores and the fitted line (or band) of a panel
 data_range <- function(v) {
   b <- band[band$variable == v, ]
@@ -234,6 +261,8 @@ print(do.call(rbind, lapply(1:2, function(s) {
   data.frame(group = GROUPS[s], cores = length(n), n_min = min(n), n_max = max(n),
              n_mean = round(mean(n), 2))
 })), row.names = FALSE)
+cat(sprintf("Scar count: Welch p = %.3g (%s); density bandwidth %s\n", P_N, paste("p", fp(P_N)),
+            paste(sprintf("%s %.3f", GROUPS, unique(dens[c("slot", "bw")])$bw), collapse = ", ")))
 cat("\nGroup means, 95% t intervals and the group p value of each panel\n")
 out <- summ
 out[c("mean", "lo", "hi")] <- lapply(out[c("mean", "lo", "hi")], round, 4)
@@ -242,10 +271,10 @@ print(out, row.names = FALSE)
 cat("\nFitted lines, value ~ scar count (21 cores)\n")
 print(data.frame(variable = slope$variable, slope = signif(slope$slope, 4), se = signif(slope$se, 4),
                  t = round(slope$t, 3), p = signif(slope$p, 4),
-                 label = paste("Slope =", sig2(slope$slope), "per scar; p", fp(slope$p))),
+                 label = paste0("Slope = ", sig2(slope$slope), "; p ", fp(slope$p))),
       row.names = FALSE)
-cat("\nAll checks passed: core counts and group means of n, raw IR, rarefied IR and rarefied ER",
-    "match lb_group_tests.csv (tolerance 1e-9); Mann-Whitney W of raw ER =", w_er,
+cat("\nAll checks passed: core counts, group means and Welch p of n, raw IR, raw ER, rarefied IR",
+    "and rarefied ER match lb_group_tests.csv (tolerance 1e-9); Mann-Whitney W of raw ER =", w_er,
     "as in lin2024_replication.csv.\n")
 cat(sprintf("Raw IR ~ scar count: F(1, 19) = %.4f, p = %.6f, as Lin et al. reproduced in lin2024_replication.csv.\n\n",
             f_ir[["value"]], slope$p[slope$variable == "raw_IR"]))
@@ -274,7 +303,7 @@ legend_a <- function(corner) {
 # slope and p of the fitted line, two lines in a corner
 slope_text <- function(v, corner) {
   sl <- slope[slope$variable == v, ]
-  labels <- list(paste("Slope =", sig2(sl$slope), "per scar"),
+  labels <- list(paste("Slope =", sig2(sl$slope)),
                  bquote(italic(p) ~ .(fp(sl$p))))
   pos <- corner_xy(corner, 2, TXT_STEP)
   gTree(children = do.call(gList, lapply(1:2, function(i)
@@ -302,6 +331,26 @@ plot_scatter <- function(v, legend) {
     theme(aspect.ratio = 1, plot.margin = margin(1, 0, 1, 1, unit = "mm"))
 }
 
+# strip over a scatter panel: the density of scar count in each group, a line
+# at each group mean, and the p of the group test of scar count
+plot_dens <- function() {
+  pos <- corner_xy("tl", 1, TXT_STEP)
+  ggplot(dens, aes(x = n, group = slot)) +
+    geom_ribbon(aes(ymin = 0, ymax = y, fill = factor(slot)), alpha = A_DENS) +
+    geom_segment(data = dens_mean, aes(x = n, xend = n, y = 0, yend = y, colour = factor(slot)),
+                 linewidth = pt(LW_DENS_MEAN), linetype = LT_DENS_MEAN) +
+    annotation_custom(textGrob(bquote(italic(p) ~ .(fp(P_N))), pos$x, pos$y,
+                               just = c(pos$hjust, "centre"), gp = gp_txt)) +
+    scale_fill_manual(values = stats::setNames(GRP_COL, 1:2)) +
+    scale_colour_manual(values = stats::setNames(GRP_COL, 1:2)) +
+    scale_x_continuous(limits = X_LIM, expand = expansion(0)) +
+    scale_y_continuous(limits = c(0, max(dens$y) * (1 + DENS_HEAD)), expand = expansion(0)) +
+    labs(x = NULL, y = NULL) +
+    theme_fig +
+    theme(axis.text = element_blank(), axis.ticks = element_blank(),
+          plot.margin = margin(1, 0, 0, 1, unit = "mm"))
+}
+
 # the cores as light dots, a black box plot over them with the mean as a black
 # dot, and a bracket with the group p value
 plot_box <- function(v) {
@@ -311,7 +360,7 @@ plot_box <- function(v) {
                                              numeric(1)))
   ggplot(vals) +
     geom_point(aes(x = x_box, y = .data[[v]], colour = factor(slot)), shape = 16,
-               size = size16(PT_BOX_DOT), stroke = 0, alpha = A_BOX_DOT) +
+               size = size16(PT_BOX_DOT), stroke = 0, alpha = A_CORE) +
     geom_boxplot(aes(x = slot, y = .data[[v]], group = slot), colour = BOX_COL,
                  width = BOX_W, fill = NA, linewidth = pt(LW_BOX),
                  median.linewidth = pt(LW_MEDIAN), outlier.shape = NA) +
@@ -335,19 +384,25 @@ plot_box <- function(v) {
 
 # ---- assemble ------------------------------------------------------------------
 cells <- list(row_letter("a"), row_letter("b"),
+              plot_dens(), plot_dens(),
               plot_scatter("raw_IR", legend = TRUE), plot_box("raw_IR"),
               plot_scatter("rarefied_IR", legend = FALSE), plot_box("rarefied_IR"),
               row_letter("c"), row_letter("d"),
+              plot_dens(), plot_dens(),
               plot_scatter("raw_ER", legend = FALSE), plot_box("raw_ER"),
               plot_scatter("rarefied_ER", legend = FALSE), plot_box("rarefied_ER"))
 design <- c(area(1, 1, 1, 2), area(1, 3, 1, 4),
-            area(2, 1), area(2, 2), area(2, 3), area(2, 4),
-            area(3, 1, 3, 2), area(3, 3, 3, 4),
-            area(4, 1), area(4, 2), area(4, 3), area(4, 4))
-# panels in mm: scatter side S, box plot S x BOX_FRAC wide
+            area(2, 1), area(2, 3),
+            area(3, 1), area(3, 2), area(3, 3), area(3, 4),
+            area(4, 1, 4, 2), area(4, 3, 4, 4),
+            area(5, 1), area(5, 3),
+            area(6, 1), area(6, 2), area(6, 3), area(6, 4))
+# panels in mm: scatter side S, density strip DENS_FRAC x S high, box plot
+# BOX_FRAC x S wide
 build <- function(S) wrap_plots(cells, design = design,
                                 widths = unit(c(S, BOX_FRAC * S, S, BOX_FRAC * S), "mm"),
-                                heights = unit(c(TITLE_H, S, TITLE_H, S), "mm"))
+                                heights = unit(c(TITLE_H, DENS_FRAC * S, S,
+                                                 TITLE_H, DENS_FRAC * S, S), "mm"))
 # total width and height (mm) of the assembled figure, measured with the output device
 fig_size <- function(fig) {
   f <- tempfile(fileext = ".png")
@@ -365,7 +420,7 @@ fig <- build(S)
 d1 <- fig_size(fig)
 stopifnot(abs(d1[["w"]] - FIG_W) < 0.01)
 FIG_H <- d1[["h"]]
-cat(sprintf("Scatter panels %.1f mm square, box-plot panels %.1f x %.1f mm; figure %.0f x %.1f mm\n",
-            S, BOX_FRAC * S, S, FIG_W, FIG_H))
+cat(sprintf("Scatter panels %.1f mm square, density strips %.1f mm high, box-plot panels %.1f x %.1f mm; figure %.0f x %.1f mm\n",
+            S, DENS_FRAC * S, BOX_FRAC * S, S, FIG_W, FIG_H))
 
 save_figure(fig, "fig_archaeo.png", width = FIG_W, height = FIG_H, units = "mm")
