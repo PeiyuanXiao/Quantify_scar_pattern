@@ -24,6 +24,16 @@
 # Split an IGES free-format parameter string. Hollerith strings (`12HSOME_TEXT`)
 # may contain the delimiter, so they are consumed by declared length.
 .iges_split <- function(text, pd = ",", rd = ";") {
+  # no "H", no Hollerith string: a plain split, up to the first record delimiter
+  if (!grepl("H", text, fixed = TRUE)) {
+    cut <- regexpr(rd, text, fixed = TRUE)
+    if (cut > 0L)
+      return(strsplit(paste0(substr(text, 1L, cut - 1L), pd), pd, fixed = TRUE)[[1]])
+    out <- strsplit(text, pd, fixed = TRUE)[[1]]
+    if (!endsWith(text, pd) && length(out) && !nzchar(trimws(out[length(out)])))
+      out <- out[-length(out)]                    # a blank remainder is not a field
+    return(out)
+  }
   ch <- strsplit(text, "", fixed = TRUE)[[1]]
   out <- character(0)
   buf <- ""
@@ -115,27 +125,29 @@ read_iges <- function(path) {
 # quadratic segments in the same file.
 .bspline_basis <- function(t, degree, knots, n) {
   m <- length(knots) - 1L
-  N <- numeric(m)
-  hit <- which(knots[-length(knots)] <= t & t < knots[-1L])
-  if (length(hit)) {
-    N[hit[1L]] <- 1
-  } else if (t >= knots[length(knots)]) {         # closed right end
-    last <- max(which(knots[-length(knots)] < knots[-1L]))
-    N[last] <- 1
+  N <- matrix(0, m, length(t))                    # one column per value of t
+  for (j in seq_along(t)) {
+    hit <- which(knots[-length(knots)] <= t[j] & t[j] < knots[-1L])
+    if (length(hit)) {
+      N[hit[1L], j] <- 1
+    } else if (t[j] >= knots[length(knots)]) {    # closed right end
+      last <- max(which(knots[-length(knots)] < knots[-1L]))
+      N[last, j] <- 1
+    }
   }
   for (d in seq_len(degree)) {
-    Nn <- numeric(m)
+    Nn <- matrix(0, m, length(t))
     for (k in seq_len(m - d)) {
       a <- 0
       d1 <- knots[k + d] - knots[k]
-      if (d1 > 0) a <- a + (t - knots[k]) / d1 * N[k]
+      if (d1 > 0) a <- a + (t - knots[k]) / d1 * N[k, ]
       d2 <- knots[k + d + 1L] - knots[k + 1L]
-      if (d2 > 0) a <- a + (knots[k + d + 1L] - t) / d2 * N[k + 1L]
-      Nn[k] <- a
+      if (d2 > 0) a <- a + (knots[k + d + 1L] - t) / d2 * N[k + 1L, ]
+      Nn[k, ] <- a
     }
     N <- Nn
   }
-  N[seq_len(n)]
+  N[seq_len(n), , drop = FALSE]
 }
 
 #' Sample one entity as a polyline.
@@ -146,9 +158,10 @@ iges_polyline <- function(ent, n = 300L) {
   if (ent$type == 110L) return(rbind(ent$A, ent$B))
   ts <- seq(ent$t0, ent$t1, length.out = n)
   ncp <- nrow(ent$cps)
+  B <- .bspline_basis(ts, ent$degree, ent$knots, ncp) * ent$weights
   out <- matrix(NA_real_, n, 3)
   for (j in seq_len(n)) {
-    b <- .bspline_basis(ts[j], ent$degree, ent$knots, ncp) * ent$weights
+    b <- B[, j]
     s <- sum(b)
     out[j, ] <- if (s > 0) as.vector(b %*% ent$cps) / s else ent$cps[ncp, ]
   }
@@ -238,7 +251,18 @@ chain_components <- function(segs, tol = 0) {
 #'   `n_segments`, `worst_gap` (largest bridged gap, 0 when it chained exactly),
 #'   `n_bridged`, `n_discarded` and `discarded_len` (the stray components),
 #'   `n_lines` and `lines` (type 110 entities, when the export carries them).
+#'   Read once per file and session: outline_frame_check() and
+#'   outline_basis() ask for the same loops.
 read_outline <- function(path, n_per_seg = 300L, gap_frac = OUTLINE_GAP_FRAC) {
+  key <- paste(normalizePath(path, mustWork = FALSE), n_per_seg, gap_frac)
+  if (is.null(.outline_cache[[key]]))
+    .outline_cache[[key]] <- .read_outline(path, n_per_seg, gap_frac)
+  .outline_cache[[key]]
+}
+
+.outline_cache <- new.env(parent = emptyenv())   # filled on first use
+
+.read_outline <- function(path, n_per_seg, gap_frac) {
   ig <- read_iges(path)
   types <- vapply(ig$entities, function(e) e$type, 0L)
   curves <- ig$entities[types == 126L]

@@ -39,8 +39,13 @@ sel <- desc %>%
   filter(assemblage == "EXP", class %in% CLASSES, n_scar >= N_MIN) %>%
   select(ID, class, n_scar)
 
+# the draws: one stream for the whole unit, core by core and m by m, as before;
+# only sample.int() draws, so the summaries below can run in parallel
 set.seed(SEED_AB)
-per_core <- bind_rows(lapply(seq_len(nrow(sel)), function(i) {
+draws <- lapply(sel$n_scar, function(n) lapply(M_SET, function(m)
+  t(vapply(seq_len(N_DRAW), function(k) sort(sample.int(n, m)), integer(m)))))
+
+per_core <- bind_rows(par_lapply(seq_len(nrow(sel)), function(i) {
   sid <- sel$ID[i]
   V <- specs[[sid]]$v_hat
   a <- scar[scar$ID == sid, ]
@@ -56,8 +61,9 @@ per_core <- bind_rows(lapply(seq_len(nrow(sel)), function(i) {
             isTRUE(all.equal(unname(full[c("SPI", "ER", "IR")]),
                              unlist(fab[fab$ID == sid, c("SPI", "ER", "IR")]),
                              check.attributes = FALSE, tolerance = 1e-8)))
-  bind_rows(lapply(M_SET, function(m) {
-    idx <- t(vapply(seq_len(N_DRAW), function(k) sort(sample.int(n, m)), integer(m)))
+  bind_rows(lapply(seq_along(M_SET), function(k) {
+    m <- M_SET[k]
+    idx <- draws[[i]][[k]]
     v <- cbind(t(apply(idx, 1L, function(j) ring_angle_summary(a$CPI[j], a$PRA[j]))),
                .rarefied_on_combinations(V, idx))[, names(full)]
     tibble::tibble(ID = sid, class = sel$class[i], n_scar = n, m = m,

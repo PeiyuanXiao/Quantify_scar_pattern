@@ -36,6 +36,11 @@ tbl <- bind_rows(lapply(specs, function(sp) {
                  lam1 = v[["lam1"]], lam2 = v[["lam2"]], lam3 = v[["lam3"]])
 }))
 
+# par_fabric() (R/null_model.R), which reads the random cores, gives the same
+# numbers to the bit
+for (sp in specs) if (sp$n_kept >= 1)
+  stopifnot(identical(unname(par_fabric(sp$v_hat)), unname(fabric_of(sp)[1:3])))
+
 # --- console report -----------------------------------------------------------
 
 PARAMS <- c(SPI   = "|mean(v_hat)|, polar concentration",

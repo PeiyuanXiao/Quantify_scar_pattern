@@ -38,8 +38,10 @@ add <- function(quantity, analytic, simulated, note = "", mc_se = NA_real_) {
 }
 
 for (n in c(5L, 12L, 30L)) {
-  spi <- vapply(seq_len(N_SPI), function(i) par_fabric(rand_unit(n))[["SPI"]],
-                numeric(1))
+  spi <- vapply(seq_len(N_SPI), function(i) {
+    V <- rand_unit(n)
+    spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3])   # = par_fabric(V)[["SPI"]]
+  }, numeric(1))
   m2 <- mean(spi^2)
   se <- stats::sd(spi^2) / sqrt(N_SPI) / (2 * sqrt(m2))
   add(sprintf("SPI  sqrt(E[SPI^2]), n = %d", n), n^(-0.5), sqrt(m2),
