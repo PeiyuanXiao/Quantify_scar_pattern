@@ -21,7 +21,7 @@ MAX_COMB  <- 100L
 blocks <- expand.grid(n = N_SCARS, organization = c("weak", "strong"),
                       parameter = M_PARAMS, stringsAsFactors = FALSE)
 
-sim <- bind_rows(lapply(seq_len(nrow(blocks)), function(b) {
+sim <- bind_rows(par_lapply(seq_len(nrow(blocks)), function(b) {
   par <- blocks$parameter[b]; org <- blocks$organization[b]; n <- blocks$n[b]
   mod <- M_MODELS[[par]]
   lev <- mod$level[[org]]

@@ -46,21 +46,27 @@ git clone https://github.com/PeiyuanXiao/Core_reduction_framework.git
 ``` r
 install.packages(c("here", "dplyr", "tidyr", "tibble", "readr", "readxl",
                    "ggplot2", "patchwork", "scales", "ragg", "ggtext",
-                   "compositions", "png", "knitr", "rmarkdown", "remotes"))
+                   "compositions", "png", "knitr", "rmarkdown", "remotes",
+                   "targets", "tarchetypes", "quarto"))
 remotes::install_github("PeiyuanXiao/spharmlithic")
 remotes::install_github("alekseyenko/WdStar")
 ```
 
-**Step 4:** Run the pipeline from the project root:
+**Step 4:** Run the `{targets}` pipeline from the project root (runs all analysis units, generates figures, and renders `paper/manuscript.docx`):
 
-```         
-Rscript analysis/scripts/pipeline.R
+``` r
+targets::tar_make()
 ```
 
-**Step 5:** Render the manuscript and supplementary documents:
+Or from the command line:
 
 ```         
-quarto render paper/manuscript.qmd --to docx
+Rscript -e "targets::tar_make()"
+```
+
+**Step 5:** Render the supplementary documents (if needed separately):
+
+```         
 quarto render paper/supplementary_1.qmd --to docx
 quarto render paper/supplementary_2.qmd --to docx
 ```

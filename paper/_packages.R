@@ -18,6 +18,7 @@ suppressPackageStartupMessages({
   library(patchwork)  # multi-panel composition
   library(scales)     # axis and colour-scale transformation
   library(knitr)      # kable and document rendering
+  library(targets)    # tar_read() for pre-computed pipeline targets
 })
 
 # Packages used by the analysis but not attached here, called with `::` where

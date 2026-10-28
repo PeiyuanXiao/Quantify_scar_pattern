@@ -25,7 +25,7 @@ meta  <- filter_exp(tibble::tibble(ID = names(specs),
 stopifnot(nrow(meta) == 58L)
 meta <- meta[meta$n >= N_MIN, , drop = FALSE]
 
-per_core <- bind_rows(lapply(seq_len(nrow(meta)), function(i) {
+per_core <- bind_rows(par_lapply(seq_len(nrow(meta)), function(i) {
   id <- meta$ID[i]
   V  <- specs[[id]]$v_hat
   n  <- nrow(V)

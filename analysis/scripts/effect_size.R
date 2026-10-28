@@ -38,12 +38,12 @@ display_x <- function(family, x) GRADIENTS[[family]]$display(x)
 pilot <- bind_rows(lapply(seq_along(PARAMS_ES), function(p) {
   par <- PARAMS_ES[p]; fam <- FAMILY[[par]]
   steps <- gradient_steps(fam)
-  vals <- sapply(seq_along(steps), function(s) {
+  vals <- do.call(cbind, par_lapply(seq_along(steps), function(s) {
     set.seed(SEED_ES + 1000L * p + s)
     vapply(seq_len(PILOT_CORES), function(i)
       rarefied_indices(draw_core(fam, steps[s], 20L), m = 20L)[[paste0("rarefied_", par)]],
       numeric(1))
-  })
+  }))
   pr <- t(utils::combn(length(steps), 2))
   tibble::tibble(parameter = par, family = fam,
                  step_a = pr[, 1], step_b = pr[, 2], gap = pr[, 2] - pr[, 1],
@@ -62,7 +62,7 @@ chosen <- bind_rows(lapply(PARAMS_ES, pick_pair))
 # ---- the runs: 1000 cores per setting per scar count ------------------------------
 ALGS <- c("raw", "rarefied")
 
-runs <- lapply(seq_len(nrow(chosen)), function(j) {
+runs <- par_lapply(seq_len(nrow(chosen)), function(j) {
   par <- chosen$parameter[j]; fam <- chosen$family[j]
   steps <- gradient_steps(fam)[c(chosen$step_a[j], chosen$step_b[j])]
   lapply(N_EVAL, function(n) {

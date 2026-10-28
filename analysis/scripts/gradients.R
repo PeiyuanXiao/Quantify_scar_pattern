@@ -34,10 +34,7 @@ environment(job_fun)  <- globalenv()
 
 n_core <- max(1L, min(12L, parallel::detectCores() - 2L))
 run_all_jobs <- function() {
-  cl <- parallel::makeCluster(n_core)
-  on.exit(parallel::stopCluster(cl), add = TRUE)
-  parallel::clusterCall(cl, init_fun, here::here())
-  parallel::parLapplyLB(cl, jobs, job_fun)
+  par_lapply(jobs, job_fun, cores = n_core)
 }
 res <- run_all_jobs()
 

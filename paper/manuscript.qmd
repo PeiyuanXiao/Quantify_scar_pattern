@@ -1,6 +1,5 @@
 ---
-title: "Horses for courses
-: a question-guided framework integrating revised and extended measures of flake scar patterning on cores"
+title: "Horses for courses: a question-guided framework integrating revised and extended measures of flake scar patterning on cores"
 author:
   - Pei-Yuan Xiao:
       correspondence: "yes"
@@ -99,7 +98,7 @@ Keywords: `r rmarkdown::metadata$keywords`
 #| include: false
 
 source(here::here("paper", "_packages.R"))
-source(here::here("paper", "_analysis.R"))
+list2env(targets::tar_read(analysis_values, store = here::here("_targets")), envir = environment())
 ```
 
 ```{=html}
@@ -347,7 +346,7 @@ The gradient models show that all five indices change continuously with their ta
 ```{r}
 #| label: fig-gradients
 #| fig-cap: !expr paste0("Responses of each parameter to five controlled gradients. (a) Gradient schematics and parameter responses. Curves show median responses, dark grey bands indicate interquartile ranges, and light grey bands show 95% random intervals. Dots mark the three states illustrated in the schematics. (b) Gradient response ratios for SPI, ER and IR, and changes in mean CPI and PRA for the two peripheral radial gradients. White cells indicate GRR < 1, and dark outlines identify the target parameter for each gradient. Rows correspond to the five gradients.")
-knitr::include_graphics(here::here("figures", "fig_gradients.png"))
+knitr::include_graphics(here::here(targets::tar_read(fig_gradients, store = here::here("_targets"))[1]))
 ```
 
 The directional indices cannot on their own reflect peripheral centripetal flaking, and they are readily affected by scar inclination. On the centripetal–centrifugal gradient, the GRRs of SPI, ER and IR were all no greater than `r f(rstar_radial_max, 1)`. This is because the starting points on this gradient are evenly distributed around the periphery and every removal direction is turned by the same set angle from the outward radial direction, so the distribution of scar directions itself stays the same along the whole gradient; only the correspondence between direction and starting position changes. On the inclination gradient, by contrast, all three indices change. As the vectors become steeper relative to the reference plane, the scars also become increasingly parallel to one another. Thus, even when scars point in opposite directions in plan view, SPI and ER may still rise as inclination increases. On peripherally exploited cores, therefore, a high SPI or ER may simply reflect steep scars, and characterising a centripetal flaking pattern requires reference to CPI and PRA.
@@ -363,7 +362,7 @@ SPI, ER and IR are all affected by scar count. Because the reference interval fo
 ```{r}
 #| label: fig-scarcount
 #| fig-cap: !expr paste0("Effect of scar count on SPI, ER and IR, and approaches to reducing its influence. (a) Raw index values for experimentally knapped cores across scar counts, with random intervals. (b) Changes in raw and rarefied indices relative to 15 retained scars, with CPI and PRA summaries for peripherally exploited cores. (c) False positive rates when groups share the same scar pattern but differ in scar count ranges, comparing raw and rarefied indices with SPHARM descriptors. Segments show the range across simulation settings, dots indicate medians, and the red dashed line marks the nominal 5% level.")
-knitr::include_graphics(here::here("figures", "fig_scarcount.png"))
+knitr::include_graphics(here::here(targets::tar_read(fig_scarcount, store = here::here("_targets"))[1]))
 ```
 
 Scar count systematically affects the values of SPI, ER and IR, and the size of the effect varies with the flaking pattern. When subsampling within cores retained only 5 scars, SPI rose only slightly for unidirectional cores, by `r f(demo_k5_raw["Unidirectional", "SPI"])`, and ER barely changed; for discoidal cores, SPI and ER rose by `r f(demo_k5_raw["Discoid", "SPI"])` and `r f(demo_k5_raw["Discoid", "ER"])`, respectively, and IR fell by `r f(-demo_k5_raw["Discoid", "IR"])`; for bidirectional cores, SPI rose by `r f(demo_k5_raw["Bidirectional", "SPI"])`, mainly because with fewer scars the two opposed sets are more likely to become unequal in number (@fig-scarcount b). Because the shift depends on the underlying flaking pattern, it cannot be removed by a uniform correction such as simply dividing by scar count. In the group simulations, the false-positive rate when raw indices were compared directly was as high as `r pc(fp_raw_max, 0)`% (@fig-scarcount c; Table Sxx).
@@ -401,7 +400,7 @@ ER behaved differently. ER was lower in the *H. floresiensis* cores, and the dif
 ```{r}
 #| label: fig-liangbua
 #| fig-cap: "IR, ER and scar count of the multiplatform cores of *H. floresiensis* and *H. sapiens* at Liang Bua (Lin et al., 2024). (a) Raw IR; (b) rarefied IR; (c) raw ER; (d) rarefied ER. In the scatter plots each point is one core, slightly jittered horizontally; solid lines are least-squares fits, grey bands 95% confidence intervals, and the labels give the slope and its *p* value. The strips above the scatter plots show the kernel density of scar count in each group, with dashed lines at the group means. The box plots on the right show the distribution of each index in the two groups, with whiskers at 1.5 times the interquartile range and black dots marking means; all group comparisons, including that of scar count in the strips, use Welch's *t* test."
-knitr::include_graphics(here::here("figures", "fig_archaeo.png"))
+knitr::include_graphics(here::here(targets::tar_read(fig_archaeo, store = here::here("_targets"))[1]))
 ```
 
 # Discussion
@@ -496,7 +495,7 @@ Following the multivariate approach to describing core scar patterns proposed by
 #| label: wordcount
 #| results: asis
 
-src   <- readLines(knitr::current_input(), warn = FALSE)
+src   <- readLines(knitr::current_input(dir = TRUE), warn = FALSE)
 yaml  <- which(grepl("^---\\s*$", src))
 if (length(yaml) >= 2) src <- src[-seq(yaml[1], yaml[2])]
 src   <- paste(src, collapse = "\n")

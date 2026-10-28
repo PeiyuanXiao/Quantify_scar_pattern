@@ -90,6 +90,15 @@ fs_rel <- function(p) {
   if (startsWith(p, root)) sub("^/", "", substring(p, nchar(root) + 1L)) else p
 }
 
+# Parallel map over independent tasks that set their own deterministic seeds.
+par_lapply <- function(X, FUN, cores = max(1L, min(12L, parallel::detectCores() - 2L))) {
+  if (.Platform$OS.type == "unix" && cores > 1L && length(X) > 1L) {
+    parallel::mclapply(X, FUN, mc.cores = cores, mc.set.seed = FALSE)
+  } else {
+    lapply(X, FUN)
+  }
+}
+
 # Write a result table under results/<sub>/<name> and report the path.
 save_result <- function(df, name, sub = NULL) {
   dir <- if (is.null(sub)) results_dir() else results_dir(sub)

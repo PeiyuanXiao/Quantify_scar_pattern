@@ -33,10 +33,17 @@
 # filled on first use
 .baseline_cache <- new.env(parent = emptyenv())
 
+.baseline_quantiles <- function() {
+  if (!is.null(.baseline_cache[["quantiles"]])) return(.baseline_cache[["quantiles"]])
+  d <- .baseline_read(.BASELINE_FILES[["quantiles"]])
+  .baseline_cache[["quantiles"]] <- d
+  d
+}
+
 .baseline_data <- function(which) {
   if (!is.null(.baseline_cache[[which]])) return(.baseline_cache[[which]])
   d <- switch(which,
-              quantiles = .baseline_read(.BASELINE_FILES[["quantiles"]]),
+              quantiles = .baseline_quantiles(),
               table     = .baseline_table(),
               stop("unknown baseline table ", which, call. = FALSE))
   .baseline_cache[[which]] <- d
@@ -51,7 +58,7 @@ scar_baseline_reset <- function() {
 
 # Five of the nineteen probability levels, one row per (null, parameter, n).
 .baseline_table <- function() {
-  fine <- .baseline_data("quantiles")
+  fine <- .baseline_quantiles()
   col_of <- function(p) {
     ifelse(abs(p - 0.025) < 1e-9, "null_lower05",
     ifelse(abs(p - 0.05)  < 1e-9, "null_p05",

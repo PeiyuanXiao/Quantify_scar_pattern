@@ -101,13 +101,9 @@ one_dataset <- function(im, d) {
     vapply(X, function(x) fl_p(x[[1]], x[[2]], g1, perms)[["p"]], 1))
 }
 
-cl <- parallel::makeCluster(WORKERS)
-invisible(parallel::clusterEvalQ(cl, suppressMessages(source(here::here("analysis", "scripts", "setup.R")))))
 jobs <- expand.grid(d = seq_len(D_SETS), im = seq_along(MS))
-parallel::clusterExport(cl, c("TV", "TS", "TESTS", "SEED_PF", "MS", "RANGES", "B", "gen_core", "one_dataset", "jobs"))
-res <- do.call(rbind, parallel::parLapplyLB(cl, seq_len(nrow(jobs)), function(r) one_dataset(jobs$im[r], jobs$d[r]),
-                                            chunk.size = 25L))
-parallel::stopCluster(cl)
+res <- do.call(rbind, par_lapply(seq_len(nrow(jobs)), function(r) one_dataset(jobs$im[r], jobs$d[r]),
+                                 cores = WORKERS))
 res <- as.data.frame(res)
 
 rates <- do.call(rbind, lapply(MS, function(m) do.call(rbind, lapply(seq_len(nrow(TESTS)), function(j) {
