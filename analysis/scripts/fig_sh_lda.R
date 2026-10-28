@@ -72,43 +72,15 @@ TITLE_H <- 5; TITLE_BASE <- 1; M_LEFT <- 1   # line of a panel letter
 TITLE_DX <- 5             # panel letter to the row title
 PANEL_GAP <- 6            # right margin of the left panels, before the axis of the right ones
 
-# ---- helpers (as fig_shuidonggou.R) ---------------------------------------------------
-pt <- function(x) x / 0.75 / ggplot2::.pt         # line width in pt -> linewidth
-mm <- function(x) unit(x, "mm")
-stroke_of <- function(x) x / 0.75 / (ggplot2::.stroke / 2)   # outline in pt -> stroke
-size21 <- function(d, s)                          # shape 21: outer diameter d mm, outline s pt
-  ((d * ggplot2::.pt - 0.75 * stroke_of(s) * ggplot2::.stroke / 2) / 0.75 -
-     stroke_of(s) * ggplot2::.stroke / 2) / ggplot2::.pt
-num_lab <- function(x) {                          # 0.5 not 0.50; true minus sign
-  s <- format(x, trim = TRUE, drop0trailing = TRUE)
-  s <- sub("^-", "\u2212", s)
-  s[is.na(x)] <- NA
-  s
-}
+# ---- helpers (shared definitions in R/palette.R) ------------------------------
+size21_pt <- function(d, s) size21(d, stroke_of(s))
 
-theme_fig <- theme_bw(base_size = FS_TITLE, base_family = FONT) +
-  theme(panel.grid = element_blank(),
-        panel.border = element_rect(fill = NA, colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks = element_line(colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks.length = unit(1, "mm"),
-        axis.text = element_text(size = FS_TICK, colour = "black"),
-        axis.title = element_text(size = FS_TITLE),
-        plot.margin = margin(1, 1.5, 1, 1, unit = "mm"),
-        legend.position = "bottom", legend.box = "horizontal",
+theme_fig <- make_theme_fig(FONT, FS_TITLE, FS_TICK, FRAME_COL, LW_FRAME) +
+  theme(legend.position = "bottom", legend.box = "horizontal",
         legend.text = element_text(size = FS_LEG), legend.title = element_blank(),
         legend.key = element_blank(), legend.key.size = unit(3, "mm"),
         legend.key.spacing.x = unit(1.5, "mm"), legend.spacing.x = unit(4, "mm"),
         legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(1, 0, 0, 0, unit = "mm"))
-
-# a panel letter on its line, at the left of its cell, and the row title after it
-row_letter <- function(letter, title = NULL) {
-  g <- gList(textGrob(letter, mm(M_LEFT), mm(TITLE_BASE), just = c("left", "bottom"),
-                      gp = gpar(fontfamily = FONT, fontsize = FS_LETTER, fontface = "bold")))
-  if (!is.null(title))
-    g <- gList(g, textGrob(title, mm(M_LEFT + TITLE_DX), mm(TITLE_BASE), just = c("left", "bottom"),
-                           gp = gpar(fontfamily = FONT, fontsize = FS_TITLE)))
-  wrap_elements(full = gTree(children = g), clip = FALSE) + theme(plot.margin = margin(0, 0, 0, 0))
-}
 
 # the normal-theory ellipse of the points (x, y) holding a share `level` of
 # them: the computation of ggplot2::stat_ellipse(type = "norm")
@@ -251,10 +223,10 @@ LIMS <- lapply(EXT, function(x) lapply(x, function(r) mean(r) + c(-1, 1) * SPAN 
 
 # ---- panels ----------------------------------------------------------------------------
 KEY_TYPE <- guide_legend(order = 1, nrow = 1, override.aes = list(
-  shape = 21, alpha = 1, size = size21(PT_KEY, ST_CORE), stroke = stroke_of(ST_CORE)))
+  shape = 21, alpha = 1, size = size21_pt(PT_KEY, ST_CORE), stroke = stroke_of(ST_CORE)))
 KEY_MEAN <- guide_legend(order = 2, override.aes = list(
   shape = 21, fill = "white", colour = COL_DARK, alpha = 1,
-  size = size21(PT_MEAN, ST_MEAN), stroke = stroke_of(ST_MEAN)))
+  size = size21_pt(PT_MEAN, ST_MEAN), stroke = stroke_of(ST_MEAN)))
 
 plot_plane <- function(s, k) {
   v <- SETS[[s]]$view
@@ -267,10 +239,10 @@ plot_plane <- function(s, k) {
     geom_hline(yintercept = 0, colour = ZERO_COL, linewidth = pt(LW_ZERO), linetype = "dashed") +
     geom_vline(xintercept = 0, colour = ZERO_COL, linewidth = pt(LW_ZERO), linetype = "dashed") +
     geom_polygon(data = e, aes(group = type, fill = type), alpha = ELL_ALPHA, colour = NA, show.legend = FALSE) +
-    geom_point(aes(fill = type, colour = type), shape = 21, size = size21(PT_CORE, ST_CORE),
+    geom_point(aes(fill = type, colour = type), shape = 21, size = size21_pt(PT_CORE, ST_CORE),
                stroke = stroke_of(ST_CORE), alpha = A_CORE) +
     geom_point(data = cen, aes(colour = type), shape = 21, fill = "white",
-               size = size21(PT_MEAN, ST_MEAN), stroke = stroke_of(ST_MEAN), show.legend = FALSE) +
+               size = size21_pt(PT_MEAN, ST_MEAN), stroke = stroke_of(ST_MEAN), show.legend = FALSE) +
     # the key of the type means: a layer without data, drawn only in the legend
     geom_point(data = data.frame(x = NA_real_, y = NA_real_, k = "Type mean"), aes(x, y, alpha = k),
                na.rm = TRUE) +
@@ -297,21 +269,12 @@ design <- c(area(1, 1), area(1, 2), area(2, 1), area(2, 2),
 build <- function(H) wrap_plots(cells, design = design, widths = unit(c(H, H), "mm"),
                                 heights = unit(c(TITLE_H, H, TITLE_H, H), "mm"), guides = "collect") &
   theme(legend.position = "bottom")
-# total width and height (mm) of the assembled figure, measured with the output device
-fig_size <- function(fig) {
-  f <- tempfile(fileext = ".png")
-  ragg::agg_png(f, width = FIG_W, height = FIG_W, units = "mm", res = 72)
-  on.exit({ grDevices::dev.off(); unlink(f) })
-  g <- patchwork::patchworkGrob(fig)
-  c(w = sum(convertWidth(g$widths, "mm", valueOnly = TRUE)),
-    h = sum(convertHeight(g$heights, "mm", valueOnly = TRUE)))
-}
 # the side H that fills FIG_W: everything but the panels has a fixed size
 H0 <- 50
-d0 <- fig_size(build(H0))
+d0 <- fig_size(build(H0), FIG_W)
 H <- (FIG_W - (d0[["w"]] - 2 * H0)) / 2
 fig <- build(H)
-d1 <- fig_size(fig)
+d1 <- fig_size(fig, FIG_W)
 stopifnot(abs(d1[["w"]] - FIG_W) < 0.01)
 FIG_H <- d1[["h"]]
 

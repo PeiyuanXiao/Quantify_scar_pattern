@@ -53,8 +53,6 @@ pts_start <- function(g) { M <- as.matrix(g[, S_COLS]); storage.mode(M) <- "doub
 pts_end   <- function(g) { M <- as.matrix(g[, E_COLS]); storage.mode(M) <- "double"; M }
 unit_dirs <- function(g) { v <- pts_end(g) - pts_start(g); v / sqrt(rowSums(v^2)) }
 
-cross3 <- function(a, b) c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3],
-                           a[1] * b[2] - a[2] * b[1])
 deg <- function(r) r * 180 / pi
 
 # --- the platform frame ---------------------------------------------------------

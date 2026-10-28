@@ -28,18 +28,26 @@ tar_option_set(
 
 tar_source("R")
 
-# Stamp each unit_*() function in the pipeline environment with the MD5 digest
-# of its underlying script so edits to analysis/scripts/*.R or paper/_analysis.R
-# automatically invalidate the corresponding target alongside edits to R/*.R.
+# Stamp each unit_*() function in the pipeline environment with both the MD5
+# digest of its underlying script and explicit symbol references to the R/
+# helpers it calls, so edits to analysis/scripts/*.R, paper/_analysis.R, or R/*.R
+# automatically invalidate the corresponding target without manual symbol lists.
 local({
   env <- tar_option_get("envir")
+  r_syms <- ls(env, all.names = TRUE)
+  r_syms <- setdiff(r_syms[!startsWith(r_syms, "unit_")],
+                    c(".make_unit_fn", "run_unit_script", paste0(".S", 1:8)))
   stamp_fn <- function(fn_name, rel_path) {
     p <- here::here(rel_path)
     if (exists(fn_name, envir = env, inherits = FALSE) && file.exists(p)) {
       fn <- get(fn_name, envir = env, inherits = FALSE)
       md5 <- unname(tools::md5sum(p))
+      ast <- parse(file = p, keep.source = FALSE)
+      tmp_f <- as.function(c(list(), list(as.call(c(list(as.name("{")), as.list(ast))))))
+      used <- sort(intersect(codetools::findGlobals(tmp_f), r_syms))
+      ref_call <- as.call(c(list(as.name("list"), md5), lapply(used, as.name)))
       b <- as.list(body(fn))
-      body(fn) <- as.call(c(b[1L], list(md5), b[-1L]))
+      body(fn) <- as.call(c(b[1L], list(ref_call), b[-1L]))
       assign(fn_name, fn, envir = env)
     }
   }

@@ -99,56 +99,11 @@ BR_GAP <- 0.06; BR_TICK <- 0.025; BR_TXT <- 0.015; BR_HEAD <- 0.10
 LEG_INSET <- 1.5; LEG_KEY_W <- 4; LEG_GAP <- 1.2; LEG_STEP <- 3.2
 TXT_STEP <- 3.0
 
-# ---- helpers (as fig_scarcount.R) ---------------------------------------------------
-pt <- function(x) x / 0.75 / ggplot2::.pt         # line width in pt -> linewidth
-fs <- function(x) x / ggplot2::.pt                # font size in pt -> text size
-mm <- function(x) unit(x, "mm")
-size16 <- function(d) d / 0.75                    # shape 16, stroke 0: diameter d mm
-num_lab <- function(x) {                          # 0.5 not 0.50; true minus sign
-  s <- format(x, trim = TRUE, drop0trailing = TRUE)
-  s <- sub("^-", "\u2212", s)
-  s[is.na(x)] <- NA
-  s
-}
-# p value as in paper/_analysis.R: "< 0.001" below the floor, "= 0.018" above it
-fp <- function(p, digits = 3) {
-  floor_p <- 10^(-digits)
-  ifelse(p < floor_p, paste0("< ", formatC(floor_p, format = "f", digits = digits)),
-         paste0("= ", formatC(p, format = "f", digits = digits)))
-}
-# two significant digits, trailing zeros kept (0.020, 0.00087), true minus sign
-sig2 <- function(x) {
-  s <- formatC(signif(x, 2), digits = 2, format = "fg", flag = "#")
-  sub("^-", "\u2212", sub("[.]$", "", trimws(s)))
-}
-
-theme_fig <- theme_bw(base_size = FS_TITLE, base_family = FONT) +
-  theme(panel.grid = element_blank(),
-        panel.border = element_rect(fill = NA, colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks = element_line(colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks.length = unit(1, "mm"),
-        axis.text = element_text(size = FS_TICK, colour = "black"),
-        axis.title = element_text(size = FS_TITLE),
-        plot.margin = margin(1, 1.5, 1, 1, unit = "mm"),
-        legend.position = "none")
-
+# ---- helpers (shared definitions in R/palette.R) ------------------------------
+theme_fig <- make_theme_fig(FONT, FS_TITLE, FS_TICK, FRAME_COL, LW_FRAME)
 rel <- function(...) here::here("results", ...)
 read_res <- function(...) readr::read_csv(rel(...), show_col_types = FALSE)
-# a panel letter alone on its line, at the left of its cell
-row_letter <- function(letter) {
-  g <- textGrob(letter, mm(M_LEFT), mm(TITLE_BASE), just = c("left", "bottom"),
-                gp = gpar(fontfamily = FONT, fontsize = FS_LETTER, fontface = "bold"))
-  wrap_elements(full = g, clip = FALSE) + theme(plot.margin = margin(0, 0, 0, 0))
-}
 near <- function(a, b) length(a) == length(b) && all(abs(a - b) < TOL)
-# x and y of k text lines stacked in a corner of the panel (tl, tr, bl, br)
-corner_xy <- function(corner, k, step) {
-  left <- substr(corner, 2, 2) == "l"
-  x <- if (left) mm(LEG_INSET) else unit(1, "npc") - mm(LEG_INSET)
-  y <- if (substr(corner, 1, 1) == "t") unit(1, "npc") - mm(LEG_INSET + step * (seq_len(k) - 0.5)) else
-    mm(LEG_INSET + step * (rev(seq_len(k)) - 0.5))
-  list(x = x, y = y, hjust = if (left) "left" else "right")
-}
 
 # ---- core values: as liangbua_groups.R ------------------------------------------------
 lb_scars <- read_res("liangbua_vectors", "lb_scars.csv")
@@ -403,21 +358,12 @@ build <- function(S) wrap_plots(cells, design = design,
                                 widths = unit(c(S, BOX_FRAC * S, S, BOX_FRAC * S), "mm"),
                                 heights = unit(c(TITLE_H, DENS_FRAC * S, S,
                                                  TITLE_H, DENS_FRAC * S, S), "mm"))
-# total width and height (mm) of the assembled figure, measured with the output device
-fig_size <- function(fig) {
-  f <- tempfile(fileext = ".png")
-  ragg::agg_png(f, width = FIG_W, height = FIG_W, units = "mm", res = 72)
-  on.exit({ grDevices::dev.off(); unlink(f) })
-  g <- patchwork::patchworkGrob(fig)
-  c(w = sum(convertWidth(g$widths, "mm", valueOnly = TRUE)),
-    h = sum(convertHeight(g$heights, "mm", valueOnly = TRUE)))
-}
 # the side S that fills FIG_W: everything but the panels has a fixed size
 S0 <- 50
-d0 <- fig_size(build(S0))
+d0 <- fig_size(build(S0), FIG_W)
 S <- (FIG_W - (d0[["w"]] - 2 * (1 + BOX_FRAC) * S0)) / (2 * (1 + BOX_FRAC))
 fig <- build(S)
-d1 <- fig_size(fig)
+d1 <- fig_size(fig, FIG_W)
 stopifnot(abs(d1[["w"]] - FIG_W) < 0.01)
 FIG_H <- d1[["h"]]
 cat(sprintf("Scatter panels %.1f mm square, density strips %.1f mm high, box-plot panels %.1f x %.1f mm; figure %.0f x %.1f mm\n",

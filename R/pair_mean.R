@@ -211,8 +211,8 @@ pair_mean_diff1 <- function(core) {
 
 # ---- the unit vectors of a core --------------------------------------------------
 # v_hat and r_hat, one row per kept scar, rows aligned; r_hat is NA where the
-# radius is not defined. The derivation chain of derive_scar_vectors()
-# (geometry.R), restated in base R so this file stands alone.
+# radius is not defined. Delegates scar-table derivation to derive_scar_vectors()
+# (geometry.R).
 .pm_vectors <- function(core) {
   if (is.list(core) && !is.data.frame(core)) {
     if (is.null(core$v_hat) || is.null(core$r_hat))
@@ -231,25 +231,8 @@ pair_mean_diff1 <- function(core) {
   if (!is.data.frame(core) && !is.matrix(core))
     stop("core must be a scar table (Start_X ... End_Z) or a list(v_hat, r_hat)",
          call. = FALSE)
-  need <- c("Start_X", "Start_Y", "Start_Z", "End_X", "End_Y", "End_Z")
-  miss <- setdiff(need, colnames(core))
+  miss <- setdiff(COORD_COLS, colnames(core))
   if (length(miss))
     stop("scar table lacks column(s): ", paste(miss, collapse = ", "), call. = FALSE)
-  S <- as.matrix(core[, need[1:3], drop = FALSE])
-  v <- as.matrix(core[, need[4:6], drop = FALSE])
-  storage.mode(S) <- "double"
-  storage.mode(v) <- "double"
-  v <- v - S
-
-  L <- sqrt(rowSums(v^2))
-  keep <- L > .PM_LEN_MIN
-  S <- S[keep, , drop = FALSE]
-  V <- v[keep, , drop = FALSE] / L[keep]
-
-  r <- sweep(S, 2, colMeans(S))
-  rn <- sqrt(rowSums(r^2))
-  good <- rn > .PM_RADIUS_MIN
-  R <- matrix(NA_real_, nrow(r), 3L)
-  R[good, ] <- r[good, , drop = FALSE] / rn[good]
-  list(v_hat = V, r_hat = R)
+  derive_scar_vectors(core)[c("v_hat", "r_hat")]
 }

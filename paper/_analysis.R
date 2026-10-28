@@ -12,21 +12,8 @@ source(here::here("analysis", "scripts", "setup.R"))   # every function file of 
 suppressPackageStartupMessages(library(dplyr))
 
 # ---------------------------------------------------------------------------
-# 1. Reporting helpers
+# 1. Reporting helpers (f, pc, fp, rg provided by R/palette.R via setup.R)
 # ---------------------------------------------------------------------------
-
-# fixed decimals, so 0.50 prints as "0.50"
-f <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
-# a share as a percentage
-pc <- function(x, digits = 1) formatC(100 * x, format = "f", digits = digits)
-# a p value: "< 0.001" below the floor, "= 0.018" above it
-fp <- function(p, digits = 3) {
-  floor_p <- 10^(-digits)
-  ifelse(p < floor_p, paste0("< ", formatC(floor_p, format = "f", digits = digits)),
-         paste0("= ", formatC(p, format = "f", digits = digits)))
-}
-# a range "a–b"
-rg <- function(x, digits = 1, fun = f) paste0(fun(min(x), digits), "–", fun(max(x), digits))
 
 .res <- function(...) here::here("results", ...)
 .rd  <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
@@ -367,9 +354,6 @@ TYPE_ZH <- c(Unidirectional = "单向", Bidirectional = "双向", Levallois = "�
 # the old variables are cleaned up once the text has been switched over. Every
 # value here is read from an output file, named in the comment on its line.
 
-.rd_lb  <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
-.rd_s12 <- function(unit, f) readr::read_csv(.res(unit, f), show_col_types = FALSE)
-
 # 11.1 Spherical harmonics: the SP-SPHARM features (PM, R/pair_mean.R; 22 features, dir_1..dir_6,
 # start_2..start_6, same_1..same_6 and diff_2..diff_6) and the published form, the normalised power
 # spectrum of the directions (NP_dir).
@@ -495,12 +479,12 @@ stopifnot(all(sdgpe$mean_sdg == sdgpe_share_sdg | sdgpe$measure != .SH),
           isTRUE(all.equal(.sdgpe(.CM, .LE, "mean_sdg"), sdgpe_cpi_sdg)))
 
 # 11.3 Liang Bua (analysis/scripts/liangbua_*.R), the Lin et al. (2024) sample (lines >= 5 mm); Hf = H. floresiensis, Hs = H. sapiens
-lb_gt <- .rd_lb("liangbua_groups", "lb_group_tests.csv")                              # results/liangbua_groups/lb_group_tests.csv
+lb_gt <- .rd("liangbua_groups", "lb_group_tests.csv")                                 # results/liangbua_groups/lb_group_tests.csv
 .lbg <- function(v, col) lb_gt[[col]][lb_gt$sample == "lin2024" & lb_gt$variable == v]
 lb_ir_hf   <- .lbg("IR", "mean_Hf")                                # results/liangbua_groups/lb_group_tests.csv
 lb_ir_hs   <- .lbg("IR", "mean_Hs")                                # results/liangbua_groups/lb_group_tests.csv
 lb_ir_p_mw <- .lbg("IR", "p_mw")                                   # results/liangbua_groups/lb_group_tests.csv
-lb_rep <- .rd_lb("liangbua_replication", "lin2024_replication.csv")                        # results/liangbua_replication/lin2024_replication.csv
+lb_rep <- .rd("liangbua_replication", "lin2024_replication.csv")                           # results/liangbua_replication/lin2024_replication.csv
 stopifnot(isTRUE(all.equal(lb_ir_p_mw, lb_rep$reproduced[lb_rep$quantity == "isotropy, Mann-Whitney p"])))
 lb_n_hf    <- .lbg("n", "mean_Hf")                                 # results/liangbua_groups/lb_group_tests.csv
 lb_n_hs    <- .lbg("n", "mean_Hs")                                 # results/liangbua_groups/lb_group_tests.csv
@@ -531,7 +515,7 @@ lb_rer_p_mw   <- .lbg("rarefied_ER", "p_mw")                       # results/lia
 # Cohen d with its 95% interval (bootstrap stratified by group, percentile; liangbua_groups.R), point
 # estimate and interval multiplied by the sign of the observed d, so the estimate is positive and the
 # lower end may be negative
-.lb_dci <- .rd_lb("liangbua_groups", "lb_d_ci.csv")                                       # results/liangbua_groups/lb_d_ci.csv
+.lb_dci <- .rd("liangbua_groups", "lb_d_ci.csv")                                          # results/liangbua_groups/lb_d_ci.csv
 .lbdci <- function(v, which) {
   r <- .lb_dci[.lb_dci$variable == v, ]
   stopifnot(nrow(r) == 1L)
@@ -556,7 +540,7 @@ lb_er_p_min <- min(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results
 lb_er_p_max <- max(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results/liangbua_groups/lb_group_tests.csv
 
 # 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
-s12_pt <- .rd_s12("shuidonggou_tests", "sdg12_parameter_tests.csv")                     # results/shuidonggou_tests/sdg12_parameter_tests.csv
+s12_pt <- .rd("shuidonggou_tests", "sdg12_parameter_tests.csv")                         # results/shuidonggou_tests/sdg12_parameter_tests.csv
 .s12 <- function(reading, v, col) s12_pt[[col]][s12_pt$reading == reading & s12_pt$variable == v]
 .PL <- "platform scars: rarefied index"; .MB <- "microblade scars: rarefied index"
 .BO <- "body scars: rarefied index";     .AL <- "all scars: rarefied index"
@@ -630,7 +614,7 @@ sdg12_plat_wspi_p   <- .s12(.PW, "SPI_weighted", "p_welch")        # results/shu
 stopifnot(.s12(.PR, "SPI", "n_dolomite") == sdg12_ndol_plat, .s12(.PR, "SPI", "n_chert") == sdg12_nch_plat,
           .s12(.PW, "SPI_weighted", "n_dolomite") == sdg12_ndol_plat,
           .s12(.PW, "SPI_weighted", "n_chert") == sdg12_nch_plat)# the core with scar vectors that is neither dolomite nor chert, left out of the comparisons
-s12_cores <- .rd_s12("shuidonggou_vectors", "sdg12_cores.csv")                            # results/shuidonggou_vectors/sdg12_cores.csv
+s12_cores <- .rd("shuidonggou_vectors", "sdg12_cores.csv")                                # results/shuidonggou_vectors/sdg12_cores.csv
 .s12_out  <- s12_cores[s12_cores$has_vectors & !s12_cores$material %in% c("dolomite", "chert"), ]
 stopifnot(nrow(.s12_out) == 1L)
 sdg12_excl_material <- .s12_out$raw_material                      # results/shuidonggou_vectors/sdg12_cores.csv
@@ -646,21 +630,30 @@ stopifnot(pm_pairs_total == 10L)
 
 # 11.5 CPI and PRA as mean and Gini mean difference (GMD), core by core
 # (analysis/scripts/angle_summary.R, sandinggai_groups.R, angle_bias.R, null_anchors.R)
-# (a) EXP Levallois against EXP Discoid: group means of the core values and Welch t p
+# (a) EXP Levallois against EXP Discoid: group means, differences, 95% CIs, and Welch t p
 .exp_ang  <- function(cl, col) cpi_desc[[col]][cpi_desc$assemblage == "EXP" & cpi_desc$class == cl]  # results/angle_summary/cpi_pra_descriptive.csv
-.welch_ld <- function(col) stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))$p.value
+.welch_ci <- function(col) {
+  tt <- stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))
+  c(diff = unname(tt$estimate[1] - tt$estimate[2]), lo = tt$conf.int[1], hi = tt$conf.int[2],
+    p = tt$p.value)
+}
+.welch_ld <- function(col) .welch_ci(col)[["p"]]
+.ci_cpimean <- .welch_ci("CPI_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
+.ci_cpigmd  <- .welch_ci("CPI_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
+.ci_pramean <- .welch_ci("PRA_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
+.ci_pragmd  <- .welch_ci("PRA_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
 cpi_mean_lev  <- mean(.exp_ang("Levallois", "CPI_mean"))   # results/angle_summary/cpi_pra_descriptive.csv
 cpi_mean_disc <- mean(.exp_ang("Discoid", "CPI_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
-cpi_mean_p    <- .welch_ld("CPI_mean")                     # results/angle_summary/cpi_pra_descriptive.csv
+cpi_mean_p    <- .ci_cpimean[["p"]]                        # results/angle_summary/cpi_pra_descriptive.csv
 cpi_gmd_lev   <- mean(.exp_ang("Levallois", "CPI_GMD"))    # results/angle_summary/cpi_pra_descriptive.csv
 cpi_gmd_disc  <- mean(.exp_ang("Discoid", "CPI_GMD"))      # results/angle_summary/cpi_pra_descriptive.csv
-cpi_gmd_p     <- .welch_ld("CPI_GMD")                      # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_p     <- .ci_cpigmd[["p"]]                         # results/angle_summary/cpi_pra_descriptive.csv
 pra_mean_lev  <- mean(.exp_ang("Levallois", "PRA_mean"))   # results/angle_summary/cpi_pra_descriptive.csv
 pra_mean_disc <- mean(.exp_ang("Discoid", "PRA_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
-pra_mean_p    <- .welch_ld("PRA_mean")                     # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_p    <- .ci_pramean[["p"]]                        # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_lev   <- mean(.exp_ang("Levallois", "PRA_GMD"))    # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_disc  <- mean(.exp_ang("Discoid", "PRA_GMD"))      # results/angle_summary/cpi_pra_descriptive.csv
-pra_gmd_p     <- .welch_ld("PRA_GMD")                      # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_p     <- .ci_pragmd[["p"]]                         # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_lev_all  <- .exp_ang("Levallois", "PRA_GMD")       # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_disc_all <- .exp_ang("Discoid", "PRA_GMD")         # results/angle_summary/cpi_pra_descriptive.csv
 
@@ -804,16 +797,7 @@ stopifnot(nrow(tbl_im) == 9L, !anyNA(tbl_im$Model), length(.org_side) == 3L,
                      function(x) length(x) == 1L && !is.na(x), TRUE)))
 
 # 11.7 EXP Levallois against EXP Discoid: difference (Levallois - Discoid) and its 95% CI,
-# from the same Welch t test as the p values of 11.5 (a)
-.welch_ci <- function(col) {
-  tt <- stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))
-  c(diff = unname(tt$estimate[1] - tt$estimate[2]), lo = tt$conf.int[1], hi = tt$conf.int[2],
-    p = tt$p.value)
-}
-.ci_cpimean <- .welch_ci("CPI_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
-.ci_cpigmd  <- .welch_ci("CPI_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
-.ci_pramean <- .welch_ci("PRA_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
-.ci_pragmd  <- .welch_ci("PRA_GMD")                     # results/angle_summary/cpi_pra_descriptive.csv
+# from the Welch t test results computed in 11.5 (a)
 cpi_mean_diff  <- .ci_cpimean[["diff"]]                 # results/angle_summary/cpi_pra_descriptive.csv
 cpi_mean_ci_lo <- .ci_cpimean[["lo"]]                   # results/angle_summary/cpi_pra_descriptive.csv
 cpi_mean_ci_hi <- .ci_cpimean[["hi"]]                   # results/angle_summary/cpi_pra_descriptive.csv

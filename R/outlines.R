@@ -439,9 +439,7 @@ fit_plane <- function(X) {
   sv <- svd(sweep(X, 2, c0))
   B <- t(sv$v)
   n <- B[3, ]
-  cr <- c(B[1, 2] * B[2, 3] - B[1, 3] * B[2, 2],
-          B[1, 3] * B[2, 1] - B[1, 1] * B[2, 3],
-          B[1, 1] * B[2, 2] - B[1, 2] * B[2, 1])
+  cr <- cross3(B[1, ], B[2, ])
   if (sum(cr * n) < 0) B[2, ] <- -B[2, ]
   list(centroid = c0, normal = n, sv = sv$d, basis = B)
 }
@@ -541,9 +539,7 @@ kabsch <- function(P, Q, w = rep(1, nrow(P))) {
 .principal_frame <- function(X) {
   c0 <- colMeans(X)
   V <- t(svd(sweep(X, 2, c0))$v)
-  V[3, ] <- c(V[1, 2] * V[2, 3] - V[1, 3] * V[2, 2],
-              V[1, 3] * V[2, 1] - V[1, 1] * V[2, 3],
-              V[1, 1] * V[2, 2] - V[1, 2] * V[2, 1])
+  V[3, ] <- cross3(V[1, ], V[2, ])
   list(centroid = c0, basis = V)
 }
 

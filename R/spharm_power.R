@@ -114,10 +114,7 @@ power_rows <- function(CF) {
 
 # n uniform directions for each of R cores, core by core (normal vectors,
 # normalised)
-rand_units <- function(n, R) {
-  M <- matrix(stats::rnorm(3L * n * R), n * R, 3L)
-  M / sqrt(rowSums(M^2))
-}
+rand_units <- function(n, R) rand_unit(n * R)
 
 
 # Two-group W*d for Euclidean distances, |mean1 - mean2|^2 / (tr S1 / n1 +

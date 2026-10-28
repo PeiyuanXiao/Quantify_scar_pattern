@@ -76,8 +76,7 @@ rarefied_indices <- function(core, m = 3L, max_comb = 2000L, seed = RAREFIED_SEE
             class = "data.frame", row.names = 1L)
 
 # ---- the per-scar vectors ------------------------------------------------------
-# The derivation chain of derive_scar_vectors() (geometry.R), restated in
-# base R so this file stands alone.
+# Delegates scar-table derivation to derive_scar_vectors() (geometry.R).
 .rarefied_vectors <- function(core) {
   if (is.list(core) && !is.data.frame(core) && !is.null(core$v_hat)) {
     V <- as.matrix(core$v_hat)
@@ -88,28 +87,20 @@ rarefied_indices <- function(core, m = 3L, max_comb = 2000L, seed = RAREFIED_SEE
   }
 
   if (is.data.frame(core) || is.matrix(core)) {
-    need <- c("Start_X", "Start_Y", "Start_Z", "End_X", "End_Y", "End_Z")
-    miss <- setdiff(need, colnames(core))
+    miss <- setdiff(COORD_COLS, colnames(core))
     if (length(miss))
       stop("scar table lacks column(s): ", paste(miss, collapse = ", "), call. = FALSE)
-    S <- as.matrix(core[, need[1:3], drop = FALSE])
-    v <- as.matrix(core[, need[4:6], drop = FALSE])
-    storage.mode(S) <- "double"
-    storage.mode(v) <- "double"
-    v <- v - S
-  } else if (is.list(core) && !is.null(core$S) && !is.null(core$V)) {
-    S <- as.matrix(core$S)
-    v <- as.matrix(core$V)
-    storage.mode(S) <- "double"
-    storage.mode(v) <- "double"
-  } else {
-    stop("core must be a scar table (Start_X ... End_Z), a list(S, V), ",
-         "or a list(v_hat)", call. = FALSE)
+    return(list(v_hat = derive_scar_vectors(core)$v_hat))
   }
-
-  L <- sqrt(rowSums(v^2))
-  keep <- L > .RAREFIED_LEN_MIN
-  list(v_hat = v[keep, , drop = FALSE] / L[keep])
+  if (is.list(core) && !is.null(core$S) && !is.null(core$V)) {
+    v <- as.matrix(core$V)
+    storage.mode(v) <- "double"
+    L <- sqrt(rowSums(v^2))
+    keep <- L > .RAREFIED_LEN_MIN
+    return(list(v_hat = v[keep, , drop = FALSE] / L[keep]))
+  }
+  stop("core must be a scar table (Start_X ... End_Z), a list(S, V), ",
+       "or a list(v_hat)", call. = FALSE)
 }
 
 # ---- which combinations --------------------------------------------------------
