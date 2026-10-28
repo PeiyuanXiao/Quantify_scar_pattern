@@ -56,7 +56,7 @@ save_result(qs, "null_quantiles.csv", OUT)
 qgrid <- function(reps) reps %>% group_by(n) %>%
   reframe(prob = PROBS, q = unname(stats::quantile(value, PROBS)))
 
-spi_ex <- dplyr::bind_rows(lapply(N_TAB, function(n) {
+spi_ex <- dplyr::bind_rows(par_lapply(N_TAB, function(n) {
   q <- spi_quantiles(PROBS, n)
   tibble::tibble(n = n, prob = PROBS, q = q)
 }))

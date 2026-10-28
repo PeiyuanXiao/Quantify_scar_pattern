@@ -1,7 +1,8 @@
 # null_model.R -- the random core of the SPI / ER / IR baseline and the fabric
 # evaluator every unit shares. A random core is n unit directions uniform on
-# the sphere; SPI, ER and IR are computed by spharmlithic, exactly as for the
-# real specimens.
+# the sphere; SPI, ER and IR are computed as spharmlithic computes them for the
+# real specimens (SPI by spharmlithic itself, ER and IR by the arithmetic of its
+# compute_ei(); fabric.R checks the two agree to the bit).
 
 N_REP <- 5000L                          # random cores per scar count
 
@@ -25,6 +26,13 @@ RING_NORMAL <- c(0, 0, 1)
 
 # SPI, ER, IR of the unit directions V (n x 3)
 par_fabric <- function(V) {
-  ei <- spharmlithic::compute_ei(V[, 1], V[, 2], V[, 3])
-  c(SPI = spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3]), ER = ei$E, IR = ei$I)
+  # the arithmetic of spharmlithic::compute_ei() without its one-row data
+  # frame (three quarters of its time): T = t(U) %*% U / n, eigenvalues sorted
+  # descending and clamped at 0. fabric.R checks the two agree to the bit.
+  lam <- pmax(sort(eigen((t(V) %*% V) / nrow(V), symmetric = TRUE)$values,
+                   decreasing = TRUE), 0)
+  ok <- lam[1] > 1e-10
+  c(SPI = spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3]),
+    ER = if (ok) 1 - lam[2] / lam[1] else NA_real_,
+    IR = if (ok) lam[3] / lam[1] else NA_real_)
 }

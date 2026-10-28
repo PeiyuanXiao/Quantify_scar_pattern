@@ -20,21 +20,22 @@ MAX_COMB  <- 300L
 cells <- expand.grid(organization = c("weak", "strong"), parameter = M_PARAMS,
                      stringsAsFactors = FALSE)[, c("parameter", "organization")]
 
-pool <- lapply(seq_len(nrow(cells)), function(ci) {
+# one block per (cell, n), b = its row of `blocks`; all 228 in one parallel map
+blocks <- expand.grid(n = N_POOL, ci = seq_len(nrow(cells)))
+flat <- par_lapply(seq_len(nrow(blocks)), function(b) {
+  ci <- blocks$ci[b]; n <- blocks$n[b]
   par <- cells$parameter[ci]; lev <- M_MODELS[[par]]$level[[cells$organization[ci]]]
   gen <- M_MODELS[[par]]$gen
   rcol <- paste0("rarefied_", par)
-  par_lapply(N_POOL, function(n) {
-    b <- (ci - 1L) * length(N_POOL) + match(n, N_POOL)
-    set.seed(SEED_POOL + b)
-    v <- vapply(seq_len(POOL_SIZE), function(i) {
-      core <- list(v_hat = gen(n, lev))
-      c(raw      = rarefied_indices(core, m = n, seed = NULL)[[rcol]],   # m = n: raw
-        rarefied = rarefied_indices(core, m = 3L, max_comb = MAX_COMB, seed = NULL)[[rcol]])
-    }, numeric(2))
-    list(raw = v["raw", ], rarefied = v["rarefied", ])
-  })
+  set.seed(SEED_POOL + b)
+  v <- vapply(seq_len(POOL_SIZE), function(i) {
+    core <- list(v_hat = gen(n, lev))
+    c(raw      = rarefied_indices(core, m = n, seed = NULL)[[rcol]],   # m = n: raw
+      rarefied = rarefied_indices(core, m = 3L, max_comb = MAX_COMB, seed = NULL)[[rcol]])
+  }, numeric(2))
+  list(raw = v["raw", ], rarefied = v["rarefied", ])
 })
+pool <- lapply(seq_len(nrow(cells)), function(ci) flat[blocks$ci == ci])
 
 pool_path <- file.path(results_dir(OUT), "pool.rds")
 saveRDS(list(cells = cells, n = N_POOL, pool_size = POOL_SIZE, max_comb = MAX_COMB,
