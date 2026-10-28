@@ -25,6 +25,6 @@ RING_NORMAL <- c(0, 0, 1)
 
 # SPI, ER, IR of the unit directions V (n x 3)
 par_fabric <- function(V) {
-  ei <- spharmlithic::compute_EI(V[, 1], V[, 2], V[, 3])
-  c(SPI = spharmlithic::compute_SPI(V[, 1], V[, 2], V[, 3]), ER = ei$E, IR = ei$I)
+  ei <- spharmlithic::compute_ei(V[, 1], V[, 2], V[, 3])
+  c(SPI = spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3]), ER = ei$E, IR = ei$I)
 }

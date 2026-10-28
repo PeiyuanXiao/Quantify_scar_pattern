@@ -1,13 +1,14 @@
 # fig_gradients.R -- Figure 2: the five synthetic gradients.
 #
 #   a  one row per gradient: a box with the sketch of its start, middle and end
-#      states (asset/<gradient>.png, scaled to the box height and centred), and
-#      the trend of the target parameter at n = 20 along the gradient (median and
-#      IQR of the draws). The x axis is labelled with the setting of the
-#      gradient at positions 0, 0.5 and 1, from GRADIENTS[[family]]$display()
-#      of gradient_steps(); a dot on the median marks each of these three
-#      states, the ones the sketches show. SPI, ER and IR carry the 95% random
-#      interval at n = 20 (the width the GRR is divided by in response_matrix.R).
+#      states (figures/figure_assets/<gradient>.png, scaled to the box height
+#      and centred), and the trend of the target parameter at n = 20 along the
+#      gradient (median and IQR of the draws). The x axis is labelled with the
+#      setting of the gradient at positions 0, 0.5 and 1, from
+#      GRADIENTS[[family]]$display() of gradient_steps(); a dot on the median
+#      marks each of these three states, the ones the sketches show. SPI, ER
+#      and IR carry the 95% random interval at n = 20 (the width the GRR is
+#      divided by in response_matrix.R).
 #   b  two framed bubble blocks, one above the other. Upper: the gradient
 #      response ratio GRR (R_star of response_matrix.csv) of SPI, ER, IR along
 #      the five gradients on RAMP_RSTAR, white below 1, and its colour bar
@@ -25,8 +26,9 @@
 #      the fill and before the number. The other cells are drawn as before.
 #
 # Input : results/gradients/gradient_curves.csv, results/baseline/baseline_table.csv,
-#         results/response_matrix/response_matrix.csv; asset/<gradient>.png (the
-#         sketches of a, one per gradient, transparent background)
+#         results/response_matrix/response_matrix.csv;
+#         figures/figure_assets/<gradient>.png (the sketches of a, one per
+#         gradient, transparent background)
 # Output: figures/fig_gradients.png (600 dpi); results/fig_gradients/
 #         fig_gradients_cells.csv (the values of the cells of b),
 #         fig_gradients_states.csv (the readings at the three marked states)
@@ -168,7 +170,7 @@ if (any(row_label_w > BOX_W))
 # the sketches of a: one image per gradient, all of the same shape, so they are
 # drawn at one scale
 sketches <- lapply(stats::setNames(FAMILIES, FAMILIES), function(f)
-  png::readPNG(here::here("asset", paste0(f, ".png"))))
+  png::readPNG(here::here("figures", "figure_assets", paste0(f, ".png"))))
 sketch_asp <- vapply(sketches, function(m) ncol(m) / nrow(m), numeric(1))   # width / height
 stopifnot(all(abs(sketch_asp - sketch_asp[1]) < 1e-9))
 SKETCH_H <- min(ROW_H, BOX_W / sketch_asp[[1]])   # mm; fills the box height when the box is wide enough

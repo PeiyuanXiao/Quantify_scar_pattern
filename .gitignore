@@ -1,7 +1,7 @@
 # --- excluded from version control by request ---
 archive/
-figures/
-results/
+asset/
+paper/_polish/
 
 # --- scratch: ad-hoc & temporary analysis scripts and their output ---
 # Everything under scratch/ is exploratory. Nothing in the paper's chain of
@@ -37,6 +37,38 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
 .Rproj.user
 .Rproj.user
 .Rproj.user

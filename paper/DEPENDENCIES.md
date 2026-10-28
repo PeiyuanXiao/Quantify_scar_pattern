@@ -18,7 +18,6 @@ to be built from the files named.
 | 图 3 response matrix | `figures/gradients/fig_response_matrix.png` | `24_fig_response_matrix.R` |
 | 表 2 ideal models | `params/fabric.csv`, `cpi.csv`, `pra.csv`, `pra_per_scar.csv`, `verdicts/verdicts.csv` | `R/debitage_params/fabric.R`, `cpi.R`, `pra.R`; `14_verdicts.R` |
 | 图 4 random intervals and specimens | `figures/null_model/fig_null_bands.png` | `04_figures.R` (reads 02, `fabric.csv`) |
-| 表 3 bispectrum vs SPI / ER / IR | `verdicts/bispectrum_by_type.csv` | `33_bispec_verdicts.R` |
 
 ## Main text: numbers
 
@@ -39,10 +38,6 @@ to be built from the files named.
 | 3.2 scar counts | `n_exp_scar`, `scar_med_lev`, `scar_med_other` | `params/fabric.csv` | `fabric.R` |
 | 3.2 SPI verdicts, bidirectional cores | `spi_uni`, `spi_multi`, `spi_bi`, `bi_sentence` | `verdicts/verdicts.csv` | `14_verdicts.R` |
 | 3.2 CPI, PRA | `cpi_med_lo/hi/all`, `cpi_lt135_disc/lev`, `pra_med_disc/lev`, `pra_iqr_disc/lev`, `n_disc_exp` | `params/cpi_pra_descriptive_summary.csv` | `R/debitage_params/cpi_pra_describe.R` |
-| 3.3 detection | `bis_det`, `par_det`, `both_det`, `bis_only_n`, `bo_type_text`, `bo_er_text`, `bo_all_in`, `par_not` | `verdicts/bispectrum_by_type.csv`, `bispectrum_verdicts.csv`, `bispectrum_only_cores.csv` | `33_bispec_verdicts.R`, `37_bispec_only_cores.R` |
-| 3.3 expected false detections | `bis_expected_false` = `par_not` x `bis_fp` | `null_model/bispec_null_summary.csv` | `32_bispec_null_bounds.R` |
-| 3.3 CPI of the bispectrum-only and Discoid cores | `bo_lev_cpi`, `bo_lev_share`, `cpi_disc_lo/hi`, `cpi_gt135_disc` | `verdicts/bispectrum_only_cores.csv`; `params/cpi_pra_descriptive_summary.csv` | `37`; `cpi_pra_describe.R` |
-| 3.3 type test | `wd_part_p` | `null_model/bispec_partial_dbrda.csv` | `35_bispec_partial_dbrda.R` |
 | 3.4 Sandinggai | `sdg_scar_med`, `sdg_lt10`, `sdg_inside3`, `sdg_inside3_lt10`, `sdg_periph`, `sdg_cpi_major` | `verdicts/sdg_by_type.csv` | `38_sdg_summary.R` |
 
 ## Supplementary material 1
@@ -56,10 +51,6 @@ to be built from the files named.
 | Table S2 effect sizes | `rarefied/effect_size_rarefied.csv` | `R/rarefied/02_effect_size_rarefied.R` |
 | Table S3 false positives; S5 numbers | `rarefied/false_positive_groups.csv`, `false_positive_sd.csv` | `R/rarefied/03_false_positive_groups.R` |
 | S6 IR and PRA | `params/ir_pra_check.csv`; `gradients/gradient_curves.csv` | `cpi_pra_describe.R`; `22` |
-| S7 numbers | `null_model/bispec_analytic_degree.csv`, `bispec_analytic_features.csv`, `bispec_null_bounds.csv`, `bispec_null_summary.csv` | `30`, `32` |
-| Table S4 bispectrum bounds | `null_model/bispec_null_bounds.csv` | `32_bispec_null_bounds.R` |
-| Fig. S3 bispectrum baseline | `figures/null_model/fig_bispec_baseline.png` | `32_bispec_null_bounds.R` |
-| Table S5 type test; S8 numbers | `null_model/bispec_partial_dbrda.csv` | `35_bispec_partial_dbrda.R` |
 | Tables S6, S7 Sandinggai | `verdicts/sdg_cores.csv`, `sdg_by_type.csv` | `38_sdg_summary.R` (reads 14, `rarefied_indices.R`, `cpi_pra_descriptive.csv`) |
 | Table S8 worked example | `baseline/worked_example.csv` | `13_reader_guide.R` |
 | Table S9 software | installed packages | `supplementary_1.qmd` |
@@ -75,8 +66,6 @@ that still need a script under `R/`.
 `fabric.R`, `cpi.R`, `pra.R`, `sdg_cpi_pra.R` (parameters); `01_outline_pose.R`
 and `R/model_processing/pose.R` (which outlines are usable, pose repairs);
 `01_analytic_anchors.R`, `02_null_distributions.R`, `10a_ir_extension.R`
-(null simulations the baseline is built from); `31_bispec_null_simulate.R`
-(random cores of the bispectrum). Checks that gate or verify the chain:
-`01_analytic_anchors.R`, `30_bispec_analytic_check.R`,
-`R/rarefied/00_check_rarefied_indices.R`, `R/verify/01_verify_port.R`,
+(null simulations the baseline is built from). Checks that gate or verify the
+chain: `01_analytic_anchors.R`, `R/rarefied/00_check_rarefied_indices.R`, `R/verify/01_verify_port.R`,
 `R/verify/02_regression_checks.R`, `R/model_processing/03_pose_invariance.R`.

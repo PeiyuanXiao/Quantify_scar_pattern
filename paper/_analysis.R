@@ -52,12 +52,6 @@ verd        <- .rd("verdicts", "verdicts.csv")
 grad        <- .rd("gradients", "gradient_curves.csv")
 resp        <- .rd("response_matrix", "response_matrix.csv")
 
-bis_bounds  <- .rd("legacy_bispectrum", "bispec_null_bounds.csv")
-bis_sum     <- .rd("legacy_bispectrum", "bispec_null_summary.csv")
-bis_part    <- .rd("legacy_bispectrum", "bispec_partial_dbrda.csv")
-bis_verd    <- .rd("legacy_bispectrum", "bispectrum_verdicts.csv")
-bis_type    <- .rd("legacy_bispectrum", "bispectrum_by_type.csv")
-bis_only    <- .rd("legacy_bispectrum", "bispectrum_only_cores.csv")
 sdg_cores   <- .rd("sandinggai_summary", "sdg_cores.csv")
 sdg_type    <- .rd("sandinggai_summary", "sdg_by_type.csv")
 
@@ -251,47 +245,6 @@ ir_pra_rho  <- unique(ir_pra$spearman_rho); ir_pra_p <- unique(ir_pra$spearman_p
 n_ir_pra    <- nrow(ir_pra)
 
 # ---------------------------------------------------------------------------
-# 7. 3.3 Combined reading with the bispectrum
-# ---------------------------------------------------------------------------
-
-bt_all   <- bis_type[bis_type$type == "All", ]
-bis_det  <- bt_all$bispectrum_detected
-par_det  <- bt_all$parameters_detected
-both_det <- bt_all$both
-bis_only_n <- bt_all$bispectrum_only
-par_only_n <- bt_all$parameters_only
-par_not    <- n_exp - par_det
-bis_only_by_type <- bis_type %>% filter(type != "All", bispectrum_only > 0)
-bs <- function(q) bis_sum$value[bis_sum$quantity == q]
-bis_fp      <- bs("false positives, pooled")
-bis_fp_lo   <- bs("false positives, 95% CI low"); bis_fp_hi <- bs("false positives, 95% CI high")
-bis_fp_n    <- bs("false positives, cores scored")
-bis_spread6 <- bs("spread at n = 6 relative to n = 20 (median over features)")
-bis_expected_false <- par_not * bis_fp
-
-# the bispectrum-only cores, read parameter by parameter
-bo <- bis_only %>% mutate(short = short_id(ID))
-bo_er_below <- bo$short[bo$ER_verdict == "below"]
-bo_spi_ir_in  <- all(bo$SPI_verdict == "indistinguishable" & bo$IR_verdict == "indistinguishable")
-bo_all_in      <- bo$short[bo$SPI_verdict == "indistinguishable" &
-                             bo$ER_verdict == "indistinguishable" &
-                             bo$IR_verdict == "indistinguishable"]
-bo_lev <- bo %>% filter(type == "Levallois")
-bo_lev_cpi   <- bo_lev$CPI_median
-bo_lev_share <- bo_lev$share_cpi_gt135
-disc_bis_det <- sum(bis_verd$bispectrum_detected[bis_verd$type == "Discoid"])
-disc_par_det <- sum(bis_verd$parameters_detected[bis_verd$type == "Discoid"])
-n_disc_bis   <- bis_verd$n[bis_verd$type == "Discoid"]   # scar counts of the discoid cores
-
-bp <- function(q) bis_part$value[bis_part$quantity == q]
-wd_part_stat <- bp("W*d | covariates, statistic")
-wd_part_p    <- bp("W*d | covariates, p (Freedman-Lane)")
-wd_type_stat <- bp("W*d Typology alone, statistic")
-wd_type_p    <- bp("W*d Typology alone, p")
-cov_share    <- bp("covariates, share of total inertia")
-typ_partial  <- bp("Typology | covariates, share of what covariates leave (partial)")
-
-# ---------------------------------------------------------------------------
 # 8. 3.4 Sandinggai
 # ---------------------------------------------------------------------------
 
@@ -316,24 +269,9 @@ grad_draws <- unique(grad$n_draws)
 grad_real  <- readRDS(.res("gradients", "gradient_sim.rds"))$spec$R_REAL
 stopifnot(length(grad_n) == 1L, length(grad_draws) == 1L)
 
-.const <- function(file, name) {
-  l <- grep(paste0("^", name, "\\s*<-"), readLines(here::here(file)), value = TRUE)
-  as.numeric(sub("^[^<]*<-\\s*([0-9.]+).*$", "\\1", l[1]))
-}
-bis_h        <- .const("R/spharm_power.R", "BANDWIDTH")
-bis_kappa    <- 1 / bis_h^2
-bis_kappa_rs <- .const("R/spharm_power.R", "RESAMPLE_KAPPA")
-bis_deg      <- .rd("sh_coef_check", "degree_check.csv")
-bis_feat     <- .rd("legacy_bispectrum", "bispec_analytic_features.csv")
-bis_ratio_dev <- max(abs(bis_deg$ratio_corr[bis_deg$in_features] - 1))
-bis_cor_min  <- min(bis_feat$cor_corr)
 # the power spectrum P_1..P_6, closed form against the production coefficients:
 # the lowest correlation over the six degrees (58 EXP cores)
 sh_pow_cor_min <- min(.rd("sh_coef_check", "power_check.csv")$cor)
-bis_chisq    <- unique(bis_bounds$chisq28_975)
-bis_fp_per_n <- unique(bis_bounds$fp_n)
-bis_disp_F   <- bp("residual dispersion (betadisper), F")
-bis_disp_p   <- bp("residual dispersion (betadisper), p")
 
 spi_val      <- .rd("baseline", "spi_analytic_validation.csv")
 spi_val_zmax <- max(abs(spi_val$z[spi_val$role == "table"]))
@@ -345,15 +283,13 @@ fp_rep       <- unique(fpg$n_rep)
 
 # the sentence of 3.2 that says which parameter detects the bidirectional cores
 bi_none_ids <- bi$specimen[!(bi$er_hi | bi$ir_lo | bi$spi_hi)]
-bi_none_bis <- all(bis_verd$bispectrum_detected[match(bi_none_ids, bis_verd$ID)])
 bi_sentence <- local({
   parts <- c(if (bi_er) sprintf("ER（%d 件高于随机区间）", bi_er),
              if (bi_ir)   sprintf("IR（%d 件低于随机区间）", bi_ir))
   txt <- paste0("它们的组织由 ", paste(parts, collapse = "与 "), "读出")
   if (length(bi_none_ids))
-    txt <- paste0(txt, sprintf("；另有 %d 件（%s）三个参数都在随机区间内%s",
-                               length(bi_none_ids), paste(short_id(bi_none_ids), collapse = "、"),
-                               if (bi_none_bis) "，只由双谱检出（3.3）" else ""))
+    txt <- paste0(txt, sprintf("；另有 %d 件（%s）三个参数都在随机区间内",
+                               length(bi_none_ids), paste(short_id(bi_none_ids), collapse = "、")))
   txt
 })
 
@@ -392,29 +328,6 @@ si_tbl_fp <- fpg %>%
   arrange(parameter, organization, desc(design)) %>%
   select(parameter, organization, design, raw_rank, raw_welch, rarefied_rank, rarefied_welch)
 
-# S4: the bispectrum bound per scar count, three blocks side by side
-.bb <- bis_bounds %>% transmute(n, bound, fp = 100 * fp_rate)
-.k  <- ceiling(nrow(.bb) / 3)
-.blk <- function(i) { d <- .bb[seq((i - 1) * .k + 1, min(i * .k, nrow(.bb))), ]
-  d[seq_len(.k), ] }
-si_tbl_bis <- dplyr::bind_cols(.blk(1), .blk(2), .blk(3), .name_repair = "minimal")
-si_tbl_bis[] <- lapply(si_tbl_bis, function(x) x)
-names(si_tbl_bis) <- make.unique(names(si_tbl_bis))
-
-# S5: the partial tests
-si_tbl_partial <- tibble::tibble(
-  Test = c("W*d, after covariates (Freedman–Lane)", "", "W*d, types alone", "",
-           "dbRDA, after covariates", "", "", "", "dbRDA, types alone", "",
-           "Residual dispersion (betadisper)", ""),
-  Statistic = c("W*d", "p", "W*d", "p",
-                "covariates, share of total", "types, share of the rest", "F", "p",
-                "F", "p", "F", "p"),
-  Value = c(f(wd_part_stat), fp(wd_part_p, 4), f(wd_type_stat), fp(wd_type_p, 4),
-            paste0(pc(cov_share), "%"), paste0(pc(typ_partial), "%"),
-            f(bp("Typology | covariates, F")), fp(bp("Typology | covariates, p"), 4),
-            f(bp("Typology alone, F")), fp(bp("Typology alone, p"), 4),
-            f(bis_disp_F), fp(bis_disp_p, 4)))
-
 # S6, S7: Sandinggai
 SDG_ABBR <- c(Unifacial_unidirection = "UU", Unifacial_centripetal = "UC",
               Bifacial_adjacent = "BA", Bifacial_independent = "BI",
@@ -446,11 +359,6 @@ si_tbl_worked <- worked %>%
 # the Chinese names of the five EXP types, for sentences built here
 TYPE_ZH <- c(Unidirectional = "单向", Bidirectional = "双向", Levallois = "勒瓦娄哇",
              Discoid = "盘状", Multiplatform = "多台面")
-bo_type_text  <- paste(sprintf("%s %d", TYPE_ZH[bis_only_by_type$type],
-                               bis_only_by_type$bispectrum_only), collapse = "、")
-bo_er_text <- paste(bo_er_below, collapse = " 与 ")
-stopifnot(bo_spi_ir_in, disc_bis_det == 0L, disc_par_det == 0L,
-          length(bo_all_in) + length(bo_er_below) == bis_only_n)
 
 # ---------------------------------------------------------------------------
 # 11. 2026-10 新增

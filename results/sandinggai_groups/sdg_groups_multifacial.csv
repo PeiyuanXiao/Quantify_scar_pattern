@@ -1,0 +1,11 @@
+"quantity","value"
+"multifacial cores",13
+"at least one of SPI, ER, IR outside the random interval (above or below)",9
+"all three inside",4
+"SPI above and ER above",3
+"ER above, SPI not above",2
+"outside on SPI or IR only (not ER above)",4
+"sandstone cores",7
+"sandstone cores with at least one outside",7
+"chert cores",6
+"chert cores with at least one outside",2

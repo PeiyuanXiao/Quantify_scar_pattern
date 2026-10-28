@@ -1,0 +1,11 @@
+block,row,series,settings,min_pct,median_pct,max_pct
+"SPI, ER, IR",Rarefied,Rank test,12,5,6.800000000000001,11.1
+"SPI, ER, IR",Rarefied,Welch test,12,3.85,4.875,6.550000000000001
+"SPI, ER, IR",Raw,Rank test,12,5.2,48.925,100
+"SPI, ER, IR",Raw,Welch test,12,4.7,53.425,100
+Spherical harmonics,"SP-SPHARM: directions, starts and cross spectrum",10 cores per group,1,5.5,5.5,5.5
+Spherical harmonics,"Pair mean, directions",10 cores per group,1,5.8999999999999995,5.8999999999999995,5.8999999999999995
+Spherical harmonics,"Normalised power, directions",10 cores per group,1,31.900000000000002,31.900000000000002,31.900000000000002
+Spherical harmonics,"SP-SPHARM: directions, starts and cross spectrum",20 cores per group,1,5.8999999999999995,5.8999999999999995,5.8999999999999995
+Spherical harmonics,"Pair mean, directions",20 cores per group,1,5.4,5.4,5.4
+Spherical harmonics,"Normalised power, directions",20 cores per group,1,60.099999999999994,60.099999999999994,60.099999999999994

@@ -1,0 +1,4 @@
+specimen,parameter,n,value,null_median,bound_type,bound,signal_side,percentile,verdict
+EXP16_Discoid,SPI,17,0.11722490706703362,0.21709211265266948,upper95,0.4224796342857424,above,12.61,indistinguishable from random
+EXP16_Discoid,ER,17,0.16459368646395078,0.29181680023885503,upper95,0.5449829591407397,above,17.5,indistinguishable from random
+EXP16_Discoid,IR,17,0.4132666601879571,0.448129306056231,lower05,0.2293020461729693,below,38.9,indistinguishable from random
