@@ -1,0 +1,36 @@
+Package: CoreReductionFramework
+Title: Research Compendium for a Question-Guided Framework of Flake Scar Patterning on Cores
+Version: 0.0.0.9000
+Description: Research compendium for Xiao, Li and Marwick, "Horses for
+    courses: a question-guided framework integrating revised and extended
+    measures of flake scar patterning on cores". This file declares the R
+    packages the analysis pipeline and the manuscript need, so that one
+    command installs them (remotes::install_deps()) and the continuous
+    integration installs the same set; it is not an installable package.
+Encoding: UTF-8
+Imports:
+    codetools,
+    compositions,
+    dplyr,
+    ggplot2,
+    ggtext,
+    here,
+    knitr (>= 1.52),
+    MASS,
+    patchwork,
+    png,
+    quarto,
+    ragg,
+    readr,
+    readxl,
+    rmarkdown,
+    scales,
+    spharmlithic,
+    tarchetypes,
+    targets,
+    tibble,
+    tidyr,
+    WdStar
+Remotes:
+    PeiyuanXiao/spharmlithic,
+    alekseyenko/WdStar

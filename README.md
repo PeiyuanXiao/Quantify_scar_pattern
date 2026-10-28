@@ -41,15 +41,11 @@ The compendium quantifies flake scar patterning on cores: the directional indice
 git clone https://github.com/PeiyuanXiao/Core_reduction_framework.git
 ```
 
-**Step 3:** Install the R packages:
+**Step 3:** Install the R packages that [`DESCRIPTION`](DESCRIPTION) lists, including spharmlithic and WdStar from GitHub. Run this from the project root:
 
 ``` r
-install.packages(c("here", "dplyr", "tidyr", "tibble", "readr", "readxl",
-                   "ggplot2", "patchwork", "scales", "ragg", "ggtext",
-                   "compositions", "png", "knitr", "rmarkdown", "remotes",
-                   "targets", "tarchetypes", "quarto"))
-remotes::install_github("PeiyuanXiao/spharmlithic")
-remotes::install_github("alekseyenko/WdStar")
+install.packages("remotes")
+remotes::install_deps()
 ```
 
 **Step 4:** Run the `{targets}` pipeline from the project root (runs all analysis units, generates figures, and renders `paper/manuscript.docx`):

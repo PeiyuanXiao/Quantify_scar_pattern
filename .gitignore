@@ -38,3 +38,5 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+.Rproj.user
+.Rproj.user
