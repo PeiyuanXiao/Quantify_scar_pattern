@@ -46,7 +46,7 @@ ir_pra_job <- function(family, step) {
 }
 
 res <- dplyr::bind_rows(lapply(FAMILIES, function(f)
-  dplyr::bind_rows(lapply(seq_along(gradient_steps(f)), function(s) ir_pra_job(f, s)))))
+  dplyr::bind_rows(par_lapply(seq_along(gradient_steps(f)), function(s) ir_pra_job(f, s)))))
 stopifnot(all(res$n_draws == D_DRAWS),
           nrow(res) == length(PARAMS_OUT) * sum(lengths(lapply(FAMILIES, gradient_steps))))
 res <- dplyr::select(res, family, step, x, n, parameter, median, q25, q75)

@@ -24,7 +24,7 @@ pool <- lapply(seq_len(nrow(cells)), function(ci) {
   par <- cells$parameter[ci]; lev <- M_MODELS[[par]]$level[[cells$organization[ci]]]
   gen <- M_MODELS[[par]]$gen
   rcol <- paste0("rarefied_", par)
-  lapply(N_POOL, function(n) {
+  par_lapply(N_POOL, function(n) {
     b <- (ci - 1L) * length(N_POOL) + match(n, N_POOL)
     set.seed(SEED_POOL + b)
     v <- vapply(seq_len(POOL_SIZE), function(i) {

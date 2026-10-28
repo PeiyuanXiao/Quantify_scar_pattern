@@ -2,21 +2,21 @@ quantity,group,count,of,value
 EXP Discoid: share of scars with CPI < 135,Discoid,7,80,0.0875
 EXP Levallois: share of scars with CPI < 135,Levallois,71,532,0.13345864661654136
 EXP Discoid (5 cores pooled): share of scars with CPI > 135,Discoid,73,80,0.9125
-EXP Discoid: lowest core median of CPI,Discoid,NA,5,163.18441047063538
-EXP Discoid: highest core median of CPI,Discoid,NA,5,171.3997562304868
+EXP Discoid: lowest core median of CPI,Discoid,NA,5,163.18441047063533
+EXP Discoid: highest core median of CPI,Discoid,NA,5,171.39975623048682
 EXP Discoid: median of the core medians of CPI,Discoid,NA,5,164.9121002261017
-EXP Discoid: median of the core medians of PRA,Discoid,NA,5,38.413971536660874
-EXP Discoid: median of the core IQRs of PRA,Discoid,NA,5,11.645675519613533
-EXP Levallois: lowest core median of CPI,Levallois,NA,21,148.030078090599
-EXP Levallois: highest core median of CPI,Levallois,NA,21,172.38512817695792
-EXP Levallois: median of the core medians of CPI,Levallois,NA,21,159.51774527409722
-EXP Levallois: median of the core medians of PRA,Levallois,NA,21,41.2852433800446
+EXP Discoid: median of the core medians of PRA,Discoid,NA,5,38.41397153666089
+EXP Discoid: median of the core IQRs of PRA,Discoid,NA,5,11.645675519613526
+EXP Levallois: lowest core median of CPI,Levallois,NA,21,148.03007809059903
+EXP Levallois: highest core median of CPI,Levallois,NA,21,172.38512817695803
+EXP Levallois: median of the core medians of CPI,Levallois,NA,21,159.51774527409717
+EXP Levallois: median of the core medians of PRA,Levallois,NA,21,41.28524338004456
 EXP Levallois: median of the core IQRs of PRA,Levallois,NA,21,24.876893012210346
-EXP All: lowest core median of CPI,All,NA,26,148.030078090599
-EXP All: highest core median of CPI,All,NA,26,172.38512817695792
-EXP All: median of the core medians of CPI,All,NA,26,162.0167218085441
-EXP All: median of the core medians of PRA,All,NA,26,40.43528868118189
-EXP All: median of the core IQRs of PRA,All,NA,26,24.274752753965686
+EXP All: lowest core median of CPI,All,NA,26,148.03007809059903
+EXP All: highest core median of CPI,All,NA,26,172.38512817695803
+EXP All: median of the core medians of CPI,All,NA,26,162.01672180854405
+EXP All: median of the core medians of PRA,All,NA,26,40.43528868118186
+EXP All: median of the core IQRs of PRA,All,NA,26,24.274752753965664
 SDG Bifacial_centripetal: cores with more than half their scars at CPI > 135,Bifacial_centripetal,1,1,1
 SDG Core_on_flake: cores with more than half their scars at CPI > 135,Core_on_flake,4,5,0.8
 SDG Unifacial_centripetal: cores with more than half their scars at CPI > 135,Unifacial_centripetal,10,12,0.8333333333333334

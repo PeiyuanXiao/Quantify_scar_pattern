@@ -35,7 +35,7 @@ simulate_one_n <- function(n) {
   dplyr::bind_rows(one("SPI", fab[, "SPI"]), one("ER", fab[, "ER"]),
                    one("IR", fab[, "IR"]))
 }
-reps_tbl <- dplyr::bind_rows(lapply(N_TAB, simulate_one_n))
+reps_tbl <- dplyr::bind_rows(par_lapply(N_TAB, simulate_one_n))
 
 qs <- reps_tbl %>%
   group_by(null, parameter, n) %>%

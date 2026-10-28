@@ -17,7 +17,8 @@ paper/supplementary_2.docx
 .quarto/
 *_files/
 
-# --- R / RStudio ---
+# --- R / RStudio / targets ---
+_targets/
 .Rproj.user/
 .Rhistory
 .RData

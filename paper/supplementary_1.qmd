@@ -64,7 +64,7 @@ source(here::here("paper", "_packages.R"))
 
 # The same analysis objects the main text reports from, so that a value given
 # in both documents is the same value and not two computations of it.
-source(here::here("paper", "_analysis.R"))
+list2env(targets::tar_read(analysis_values, store = here::here("_targets")), envir = environment())
 ```
 
 ```{r}

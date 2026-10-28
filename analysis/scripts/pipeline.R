@@ -42,14 +42,7 @@ UNITS <- c(
   "fig_shuidonggou.R"       # Figure: Shuidonggou 12 platform SPI against platform scar count, raw and rarefied
 )
 
-rscript <- file.path(R.home("bin"), "Rscript")
 t0 <- proc.time()[["elapsed"]]
-for (u in UNITS) {
-  cat(sprintf("\n==================== %s ====================\n", u))
-  t1 <- proc.time()[["elapsed"]]
-  status <- system2(rscript, file.path("analysis", "scripts", u))
-  if (!identical(as.integer(status), 0L)) stop(u, " failed (exit status ", status, ")")
-  cat(sprintf("---- %s: %.1f min\n", u, (proc.time()[["elapsed"]] - t1) / 60))
-}
+targets::tar_make()
 cat(sprintf("\n==================== total runtime: %.1f min ====================\n",
             (proc.time()[["elapsed"]] - t0) / 60))
