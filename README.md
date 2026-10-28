@@ -1,6 +1,6 @@
 <samp>RESEARCH COMPENDIUM</samp>
 
-<h1><b><i>Horses for courses: a question-guided framework integrating revised, new and extended measures of flake scar patterning on lithic cores</i></b></h1>
+<h1><b><i>Horses for courses: a question-guided framework integrating revised and extended measures of flake scar patterning on lithic cores</i></b></h1>
 
 <hr />
 
@@ -8,24 +8,24 @@
 
 This repository is the research compendium for the following paper:
 
-> Xiao, PY., Li, H. & Marwick, B. Horses for courses: a question-guided framework integrating revised, new and extended measures of flake scar patterning on lithic cores. Manuscript in preparation.
+> Xiao, PY., Li, H. & Marwick, B. Horses for courses: a question-guided framework integrating revised and extended measures of flake scar patterning on cores (In preparation).
 
-The compendium quantifies flake scar patterning on lithic cores: the directional indices (SPI and the fabric ratios ER and IR) revised for scar count, two new per-scar angles for centripetality and inclination (CPI and PRA), and spherical harmonic descriptors extended to scar starting positions. These are tested on synthetic gradients, random cores and experimentally knapped cores, and applied to the Sandinggai, Liang Bua and Shuidonggou 12 assemblages.
+The compendium quantifies flake scar patterning on cores: the directional indices (SPI and the fabric ratios ER and IR) revised for scar count, two new per-scar angles for centripetality and inclination (CPI and PRA), and spherical harmonic descriptors extended to scar positions. These are tested on synthetic gradients, random cores and experimentally knapped cores, and applied to the Sandinggai and Liang Bua.
 
 ------------------------------------------------------------------------
 
 ### 📁 Contents
 
-- [:file_folder: paper](paper): Quarto source for the manuscript ([`manuscript.qmd`](paper/manuscript.qmd)), the two supplementary documents and the bibliography. Every in-text number is read from `results/` by [`_analysis.R`](paper/_analysis.R).
+- [:file_folder: paper](paper): Quarto source for the manuscript ([`manuscript.qmd`](paper/manuscript.qmd)), supplementary documents and the bibliography. Every in-text number is read from `results/` by [`_analysis.R`](paper/_analysis.R).
 
 - [:file_folder: data](data):
 
-  - `raw/` — scar orientation and core metric data, peripheral outlines of the cores (`outlines/`), and the Liang Bua (Lin et al. 2024) and Shuidonggou 12 scar vectors.
-  - `derived/` — pose repairs of the outlines.
+  - `raw/` — scar orientation and core metric data, curve outlines of the cores' peripheries (`outlines/`), and the Liang Bua (Lin et al. 2024) and Shuidonggou 12 scar vectors (Cao et al. 2025).
+  - `derived/`
 
-- [:file_folder: R](R): shared functions (rarefied indices, random intervals, scar angles, spherical harmonic features, plotting palette).
+- [:file_folder: R](R): shared functions (rarefied indices, random intervals, scar angles, spherical harmonic features).
 
-- [:file_folder: analysis/scripts](analysis/scripts): one script per analysis unit; [`pipeline.R`](analysis/scripts/pipeline.R) runs them in order and writes every table to `results/` and every figure to `figures/` (neither is version controlled).
+- [:file_folder: analysis/scripts](analysis/scripts): one script per analysis unit; [`pipeline.R`](analysis/scripts/pipeline.R) runs them in order and writes every table to `results/` and every figure to `figures/`.
 
 - [:file_folder: templates](templates): the Word reference document, the citation style (CSL) and Lua filters.
 
