@@ -20,16 +20,8 @@ FLAT_SCATTER_DEG <- 3          # out-of-plane wobble of nominally in-plane direc
 
 .DEG <- pi / 180
 
-# von Mises-Fisher on S^2, Wood (1994): w = 1 + log(u + (1-u) e^{-2k}) / k
-.rvmf_gradient <- function(n, mu, kappa) {
-  mu <- mu / sqrt(sum(mu^2))
-  u <- stats::runif(n)
-  w <- 1 + log(u + (1 - u) * exp(-2 * kappa)) / kappa
-  G <- matrix(stats::rnorm(3L * n), n, 3L)
-  G <- G - outer(as.vector(G %*% mu), mu)
-  G <- G / sqrt(rowSums(G^2))
-  outer(w, mu) + G * sqrt(pmax(0, 1 - w^2))
-}
+# von Mises-Fisher on S^2, Wood (1994): delegates to rvmf_unit() (rarefied_models.R)
+.rvmf_gradient <- function(n, mu, kappa) rvmf_unit(n, kappa, mu)
 
 # ---- start positions ---------------------------------------------------------
 

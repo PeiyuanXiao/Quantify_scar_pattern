@@ -21,22 +21,8 @@ jobs <- unlist(lapply(gradient_families(), function(f)
   lapply(seq_along(gradient_steps(f)), function(s) list(family = f, step = s))),
   recursive = FALSE)
 
-# worker-side functions carry globalenv, never this script, so the cluster
-# handle is never serialised into a job
-init_fun <- function(root) {
-  setwd(root)
-  source(file.path(root, "analysis", "scripts", "setup.R"))
-  NULL
-}
-job_fun <- function(j) run_gradient_job(j$family, j$step)
-environment(init_fun) <- globalenv()
-environment(job_fun)  <- globalenv()
-
 n_core <- max(1L, min(12L, parallel::detectCores() - 2L))
-run_all_jobs <- function() {
-  par_lapply(jobs, job_fun, cores = n_core)
-}
-res <- run_all_jobs()
+res <- par_lapply(jobs, function(j) run_gradient_job(j$family, j$step), cores = n_core)
 
 sim <- list(spec = SPEC,
             curves = dplyr::bind_rows(lapply(res, `[[`, "curves")),

@@ -125,45 +125,12 @@ cy <- c(pm    = C_PAD + C_ROW_H / 2,
         top = C_PAD + 5 * C_ROW_H + C_TITLE_H + C_GAP,
         t1  = C_PAD + 5 * C_ROW_H + 1.5 * C_TITLE_H + C_GAP)
 
-# ---- helpers -------------------------------------------------------------------
-pt <- function(x) x / 0.75 / ggplot2::.pt         # line width in pt -> linewidth
-fs <- function(x) x / ggplot2::.pt                # font size in pt -> text size
-mm <- function(x) unit(x, "mm")
-stroke_of <- function(x) x / 0.75 / (ggplot2::.stroke / 2)   # outline in pt -> stroke
-size16 <- function(d) d / 0.75                    # shape 16, stroke 0: diameter d mm
-size21 <- function(d, s)                          # shape 21: outer diameter d mm
-  ((d * ggplot2::.pt - 0.75 * s * ggplot2::.stroke / 2) / 0.75 - s * ggplot2::.stroke / 2) /
-    ggplot2::.pt
-num_lab <- function(x) {                          # 0.5 not 0.50; true minus sign
-  s <- format(x, trim = TRUE, drop0trailing = TRUE)
-  s <- sub("^-", "\u2212", s)
-  s[is.na(x)] <- NA
-  s
-}
-deg_lab <- function(x) {
-  s <- num_lab(x)
-  ifelse(is.na(s), NA, paste0(s, "\u00b0"))
-}
-
-theme_fig <- theme_bw(base_size = FS_TITLE, base_family = FONT) +
-  theme(panel.grid = element_blank(),
-        panel.border = element_rect(fill = NA, colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks = element_line(colour = FRAME_COL, linewidth = pt(LW_FRAME)),
-        axis.ticks.length = unit(1, "mm"),
-        axis.text = element_text(size = FS_TICK, colour = "black"),
-        axis.title = element_text(size = FS_TITLE),
-        plot.title = element_text(size = FS_TITLE, hjust = 0.5,
-                                  margin = margin(b = 1.5, unit = "mm")),
-        plot.margin = margin(1, 1.5, 1, 1, unit = "mm"),
-        legend.position = "none")
+# ---- helpers (shared definitions in R/palette.R) ------------------------------
+theme_fig <- make_theme_fig(FONT, FS_TITLE, FS_TICK, FRAME_COL, LW_FRAME) +
+  theme(plot.title = element_text(size = FS_TITLE, hjust = 0.5,
+                                  margin = margin(b = 1.5, unit = "mm")))
 
 rel <- function(...) here::here("results", ...)
-# a panel letter alone on its line, across the full width
-row_letter <- function(letter) {
-  g <- textGrob(letter, mm(M_LEFT), mm(TITLE_BASE), just = c("left", "bottom"),
-                gp = gpar(fontfamily = FONT, fontsize = FS_LETTER, fontface = "bold"))
-  wrap_elements(full = g, clip = FALSE) + theme(plot.margin = margin(0, 0, 0, 0))
-}
 
 # a, fourth cell: the legend of the figure, no frame, two groups
 legend_a <- function() {

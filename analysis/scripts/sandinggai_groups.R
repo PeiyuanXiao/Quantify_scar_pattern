@@ -26,13 +26,13 @@ GROUP_OF <- c(Unifacial_unidirection = "Unifacial polar", Bifacial_adjacent = "B
 GROUPS <- c("Unifacial polar", "Bifacial polar", "Multifacial", "Peripheral")
 
 sc  <- utils::read.csv(here::here("results", "sandinggai_summary", "sdg_cores.csv"), stringsAsFactors = FALSE)
-met <- as.data.frame(readxl::read_excel(PATH_SDG_METRIC())); met$ID <- trimws(met$ID)
+met <- sdg_sample()
 mm  <- met[match(sc$ID, met$ID), ]
 stopifnot(nrow(sc) == 49L, !anyNA(mm$ID), all(sc$core_type %in% names(GROUP_OF)))
 d <- data.frame(ID = sc$ID, layer = sc$layer, original_type = sc$core_type,
                 structural_group = unname(GROUP_OF[sc$core_type]),
-                raw_material = sc$raw_material, blank = mm$Blank, n_scar = sc$n,
-                organization_sheet = mm$Organization,
+                raw_material = sc$raw_material, blank = mm$blank, n_scar = sc$n,
+                organization_sheet = mm$organization,
                 rSPI = sc$rarefied_SPI, rER = sc$rarefied_ER, rIR = sc$rarefied_IR,
                 SPI_verdict = sc$SPI_verdict, ER_verdict = sc$ER_verdict, IR_verdict = sc$IR_verdict,
                 stringsAsFactors = FALSE)
