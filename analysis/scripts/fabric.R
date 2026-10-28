@@ -1,5 +1,5 @@
 # fabric.R -- SPI, ER and IR of every specimen, read off its unit removal
-# directions (spharmlithic::compute_SPI and compute_EI), with the eigenvalues
+# directions (spharmlithic::compute_spi and compute_ei), with the eigenvalues
 # of the orientation tensor behind ER and IR.
 #
 #   SPI = |mean(v_hat)|      ER = 1 - lam2 / lam1      IR = lam3 / lam1
@@ -21,8 +21,8 @@ fabric_of <- function(sp) {
            lam1 = NA_real_, lam2 = NA_real_, lam3 = NA_real_)
   if (sp$n_kept < 1) return(out)
   V  <- sp$v_hat
-  ei <- compute_EI(V[, 1], V[, 2], V[, 3])
-  c(SPI   = compute_SPI(V[, 1], V[, 2], V[, 3]),
+  ei <- compute_ei(V[, 1], V[, 2], V[, 3])
+  c(SPI   = compute_spi(V[, 1], V[, 2], V[, 3]),
     ER = ei$E,
     IR   = ei$I,
     lam1  = ei$lambda1, lam2 = ei$lambda2, lam3 = ei$lambda3)

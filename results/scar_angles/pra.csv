@@ -1,0 +1,32 @@
+ID,block,Typology,n_scar,n_used,has_outline,PRA,PRA_start,gap,cls,subtype,gap_ok
+IM_discoid,IM,bifacial_discoid,16,16,TRUE,28.476123238204494,28.46650592007422,1.6679469392943228e-6,Discoid,Discoid,TRUE
+IM_Levallois_convergent,IM,Levallois_convergent,24,24,TRUE,24.65066858794998,24.648500140646572,4.604327248722267e-7,Levallois,Levallois convergent,TRUE
+IM_Levallois_laminar,IM,Levallois_laminar,25,25,TRUE,15.522376712670935,15.532174614254025,1.104443713388074e-6,Levallois,Levallois laminar,TRUE
+IM_Levallois_preferential,IM,Levallois_preferential,24,24,TRUE,24.66405630125011,24.665881543866682,1.5056209711078739e-7,Levallois,Levallois preferential,TRUE
+IM_discoid_unifacial,IM,unifacial_discoid,8,8,TRUE,28.32472245644731,28.349223003150854,1.6679469397392968e-6,Discoid,Discoid,TRUE
+EXP01_Levallois preferential,EXP,Levallois preferential,35,35,TRUE,48.71410498938842,49.24401916478155,0.016773927342277097,Levallois,Levallois preferential,TRUE
+EXP04_Levallois preferential,EXP,Levallois preferential,29,29,TRUE,48.723593165958434,49.216576870762914,0.01334454383248866,Levallois,Levallois preferential,TRUE
+EXP05_Levallois preferential,EXP,Levallois preferential,24,24,TRUE,43.88122771910695,43.916006241013775,0.011382132525406043,Levallois,Levallois preferential,TRUE
+EXP06_Levallois convergent,EXP,Levallois convergent,22,22,TRUE,40.22025725432212,40.09447668861448,0.06857225923559164,Levallois,Levallois convergent,TRUE
+EXP07_Levallois preferential,EXP,Levallois preferential,27,27,TRUE,50.989536986844385,50.909753598190456,0.008603647381014226,Levallois,Levallois preferential,TRUE
+EXP08_Levallois preferential,EXP,Levallois preferential,28,28,TRUE,54.29853209233522,54.121952837539226,0.16572370321784088,Levallois,Levallois preferential,TRUE
+EXP09_Levallois preferential,EXP,Levallois preferential,27,27,TRUE,39.1536491253754,39.65303279054624,0.006510192320145102,Levallois,Levallois preferential,TRUE
+EXP12_Discoid,EXP,Discoid,17,17,TRUE,38.413971536660874,37.93020598920153,0.018181220504372094,Discoid,Discoid,TRUE
+EXP14_Levallois convergent,EXP,Levallois convergent,19,19,TRUE,31.361697761541343,32.72617887649556,0.05830886773551005,Levallois,Levallois convergent,TRUE
+EXP15_Levallois convergent,EXP,Levallois convergent,17,17,TRUE,41.2852433800446,44.85991341851759,0.21831601576360307,Levallois,Levallois convergent,TRUE
+EXP16_Discoid,EXP,Discoid,17,17,TRUE,40.65032010804165,39.13948674003802,0.05117560864116791,Discoid,Discoid,TRUE
+EXP17_Discoid,EXP,Discoid,18,18,TRUE,34.573371016980836,34.04714426989756,0.036510462515087445,Discoid,Discoid,TRUE
+EXP18_Discoid,EXP,Discoid,16,16,TRUE,40.84066546477427,40.3352244325485,0.015308140482713789,Discoid,Discoid,TRUE
+EXP19_Levallois preferential,EXP,Levallois preferential,27,27,TRUE,24.714009927015876,27.744674304978812,0.05002752743059889,Levallois,Levallois preferential,TRUE
+EXP21_Levallois preferential,EXP,Levallois preferential,37,37,TRUE,39.291644951048795,38.18104779362023,0.08186116019438686,Levallois,Levallois preferential,TRUE
+EXP25_Levallois Nubian,EXP,Levallois preferential,24,24,TRUE,39.77421371854544,39.11028442962022,0.013085519619632498,Levallois,Levallois Nubian,TRUE
+EXP26_Levallois recurrent,EXP,Levallois recurrent,21,21,TRUE,47.24959267495902,48.91454208748765,0.023754682114571025,Levallois,Levallois recurrent,TRUE
+EXP27_Levallois convergent,EXP,Levallois convergent,22,22,TRUE,37.49572532045445,39.789146844811995,0.024618011978858677,Levallois,Levallois convergent,TRUE
+EXP28_Levallois convergent,EXP,Levallois convergent,21,21,TRUE,45.61317322051291,45.07741550138326,0.1771927152487715,Levallois,Levallois convergent,TRUE
+EXP29_Levallois preferential,EXP,Levallois preferential,35,35,TRUE,41.62888215541903,42.65890528919023,0.05898464859939541,Levallois,Levallois preferential,TRUE
+EXP30_Levallois Nubian,EXP,Levallois preferential,29,29,TRUE,41.792246244512256,42.13043653672011,0.016170363705400554,Levallois,Levallois Nubian,TRUE
+EXP31_Levallois laminar,EXP,Levallois laminar,32,32,TRUE,45.00129949660505,44.94641683298554,0.03657328883902433,Levallois,Levallois laminar,TRUE
+EXP35_Levallois laminar,EXP,Levallois laminar,16,16,TRUE,24.569126713655045,26.687332795572758,0.0870342462075253,Levallois,Levallois laminar,TRUE
+EXP49_Discoid,EXP,Discoid,12,12,TRUE,29.62005511571779,29.815941270888363,0.011017427780083015,Discoid,Discoid,TRUE
+EXP52_Levallois preferential,EXP,Levallois preferential,26,26,TRUE,38.31394188688737,37.95533642492403,0.14995656156636594,Levallois,Levallois preferential,TRUE
+EXP53_Levallois recurrent,EXP,Levallois recurrent,14,14,TRUE,26.133443851342463,33.26465695953648,0.1133169536735056,Levallois,Levallois recurrent,TRUE

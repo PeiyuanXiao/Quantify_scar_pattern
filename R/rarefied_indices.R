@@ -180,7 +180,7 @@ rarefied_indices <- function(core, m = 3L, max_comb = 2000L, seed = RAREFIED_SEE
   spi <- sqrt(rowMeans(x)^2 + rowMeans(y)^2 + rowMeans(z)^2)
   lam <- .sym3_eigenvalues(rowMeans(x * x), rowMeans(y * y), rowMeans(z * z),
                            rowMeans(x * y), rowMeans(x * z), rowMeans(y * z))
-  lam <- pmax(lam, 0)                      # as spharmlithic::compute_EI
+  lam <- pmax(lam, 0)                      # as spharmlithic::compute_ei
   ok1 <- lam[, 1] > 1e-10
   er <- ifelse(ok1, 1 - lam[, 2] / lam[, 1], NA_real_)
   ir <- ifelse(ok1, lam[, 3] / lam[, 1], NA_real_)

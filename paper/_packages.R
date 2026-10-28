@@ -21,5 +21,4 @@ suppressPackageStartupMessages({
 })
 
 # Packages used by the analysis but not attached here, called with `::` where
-# needed: spharmlithic (SPI, ER, IR), vegan (dbRDA, dispersion test),
-# WdStar (W*d test), gsl (Wigner 3j).
+# needed: spharmlithic (SPI, ER, IR), WdStar (W*d test).
