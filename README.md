@@ -1,6 +1,6 @@
 <samp>RESEARCH COMPENDIUM</samp>
 
-<h1><b><i>Horses for courses: a question-guided framework integrating revised and extended measures of flake scar patterning on lithic cores</i></b></h1>
+<h1><b><i>Horses for courses: a question-guided framework integrating revised and extended measures of flake scar patterning on cores</i></b></h1>
 
 <hr />
 
