@@ -35,6 +35,8 @@ UNITS <- c(
   "liangbua_vectors.R",     # read the Liang Bua vector files
   "liangbua_replication.R", # reproduce Lin et al. (2024)
   "liangbua_groups.R",      # H. floresiensis against H. sapiens: rarefied indices, IR, n
+  "liangbua_subsets.R",     # the same, rarefied IR and ER on subsets of k = 3-6 scars; k = 3 checked against liangbua_groups.R
+  "false_pos_lb.R",         # false-positive rates of the group tests in the Liang Bua design, raw vs rarefied
   "fig_archaeo.R",          # Figure: Liang Bua, IR and ER against scar count, raw and rarefied
   "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: SP-SPHARM features (22), no covariate (W*d)
   "shuidonggou_vectors.R",  # read the Shuidonggou 12 TPS files

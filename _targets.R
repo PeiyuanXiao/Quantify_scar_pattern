@@ -328,6 +328,18 @@ list(
     description = "Stage 7/9: H. floresiensis vs H. sapiens (rarefied indices, IR, n)"
   ),
   tar_target(
+    liangbua_subsets,
+    unit_liangbua_subsets(liangbua_vectors, liangbua_groups),
+    format = "file",
+    description = "Stage 7/9: rarefied IR and ER on subsets of k = 3-6 scars (k = 3 checked)"
+  ),
+  tar_target(
+    false_pos_lb,
+    unit_false_pos_lb(false_pos_pool, liangbua_vectors),
+    format = "file",
+    description = "Stage 7/9: false positives of group tests in the Liang Bua design"
+  ),
+  tar_target(
     fig_archaeo,
     unit_fig_archaeo(liangbua_vectors, liangbua_groups, liangbua_replication),
     format = "file",
@@ -391,6 +403,8 @@ list(
       liangbua_vectors,
       liangbua_replication,
       liangbua_groups,
+      liangbua_subsets,
+      false_pos_lb,
       liangbua_sh_test,
       shuidonggou_vectors,
       shuidonggou_tests,
