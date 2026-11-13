@@ -1,6 +1,6 @@
 m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff1.none,NP_dir.none,NP_dir.n
 10,1,32,EXP32_Conical unidirectional,0,0.588,0.841,0.17,0.601,0.6,0.188,0.507
-10,2,1,EXP01_Levallois preferential,0,0.57,0.299,0.43,0.574,0.571,0.103,0.854
+10,2,1,EXP01_Levallois preferential,0,0.57,0.299,0.43,0.574,0.57,0.104,0.854
 10,3,12,EXP12_Discoid,0,0.77,0.816,0.633,0.73,0.77,0.109,0.053
 10,4,21,EXP21_Levallois preferential,0,0.647,0.8,0.585,0.601,0.637,0.047,0.222
 10,5,15,EXP15_Levallois convergent,0,0.087,0.416,0.437,0.061,0.088,0.074,0.734
@@ -27,11 +27,11 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,26,31,EXP31_Levallois laminar,0,0.28,0.779,0.558,0.251,0.262,0.199,0.367
 10,27,9,EXP09_Levallois preferential,0,0.462,0.535,0.709,0.427,0.441,0.686,0.245
 10,28,23,EXP23_Cylindrical unidirectional,0,0.111,0.507,0.112,0.111,0.115,0.014,0.891
-10,29,16,EXP16_Discoid,0,0.574,0.791,0.452,0.488,0.499,0.675,0.587
+10,29,16,EXP16_Discoid,0,0.575,0.791,0.452,0.489,0.499,0.674,0.587
 10,30,4,EXP04_Levallois preferential,0,0.915,0.766,0.254,0.851,0.916,0.172,0.638
 10,31,10,EXP10_Cylindrical unidirectional,0,0.162,0.896,0.299,0.1,0.174,0.001,0.446
 10,32,57,EXP58_Conical unidirectional,0,0.362,0.782,0.057,0.276,0.325,0.052,0.907
-10,33,38,EXP38_Multiplatform,0,0.397,0.6,0.903,0.385,0.399,0.496,0.079
+10,33,38,EXP38_Multiplatform,0,0.398,0.6,0.904,0.386,0.4,0.496,0.079
 10,34,23,EXP23_Cylindrical unidirectional,0,0.305,0.845,0.115,0.248,0.319,0.173,0.219
 10,35,46,EXP47_Conical bidirectional,0,0.494,0.616,0.419,0.475,0.488,0.008,0.904
 10,36,25,EXP25_Levallois Nubian,0,0.213,0.947,0.215,0.188,0.213,0.742,0.97
@@ -143,7 +143,7 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,142,55,EXP56_Multiplatform,0,0.919,0.985,0.464,0.851,0.925,0.189,0.894
 10,143,20,EXP20_Cylindrical bidirectional,0,0.764,0.464,0.364,0.738,0.745,0.078,0.107
 10,144,20,EXP20_Cylindrical bidirectional,0,0.592,0.527,0.423,0.595,0.596,0.529,0.598
-10,145,39,EXP39_Multiplatform,0,0.877,0.711,0.932,0.793,0.858,0.059,0.177
+10,145,39,EXP39_Multiplatform,0,0.878,0.711,0.932,0.794,0.859,0.059,0.177
 10,146,26,EXP26_Levallois recurrent,0,0.979,0.977,0.741,0.904,0.984,0.001,0.035
 10,147,38,EXP38_Multiplatform,0,0.413,0.726,0.112,0.389,0.389,0.289,0.954
 10,148,49,EXP50_Multiplatform,0,0.082,0.25,0.331,0.084,0.084,0.189,0.464
@@ -556,7 +556,7 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,555,39,EXP39_Multiplatform,0,0.633,0.84,0.942,0.625,0.621,0.892,0.404
 10,556,56,EXP57_Conical bidirectional,0,0.127,0.395,0.068,0.12,0.112,0.001,0.392
 10,557,38,EXP38_Multiplatform,0,0.492,0.968,0.31,0.472,0.513,0.375,0.043
-10,558,39,EXP39_Multiplatform,0,0.484,0.955,0.298,0.435,0.48,0.498,0.536
+10,558,39,EXP39_Multiplatform,0,0.483,0.955,0.298,0.435,0.48,0.499,0.536
 10,559,24,EXP24_Cylindrical unidirectional,0,0.035,0.764,0.151,0.025,0.038,0.001,0.003
 10,560,24,EXP24_Cylindrical unidirectional,0,0.469,0.925,0.859,0.362,0.481,0.069,0.382
 10,561,32,EXP32_Conical unidirectional,0,0.743,0.992,0.785,0.745,0.746,0.104,0.979
@@ -729,7 +729,7 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,728,14,EXP14_Levallois convergent,0,0.418,0.71,0.078,0.417,0.429,0.205,0.021
 10,729,47,EXP48_Multiplatform,0,0.291,0.616,0.184,0.274,0.289,0.568,0.764
 10,730,24,EXP24_Cylindrical unidirectional,0,0.989,0.865,0.937,0.982,0.987,0.159,0.173
-10,731,52,EXP53_Levallois recurrent,0,0.519,0.863,0.093,0.389,0.464,0.006,0.999
+10,731,52,EXP53_Levallois recurrent,0,0.52,0.863,0.092,0.389,0.465,0.006,0.999
 10,732,4,EXP04_Levallois preferential,0,0.876,0.41,0.821,0.891,0.893,0.391,0.983
 10,733,17,EXP17_Discoid,0,0.175,0.972,0.802,0.168,0.178,0.451,0.844
 10,734,46,EXP47_Conical bidirectional,0,0.638,0.948,0.416,0.638,0.645,0.085,0.618
@@ -827,7 +827,7 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,826,10,EXP10_Cylindrical unidirectional,0,0.184,0.942,0.088,0.16,0.199,0.036,0.173
 10,827,31,EXP31_Levallois laminar,0,0.823,0.718,0.973,0.779,0.825,0.579,0.405
 10,828,52,EXP53_Levallois recurrent,0,0.857,0.834,0.805,0.799,0.848,0.385,0.323
-10,829,44,EXP45_Conical unidirectional,0,0.364,0.737,0.246,0.339,0.369,0.036,0.387
+10,829,44,EXP45_Conical unidirectional,0,0.364,0.737,0.245,0.339,0.368,0.035,0.387
 10,830,55,EXP56_Multiplatform,0,0.328,0.941,0.983,0.312,0.323,0.025,0.744
 10,831,6,EXP06_Levallois convergent,0,0.661,0.42,0.758,0.627,0.628,0.099,0.625
 10,832,12,EXP12_Discoid,0,0.322,0.399,0.673,0.318,0.322,0.91,0.664
@@ -850,7 +850,7 @@ m,d,template,template_ID,redraws,PM.none,PM.n,PM_dir.none,PM_start1.none,PM_diff
 10,849,4,EXP04_Levallois preferential,0,0.971,0.986,0.769,0.975,0.978,0.473,0.769
 10,850,31,EXP31_Levallois laminar,0,0.082,0.246,0.845,0.081,0.081,0.325,0.877
 10,851,15,EXP15_Levallois convergent,0,0.07,0.806,0.977,0.041,0.077,0.04,0.059
-10,852,30,EXP30_Levallois Nubian,0,0.6,0.821,0.783,0.529,0.607,0.002,0.156
+10,852,30,EXP30_Levallois Nubian,0,0.6,0.821,0.783,0.529,0.607,0.003,0.156
 10,853,8,EXP08_Levallois preferential,0,0.313,0.218,0.256,0.319,0.311,0.649,0.018
 10,854,22,EXP22_Cylindrical unidirectional,0,0.675,0.997,0.478,0.62,0.674,0.063,0.851
 10,855,12,EXP12_Discoid,0,0.063,0.805,0.365,0.067,0.064,0.466,0.342

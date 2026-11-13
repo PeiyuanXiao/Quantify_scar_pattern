@@ -200,6 +200,15 @@ unit_liangbua_groups <- .make_unit_fn(
   c("results/liangbua_groups/lb_group_tests.csv", "results/liangbua_groups/lb_d_ci.csv"),
   .S7, "H. floresiensis vs H. sapiens (rarefied indices, IR, n)")
 
+unit_liangbua_subsets <- .make_unit_fn(
+  "analysis/scripts/liangbua_subsets.R",
+  c("results/liangbua_subsets/lb_subset_cores.csv", "results/liangbua_subsets/lb_subset_tests.csv"),
+  .S7, "H. floresiensis vs H. sapiens, rarefied IR and ER on subsets of k = 3-6 scars")
+
+unit_false_pos_lb <- .make_unit_fn(
+  "analysis/scripts/false_pos_lb.R", "results/false_pos_lb/false_positive_lb.csv",
+  .S7, "false-positive rates of group tests in the Liang Bua design (raw vs rarefied)")
+
 unit_fig_archaeo <- .make_unit_fn(
   "analysis/scripts/fig_archaeo.R",
   c("figures/fig_archaeo.png", "results/fig_archaeo/fig_archaeo_values.csv"),

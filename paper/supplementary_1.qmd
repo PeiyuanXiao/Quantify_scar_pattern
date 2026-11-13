@@ -207,7 +207,7 @@ knitr::kable(si_tbl_effect, row.names = FALSE, digits = 3,
 
 # S5 False positives of group comparisons
 
-多组打制方式完全相同、只有片疤数范围不同的石核，比较后应当在约 5% 的模拟研究中得出"有差别"。以 S3 的模型为总体，每个参数、每级组织、每个片疤数各生成 `r n_fmt(fp_pool)` 件石核；每次模拟研究每组抽取 `r fp_group` 件石核，先在该组的片疤数范围内均匀抽取片疤数，再抽取该片疤数的一件石核。两组比较的片疤数范围为 3–30 与 20–40，四组比较为 3–15、3–30、15–35 与 20–40。每种设定重复 `r n_fmt(fp_rep)` 次，显著性水平 0.05（附表 S3）。
+多组打制方式完全相同、只有片疤数范围不同的石核，比较后应当在约 5% 的模拟研究中得出"有差别"。以 S3 的模型为总体，每个参数、每级组织、每个片疤数各生成 `r n_fmt(fp_pool)` 件石核，每件石核的稀疏化指数最多使用 `r fp_max_comb` 个三条片疤的组合（组合数更多时随机抽取）；每次模拟研究每组抽取 `r fp_group` 件石核，先在该组的片疤数范围内均匀抽取片疤数，再抽取该片疤数的一件石核。两组比较的片疤数范围为 3–30 与 20–40，四组比较为 3–15、3–30、15–35 与 20–40。每种设定重复 `r n_fmt(fp_rep)` 次，显著性水平 0.05（附表 S3）。
 
 原始值的误判率最高达 `r pc(fp_raw_max, 0)`%。改用稀疏化指数并以 Welch 检验比较后，误判率为 `r pc(min(fp_rarefied_welch))`%–`r pc(max(fp_rarefied_welch))`%；以秩检验比较稀疏化指数时为 `r pc(min(fp_rarefied_rank))`%–`r pc(max(fp_rarefied_rank))`%。秩检验偏高的原因是离散程度：片疤少的石核稀疏化指数波动更大，3 条片疤时稀疏化指数的标准差是 40 条时的 `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` 倍，片疤数分布不同的几组因而离散程度不同，秩检验把这种差别读成了高低之别。
 
@@ -217,6 +217,17 @@ knitr::kable(si_tbl_effect, row.names = FALSE, digits = 3,
 
 knitr::kable(si_tbl_fp, row.names = FALSE, digits = 1,
              col.names = c("Parameter", "Organisation", "Groups", "Raw, rank", "Raw, Welch",
+                           "Rarefied, rank", "Rarefied, Welch"))
+```
+
+另设一种与正文 Liang Bua 比较相同的设计：两组分别为 `r fp_lb_n_hf` 件与 `r fp_lb_n_hs` 件石核，每件模拟石核对应一件 Liang Bua 石核，片疤数取该石核的实测片疤数（片疤长度阈值 5 mm；*H. floresiensis* 一组 `r fp_lb_scar_min_hf`–`r fp_lb_scar_max_hf` 条，*H. sapiens* 一组 `r fp_lb_scar_min_hs`–`r fp_lb_scar_max_hs` 条），再从石核库中有放回地抽取该片疤数的一件石核；模型、石核库与重复次数同上。以 Welch 检验比较时，原始值的误判率为 `r pc(fp_lb_raw_min)`%–`r pc(fp_lb_raw_max)`%，其中 IR 为 `r pc(fp_lb_raw_ir_min)`%–`r pc(fp_lb_raw_ir_max)`%；稀疏化指数为 `r pc(fp_lb_rar_min)`%–`r pc(fp_lb_rar_max)`%，其中 IR 为 `r pc(fp_lb_rar_ir_min)`%–`r pc(fp_lb_rar_ir_max)`%（附表 S4）。
+
+```{r}
+#| label: tbl-falsepos-lb
+#| tbl-cap: !expr paste0("与 Liang Bua 比较设计相同的模拟中的误判率（%）。两组分别为 ", fp_lb_n_hf, " 件与 ", fp_lb_n_hs, " 件石核，片疤数取 Liang Bua 两组石核的实测片疤数；模型与石核库同附表 S3。rank 为 Mann–Whitney U 检验（Wilcoxon 秩和检验），Welch 为 Welch t 检验；每种设定 ", n_fmt(fp_rep), " 次模拟研究。")
+
+knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r", "r"),
+             col.names = c("Parameter", "Organisation", "Raw, rank", "Raw, Welch",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
@@ -238,7 +249,7 @@ $$
 
 # S7 Sandinggai: core by core
 
-Sandinggai 遗址第 3、4 层的 `r n_sdg` 件石核（第 3 层 `r n_sdg_L3` 件，第 4 层 `r n_sdg_L4` 件），与 Xiao et al. (2026) 表 1 相同，类型沿用原报告（Li et al., 2022）。附表 S4 逐件给出片疤数、SPI、ER 与 IR 的原始值及其相对同片疤数随机区间的判定，以及稀疏化指数。`r sdg_periph` 件有周缘轮廓的石核另列出 CPI 与 PRA 的读数。附表 S5 按类型汇总。所有石核都有 3 条以上片疤（最少 `r sdg_scar_min` 条），均可计算稀疏化指数。
+Sandinggai 遗址第 3、4 层的 `r n_sdg` 件石核（第 3 层 `r n_sdg_L3` 件，第 4 层 `r n_sdg_L4` 件），与 Xiao et al. (2026) 表 1 相同，类型沿用原报告（Li et al., 2022）。附表 S5 逐件给出片疤数、SPI、ER 与 IR 的原始值及其相对同片疤数随机区间的判定，以及稀疏化指数。`r sdg_periph` 件有周缘轮廓的石核另列出 CPI 与 PRA 的读数。附表 S6 按类型汇总。所有石核都有 3 条以上片疤（最少 `r sdg_scar_min` 条），均可计算稀疏化指数。
 
 ```{r}
 #| label: tbl-sdgcores
@@ -278,7 +289,7 @@ aggregate(cbind(rarefied_SPI, rarefied_ER, rarefied_IR) ~ group, data = v,
           FUN = mean)                                           # report means
 ```
 
-**判读单件石核。** 三步即可：（1）数出参与计算的片疤数 $n$；（2）在附表 S1 中找到该参数与该 $n$ 的一行；（3）SPI 与 ER 与上界比较，IR 与下界比较。越过界线说明片疤有组织；落在区间内说明现有片疤不足以作出判断，不宜写作缺乏组织。随机区间只适用于不加片疤长度权重的 SPI；$n$ 是实际参与计算的片疤数，若事先按片疤大小筛选，先筛选再计数。`R/null_model/scar_baseline.R` 中的 `scar_baseline()` 按片疤数插值读取同一张表，片疤数超出表格范围时改用外推公式并给出警告。附表 S6 以一件实验盘状石核为例：三个参数都落在随机区间内，其中 SPI 甚至低于随机中位数，这是盘状石核片疤朝中心汇聚、方向相互抵消的结果，说明的是"没有单一的剥片方向"，而不是"没有组织"；它的组织要由 CPI 读出。
+**判读单件石核。** 三步即可：（1）数出参与计算的片疤数 $n$；（2）在附表 S1 中找到该参数与该 $n$ 的一行；（3）SPI 与 ER 与上界比较，IR 与下界比较。越过界线说明片疤有组织；落在区间内说明现有片疤不足以作出判断，不宜写作缺乏组织。随机区间只适用于不加片疤长度权重的 SPI；$n$ 是实际参与计算的片疤数，若事先按片疤大小筛选，先筛选再计数。`R/null_model/scar_baseline.R` 中的 `scar_baseline()` 按片疤数插值读取同一张表，片疤数超出表格范围时改用外推公式并给出警告。附表 S7 以一件实验盘状石核为例：三个参数都落在随机区间内，其中 SPI 甚至低于随机中位数，这是盘状石核片疤朝中心汇聚、方向相互抵消的结果，说明的是"没有单一的剥片方向"，而不是"没有组织"；它的组织要由 CPI 读出。
 
 ```r
 source("R/null_model/scar_baseline.R")    # reads results/baseline/
@@ -299,7 +310,7 @@ knitr::kable(si_tbl_worked, row.names = FALSE, digits = 3,
 
 # S9 Computational environment
 
-所有分析在 `r R.version.string` [@R-base] 中完成，所用 R 包见附表 S7。随机种子统一为 `r SEED`（`R/utils/settings.R`）；需要多个独立随机序列的步骤（例如每个片疤数一个序列）在此基础上加固定的偏移量，并在脚本中注明。置换检验均为 `r n_fmt(N_PERM_ALL)` 次。完整代码与数据见 \[\[TODO: OSF DOI\]\]，运行顺序见代码仓库中的 `README.md`（`R/run_all.R` 从原始数据依次生成全部结果）。
+所有分析在 `r R.version.string` [@R-base] 中完成，所用 R 包见附表 S8。随机种子统一为 `r SEED`（`R/utils/settings.R`）；需要多个独立随机序列的步骤（例如每个片疤数一个序列）在此基础上加固定的偏移量，并在脚本中注明。置换检验均为 `r n_fmt(N_PERM_ALL)` 次。完整代码与数据见 \[\[TODO: OSF DOI\]\]，运行顺序见代码仓库中的 `README.md`（`R/run_all.R` 从原始数据依次生成全部结果）。
 
 ```{r}
 #| label: tbl-software

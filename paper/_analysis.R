@@ -267,6 +267,9 @@ bias_cores   <- unique(bias$n_cores); bias_maxcomb <- unique(bias$max_comb)
 eff_cores    <- unique(eff$n_cores)
 fp_pool      <- unique(fpg$pool_size); fp_group <- unique(fpg$n_group)
 fp_rep       <- unique(fpg$n_rep)
+# combinations of three scars at most per core for the rarefied index of the pool
+fp_max_comb  <- readRDS(.res("false_pos_pool", "pool.rds"))$max_comb   # results/false_pos_pool/pool.rds
+stopifnot(length(fp_max_comb) == 1L, !is.na(fp_max_comb))
 
 # the sentence of 3.2 that says which parameter detects the bidirectional cores
 bi_none_ids <- bi$specimen[!(bi$er_hi | bi$ir_lo | bi$spi_hi)]
@@ -392,6 +395,9 @@ pm_type_p_alone     <- .pmt("W*d Typology alone, p")                            
 pm_pw_tab <- .rd("sh_type_test", "pm_type_pairwise.csv")           # results/sh_type_test/pm_type_pairwise.csv
 pm_pairs_sig   <- sum(pm_pw_tab$p_holm <= 0.05)                     # results/sh_type_test/pm_type_pairwise.csv
 pm_pairs_total <- nrow(pm_pw_tab)                                   # results/sh_type_test/pm_type_pairwise.csv
+# Levallois against Discoid, Holm-adjusted p (the pair is written "Levallois - Discoid" in the table)
+pm_p_lev_disc  <- pm_pw_tab$p_holm[pm_pw_tab$pair == "Levallois - Discoid"]   # results/sh_type_test/pm_type_pairwise.csv
+stopifnot(length(pm_p_lev_disc) == 1L, !is.na(pm_p_lev_disc))
 .pm_ns <- strsplit(pm_pw_tab$pair[pm_pw_tab$p_holm > 0.05], " - ", fixed = TRUE)
 pm_pairs_ns_zh <- paste(vapply(.pm_ns, function(x) paste0(TYPE_ZH[[x[1]]], "与", TYPE_ZH[[x[2]]], "石核"), ""),
                         collapse = "、")                             # results/sh_type_test/pm_type_pairwise.csv
@@ -538,6 +544,116 @@ stopifnot(abs(.lbdci("IR", "d") - lb_d_ir_raw) < 1e-12, abs(.lbdci("rarefied_IR"
 # range of the four ER p values (raw and rarefied ER; Welch t and Mann-Whitney), for the text
 lb_er_p_min <- min(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results/liangbua_groups/lb_group_tests.csv
 lb_er_p_max <- max(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results/liangbua_groups/lb_group_tests.csv
+
+# 11.3a Liang Bua, rarefied IR and ER on subsets of k = 4, 5, 6 scars (analysis/scripts/liangbua_subsets.R;
+# every core has at least 6 scars; each k with the rule of k = 3: every combination, or MAX_COMB of
+# them drawn under the fixed seed). Welch t p; Cohen d absolute, from the group means and SDs as
+# lb_d_ir_rar; 95% interval from the bootstrap of liangbua_groups.R, signed as .lbdci
+.lb_kt <- .rd("liangbua_subsets", "lb_subset_tests.csv")                                   # results/liangbua_subsets/lb_subset_tests.csv
+.lbk <- function(v, k, which) {
+  r <- .lb_kt[.lb_kt$variable == v & .lb_kt$k == k, ]
+  stopifnot(nrow(r) == 1L)
+  x <- sort(sign(r$d_signed) * c(r$ci_lo, r$ci_hi))
+  c(d = abs(r$mean_Hf - r$mean_Hs) / sqrt((r$sd_Hf^2 + r$sd_Hs^2) / 2),
+    p = r$p_welch, lo = x[1], hi = x[2])[[which]]
+}
+lb_d_ir_k4    <- .lbk("rarefied_IR", 4, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k5    <- .lbk("rarefied_IR", 5, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k6    <- .lbk("rarefied_IR", 6, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k4_lo <- .lbk("rarefied_IR", 4, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k4_hi <- .lbk("rarefied_IR", 4, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k5_lo <- .lbk("rarefied_IR", 5, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k5_hi <- .lbk("rarefied_IR", 5, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k6_lo <- .lbk("rarefied_IR", 6, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_ir_k6_hi <- .lbk("rarefied_IR", 6, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_rir_p_k4   <- .lbk("rarefied_IR", 4, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_rir_p_k5   <- .lbk("rarefied_IR", 5, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_rir_p_k6   <- .lbk("rarefied_IR", 6, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k4    <- .lbk("rarefied_ER", 4, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k5    <- .lbk("rarefied_ER", 5, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k6    <- .lbk("rarefied_ER", 6, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k4_lo <- .lbk("rarefied_ER", 4, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k4_hi <- .lbk("rarefied_ER", 4, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k5_lo <- .lbk("rarefied_ER", 5, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k5_hi <- .lbk("rarefied_ER", 5, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k6_lo <- .lbk("rarefied_ER", 6, "lo")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_d_er_k6_hi <- .lbk("rarefied_ER", 6, "hi")                      # results/liangbua_subsets/lb_subset_tests.csv
+lb_rer_p_k4   <- .lbk("rarefied_ER", 4, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_rer_p_k5   <- .lbk("rarefied_ER", 5, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+lb_rer_p_k6   <- .lbk("rarefied_ER", 6, "p")                       # results/liangbua_subsets/lb_subset_tests.csv
+# k = 3 recomputed by the same code equals the values above exactly
+stopifnot(.lbk("rarefied_IR", 3, "d") == lb_d_ir_rar, .lbk("rarefied_IR", 3, "p") == lb_rir_p,
+          .lbk("rarefied_ER", 3, "d") == lb_d_er_rar, .lbk("rarefied_ER", 3, "p") == lb_rer_p,
+          .lbk("rarefied_IR", 3, "lo") == lb_d_ir_rar_lo, .lbk("rarefied_IR", 3, "hi") == lb_d_ir_rar_hi,
+          .lbk("rarefied_ER", 3, "lo") == lb_d_er_rar_lo, .lbk("rarefied_ER", 3, "hi") == lb_d_er_rar_hi,
+          all(.lb_kt$B == 9999L), all(.lb_kt$max_comb == MAX_COMB))
+.new_lbk <- paste0(rep(c("lb_d_ir_k", "lb_rir_p_k", "lb_d_er_k", "lb_rer_p_k"), each = 3), 4:6)
+.new_lbk <- c(.new_lbk, paste0(rep(paste0(rep(c("lb_d_ir_k", "lb_d_er_k"), each = 3), 4:6), each = 2), c("_lo", "_hi")))
+stopifnot(length(.new_lbk) == 24L,
+          all(vapply(mget(.new_lbk), function(x) length(x) == 1L && !is.na(x), TRUE)))
+
+# 11.3b false positives of group tests in the Liang Bua design (analysis/scripts/false_pos_lb.R): the
+# models, pool, replicates and tests of false_pos_tests.R, with 10 and 11 cores per group carrying the
+# observed scar counts of the H. floresiensis and H. sapiens cores; rates of the Welch t test
+.fplb   <- .rd("false_pos_lb", "false_positive_lb.csv")                                    # results/false_pos_lb/false_positive_lb.csv
+.fplb_w <- .fplb[.fplb$test == "Welch t", ]
+fp_lb_raw_min <- min(.fplb_w$rate[.fplb_w$value == "raw"])        # results/false_pos_lb/false_positive_lb.csv (SPI, ER, IR x weak, strong)
+fp_lb_raw_max <- max(.fplb_w$rate[.fplb_w$value == "raw"])        # results/false_pos_lb/false_positive_lb.csv (SPI, ER, IR x weak, strong)
+fp_lb_rar_min <- min(.fplb_w$rate[.fplb_w$value == "rarefied"])   # results/false_pos_lb/false_positive_lb.csv (SPI, ER, IR x weak, strong)
+fp_lb_rar_max <- max(.fplb_w$rate[.fplb_w$value == "rarefied"])   # results/false_pos_lb/false_positive_lb.csv (SPI, ER, IR x weak, strong)
+# IR alone: the median over its two generating models (weak and strong)
+fp_lb_raw_ir  <- stats::median(.fplb_w$rate[.fplb_w$value == "raw" & .fplb_w$parameter == "IR"])       # results/false_pos_lb/false_positive_lb.csv
+fp_lb_rar_ir  <- stats::median(.fplb_w$rate[.fplb_w$value == "rarefied" & .fplb_w$parameter == "IR"])  # results/false_pos_lb/false_positive_lb.csv
+# IR alone: the smaller and the larger of its two generating models (weak and strong)
+fp_lb_raw_ir_min <- min(.fplb_w$rate[.fplb_w$value == "raw" & .fplb_w$parameter == "IR"])           # results/false_pos_lb/false_positive_lb.csv
+fp_lb_raw_ir_max <- max(.fplb_w$rate[.fplb_w$value == "raw" & .fplb_w$parameter == "IR"])           # results/false_pos_lb/false_positive_lb.csv
+fp_lb_rar_ir_min <- min(.fplb_w$rate[.fplb_w$value == "rarefied" & .fplb_w$parameter == "IR"])      # results/false_pos_lb/false_positive_lb.csv
+fp_lb_rar_ir_max <- max(.fplb_w$rate[.fplb_w$value == "rarefied" & .fplb_w$parameter == "IR"])      # results/false_pos_lb/false_positive_lb.csv
+# cores per simulated group (H. floresiensis, H. sapiens)
+fp_lb_n_hf    <- unique(.fplb$n_Hf)                               # results/false_pos_lb/false_positive_lb.csv
+fp_lb_n_hs    <- unique(.fplb$n_Hs)                               # results/false_pos_lb/false_positive_lb.csv
+# the simulated groups are the observed ones: core counts and scar-count ranges of lb_subset_cores.csv
+.lb_kc <- .rd("liangbua_subsets", "lb_subset_cores.csv")                                   # results/liangbua_subsets/lb_subset_cores.csv
+.lb_kc <- .lb_kc[.lb_kc$k == 3L, ]
+.lb_nhf <- .lb_kc$n[.lb_kc$group == "H. floresiensis"]; .lb_nhs <- .lb_kc$n[.lb_kc$group == "H. sapiens"]
+stopifnot(nrow(.fplb_w) == 12L, nrow(.fplb) == 24L, all(.fplb$n_rep == fp_rep), all(.fplb$pool_size == fp_pool),
+          setequal(paste(.fplb_w$parameter, .fplb_w$organization), paste(fpsd$parameter, fpsd$organization)),
+          sum(.fplb_w$parameter == "IR" & .fplb_w$value == "raw") == 2L,
+          fp_lb_n_hf == length(.lb_nhf), fp_lb_n_hs == length(.lb_nhs),
+          all(.fplb$scar_min_Hf == min(.lb_nhf)), all(.fplb$scar_max_Hf == max(.lb_nhf)),
+          all(.fplb$scar_min_Hs == min(.lb_nhs)), all(.fplb$scar_max_Hs == max(.lb_nhs)))
+# scar-count range of each simulated group (= the observed range)
+fp_lb_scar_min_hf <- min(.lb_nhf)                                  # results/liangbua_subsets/lb_subset_cores.csv
+fp_lb_scar_max_hf <- max(.lb_nhf)                                  # results/liangbua_subsets/lb_subset_cores.csv
+fp_lb_scar_min_hs <- min(.lb_nhs)                                  # results/liangbua_subsets/lb_subset_cores.csv
+fp_lb_scar_max_hs <- max(.lb_nhs)                                  # results/liangbua_subsets/lb_subset_cores.csv
+.new_fplb <- c("fp_lb_raw_min", "fp_lb_raw_max", "fp_lb_rar_min", "fp_lb_rar_max", "fp_lb_raw_ir", "fp_lb_rar_ir",
+               "fp_lb_raw_ir_min", "fp_lb_raw_ir_max", "fp_lb_rar_ir_min", "fp_lb_rar_ir_max",
+               "fp_lb_n_hf", "fp_lb_n_hs",
+               "fp_lb_scar_min_hf", "fp_lb_scar_max_hf", "fp_lb_scar_min_hs", "fp_lb_scar_max_hs")
+stopifnot(all(vapply(mget(.new_fplb), function(x) length(x) == 1L && !is.na(x), TRUE)),
+          fp_lb_raw_ir_min <= fp_lb_raw_ir, fp_lb_raw_ir <= fp_lb_raw_ir_max,
+          fp_lb_rar_ir_min <= fp_lb_rar_ir, fp_lb_rar_ir <= fp_lb_rar_ir_max,
+          fp_lb_raw_min <= fp_lb_raw_ir_min, fp_lb_raw_ir_max <= fp_lb_raw_max,
+          fp_lb_rar_min <= fp_lb_rar_ir_min, fp_lb_rar_ir_max <= fp_lb_rar_max)
+
+# supplementary_1 S5: the rates of the Liang Bua design (%), formatted with pc() as in the text
+si_tbl_fp_lb <- .fplb %>%
+  mutate(kind = paste(value, ifelse(test == "Welch t", "welch", "rank"), sep = "_"),
+         rate = pc(rate)) %>%
+  select(parameter, organization, kind, rate) %>%
+  tidyr::pivot_wider(names_from = kind, values_from = rate) %>%
+  mutate(parameter = factor(parameter, levels = c("SPI", "ER", "IR")),
+         organization = factor(organization, levels = c("weak", "strong"))) %>%
+  arrange(parameter, organization) %>%
+  select(parameter, organization, raw_rank, raw_welch, rarefied_rank, rarefied_welch)
+# the extremes the text prints are cells of the table
+.ir_rows <- si_tbl_fp_lb$parameter == "IR"
+stopifnot(nrow(si_tbl_fp_lb) == 6L, !anyNA(si_tbl_fp_lb),
+          pc(fp_lb_raw_min) %in% si_tbl_fp_lb$raw_welch, pc(fp_lb_raw_max) %in% si_tbl_fp_lb$raw_welch,
+          pc(fp_lb_rar_min) %in% si_tbl_fp_lb$rarefied_welch, pc(fp_lb_rar_max) %in% si_tbl_fp_lb$rarefied_welch,
+          setequal(c(pc(fp_lb_raw_ir_min), pc(fp_lb_raw_ir_max)), si_tbl_fp_lb$raw_welch[.ir_rows]),
+          setequal(c(pc(fp_lb_rar_ir_min), pc(fp_lb_rar_ir_max)), si_tbl_fp_lb$rarefied_welch[.ir_rows]))
 
 # 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
 s12_pt <- .rd("shuidonggou_tests", "sdg12_parameter_tests.csv")                         # results/shuidonggou_tests/sdg12_parameter_tests.csv
