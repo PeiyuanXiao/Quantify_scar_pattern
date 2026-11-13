@@ -162,7 +162,7 @@ The experimentally knapped cores were used to test whether the geometric meaning
 
 ## Archaeological cores
 
-The archaeological specimens were used to show how the methods apply to real archaeological material. We present data from two sites:
+The archaeological specimens were used to show how the methods apply to real archaeological material. We use data from two sites:
 
 (1) Sandinggai, Hunan Province, China: `r n_sdg` cores from Layers 3 and 4. The sample is the same as that listed in Table 1 of Xiao et al. (2027). The core types follow the classification of the original study (Li et al., 2022). CPI and PRA were computed for the `r sdgg_n_pe` peripherally exploited cores (unifacial centripetal, `r sdgg_pe_uc`; bifacial centripetal, `r sdgg_pe_bc`; cores-on-flakes, `r sdgg_pe_cf`). We present these cores to show how CPI and PRA complement the directional indices on archaeological material. The remaining cores are reported in Appendix SX.
 
@@ -350,7 +350,7 @@ knitr::kable(ang_tbl, row.names = FALSE, align = c("l", "r", "r", "r", "r"),
                            paste0("Discoidal (n = ", n_disc, ")"), "Difference (95% CI)", "*p*"))
 ```
 
-The `r sdgg_n_pe` peripherally exploited cores from Sandinggai show the same contrast on archaeological material ([[TODO: figure]]). Their rarefied SPI spanned `r rg(sdg_cores$rarefied_SPI[sdg_cores$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")], 2)`, from below the level expected for random directions (`r f(RL_RAREFIED[["SPI"]])`) to close to the value for scars running in a single direction. On the directional indices alone, these cores would be read as a set of specimens with varying directional concentration, and their shared centripetal character would not be visible. CPI and PRA, by contrast, describe these cores clearly. The mean CPI values of the cores all lay within `r rg(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"], 0)`°, with scars generally running towards the centre; the GMD of CPI was `r rg(cpi_desc$CPI_GMD[cpi_desc$assemblage == "SDG"], 0)`°, reflecting differences between cores in how consistently their scars were aimed at the centre. Mean PRA was `r rg(cpi_desc$PRA_mean[cpi_desc$assemblage == "SDG"], 0)`° and GMD `r rg(cpi_desc$PRA_GMD[cpi_desc$assemblage == "SDG"], 0)`°: scar inclination and its consistency varied greatly between cores.
+The peripherally exploited cores (n = `r sdgg_n_pe`) from Sandinggai show the same contrast ([[TODO: figure]]). Their rarefied SPI spanned `r rg(sdg_cores$rarefied_SPI[sdg_cores$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")], 2)`, from below the level expected for random directions (`r f(RL_RAREFIED[["SPI"]])`) to close to the value for scars running in a single direction. On the directional indices alone, these cores would be read as a set of specimens with varying directional concentration, and their shared centripetal pattern would not be visible. However, CPI and PRA, describe these cores' scar pattern clearly. The mean CPI values of the cores all lay within `r rg(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"], 0)`°, with scars generally running towards the centre; the GMD of CPI was `r rg(cpi_desc$CPI_GMD[cpi_desc$assemblage == "SDG"], 0)`°, reflecting differences between cores in how consistently their scars were aimed at the centre. Mean PRA was `r rg(cpi_desc$PRA_mean[cpi_desc$assemblage == "SDG"], 0)`° and GMD `r rg(cpi_desc$PRA_GMD[cpi_desc$assemblage == "SDG"], 0)`°: scar inclination and its consistency varied greatly between cores.
 
 ## How to manage the scar count effect?
 
@@ -399,11 +399,11 @@ knitr::kable(lb_tbl, row.names = FALSE, align = c("l", "l", "r", "r", "r", "r", 
 knitr::include_graphics(here::here(targets::tar_read(fig_archaeo, store = here::here("_targets"))[1]))
 ```
 
-## Scar count and the revised spherical harmonic descriptor
+## Scar count and the revised scar pattern spherical harmonic descriptor
 
-Differences in scar count also affect group comparisons with the spherical harmonic descriptor, and removing self-pairs corrects this effect. When groups with the same scar pattern but different scar counts were compared with the normalised power spectrum of Xiao et al. (2027), the false-positive rate reached `r pc(np_fp_none_m10, 0)`% and `r pc(np_fp_none_m20, 0)`% in simulations with 10 and 20 cores per group, respectively (@fig-scarcount c). This bias is systematic: it does not cancel out as samples grow but becomes easier to detect, so the false-positive rate rose with the number of cores per group. With the features of spatiodirectional SP-SPHARM, the false-positive rate was `r pc(pm_fp_none_m10)`% and `r pc(pm_fp_none_m20)`%, close to the 5% significance level (Table Sxx).
+Differences in scar count also affect group comparisons with the SP-SPHARM descriptor, and removing self-pairs corrects this effect. When groups with the same scar pattern but different scar counts were compared with the normalised power spectrum of Xiao et al. (2027), the false-positive rate reached `r pc(np_fp_none_m10, 0)`% and `r pc(np_fp_none_m20, 0)`% in simulations with 10 and 20 cores per group, respectively (@fig-scarcount c). This bias is systematic: it does not cancel out as samples grow but becomes easier to detect, so the false-positive rate rose with the number of cores per group. With the features of spatiodirectional SP-SPHARM, the false-positive rate was `r pc(pm_fp_none_m10)`% and `r pc(pm_fp_none_m20)`%, close to the 5% significance level (Table Sxx).
 
-Spatiodirectional SP-SPHARM revealed overall differences among the five technological types of the experimental cores: its `r pm_n_feat` features differed significantly among them (*W*~d~\* test; *p* `r fp(pm_type_p_alone)`). Of the `r pm_pairs_total` pairwise comparisons between types, `r pm_pairs_sig` remained significant after Holm adjustment. These differences are therefore not an artefact of scar count, and they include all the type distinctions reported by Xiao et al. (2027).
+Spatiodirectional SP-SPHARM revealed overall differences among the five technological types of the experimentally knapped cores: its `r pm_n_feat` features differed significantly among them (*W*~d~\* test; *p* `r fp(pm_type_p_alone)`). Of the `r pm_pairs_total` pairwise comparisons between types, `r pm_pairs_sig` remained significant after Holm adjustment. These differences are therefore not an artefact of scar count, and they include all the type distinctions reported by Xiao et al. (2027).
 
 # Discussion
 
