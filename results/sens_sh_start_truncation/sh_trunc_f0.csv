@@ -1,0 +1,12 @@
+test,p,p_holm,p_main,p_holm_main,n_perm
+overall W*d,1e-4,NA,1e-4,NA,9999
+Unidirectional - Bidirectional,0.0078,0.0156,0.0078,0.0156,9999
+Unidirectional - Levallois,1e-4,0.001,1e-4,0.001,9999
+Unidirectional - Discoid,1e-4,0.001,1e-4,0.001,9999
+Unidirectional - Multiplatform,0.0018,0.0108,0.0018,0.0108,9999
+Bidirectional - Levallois,4e-4,0.0028,4e-4,0.0028,9999
+Bidirectional - Discoid,0.0023,0.011000000000000001,0.0023,0.011,9999
+Bidirectional - Multiplatform,0.0423,0.0423,0.0423,0.0423,9999
+Levallois - Discoid,3e-4,0.0024,3e-4,0.0024,9999
+Levallois - Multiplatform,0.0022,0.011000000000000001,0.0022,0.011,9999
+Discoid - Multiplatform,0.0022,0.011000000000000001,0.0022,0.011,9999
