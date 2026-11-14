@@ -1,0 +1,34 @@
+T,group,scars_retained,scars_total,cores_retained,cores_total,fewest_scars_all,fewest_scars_retained,k_max
+0,EXP (all 58),1166,1166,58,58,10,10,10
+0,EXP Unidirectional,312,312,16,16,10,10,10
+0,EXP Bidirectional,92,92,6,6,11,11,11
+0,EXP Levallois,532,532,21,21,14,14,14
+0,EXP Discoid,80,80,5,5,12,12,12
+0,EXP Multiplatform,150,150,10,10,10,10,10
+0,EXP peripheral (26),612,612,26,26,12,12,12
+0,SDG (all 49),433,433,49,49,3,3,3
+0,SDG peripheral (18),156,156,18,18,4,4,4
+5,EXP (all 58),1117,1166,58,58,10,10,10
+5,EXP Unidirectional,290,312,16,16,10,10,10
+5,EXP Bidirectional,91,92,6,6,11,11,11
+5,EXP Levallois,509,532,21,21,14,14,14
+5,EXP Discoid,80,80,5,5,12,12,12
+5,EXP Multiplatform,147,150,10,10,10,10,10
+5,EXP peripheral (26),589,612,26,26,12,12,12
+5,SDG (all 49),431,433,49,49,3,3,3
+5,SDG peripheral (18),155,156,18,18,4,4,4
+10,EXP (all 58),937,1166,58,58,8,8,8
+10,EXP Unidirectional,241,312,16,16,10,10,10
+10,EXP Bidirectional,78,92,6,6,8,8,8
+10,EXP Levallois,428,532,21,21,8,8,8
+10,EXP Discoid,63,80,5,5,10,10,10
+10,EXP Multiplatform,127,150,10,10,10,10,10
+10,EXP peripheral (26),491,612,26,26,8,8,8
+10,SDG (all 49),389,433,49,49,3,3,3
+10,SDG peripheral (18),133,156,18,18,3,3,3
+0,Liang Bua H. floresiensis,167,167,10,10,12,12,12
+0,Liang Bua H. sapiens,118,118,11,11,6,6,6
+5,Liang Bua H. floresiensis,151,167,10,10,11,11,11
+5,Liang Bua H. sapiens,111,118,11,11,6,6,6
+10,Liang Bua H. floresiensis,93,167,10,10,5,5,5
+10,Liang Bua H. sapiens,78,118,11,11,3,3,3

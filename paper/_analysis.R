@@ -951,3 +951,455 @@ stopifnot(all(vapply(mget(.new_ci), function(x) length(x) == 1L && !is.na(x), TR
                              pra_mean_lev - pra_mean_disc, pra_gmd_lev - pra_gmd_disc))),
           isTRUE(all.equal(c(.ci_cpimean[["p"]], .ci_cpigmd[["p"]], .ci_pramean[["p"]], .ci_pragmd[["p"]]),
                            c(cpi_mean_p, cpi_gmd_p, pra_mean_p, pra_gmd_p))))
+
+# ---------------------------------------------------------------------------
+# ---- SI (2026-11) ----
+# ---------------------------------------------------------------------------
+# Added 2026-11-13 for the restructured supplementary_1.qmd (S3.1, S4.1, S4.3,
+# S5.2, S6.2, S6.5, S7.3 and S8). Appended only: nothing above is changed or
+# re-assigned. Every value is read from a result table named in the comment on
+# its line; the S8 tables come from the sensitivity units
+# analysis/scripts/sens_*.R. New names start with si_ (tables and values) or
+# .si_ (helpers), and none of them is used above.
+
+.si_p <- function(p) ifelse(is.na(p), "–",
+                            ifelse(p < 5e-5, "< 0.0001",
+                                   ifelse(p < 0.01, formatC(p, format = "f", digits = 4),
+                                          formatC(p, format = "f", digits = 3))))
+.si_ci <- function(est, lo, hi, d = 2) sprintf("%s [%s, %s]", f(est, d), f(lo, d), f(hi, d))
+.si_or_dash <- function(x, d) ifelse(is.na(x), "–", f(x, d))
+.si_list <- function(x) paste(x, collapse = "、")          # "5、10、15、20"
+.si_read <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
+
+# ---- S3.1 the controlled gradient models: parameters ------------------------
+.si_gsim <- readRDS(.res("gradients", "gradient_sim.rds"))     # results/gradients/gradient_sim.rds
+.si_gfam <- gradient_families()                                 # the order of spec$steps (gradients.R)
+stopifnot(length(.si_gsim$spec$steps) == length(.si_gfam), setequal(unique(.si_gsim$curves$family), .si_gfam))
+si_tbl_s3_gradients <- do.call(rbind, lapply(seq_along(.si_gfam), function(i) {
+  fam <- .si_gfam[i]; st <- .si_gsim$spec$steps[[i]]; g <- GRADIENTS[[fam]]
+  xs <- sort(unique(.si_gsim$curves$x[.si_gsim$curves$family == fam]))
+  stopifnot(isTRUE(all.equal(sort(st), xs)), isTRUE(all.equal(st, g$steps)))
+  data.frame(gradient = g$label, target = g$target, from_to = paste(g$from, "→", g$to),
+             varied = g$axis_label,
+             range = sprintf("%s–%s", format(g$display(st[1])), format(g$display(st[length(st)]))),
+             steps = length(st))
+}))                                                             # results/gradients/gradient_sim.rds
+si_grad_n_matrix <- .si_gsim$spec$N_MATRIX                       # results/gradients/gradient_sim.rds
+si_grad_r_real   <- .si_gsim$spec$R_REAL                         # results/gradients/gradient_sim.rds
+si_grad_d_draws  <- .si_gsim$spec$D_DRAWS                        # results/gradients/gradient_sim.rds
+si_grad_seed     <- .si_gsim$spec$seed                           # results/gradients/gradient_sim.rds
+si_grad_n_real   <- GRADIENT_N                                   # scars of one realisation (R/gradient_generator.R)
+
+# ---- S4.1 gradient responses ----------------------------------------------
+# GRR of SPI, ER, IR (response_matrix.csv); change of CPI and PRA along each
+# gradient = max - min of the step medians at 20 scars (the rule of
+# fig_gradients.R), from gradient_curves.csv; radial and plunge checked against
+# fig_gradients_cells.csv
+.si_gchg <- function(fam, p) { m <- grad$median[grad$family == fam & grad$parameter == p]; max(m) - min(m) }
+.si_grr  <- function(fam, p) resp$R_star[resp$gradient == fam & resp$parameter == p]
+si_tbl_s4_gradients <- data.frame(
+  gradient = vapply(.si_gfam, function(fm) GRADIENTS[[fm]]$label, ""),
+  target   = vapply(.si_gfam, function(fm) GRADIENTS[[fm]]$target, ""),
+  GRR_SPI  = vapply(.si_gfam, .si_grr, 0, p = "SPI"),            # results/response_matrix/response_matrix.csv
+  GRR_ER   = vapply(.si_gfam, .si_grr, 0, p = "ER"),             # results/response_matrix/response_matrix.csv
+  GRR_IR   = vapply(.si_gfam, .si_grr, 0, p = "IR"),             # results/response_matrix/response_matrix.csv
+  d_CPI    = vapply(.si_gfam, .si_gchg, 0, p = "CPI"),           # results/gradients/gradient_curves.csv
+  d_PRA    = vapply(.si_gfam, .si_gchg, 0, p = "PRA"),           # results/gradients/gradient_curves.csv
+  row.names = NULL)
+.si_fc <- function(fam, p) fig2_cells$value[fig2_cells$block == "change" & fig2_cells$gradient == fam &
+                                              fig2_cells$parameter == p]
+stopifnot(nrow(si_tbl_s4_gradients) == 5L, !anyNA(si_tbl_s4_gradients),
+          isTRUE(all.equal(c(.si_gchg("radial", "CPI"), .si_gchg("plunge", "CPI"),
+                             .si_gchg("radial", "PRA"), .si_gchg("plunge", "PRA")),
+                           c(.si_fc("radial", "CPI"), .si_fc("plunge", "CPI"),
+                             .si_fc("radial", "PRA"), .si_fc("plunge", "PRA")))))
+
+# ---- S4.3 the idealised virtual cores, model by model ------------------------
+si_im_rar <- .si_read("ideal_models", "ideal_models_rarefied.csv")   # results/ideal_models/ideal_models_rarefied.csv
+.si_im_label <- c(IM_cylindrical_unipolar_cortical = "Cylindrical, unidirectional",
+                  IM_cylindrical_bipolar = "Cylindrical, opposed",
+                  IM_conical_unipolar_cortical = "Conical, unidirectional",
+                  IM_Multiplatform = "Multiplatform", IM_discoid_unifacial = "Discoid, unifacial",
+                  IM_discoid = "Discoid, bifacial", IM_Levallois_preferential = "Levallois, preferential",
+                  IM_Levallois_convergent = "Levallois, convergent", IM_Levallois_laminar = "Levallois, laminar")
+.si_imr <- si_im_rar[match(.im_ids, si_im_rar$ID), ]
+stopifnot(identical(names(.si_im_label), .im_ids), identical(im_tab$ID, .im_ids), !anyNA(.si_imr$ID),
+          identical(as.integer(.si_imr$n_scar), as.integer(im_tab$n)))
+si_tbl_s4_ideal <- data.frame(
+  model = unname(.si_im_label[.im_ids]), n = im_tab$n,            # results/fabric/fabric.csv
+  SPI = .sm(im_tab$SPI, im_tab$v_SPI), ER = .sm(im_tab$ER, im_tab$v_ER),
+  IR = .sm(im_tab$IR, im_tab$v_IR),                               # results/fabric, results/verdicts
+  rSPI = f(.si_imr$rarefied_SPI), rER = f(.si_imr$rarefied_ER), rIR = f(.si_imr$rarefied_IR),
+  CPI_mean = .si_or_dash(unname(im_cpimean), 1), CPI_GMD = .si_or_dash(unname(im_cpigmd), 1),
+  PRA_mean = .si_or_dash(unname(im_pramean), 1), PRA_GMD = .si_or_dash(unname(im_pragmd), 1))
+                                                                  # results/angle_summary/cpi_pra_ideal_models.csv
+
+# ---- S5.2 the experimental cores against the random intervals, by type --------
+.si_ve <- verd[verd$assemblage == "EXP" & verd$type %in% TYPOLOGY_ORDER, ]      # results/verdicts/verdicts.csv
+si_tbl_s5_exp <- do.call(rbind, lapply(TYPOLOGY_ORDER, function(ty) {
+  d <- .si_ve[.si_ve$type == ty, ]
+  data.frame(type = ty, cores = length(unique(d$specimen)),
+             SPI = sum(d$is_signal[d$parameter == "SPI"]), ER = sum(d$is_signal[d$parameter == "ER"]),
+             IR = sum(d$is_signal[d$parameter == "IR"]), any = sum(tapply(d$is_signal, d$specimen, any)))
+}))
+si_tbl_s5_exp <- rbind(si_tbl_s5_exp,
+                       data.frame(type = "All", t(colSums(si_tbl_s5_exp[, -1])), check.names = FALSE))
+stopifnot(si_tbl_s5_exp$cores[si_tbl_s5_exp$type == "All"] == n_exp,
+          all(table(.si_ve$specimen) == 3L),
+          si_tbl_s5_exp$any[si_tbl_s5_exp$type == "Discoid"] == 0L)
+
+# ---- S6.2 drift of the CPI and PRA core summaries with the scars kept ---------
+.si_ang_sum <- c("CPI_mean", "CPI_GMD", "CPI_median", "CPI_IQR", "PRA_mean", "PRA_GMD", "PRA_median", "PRA_IQR")
+si_tbl_s6_angle_drift <- si_tbl_angle_bias[si_tbl_angle_bias$summary %in% .si_ang_sum, ]   # results/angle_bias/angle_bias_by_class.csv
+si_tbl_s6_angle_drift <- si_tbl_s6_angle_drift[order(match(si_tbl_s6_angle_drift$class, CLASS_ORDER),
+                                                     match(si_tbl_s6_angle_drift$summary, .si_ang_sum)), ]
+si_s6_m <- sort(unique(abias$m))                                  # results/angle_bias/angle_bias_by_class.csv
+stopifnot(nrow(si_tbl_s6_angle_drift) == 2L * length(.si_ang_sum),
+          identical(names(si_tbl_s6_angle_drift), c("class", "summary", "cores", "mean_full",
+                                                    paste0("drift_m", si_s6_m))))
+
+# ---- S6.5 false positives of the spherical-harmonic descriptor ----------------
+.si_fp_rows <- data.frame(
+  features = c("NP_dir", "NP_dir", "PM", "PM", "PM_dir", "PM_start1", "PM_diff1"),
+  covariates = c("none", "n", "none", "n", "none", "none", "none"),
+  label = c("Normalised power spectrum of the directions (Xiao et al., 2027)",
+            "  the same, scar count as covariate",
+            "SP-SPHARM, 22 features", "  the same, scar count as covariate",
+            "Pair mean of the directions only (dir_1–dir_6)",
+            "22 features and start_1", "22 features and diff_1"))
+.si_fp_cell <- function(feat, cov, m) {
+  r <- pm_fp_tab[pm_fp_tab$features == feat & pm_fp_tab$covariates == cov & pm_fp_tab$m == m, ]
+  stopifnot(nrow(r) == 1L)
+  sprintf("%s (%s)", pc(r$rate), pc(r$mc_se))
+}                                                                 # results/sh_false_pos/pm_null_rates.csv
+si_s6_fp_m <- sort(unique(pm_fp_tab$m))                           # results/sh_false_pos/pm_null_rates.csv
+si_tbl_s6_sh_fp <- data.frame(label = .si_fp_rows$label,
+                              m1 = mapply(.si_fp_cell, .si_fp_rows$features, .si_fp_rows$covariates, si_s6_fp_m[1]),
+                              m2 = mapply(.si_fp_cell, .si_fp_rows$features, .si_fp_rows$covariates, si_s6_fp_m[2]),
+                              row.names = NULL)
+si_s6_fp_datasets <- unique(pm_fp_tab$datasets)                   # results/sh_false_pos/pm_null_rates.csv
+si_s6_fp_perm     <- unique(pm_fp_tab$permutations)               # results/sh_false_pos/pm_null_rates.csv
+stopifnot(length(si_s6_fp_m) == 2L, length(si_s6_fp_datasets) == 1L, length(si_s6_fp_perm) == 1L,
+          nrow(pm_fp_tab) == 14L)
+
+# ---- S7.3 Liang Bua, the full results (lines >= 5 mm) ------------------------
+.si_lbt <- .si_read("liangbua_groups", "lb_group_tests.csv")       # results/liangbua_groups/lb_group_tests.csv
+.si_lbd <- .si_read("liangbua_groups", "lb_d_ci.csv")              # results/liangbua_groups/lb_d_ci.csv
+.si_lbs <- .si_read("liangbua_subsets", "lb_subset_tests.csv")     # results/liangbua_subsets/lb_subset_tests.csv
+.si_lbc <- .si_read("liangbua_subsets", "lb_subset_cores.csv")     # results/liangbua_subsets/lb_subset_cores.csv
+.si_sll <- .si_read("sens_scar_length", "lb.csv")                  # results/sens_scar_length/lb.csv (T = 5 = main)
+.si_t <- function(v, col) .si_lbt[[col]][.si_lbt$sample == "lin2024" & .si_lbt$variable == v]
+# the scar count has no bootstrap interval in liangbua_groups.R; sens_scar_length.R
+# draws it with the same seed at T = 5, where every other row reproduces
+# liangbua_groups.R and liangbua_subsets.R exactly (checked in that unit)
+.si_n5 <- .si_sll[.si_sll$T == LB_CUTOFF_MM & .si_sll$variable == "n", ]
+stopifnot(nrow(.si_n5) == 1L,
+          abs(.si_n5$d - (.si_t("n", "mean_Hf") - .si_t("n", "mean_Hs")) /
+                sqrt((.si_t("n", "sd_Hf")^2 + .si_t("n", "sd_Hs")^2) / 2)) < 1e-12)
+# Mann-Whitney p of the rarefied values at each k: wilcox.test(H. sapiens, H. floresiensis),
+# as liangbua_groups.R, on the per-core values of lb_subset_cores.csv
+.si_mw <- function(k, v) {
+  d <- .si_lbc[.si_lbc$k == k, ]
+  suppressWarnings(stats::wilcox.test(d[[v]][d$group == GROUP_ORDER[2]], d[[v]][d$group == GROUP_ORDER[1]])$p.value)
+}
+stopifnot(abs(.si_mw(3, "rarefied_IR") - .si_t("rarefied_IR", "p_mw")) < 1e-12,
+          abs(.si_mw(3, "rarefied_ER") - .si_t("rarefied_ER", "p_mw")) < 1e-12)
+.si_lb_raw <- function(v, label, dd) data.frame(
+  variable = label, k = "–", mean_Hf = f(.si_t(v, "mean_Hf"), if (v == "n") 1 else 3),
+  mean_Hs = f(.si_t(v, "mean_Hs"), if (v == "n") 1 else 3),
+  d = .si_ci(dd$d, dd$lo, dd$hi), p_welch = .si_p(.si_t(v, "p_welch")), p_mw = .si_p(.si_t(v, "p_mw")))
+.si_dd <- function(v) { r <- .si_lbd[.si_lbd$variable == v, ]; list(d = r$d, lo = r$ci_lo, hi = r$ci_hi) }
+si_tbl_s7_lb <- rbind(
+  .si_lb_raw("n", "Scar count", list(d = .si_n5$d, lo = .si_n5$d_ci_lo, hi = .si_n5$d_ci_hi)),
+  .si_lb_raw("IR", "Raw IR", .si_dd("IR")),
+  .si_lb_raw("ER", "Raw ER", .si_dd("ER")),
+  do.call(rbind, lapply(c("rarefied_IR", "rarefied_ER"), function(v) do.call(rbind, lapply(3:6, function(k) {
+    r <- .si_lbs[.si_lbs$variable == v & .si_lbs$k == k, ]
+    stopifnot(nrow(r) == 1L)
+    data.frame(variable = if (v == "rarefied_IR") "Rarefied IR" else "Rarefied ER", k = as.character(k),
+               mean_Hf = f(r$mean_Hf, 3), mean_Hs = f(r$mean_Hs, 3), d = .si_ci(r$d_signed, r$ci_lo, r$ci_hi),
+               p_welch = .si_p(r$p_welch), p_mw = .si_p(.si_mw(k, v)))
+  })))))
+# k = 3 of liangbua_subsets.R is the rarefied row of liangbua_groups.R
+stopifnot(nrow(si_tbl_s7_lb) == 11L,
+          abs(.si_lbs$d_signed[.si_lbs$variable == "rarefied_IR" & .si_lbs$k == 3] -
+                .si_lbd$d[.si_lbd$variable == "rarefied_IR"]) < 1e-12)
+si_lb_n_boot <- unique(.si_lbd$B)                                # results/liangbua_groups/lb_d_ci.csv
+
+# ---- S8 sensitivity analyses ---------------------------------------------------
+.si_meas_lab <- c(CPI_mean = "CPI mean", CPI_GMD = "CPI GMD", PRA_mean = "PRA mean", PRA_GMD = "PRA GMD")
+.si_rng <- function(a, b, d = 1) sprintf("%s–%s", f(a, d), f(b, d))
+
+# S8.1 scar length threshold (sens_scar_length.R)
+.si_lc <- .si_read("sens_scar_length", "counts.csv")              # results/sens_scar_length/counts.csv
+.si_lv <- .si_read("sens_scar_length", "verdicts.csv")            # results/sens_scar_length/verdicts.csv
+.si_la <- .si_read("sens_scar_length", "angles_levdisc.csv")      # results/sens_scar_length/angles_levdisc.csv
+.si_lr <- .si_read("sens_scar_length", "angles_sdg_ranges.csv")   # results/sens_scar_length/angles_sdg_ranges.csv
+.si_lo <- .si_read("sens_scar_length", "spharm_overall.csv")      # results/sens_scar_length/spharm_overall.csv
+.si_lp <- .si_read("sens_scar_length", "spharm_pairwise.csv")     # results/sens_scar_length/spharm_pairwise.csv
+si8_T <- sort(unique(.si_lc$T))
+.si_wide_T <- function(d, key, cell) {
+  out <- data.frame(key = unique(d[[key]]))
+  for (T in si8_T) out[[paste0("T", T)]] <- vapply(out$key, function(k) cell(d[d[[key]] == k & d$T == T, ]), "")
+  out
+}
+si_tbl_s8_len_counts <- .si_wide_T(.si_lc, "group", function(r)
+  sprintf("%d / %d (%d)", r$scars_retained, r$cores_retained, r$k_max))
+si_tbl_s8_len_verdicts <- .si_wide_T(.si_lv, "type", function(r) sprintf("%d/%d", r$beyond, r$cores))
+si_tbl_s8_len_angles <- data.frame(
+  measure = .si_meas_lab[.si_la$measure], T = .si_la$T, lev = f(.si_la$mean_lev, 1), disc = f(.si_la$mean_disc, 1),
+  diff = .si_ci(.si_la$diff, .si_la$ci_lo, .si_la$ci_hi), p = .si_p(.si_la$p), row.names = NULL)
+si_tbl_s8_len_angles <- si_tbl_s8_len_angles[order(match(.si_la$measure, SENS_MEAS), .si_la$T), ]
+.si_lr$lab <- c(CPI_mean = "CPI mean", CPI_GMD = "CPI GMD", PRA_mean = "PRA mean", PRA_GMD = "PRA GMD",
+                rarefied_SPI = "Rarefied SPI")[.si_lr$quantity]
+si_tbl_s8_len_sdg <- .si_wide_T(.si_lr, "lab", function(r)
+  if (r$quantity == "rarefied_SPI") .si_rng(r$min, r$max, 2) else .si_rng(r$min, r$max, 1))
+si_tbl_s8_len_spharm <- data.frame(
+  T = .si_lo$T, cores = .si_lo$cores, wd = f(.si_lo$wd_stat, 3), p = .si_p(.si_lo$wd_p),
+  pairs = sprintf("%d/%d", .si_lo$pairs_holm_sig, .si_lo$pairs),
+  ld = sprintf("%s / %s", .si_p(.si_lo$levdisc_p), .si_p(.si_lo$levdisc_p_holm)),
+  max_holm = vapply(.si_lo$T, function(T) {
+    d <- .si_lp[.si_lp$T == T, ]; sprintf("%s (%s)", .si_p(max(d$p_holm)), d$pair[which.max(d$p_holm)])
+  }, ""))
+.si_ll <- .si_sll
+.si_ll$label <- ifelse(.si_ll$variable == "n", "Scar count",
+                       ifelse(.si_ll$variable == "IR", "Raw IR",
+                              ifelse(.si_ll$variable == "ER", "Raw ER",
+                                     sub("^rarefied_(IR|ER)_k([0-9])$", "Rarefied \\1, k = \\2", .si_ll$variable))))
+si_tbl_s8_len_lb <- data.frame(
+  T = .si_ll$T, variable = .si_ll$label, cores = sprintf("%d + %d", .si_ll$cores_Hf, .si_ll$cores_Hs),
+  mean_Hf = ifelse(.si_ll$variable == "n", f(.si_ll$mean_Hf, 1), f(.si_ll$mean_Hf, 3)),
+  mean_Hs = ifelse(.si_ll$variable == "n", f(.si_ll$mean_Hs, 1), f(.si_ll$mean_Hs, 3)),
+  d = .si_ci(.si_ll$d, .si_ll$d_ci_lo, .si_ll$d_ci_hi), p_welch = .si_p(.si_ll$p_welch), p_mw = .si_p(.si_ll$p_mw))
+stopifnot(identical(si8_T, c(0, 5, 10)), !anyNA(si_tbl_s8_len_counts), nrow(si_tbl_s8_len_lb) == nrow(.si_sll))
+si8_lb_kmax <- tapply(.si_sll$k_max, .si_sll$T, unique)           # results/sens_scar_length/lb.csv
+
+# S8.2 direction recording error (sens_angle_jitter.R)
+.si_jl <- .si_read("sens_angle_jitter", "jitter_levdisc.csv")     # results/sens_angle_jitter/jitter_levdisc.csv
+.si_jr <- .si_read("sens_angle_jitter", "jitter_realized.csv")    # results/sens_angle_jitter/jitter_realized.csv
+.si_js <- .si_read("sens_angle_jitter", "jitter_sdg_ranges.csv")  # results/sens_angle_jitter/jitter_sdg_ranges.csv
+si8_sigma   <- sort(unique(.si_jl$sigma[.si_jl$sigma > 0]))
+si8_jit_rep <- unique(.si_jl$replicates[.si_jl$sigma > 0])
+.si_lev_tab <- function(d, key, key_lab) {
+  d <- d[order(match(d$measure, SENS_MEAS), d[[key]]), ]
+  out <- data.frame(measure = .si_meas_lab[d$measure], x = d[[key]],
+                    diff = ifelse(d$replicates > 1, .si_ci(d$diff_median, d$diff_q025, d$diff_q975), f(d$diff_median, 2)),
+                    p = .si_p(d$p_median), pct = f(d$pct_p_lt_05, 1), row.names = NULL)
+  names(out)[2] <- key_lab
+  out
+}
+si_tbl_s8_jitter <- .si_lev_tab(.si_jl, "sigma", "sigma")
+si_tbl_s8_jitter_defl <- data.frame(sigma = .si_jr$sigma, median = f(.si_jr$deflection_median, 1),
+                                    q90 = f(.si_jr$deflection_q90, 1))
+.si_rng_q <- function(d) sprintf("%s [%s, %s] – %s [%s, %s]",
+                                 f(d$min_median, 1), f(d$min_q025, 1), f(d$min_q975, 1),
+                                 f(d$max_median, 1), f(d$max_q025, 1), f(d$max_q975, 1))
+si_tbl_s8_jitter_sdg <- data.frame(sigma = .si_js$sigma, measure = .si_meas_lab[.si_js$measure],
+                                   range = ifelse(.si_js$sigma == 0, .si_rng(.si_js$min_median, .si_js$max_median),
+                                                  .si_rng_q(.si_js)))
+si_tbl_s8_jitter_sdg <- si_tbl_s8_jitter_sdg[order(match(.si_js$measure, SENS_MEAS), .si_js$sigma), ]
+stopifnot(identical(si8_sigma, c(5, 10, 15, 20)), length(si8_jit_rep) == 1L)
+
+# S8.3 truncated starting points (sens_start_truncation.R, sens_sh_start_truncation.R)
+.si_tl <- .si_read("sens_start_truncation", "trunc_levdisc.csv")        # results/sens_start_truncation/trunc_levdisc.csv
+.si_ts <- .si_read("sens_start_truncation", "trunc_class_shift.csv")    # results/sens_start_truncation/trunc_class_shift.csv
+.si_eo <- .si_read("sens_sh_start_truncation", "sh_trunc_overall.csv")  # results/sens_sh_start_truncation/sh_trunc_overall.csv
+.si_en <- .si_read("sens_sh_start_truncation", "sh_trunc_nsig.csv")     # results/sens_sh_start_truncation/sh_trunc_nsig.csv
+.si_ep <- .si_read("sens_sh_start_truncation", "sh_trunc_pairs.csv")    # results/sens_sh_start_truncation/sh_trunc_pairs.csv
+.si_e0 <- .si_read("sens_sh_start_truncation", "sh_trunc_f0.csv")       # results/sens_sh_start_truncation/sh_trunc_f0.csv
+si8_f         <- sort(unique(.si_tl$f[.si_tl$f > 0]))
+si8_trunc_rep <- unique(.si_tl$replicates[.si_tl$f > 0])
+si8_sh_rep    <- unique(.si_eo$replicates[.si_eo$f > 0])
+si8_sh_perm   <- unique(.si_e0$n_perm)
+si_tbl_s8_trunc <- .si_lev_tab(.si_tl, "f", "f")
+.si_ts <- .si_ts[.si_ts$measure %in% c("CPI_mean", "CPI_GMD"), ]
+si_tbl_s8_trunc_shift <- data.frame(f = .si_ts$f, class = .si_ts$class, measure = .si_meas_lab[.si_ts$measure],
+                                    shift = sprintf("%s [%s, %s]", f(.si_ts$mean_shift_avg, 2),
+                                                    f(.si_ts$mean_shift_q025, 2), f(.si_ts$mean_shift_q975, 2)))
+.si_bm <- "Bidirectional - Multiplatform"
+si_tbl_s8_sh_trunc <- data.frame(
+  f = .si_eo$f,
+  wd_p = ifelse(.si_eo$wd_p_min == .si_eo$wd_p_max, .si_p(.si_eo$wd_p_median),
+                sprintf("%s (%s–%s)", .si_p(.si_eo$wd_p_median), .si_p(.si_eo$wd_p_min), .si_p(.si_eo$wd_p_max))),
+  wd_sig = f(.si_eo$pct_wd_p_lt_05, 1),
+  nsig = vapply(.si_eo$f, function(fv) {
+    if (fv == 0) return(sprintf("%g: 1", .si_eo$n_sig_median[.si_eo$f == 0]))
+    d <- .si_en[.si_en$f == fv, ]; d <- d[order(-d$n_sig), ]
+    paste(sprintf("%d: %d", d$n_sig, d$replicates), collapse = "; ")
+  }, ""),
+  ld = f(.si_eo$pct_levdisc_holm_sig, 1),
+  bm = vapply(.si_eo$f, function(fv) {
+    if (fv == 0) return(f(100 * (.si_e0$p_holm[.si_e0$test == .si_bm] <= 0.05), 1))
+    f(.si_ep$pct_holm_le_05[.si_ep$f == fv & .si_ep$pair == .si_bm], 1)
+  }, ""))
+stopifnot(identical(si8_f, c(0.1, 0.2, 0.3, 0.5)), length(si8_trunc_rep) == 1L, length(si8_sh_rep) == 1L,
+          length(si8_sh_perm) == 1L)
+
+# S8.4 reference frame of CPI and PRA (sens_reference_frame.R, sens_cpi_below90.R)
+.si_hc <- .si_read("sens_reference_frame", "frame_core_change.csv")     # results/sens_reference_frame/frame_core_change.csv
+.si_hl <- .si_read("sens_reference_frame", "frame_levdisc.csv")         # results/sens_reference_frame/frame_levdisc.csv
+.si_hs <- .si_read("sens_reference_frame", "frame_sdg_ranges.csv")      # results/sens_reference_frame/frame_sdg_ranges.csv
+.si_h9 <- .si_read("sens_reference_frame", "frame_cpi_lt90.csv")        # results/sens_reference_frame/frame_cpi_lt90.csv
+.si_ho <- .si_read("sens_reference_frame", "frame_alt_centre_offset.csv")  # results/sens_reference_frame/frame_alt_centre_offset.csv
+.si_hd <- .si_read("sens_reference_frame", "frame_core_detail.csv")     # results/sens_reference_frame/frame_core_detail.csv
+.si_set_lab <- c(baseline = "Baseline (area centroid, fitted plane)",
+                 shift_5 = "Centre moved 5%", shift_10 = "Centre moved 10%", shift_20 = "Centre moved 20%",
+                 tilt_5 = "Plane tilted 5°", tilt_10 = "Plane tilted 10°",
+                 centre_landmarks_a1 = "Centre: mean of the 64 landmarks (a1)",
+                 centre_vertices_a2 = "Centre: mean of the outline vertices (a2)",
+                 centre_starts_b = "Centre: centroid of the scar starts (b)")
+si8_shift     <- sort(as.numeric(sub("shift_", "", unique(.si_hl$setting[grepl("^shift_", .si_hl$setting)]))))
+si8_tilt      <- sort(as.numeric(sub("tilt_", "", unique(.si_hl$setting[grepl("^tilt_", .si_hl$setting)]))))
+si8_frame_rep <- unique(.si_hl$replicates[grepl("^(shift|tilt)_", .si_hl$setting)])
+stopifnot(all(unique(.si_hl$setting) %in% names(.si_set_lab)), length(si8_frame_rep) == 1L)
+.si_hc$cell <- sprintf("%s [%s, %s]", f(.si_hc$change_median, 2), f(.si_hc$change_q025, 2), f(.si_hc$change_q975, 2))
+si_tbl_s8_frame_change <- do.call(rbind, lapply(unique(.si_hc$setting), function(s) do.call(rbind, lapply(
+  c("EXP Levallois", "EXP Discoid", "SDG peripheral"), function(cl) {
+    d <- .si_hc[.si_hc$setting == s & .si_hc$class == cl, ]
+    data.frame(setting = .si_set_lab[[s]], class = cl, t(stats::setNames(d$cell[match(SENS_MEAS, d$measure)], SENS_MEAS)),
+               check.names = FALSE)
+  }))))
+rownames(si_tbl_s8_frame_change) <- NULL
+si_tbl_s8_frame_levdisc <- do.call(rbind, lapply(unique(.si_hl$setting), function(s) {
+  d <- .si_hl[.si_hl$setting == s, ]; d <- d[match(SENS_MEAS, d$measure), ]
+  data.frame(setting = .si_set_lab[[s]],
+             t(stats::setNames(ifelse(d$replicates > 1, sprintf("%s (%s%%)", .si_p(d$p_median), f(d$pct_p_lt_05, 1)),
+                                      .si_p(d$p_median)), SENS_MEAS)), check.names = FALSE)
+}))
+si_tbl_s8_frame_sdg <- do.call(rbind, lapply(unique(.si_hs$setting), function(s) {
+  d <- .si_hs[.si_hs$setting == s, ]; d <- d[match(SENS_MEAS, d$measure), ]
+  rand <- grepl("^(shift|tilt)_", s)
+  data.frame(setting = .si_set_lab[[s]],
+             CPI_mean = if (rand) sprintf("%s [%s, %s] – %s", f(d$min_median[1], 1), f(d$min_q025[1], 1),
+                                          f(d$min_q975[1], 1), f(d$max_median[1], 1))
+                        else .si_rng(d$min_median[1], d$max_median[1]),
+             CPI_GMD = .si_rng(d$min_median[2], d$max_median[2]), PRA_mean = .si_rng(d$min_median[3], d$max_median[3]),
+             PRA_GMD = .si_rng(d$min_median[4], d$max_median[4]))
+}))
+si_tbl_s8_frame_lt90 <- data.frame(
+  setting = unname(.si_set_lab[.si_h9$setting]),
+  exp = ifelse(.si_h9$replicates > 1, sprintf("%g (%d–%d)", .si_h9$exp_median, .si_h9$exp_min, .si_h9$exp_max),
+               sprintf("%g", .si_h9$exp_median)),
+  sdg = ifelse(.si_h9$replicates > 1, sprintf("%g (%d–%d)", .si_h9$sdg_median, .si_h9$sdg_min, .si_h9$sdg_max),
+               sprintf("%g", .si_h9$sdg_median)),
+  all = sprintf("%g", .si_h9$all_median))
+si_tbl_s8_frame_offset <- data.frame(centre = c(c_landmarks = "a1: mean of the 64 landmarks",
+                                                c_vertices = "a2: mean of the outline vertices",
+                                                c_starts = "b: centroid of the scar starts")[.si_ho$centre],
+                                     class = .si_ho$class, median = f(.si_ho$offset_over_Rbar_median, 3),
+                                     max = f(.si_ho$offset_over_Rbar_max, 3), row.names = NULL)
+# the core whose CPI mean moves most under a 5% centre shift (97.5% quantile of |change|)
+.si_hd5 <- .si_hd[.si_hd$setting == "shift_5", ]
+.si_hd5 <- .si_hd5[order(-.si_hd5$abs_chg_q975_CPI_mean), ]
+si8_frame_top_id    <- .si_hd5$ID[1]                               # results/sens_reference_frame/frame_core_detail.csv
+si8_frame_top_chg   <- .si_hd5$abs_chg_q975_CPI_mean[1]            # results/sens_reference_frame/frame_core_detail.csv
+si8_frame_next_chg  <- .si_hd5$abs_chg_q975_CPI_mean[2]            # results/sens_reference_frame/frame_core_detail.csv
+si8_frame_n_scar_top <- .si_hd5$n_scar[1]                          # results/sens_reference_frame/frame_core_detail.csv
+.si_c90 <- .si_read("sens_cpi_below90", "cpi_below90.csv")         # results/sens_cpi_below90/cpi_below90.csv
+si8_n_cpi90 <- nrow(.si_c90)
+.si_xyz <- function(x, y, z) sprintf("(%s, %s, %s)", f(x, 3), f(y, 3), f(z, 3))
+si_tbl_s8_cpi90 <- data.frame(
+  ID = .si_c90$ID, scar = sprintf("%d (%s)", .si_c90$scar, .si_c90$Scar_ID), class = .si_c90$class,
+  CPI = f(.si_c90$CPI, 1), PRA = f(.si_c90$PRA, 1), L = f(.si_c90$L, 1), rR = f(.si_c90$r_over_R, 2),
+  start = .si_xyz(.si_c90$wb_Start_X, .si_c90$wb_Start_Y, .si_c90$wb_Start_Z),
+  end = .si_xyz(.si_c90$wb_End_X, .si_c90$wb_End_Y, .si_c90$wb_End_Z))
+si8_cpi90_pose <- .si_c90$ID[.si_c90$pose_repaired]               # results/sens_cpi_below90/cpi_below90.csv
+stopifnot(all(.si_c90$n_cross == 1L))
+
+# S8.5 length weighting of SPI (sens_spi_weighting.R)
+.si_ac <- .si_read("sens_spi_weighting", "spi_correlations.csv")   # results/sens_spi_weighting/spi_correlations.csv
+.si_at <- .si_read("sens_spi_weighting", "spi_type_summary.csv")   # results/sens_spi_weighting/spi_type_summary.csv
+.si_ak <- .si_read("sens_spi_weighting", "spi_kendall.csv")        # results/sens_spi_weighting/spi_kendall.csv
+.si_ad <- .si_read("sens_spi_weighting", "spi_diff_summary.csv")   # results/sens_spi_weighting/spi_diff_summary.csv
+.si_a5 <- .si_read("sens_spi_weighting", "spi_diff_top5.csv")      # results/sens_spi_weighting/spi_diff_top5.csv
+.si_type_lab <- function(a, ty) ifelse(a == "SDG", paste0("SDG ", SDG_ABBR[ty]), ty)
+si_tbl_s8_spi_cor <- data.frame(group = ifelse(.si_ac$group == "all", paste(.si_ac$assemblage, "all"),
+                                               .si_type_lab(.si_ac$assemblage, .si_ac$group)),
+                                n = .si_ac$n, pearson = .si_or_dash(.si_ac$pearson, 3),
+                                spearman = .si_or_dash(.si_ac$spearman, 3))
+si_tbl_s8_spi_types <- data.frame(
+  type = .si_type_lab(.si_at$assemblage, .si_at$type), n = .si_at$n,
+  mean = sprintf("%s / %s", f(.si_at$mean_unit, 3), f(.si_at$mean_weighted, 3)),
+  median = sprintf("%s / %s", f(.si_at$median_unit, 3), f(.si_at$median_weighted, 3)),
+  rank_mean = sprintf("%g / %g", .si_at$rank_mean_unit, .si_at$rank_mean_weighted),
+  rank_median = sprintf("%g / %g", .si_at$rank_median_unit, .si_at$rank_median_weighted))
+si8_tau <- stats::setNames(.si_ak$tau_means, .si_ak$assemblage)            # results/sens_spi_weighting/spi_kendall.csv
+si8_tau_med <- stats::setNames(.si_ak$tau_medians, .si_ak$assemblage)      # results/sens_spi_weighting/spi_kendall.csv
+si_tbl_s8_spi_diff <- data.frame(assemblage = .si_ad$assemblage, n = .si_ad$n, median = f(.si_ad$median, 3),
+                                 range = sprintf("%s to %s", f(.si_ad$min, 3), f(.si_ad$max, 3)),
+                                 median_abs = f(.si_ad$median_abs, 3),
+                                 higher = sprintf("%d/%d", .si_ad$n_weighted_higher, .si_ad$n))
+si_tbl_s8_spi_top5 <- data.frame(ID = .si_a5$ID, type = .si_type_lab(.si_a5$assemblage, .si_a5$type), n = .si_a5$n,
+                                 unit = f(.si_a5$SPI_unit, 3), weighted = f(.si_a5$SPI_weighted, 3),
+                                 diff = f(.si_a5$diff, 3))
+
+# S8.6 highest spherical harmonic degree (sens_sh_degree.R)
+.si_fo <- .si_read("sens_sh_degree", "sh_degree_overall.csv")      # results/sens_sh_degree/sh_degree_overall.csv
+.si_fp <- .si_read("sens_sh_degree", "sh_degree_pairwise.csv")     # results/sens_sh_degree/sh_degree_pairwise.csv
+si8_L <- .si_fo$L
+si_tbl_s8_degree <- data.frame(
+  L = .si_fo$L, features = .si_fo$features, wd = f(.si_fo$wd_stat, 3), p = .si_p(.si_fo$wd_p),
+  pairs = sprintf("%d/%d", .si_fo$pairs_holm_sig, .si_fo$pairs),
+  ld = sprintf("%s / %s", .si_p(.si_fo$levdisc_p), .si_p(.si_fo$levdisc_p_holm)),
+  max_holm = vapply(.si_fo$L, function(L) {
+    d <- .si_fp[.si_fp$L == L, ]; sprintf("%s (%s)", .si_p(max(d$p_holm)), d$pair[which.max(d$p_holm)])
+  }, ""))
+stopifnot(identical(as.integer(si8_L), 4:8), all(.si_fo$features == 4L * .si_fo$L - 2L),
+          .si_fo$features[.si_fo$L == PM_LMAX] == length(PM_FEATURES))
+
+# S8.7 cap on combinations (sens_rarefied_cap.R)
+.si_gm <- .si_read("sens_rarefied_cap", "cap_max.csv")             # results/sens_rarefied_cap/cap_max.csv
+.si_gl <- .si_read("sens_rarefied_cap", "cap_lb_tests.csv")        # results/sens_rarefied_cap/cap_lb_tests.csv
+.si_gm <- .si_gm[order(match(.si_gm$sample, c("EXP", "SDG", "Liang Bua")), .si_gm$m), ]
+.si_fx <- function(x) ifelse(x == 0, "0", ifelse(x < 1e-4, formatC(x, format = "e", digits = 1),
+                                                 formatC(x, format = "f", digits = 4)))
+# "24-37" -> "24–37"; a single scar count "26-26" -> "26"
+.si_nrange <- sub("-", "–", .si_gm$n_range, fixed = TRUE)
+.si_nrange <- ifelse(is.na(.si_nrange), NA_character_,
+                     ifelse(sub("–.*$", "", .si_nrange) == sub("^.*–", "", .si_nrange),
+                            sub("–.*$", "", .si_nrange), .si_nrange))
+si_tbl_s8_cap <- data.frame(sample = .si_gm$sample, m = .si_gm$m, cores = .si_gm$cores,
+                            capped = ifelse(.si_gm$cores_capped > 0,
+                                            sprintf("%d (n = %s)", .si_gm$cores_capped, .si_nrange), "0"),
+                            SPI = .si_fx(.si_gm$max_abs_SPI), ER = .si_fx(.si_gm$max_abs_ER), IR = .si_fx(.si_gm$max_abs_IR))
+si_tbl_s8_cap_lb <- do.call(rbind, lapply(split(.si_gl, list(.si_gl$k, .si_gl$index), drop = TRUE), function(d) {
+  a <- d[d$version == "capped", ]; b <- d[d$version == "full", ]
+  data.frame(index = sub("rarefied_", "Rarefied ", a$index), k = a$k,
+             d = sprintf("%s / %s", f(a$d, 3), f(b$d, 3)), p = sprintf("%s / %s", .si_p(a$p_welch), .si_p(b$p_welch)))
+}))
+si_tbl_s8_cap_lb <- si_tbl_s8_cap_lb[order(si_tbl_s8_cap_lb$index, si_tbl_s8_cap_lb$k), ]
+rownames(si_tbl_s8_cap_lb) <- NULL
+si8_cap_max <- max(.si_gm$max_abs_SPI, .si_gm$max_abs_ER, .si_gm$max_abs_IR)   # results/sens_rarefied_cap/cap_max.csv
+
+# S8.0 overview: what each analysis varies and which claims of the text it checks;
+# the settings are read from the result tables above; the last column is left to the author
+si_tbl_s8_overview <- data.frame(
+  analysis = c("S8.1 Scar length threshold", "S8.2 Direction recording error",
+               "S8.3 Truncated starting points (CPI, PRA)", "S8.3 Truncated starting points (descriptor)",
+               "S8.4 Reference frame of CPI and PRA", "S8.4 Scars with CPI < 90°",
+               "S8.5 Length weighting of SPI", "S8.6 Highest spherical harmonic degree",
+               "S8.7 Cap on combinations"),
+  uncertainty = c("短片疤的记录是否可靠", "剥片方向的记录误差", "起点因后续剥片而被截断",
+                  "起点因后续剥片而被截断", "交界平面与中心的确定", "逐片疤 CPI 的异常值",
+                  "SPI 是否按片疤长度加权", "球谐展开的截断阶数", "稀疏化指数的组合抽样"),
+  setting = c(sprintf("只保留长于 T 的片疤，T = %s mm（Liang Bua 正文为 5 mm）", .si_list(si8_T)),
+              sprintf("方向随机偏转，σ = %s°，每档 %d 次", .si_list(si8_sigma), si8_jit_rep),
+              sprintf("比例 f = %s 的片疤起点沿剥片方向内移 u L，u ~ U(0, 0.5)，每档 %d 次",
+                      .si_list(si8_f), si8_trunc_rep),
+              sprintf("同上，每档 %d 次，置换 %s 次", si8_sh_rep, format(si8_sh_perm, big.mark = ",")),
+              sprintf("中心平移 %s%%，平面倾斜 %s°（每档 %d 次）；三种中心定义",
+                      .si_list(si8_shift), .si_list(si8_tilt), si8_frame_rep),
+              "列出全部 CPI < 90° 的片疤",
+              "|Σv_i| / Σ|v_i| 与 |Σv̂_i| / n 比较",
+              sprintf("L = %s，特征数 4L − 2", .si_list(si8_L)),
+              sprintf("组合上限 %d 与全枚举比较", MAX_COMB)),
+  claims = c("盘状 0/5；Levallois 与盘状的 CPI/PRA 比较；描述子 10/10；Liang Bua 的 d",
+             "Levallois 与盘状的 CPI/PRA 比较；Sandinggai 周缘石核的范围",
+             "Levallois 与盘状的 CPI/PRA 比较",
+             "描述子五类型差异、10 对两两比较、Levallois 与盘状",
+             "Levallois 与盘状的 CPI/PRA 比较；Sandinggai 周缘石核的范围",
+             "–",
+             "各类型 SPI 的高低顺序",
+             "描述子五类型差异、10 对两两比较、Levallois 与盘状",
+             "全部稀疏化指数（含 Liang Bua k = 3–6）"),
+  result = "[[TODO]]")

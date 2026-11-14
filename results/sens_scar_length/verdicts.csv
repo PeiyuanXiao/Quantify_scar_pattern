@@ -1,0 +1,16 @@
+T,type,cores_total,cores,beyond,SPI_above,ER_above,IR_below
+0,Unidirectional,16,16,16,14,14,14
+0,Bidirectional,6,6,5,0,2,5
+0,Levallois,21,21,16,14,3,4
+0,Discoid,5,5,0,0,0,0
+0,Multiplatform,10,10,7,5,2,3
+5,Unidirectional,16,16,16,14,14,14
+5,Bidirectional,6,6,5,0,2,5
+5,Levallois,21,21,15,13,3,3
+5,Discoid,5,5,0,0,0,0
+5,Multiplatform,10,10,6,4,2,3
+10,Unidirectional,16,16,16,14,13,14
+10,Bidirectional,6,6,5,1,3,5
+10,Levallois,21,21,12,10,1,3
+10,Discoid,5,5,0,0,0,0
+10,Multiplatform,10,10,5,4,2,2

@@ -372,6 +372,117 @@ list(
     description = "Stage 8/9: Figure -- Shuidonggou 12 platform SPI vs scar count"
   ),
 
+  # ---- S4. Ideal models, rarefied indices (supplementary S4.3, added 2026-11)
+  tar_target(
+    ideal_models,
+    unit_ideal_models(raw_scar_xlsx, pose_repairs_csv, fabric),
+    format = "file",
+    description = "Supplementary S4: rarefied SPI, ER, IR of the ideal models"
+  ),
+
+  # ---- S8. Sensitivity analyses (supplementary S8, added 2026-11) -----------
+  tar_target(
+    sens_spi_weighting,
+    unit_sens_spi_weighting(raw_scar_xlsx, pose_repairs_csv, raw_sdg_metric, fabric),
+    format = "file",
+    description = "Supplementary S8: length-weighted against unit-vector SPI"
+  ),
+  tar_target(
+    sens_scar_length,
+    unit_sens_scar_length(
+      raw_scar_xlsx,
+      pose_repairs_csv,
+      raw_sdg_metric,
+      fabric,
+      baseline,
+      verdicts,
+      scar_angles,
+      angle_summary,
+      sandinggai_summary,
+      sh_type_test,
+      liangbua_vectors,
+      liangbua_groups,
+      liangbua_subsets
+    ),
+    format = "file",
+    description = "Supplementary S8: scar-length thresholds T = 0, 5, 10 mm"
+  ),
+  tar_target(
+    sens_angle_jitter,
+    unit_sens_angle_jitter(
+      raw_scar_xlsx,
+      pose_repairs_csv,
+      raw_outlines_dir,
+      raw_sdg_metric,
+      scar_angles,
+      angle_summary
+    ),
+    format = "file",
+    description = "Supplementary S8: direction recording error and CPI / PRA"
+  ),
+  tar_target(
+    sens_start_truncation,
+    unit_sens_start_truncation(
+      raw_scar_xlsx,
+      pose_repairs_csv,
+      raw_outlines_dir,
+      scar_angles,
+      angle_summary
+    ),
+    format = "file",
+    description = "Supplementary S8: truncated scar starts and CPI / PRA"
+  ),
+  tar_target(
+    sens_sh_start_truncation,
+    unit_sens_sh_start_truncation(raw_scar_xlsx, pose_repairs_csv, sh_type_test),
+    format = "file",
+    description = "Supplementary S8: truncated scar starts and the SP-SPHARM type tests"
+  ),
+  tar_target(
+    sens_sh_degree,
+    unit_sens_sh_degree(raw_scar_xlsx, pose_repairs_csv, sh_type_test),
+    format = "file",
+    description = "Supplementary S8: highest degree L = 4-8 of the SP-SPHARM features"
+  ),
+  tar_target(
+    sens_rarefied_cap,
+    unit_sens_rarefied_cap(raw_scar_xlsx, pose_repairs_csv, raw_sdg_metric, liangbua_vectors),
+    format = "file",
+    description = "Supplementary S8: cap on the combinations of the rarefied indices"
+  ),
+  tar_target(
+    sens_reference_frame,
+    unit_sens_reference_frame(
+      raw_scar_xlsx,
+      pose_repairs_csv,
+      raw_outlines_dir,
+      raw_sdg_metric,
+      scar_angles,
+      angle_summary
+    ),
+    format = "file",
+    description = "Supplementary S8: centre and plane of CPI / PRA perturbed"
+  ),
+  tar_target(
+    sens_cpi_below90,
+    unit_sens_cpi_below90(
+      raw_scar_xlsx,
+      pose_repairs_csv,
+      raw_outlines_dir,
+      raw_sdg_metric,
+      scar_angles,
+      angle_summary
+    ),
+    format = "file",
+    description = "Supplementary S8: scars with CPI < 90 deg, listed for checking"
+  ),
+  tar_target(
+    fig_sensitivity_summary,
+    unit_fig_sensitivity_summary(sens_angle_jitter, sens_start_truncation, sens_reference_frame),
+    format = "file",
+    description = "Supplementary S8: figure -- share of significant Levallois - Discoid comparisons"
+  ),
+
   # ---- 9. Pre-computed manuscript values & Quarto manuscript -----------------
   tar_target(
     analysis_values,
@@ -408,7 +519,18 @@ list(
       liangbua_sh_test,
       shuidonggou_vectors,
       shuidonggou_tests,
-      raw_sdg_metric
+      raw_sdg_metric,
+      ideal_models,
+      sens_spi_weighting,
+      sens_scar_length,
+      sens_angle_jitter,
+      sens_start_truncation,
+      sens_sh_start_truncation,
+      sens_sh_degree,
+      sens_rarefied_cap,
+      sens_reference_frame,
+      sens_cpi_below90,
+      fig_sensitivity_summary
     ),
     description = "Stage 9/9: pre-computed manuscript & supplementary bindings (paper/_analysis.R)"
   ),

@@ -232,6 +232,85 @@ unit_fig_shuidonggou <- .make_unit_fn(
   c("figures/fig_shuidonggou.png", "results/fig_shuidonggou/fig_shuidonggou_values.csv"),
   .S8, "Figure -- Shuidonggou 12 platform SPI against platform scar count")
 
+# ---- supplementary material (added 2026-11) -----------------------------------------
+unit_ideal_models <- .make_unit_fn(
+  "analysis/scripts/ideal_models.R", "results/ideal_models/ideal_models_rarefied.csv",
+  "Supplementary S4", "rarefied SPI, ER, IR of the ideal models")
+
+# ---- supplementary S8: sensitivity analyses (added 2026-11) ------------------------
+.SS <- "Supplementary S8: Sensitivity analyses"
+
+unit_sens_spi_weighting <- .make_unit_fn(
+  "analysis/scripts/sens_spi_weighting.R",
+  c("results/sens_spi_weighting/spi_cores.csv",
+    "results/sens_spi_weighting/spi_correlations.csv",
+    "results/sens_spi_weighting/spi_type_summary.csv",
+    "results/sens_spi_weighting/spi_kendall.csv",
+    "results/sens_spi_weighting/spi_diff_summary.csv",
+    "results/sens_spi_weighting/spi_diff_top5.csv",
+    "figures/sens_spi_weighting/fig_sens_spi_weighting.png"),
+  .SS, "length-weighted against unit-vector SPI (EXP 58, Sandinggai 49)")
+
+unit_sens_scar_length <- .make_unit_fn(
+  "analysis/scripts/sens_scar_length.R",
+  c("results/sens_scar_length/counts.csv", "results/sens_scar_length/verdicts.csv",
+    "results/sens_scar_length/angles_levdisc.csv", "results/sens_scar_length/angles_sdg_ranges.csv",
+    "results/sens_scar_length/spharm_overall.csv", "results/sens_scar_length/spharm_pairwise.csv",
+    "results/sens_scar_length/lb.csv"),
+  .SS, "scar-length thresholds T = 0, 5, 10 mm (EXP, Sandinggai, Liang Bua)")
+
+unit_sens_angle_jitter <- .make_unit_fn(
+  "analysis/scripts/sens_angle_jitter.R",
+  c("results/sens_angle_jitter/jitter_levdisc.csv", "results/sens_angle_jitter/jitter_realized.csv",
+    "results/sens_angle_jitter/jitter_sdg_ranges.csv", "results/sens_angle_jitter/jitter_class_shift.csv"),
+  .SS, "direction recording error, sigma = 5-20 deg, and CPI / PRA")
+
+unit_sens_start_truncation <- .make_unit_fn(
+  "analysis/scripts/sens_start_truncation.R",
+  c("results/sens_start_truncation/trunc_levdisc.csv",
+    "results/sens_start_truncation/trunc_class_shift.csv"),
+  .SS, "truncated scar starts and CPI / PRA")
+
+unit_sens_sh_start_truncation <- .make_unit_fn(
+  "analysis/scripts/sens_sh_start_truncation.R",
+  c("results/sens_sh_start_truncation/sh_trunc_f0.csv",
+    "results/sens_sh_start_truncation/sh_trunc_reps.csv",
+    "results/sens_sh_start_truncation/sh_trunc_overall.csv",
+    "results/sens_sh_start_truncation/sh_trunc_nsig.csv",
+    "results/sens_sh_start_truncation/sh_trunc_pairs.csv"),
+  .SS, "truncated scar starts and the SP-SPHARM type tests (800 replicates, parallel)")
+
+unit_sens_sh_degree <- .make_unit_fn(
+  "analysis/scripts/sens_sh_degree.R",
+  c("results/sens_sh_degree/sh_degree_overall.csv", "results/sens_sh_degree/sh_degree_pairwise.csv"),
+  .SS, "highest spherical harmonic degree L = 4-8 of the SP-SPHARM features")
+
+unit_sens_rarefied_cap <- .make_unit_fn(
+  "analysis/scripts/sens_rarefied_cap.R",
+  c("results/sens_rarefied_cap/cap_cores.csv", "results/sens_rarefied_cap/cap_max.csv",
+    "results/sens_rarefied_cap/cap_lb_tests.csv"),
+  .SS, "cap on the combinations of the rarefied indices against full enumeration")
+
+unit_sens_reference_frame <- .make_unit_fn(
+  "analysis/scripts/sens_reference_frame.R",
+  c("results/sens_reference_frame/frame_core_change.csv",
+    "results/sens_reference_frame/frame_core_detail.csv",
+    "results/sens_reference_frame/frame_levdisc.csv",
+    "results/sens_reference_frame/frame_sdg_ranges.csv",
+    "results/sens_reference_frame/frame_cpi_lt90.csv",
+    "results/sens_reference_frame/frame_alt_centre_offset.csv"),
+  .SS, "centre and plane of CPI / PRA perturbed")
+
+unit_sens_cpi_below90 <- .make_unit_fn(
+  "analysis/scripts/sens_cpi_below90.R", "results/sens_cpi_below90/cpi_below90.csv",
+  .SS, "list of the scars with CPI < 90 deg (EXP and Sandinggai peripheral cores)")
+
+unit_fig_sensitivity_summary <- .make_unit_fn(
+  "analysis/scripts/fig_sensitivity_summary.R",
+  c("figures/sensitivity/fig_sensitivity_summary.png",
+    "results/fig_sensitivity_summary/fig_sensitivity_summary_values.csv"),
+  .SS, "Supplementary figure -- share of significant Levallois - Discoid comparisons")
+
 # Evaluate paper/_analysis.R in an isolated environment and return all bindings
 # as a named list for inline R expressions and tables in the Quarto documents.
 unit_analysis_values <- function(...) {

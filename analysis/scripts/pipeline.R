@@ -41,7 +41,19 @@ UNITS <- c(
   "liangbua_sh_test.R",     # H. floresiensis against H. sapiens: SP-SPHARM features (22), no covariate (W*d)
   "shuidonggou_vectors.R",  # read the Shuidonggou 12 TPS files
   "shuidonggou_tests.R",    # dolomite against chert by scar class
-  "fig_shuidonggou.R"       # Figure: Shuidonggou 12 platform SPI against platform scar count, raw and rarefied
+  "fig_shuidonggou.R",      # Figure: Shuidonggou 12 platform SPI against platform scar count, raw and rarefied
+  "ideal_models.R",         # supplementary S4.3: rarefied SPI, ER, IR of the ideal models
+  # supplementary S8, sensitivity analyses (each checks its baseline against the main results)
+  "sens_spi_weighting.R",   # length-weighted against unit-vector SPI; figure
+  "sens_scar_length.R",     # scar-length thresholds T = 0, 5, 10 mm
+  "sens_angle_jitter.R",    # direction recording error and CPI / PRA
+  "sens_start_truncation.R",    # truncated scar starts and CPI / PRA
+  "sens_sh_start_truncation.R", # truncated scar starts and the SP-SPHARM type tests (parallel, about 30 min)
+  "sens_sh_degree.R",       # highest degree L = 4-8 of the SP-SPHARM features
+  "sens_rarefied_cap.R",    # cap on the combinations of the rarefied indices
+  "sens_reference_frame.R", # centre and plane of CPI / PRA perturbed
+  "sens_cpi_below90.R",     # scars with CPI < 90 deg, listed for checking
+  "fig_sensitivity_summary.R"   # Supplementary figure: share of significant Levallois - Discoid comparisons
 )
 
 t0 <- proc.time()[["elapsed"]]

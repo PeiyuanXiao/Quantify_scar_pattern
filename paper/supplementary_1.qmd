@@ -56,6 +56,8 @@ editor_options:
      are written by hand; the main text cites them literally.
      ========================================================================== -->
 
+<!-- TODO(update): Section numbers now run S1-S10 (restructured 2026-11-13). The main text currently cites the SI only as "Table Sxx" / "Fig. Sxx"; check these references once the numbering is fixed. -->
+
 ```{r}
 #| label: setup
 #| include: false
@@ -124,11 +126,13 @@ n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Introduction
 
-本附录给出正文结果背后的计算细节与完整输出，节次与正文的引用一致：S1 为 CPI 与 PRA 的计算细节；S2–S5 为 SPI、elongation ratio (ER) 与 isotropy ratio (IR)（Benn, 1994; Lin et al., 2024）的随机区间、片疤数造成的偏移、稀疏化指数保留的区分能力与多组比较的误判率；S6 为 IR 与 PRA 的一致性核对；S7 为 Sandinggai 石核的逐件结果；S8 为 R 函数的用法与随机区间的读法；S9 为计算环境。所有数值与正文出自同一次运行，随机种子统一为 `r SEED`，置换检验均为 `r n_fmt(N_PERM_ALL)` 次。
+本附录给出正文结果背后的计算细节与完整输出：S1 为各指数的计算细节；S2 为空间方向球谐描述子（spatiodirectional SP-SPHARM）的定义；S3 为各项模拟的设计；S4 为各指数在受控梯度模型与理想数字石核上的读数，以及 IR 与 PRA 的一致性核对；S5 为 SPI、elongation ratio (ER) 与 isotropy ratio (IR)（Benn, 1994; Lin et al., 2024）的随机区间及实验石核的单件判定；S6 为片疤数造成的偏移、CPI 与 PRA 统计量随片疤数的漂移、稀疏化指数保留的区分能力，以及方向指数与球谐描述子在组间比较中的误判率；S7 为 Sandinggai 与 Liang Bua 石核的完整结果；S8 为敏感性分析；S9 为 R 函数的用法与随机区间的读法；S10 为计算环境。所有数值与正文出自同一次运行，随机种子统一为 `r SEED`，置换检验均为 `r n_fmt(N_PERM_ALL)` 次。
+
+<!-- TODO(update): "置换检验均为 N_PERM_ALL 次" no longer holds for every test: the descriptor false-positive simulation (S6.5, sh_false_pos.R) uses 999 permutations. -->
 
 \newpage
 
-# S1 Parameter computation details
+# S1 Computing the indices
 
 **交界平面与形心的数值实现。** 正文中 CPI 与 PRA 所依据的交界平面来自标本的周缘轮廓曲线（`data/raw/outlines/<ID>.igs`）。该曲线先按等弧长重采样为 $K = 64$ 个地标点，对地标点作奇异值分解拟合总体最小二乘平面，最小奇异值所对应的右奇异矢量即单位法向 $\hat{\mathbf{n}}$。形心取轮廓所围区域的面积形心：将完整轮廓投影到该平面，记其平面坐标为 $(x_k, y_k)$（$k = 1, \dots, m$，首尾相接），则
 
@@ -139,6 +143,8 @@ $$
 
 $o_y$ 的计算与 $o_x$ 同理，二者再还原至三维即得形心 $\mathbf{o}$。取面积形心而非曲线形心，是因为等弧长采样会让轮廓上的长直段按其长度获得权重，从而把中心拉向直段一侧，而面积形心不受采样密度影响。实现见 `R/utils/iges.R` 的 `fit_plane()`、`polygon_centroid()` 与 `outline_basis()`。
 
+<!-- TODO(update): Old path: R/utils/iges.R no longer exists; fit_plane(), polygon_centroid() and outline_basis() are in R/outlines.R. -->
+
 **CPI 先作投影的理由。** 将单位剥片方向沿交界平面法向分解，可知它与起点径向之间未经投影的夹角 $\alpha_i$ 满足
 
 $$
@@ -147,15 +153,102 @@ $$
 
 因此 $\alpha_i$ 同时包含了片疤的向心程度与其打入交界平面的陡度：一条完全向心而又陡峭打入的剥片，其 $\alpha_i$ 为 $180^{\circ} - \mathrm{PRA}_i$ 而非 $180^{\circ}$。陡度既已由 PRA 单独度量，若 CPI 直接采用 $\alpha_i$，两个参数便会测量部分相同的内容。先把两个矢量都投影到交界平面内再取夹角，可使 CPI 只报告向心程度。两个矢量都需投影：在理想的环形起点上径向本已落在平面内，真实石核则不然，其法向残差反映的是起点环带自身的不规则，与剥片方向无关。
 
+[[TODO: why SPI is computed from unit vectors (Bretzke and Conard 2012); definitions of ER and IR]]
+
 \newpage
 
-# S2 Random intervals of SPI, ER and IR
+# S2 Spatiodirectional SP-SPHARM
+
+[[TODO: definitions of the four pair types (direction–direction, start–start, direction–start of the same scar, direction–start of different scars); scaling of the features; why start_1 and diff_1 are left out; derivation of the 1/n share of the self-pairs]]
+
+\newpage
+
+# S3 Simulation designs
+
+## S3.1 Controlled gradient models
+
+[[TODO: text]]
+
+```{r}
+#| label: tbl-s3-gradients
+#| tbl-cap: !expr paste0("受控梯度模型的参数。每个梯度改变一个目标特征（Target 为期望响应的指数），在 Steps 个等距位置上生成；Varied 为沿梯度改变的量，Range 为其起止值，From → to 为两端的片疤形态。每个位置生成 ", si_grad_r_real, " 个各含 ", si_grad_n_real, " 条片疤的实现，计算指数时共抽取 ", si_grad_d_draws, " 次，每次随机取一个实现并保留其中 ", si_grad_n_matrix, " 条片疤。")
+
+knitr::kable(si_tbl_s3_gradients, row.names = FALSE,
+             col.names = c("Gradient", "Target", "From → to", "Varied", "Range", "Steps"))
+```
+
+## S3.2 Within-core subsampling
+
+[[TODO]]
+
+## S3.3 False-positive simulations
+
+[[TODO: the two designs, for the directional indices and for the spherical harmonic descriptor]]
+
+## S3.4 Signal preservation
+
+[[TODO]]
+
+\newpage
+
+# S4 What each index reads
+
+## S4.1 Gradient responses
+
+@tbl-s4-gradients 给出五个受控梯度模型上各指数的响应。
+
+```{r}
+#| label: tbl-s4-gradients
+#| tbl-cap: !expr paste0("五个受控梯度模型上各指数的响应（每个位置 ", si_grad_n_matrix, " 条片疤）。GRR 为指数沿梯度的变化幅度与同片疤数随机区间宽度之比（SPI、ER、IR）；ΔCPI 与 ΔPRA 为沿梯度各位置中位数的最大值与最小值之差（°）。Target 为该梯度的目标指数。")
+
+knitr::kable(si_tbl_s4_gradients, row.names = FALSE, digits = c(NA, NA, 2, 2, 2, 1, 1),
+             col.names = c("Gradient", "Target", "GRR SPI", "GRR ER", "GRR IR", "ΔCPI (°)", "ΔPRA (°)"))
+```
+
+## S4.2 IR and PRA
+
+CPI 与 PRA 都依赖周缘轮廓的拟合，IR 则只用片疤方向，二者可以相互核对。若一件石核的片疤由周缘朝中心推进，倾角为 $\theta_i$，推进方向在方位上大致均匀，则方向张量按方位平均后为 $\mathrm{diag}(c/2,\, c/2,\, s)$，其中 $c = \overline{\cos^2\theta_i}$，$s = \overline{\sin^2\theta_i} = 1 - c$，由此推得
+
+$$
+\mathrm{IR}_{\mathrm{PRA}} = \min\!\left(\frac{2s}{c},\; \frac{c}{2s}\right).
+$$
+
+它在 $\tan^2\theta = 1/2$，即 $\theta \approx$ `r f(ir_peak_theory, 1)`° 时达到最大值 1：片疤较平缓时，IR 随倾角增大而升高，超过这一角度后又随倾角增大而降低。倾角梯度模型中 IR 的中位数在 `r f(ir_peak_grad, 1)`° 处最高，与此一致（正文图 2）。这也说明 IR 反映的是片疤整体的平均陡度，不能直接用来解释片疤倾角本身的变化。
+
+<!-- TODO(update): The gradient is called the inclination gradient of centripetal removals in the main text, not '倾角梯度模型'; '正文图 2' should point to the gradient figure of the main text (label fig-gradients) (check its number). -->
+
+用每件石核逐片疤的 PRA 按上式推算 $\mathrm{IR}_{\mathrm{PRA}}$，与实际的 IR 比较：在 `r n_ir_pra` 件实验周缘石核上，二者显著相关（Spearman ρ = `r f(ir_pra_rho)`，*p* `r fp(ir_pra_p)`）。IR 不涉及周缘轮廓，因此这一相关说明 PRA 反映的是实际的片疤倾角，而非拟合平面造成的结果。推算值只在上述理想化条件下成立，二者不必相等。
+
+## S4.3 Idealised virtual cores
+
+@tbl-s4-ideal 逐件给出正文所用的 `r n_im` 件理想数字石核的读数。
+
+```{r}
+#| label: tbl-s4-ideal
+#| tbl-cap: "理想数字石核的逐件读数。n 为片疤数；SPI、ER 与 IR 后的 ^+^ 与 ^−^ 表示高于和低于同片疤数的 95% 随机区间，无标记表示落在区间内；rarefied SPI、rarefied ER 与 rarefied IR 为稀疏化指数（每个组合 3 条片疤）；CPI 与 PRA 为逐片疤值的均值与 Gini 平均差（GMD，°），只适用于有周缘轮廓的盘状与 Levallois 模型，其余为 –。"
+
+knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
+             col.names = c("Model", "n", "SPI", "ER", "IR", "rarefied SPI", "rarefied ER", "rarefied IR",
+                           "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+\newpage
+
+# S5 Random reference intervals
+
+## S5.1 Intervals
 
 对片疤数 $n$ = `r N_BASE[1]`–`r N_BASE[2]` 的每个整数，各模拟 `r n_fmt(N_REP_NULL)` 件随机石核：每件石核的 $n$ 条片疤方向在单位球面上均匀分布（三维标准正态向量归一化），并用与实际标本相同的程序计算 SPI、ER 与 IR。附表 S1 给出各片疤数下随机石核的中位数与 95% 区间（第 2.5 与第 97.5 百分位），附图 S1 是同一区间的查阅图。判断单件石核时，SPI 与 ER 看区间上界，IR 看区间下界；越过这一侧的界线即说明片疤有组织，落在区间内说明现有片疤不足以作出判断。
+
+<!-- TODO(update): '越过这一侧的界线即说明片疤有组织': the random interval is now read as 'more concentrated', not 'organised'. Hard-coded '附表 S1' / '附图 S1' (here and in the next paragraph) no longer match the new table order; use @tbl-baseline / @fig-baseline. -->
 
 SPI 在这一随机模型下有精确分布（$n$ 个单位向量合长度的三维随机游走分布），附表 S1 中的 SPI 直接取自精确分位数，模拟结果只用于核对：在 $n$ = `r N_BASE[1]`–`r N_BASE[2]` 的全部表格行中，模拟分位数与精确分位数之差不超过 `r f(spi_val_zmax, 1)` 个蒙特卡洛标准误。ER 与 IR 没有闭式解，取自模拟。IR 另外模拟到 $n$ = 200，更大的片疤数以趋近渐近值的幂函数外推；这些外推公式及其在未参与拟合的片疤数上的误差随代码发布（`results/baseline/`）。模拟程序先用已知结果核对：$E[\mathrm{SPI}^2] = 1/n$，以及片疤很多时 ER 趋于 0、IR 趋于 1；任何一项不通过，管线即停止运行。
 
 随机区间是一个宽松的参照：方向被假定为在整个球面上均匀分布，而真实片疤不能朝核体外侧打，还受核体形态和可用台面的限制。因此，超出随机区间说明读数难以由毫无组织的片疤产生；它比较的是"有组织"与"完全没有组织"，而不是与某件石核自身几何条件所允许的范围相比。这一限制对各类石核相同，不影响类型之间的比较。
+
+<!-- TODO(update): '有组织' / '完全没有组织' wording: now 'more concentrated than random scars'. -->
+
+<!-- TODO(update): tbl-baseline caption: '读数越过界线即说明片疤有组织'. -->
 
 ```{r}
 #| label: tbl-baseline
@@ -166,6 +259,8 @@ knitr::kable(si_tbl_baseline, row.names = FALSE, digits = 3,
                            "IR med.", "IR lower"))
 ```
 
+<!-- TODO(update): fig-baseline: figures/baseline/fig_baseline_reference.png is not produced by the current pipeline (the render stops here); caption wording '说明片疤有组织', '最有组织的读数'. -->
+
 ```{r}
 #| label: fig-baseline
 #| fig-cap: "SPI（a）、ER（b）与 IR（c）随机区间的查阅图。深、浅阴影分别为随机石核的 50% 与 95% 区间，实线为中位数；红线为判读用的界线，红色区域内的读数说明片疤有组织。虚线为理想数字石核能达到的最有组织的读数。横轴为参与计算的片疤数（对数刻度）。"
@@ -173,13 +268,31 @@ knitr::kable(si_tbl_baseline, row.names = FALSE, digits = 3,
 knitr::include_graphics(here::here("figures", "baseline", "fig_baseline_reference.png"))
 ```
 
+## S5.2 Experimental cores
+
+@tbl-s5-exp 按类型汇总 `r n_exp` 件实验石核相对同片疤数随机区间的单件判定。
+
+```{r}
+#| label: tbl-s5-exp
+#| tbl-cap: "实验石核按类型的单件判定。Cores 为件数；SPI above 与 ER above 为高于同片疤数 95% 随机区间上界的件数，IR below 为低于下界的件数；Any 为三项中至少一项超出随机区间集中一侧的件数。"
+
+knitr::kable(si_tbl_s5_exp, row.names = FALSE,
+             col.names = c("Type", "Cores", "SPI above", "ER above", "IR below", "Any"))
+```
+
 \newpage
 
-# S3 Scar-count bias of the raw values
+# S6 Scar count effect and correction
+
+## S6.1 Bias of raw values
 
 同样的打制方式在片疤数不同时，原始读数并不相同。每个参数取一个只控制该参数的简单模型，分弱、强两级组织：SPI 为围绕一个方向的 von Mises–Fisher 分布（集中度 κ = `r M_MODELS$SPI$level[["weak"]]` 与 `r M_MODELS$SPI$level[["strong"]]`）；ER 为同样的分布再随机取正负号，即沿一条轴线的双向分布（κ = `r M_MODELS$ER$level[["weak"]]` 与 `r M_MODELS$ER$level[["strong"]]`）；IR 为方位均匀、偏离一个平面的角度服从正态分布（标准差 `r M_MODELS$IR$level[["weak"]]` 与 `r M_MODELS$IR$level[["strong"]]` 弧度）。对片疤数 3–40 的每个整数各生成 `r n_fmt(bias_cores)` 件石核，计算原始值与稀疏化指数（rarefied indices），再以 20 条片疤的平均读数为参照，得到各片疤数下的偏移（附图 S2）。稀疏化指数即从一件石核的片疤中取出所有 3 条片疤的组合，每个组合分别计算指数，再取平均，得到 rarefied SPI、rarefied ER 与 rarefied IR。它并不是只保留 3 条片疤：每条片疤都参与计算，“3”只是每次计算所用的片疤数。这里每件石核最多取 `r bias_maxcomb` 个三条组合。
 
+<!-- TODO(update): Hard-coded '附图 S2' no longer matches the new figure order; use @fig-bias. -->
+
 原始值的偏移随片疤数减少而增大：与 20 条片疤相比，5 条片疤时组织较弱的石核 SPI 高出 `r f(b5w[["SPI"]])`、ER 高出 `r f(b5w[["ER"]])`、IR 低约 `r f(-b5w[["IR"]])`，组织较强时依次为 `r f(b5s[["SPI"]])`、`r f(b5s[["ER"]])` 与 `r f(-b5s[["IR"]])`。稀疏化指数在所有片疤数、两级组织与三个参数上的偏移都不超过 `r f(bias_rarefied_max, 3)`；单个偏移的蒙特卡洛标准误最大为 `r f(bias_rarefied_se, 3)`，两者相当。
+
+<!-- TODO(update): fig-bias: figures/rarefied/fig_scar_count_bias.png is not produced by the current pipeline (scar_count_bias.R writes a table only); caption wording '使读数显得“更有组织”'. -->
 
 ```{r}
 #| label: fig-bias
@@ -188,11 +301,23 @@ knitr::include_graphics(here::here("figures", "baseline", "fig_baseline_referenc
 knitr::include_graphics(here::here("figures", "rarefied", "fig_scar_count_bias.png"))
 ```
 
-\newpage
+## S6.2 CPI and PRA summaries
 
-# S4 Rarefied indices keep the power to separate patterns
+@tbl-s6-drift 给出实验周缘石核 CPI 与 PRA 的均值、GMD、中位数与四分位距在石核内只保留 m 条片疤时的漂移。
+
+```{r}
+#| label: tbl-s6-drift
+#| tbl-cap: "实验周缘石核 CPI 与 PRA 统计量随保留片疤数 m 的漂移（°）。只用至少 15 条片疤的石核（Cores）。Full 为用全部片疤时的读数在各石核间的均值；m = … 各列为在石核内随机保留 m 条片疤时读数的平均值减去全部片疤时的读数，再在同类石核间平均。"
+
+knitr::kable(si_tbl_s6_angle_drift, row.names = FALSE, digits = 2,
+             col.names = c("Class", "Summary", "Cores", "Full", paste0("m = ", si_s6_m)))
+```
+
+## S6.3 Signal preservation
 
 稀疏化指数是否会削弱区分两种打制方式的能力？每个参数取正文中的目标梯度模型（SPI 为极性、ER 为角度离散、IR 为球面充填），在梯度上选取相距最近、且原始值在 20 条片疤时效应量约为 1 的两个位置，两组各生成 `r n_fmt(eff_cores)` 件石核，分别在 8 条与 20 条片疤下比较两组的 Cohen's *d*。两个位置先在一次独立的预实验中选定，正式比较不重复使用预实验的数据。稀疏化指数的效应量为原始值的 `r pc(min(eff_ratio), 0)`%–`r pc(max(eff_ratio), 0)`%（附表 S2）。
+
+<!-- TODO(update): Gradient names '极性、角度离散、球面充填' differ from the main text (unidirectional-to-opposed, in-plane spread, out-of-plane spread). Hard-coded '附表 S2' should be @tbl-effect. tbl-effect caption: '组织程度'. -->
 
 ```{r}
 #| label: tbl-effect
@@ -203,13 +328,15 @@ knitr::kable(si_tbl_effect, row.names = FALSE, digits = 3,
                            "d (rarefied)", "Ratio"))
 ```
 
-\newpage
-
-# S5 False positives of group comparisons
+## S6.4 False positives: directional indices
 
 多组打制方式完全相同、只有片疤数范围不同的石核，比较后应当在约 5% 的模拟研究中得出"有差别"。以 S3 的模型为总体，每个参数、每级组织、每个片疤数各生成 `r n_fmt(fp_pool)` 件石核，每件石核的稀疏化指数最多使用 `r fp_max_comb` 个三条片疤的组合（组合数更多时随机抽取）；每次模拟研究每组抽取 `r fp_group` 件石核，先在该组的片疤数范围内均匀抽取片疤数，再抽取该片疤数的一件石核。两组比较的片疤数范围为 3–30 与 20–40，四组比较为 3–15、3–30、15–35 与 20–40。每种设定重复 `r n_fmt(fp_rep)` 次，显著性水平 0.05（附表 S3）。
 
+<!-- TODO(update): '以 S3 的模型为总体': the bias models are now in S6.1. Hard-coded '附表 S3' should be @tbl-falsepos. -->
+
 原始值的误判率最高达 `r pc(fp_raw_max, 0)`%。改用稀疏化指数并以 Welch 检验比较后，误判率为 `r pc(min(fp_rarefied_welch))`%–`r pc(max(fp_rarefied_welch))`%；以秩检验比较稀疏化指数时为 `r pc(min(fp_rarefied_rank))`%–`r pc(max(fp_rarefied_rank))`%。秩检验偏高的原因是离散程度：片疤少的石核稀疏化指数波动更大，3 条片疤时稀疏化指数的标准差是 40 条时的 `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` 倍，片疤数分布不同的几组因而离散程度不同，秩检验把这种差别读成了高低之别。
+
+<!-- TODO(update): '原始值的误判率最高达 fp_raw_max': check against the text, which now reports the false-positive rates as ranges. -->
 
 ```{r}
 #| label: tbl-falsepos
@@ -222,6 +349,8 @@ knitr::kable(si_tbl_fp, row.names = FALSE, digits = 1,
 
 另设一种与正文 Liang Bua 比较相同的设计：两组分别为 `r fp_lb_n_hf` 件与 `r fp_lb_n_hs` 件石核，每件模拟石核对应一件 Liang Bua 石核，片疤数取该石核的实测片疤数（片疤长度阈值 5 mm；*H. floresiensis* 一组 `r fp_lb_scar_min_hf`–`r fp_lb_scar_max_hf` 条，*H. sapiens* 一组 `r fp_lb_scar_min_hs`–`r fp_lb_scar_max_hs` 条），再从石核库中有放回地抽取该片疤数的一件石核；模型、石核库与重复次数同上。以 Welch 检验比较时，原始值的误判率为 `r pc(fp_lb_raw_min)`%–`r pc(fp_lb_raw_max)`%，其中 IR 为 `r pc(fp_lb_raw_ir_min)`%–`r pc(fp_lb_raw_ir_max)`%；稀疏化指数为 `r pc(fp_lb_rar_min)`%–`r pc(fp_lb_rar_max)`%，其中 IR 为 `r pc(fp_lb_rar_ir_min)`%–`r pc(fp_lb_rar_ir_max)`%（附表 S4）。
 
+<!-- TODO(update): Hard-coded '附表 S4' should be @tbl-falsepos-lb; the tbl-falsepos-lb caption refers to '附表 S3'. -->
+
 ```{r}
 #| label: tbl-falsepos-lb
 #| tbl-cap: !expr paste0("与 Liang Bua 比较设计相同的模拟中的误判率（%）。两组分别为 ", fp_lb_n_hf, " 件与 ", fp_lb_n_hs, " 件石核，片疤数取 Liang Bua 两组石核的实测片疤数；模型与石核库同附表 S3。rank 为 Mann–Whitney U 检验（Wilcoxon 秩和检验），Welch 为 Welch t 检验；每种设定 ", n_fmt(fp_rep), " 次模拟研究。")
@@ -231,25 +360,29 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
-\newpage
+## S6.5 False positives: spherical harmonic descriptor
 
-# S6 IR and PRA: a consistency check
+两组打制方式相同、只有片疤数范围不同的石核用球谐描述子比较时的误判率见 @tbl-s6-shfp。每组 `r si_s6_fp_m[1]` 或 `r si_s6_fp_m[2]` 件石核，*W*~d~\* 检验（Freedman–Lane，置换 `r si_s6_fp_perm` 次），每种设定 `r n_fmt(si_s6_fp_datasets)` 个模拟数据集。
 
-CPI 与 PRA 都依赖周缘轮廓的拟合，IR 则只用片疤方向，二者可以相互核对。若一件石核的片疤由周缘朝中心推进，倾角为 $\theta_i$，推进方向在方位上大致均匀，则方向张量按方位平均后为 $\mathrm{diag}(c/2,\, c/2,\, s)$，其中 $c = \overline{\cos^2\theta_i}$，$s = \overline{\sin^2\theta_i} = 1 - c$，由此推得
+```{r}
+#| label: tbl-s6-shfp
+#| tbl-cap: !expr paste0("打制方式相同、片疤数范围不同的两组石核用球谐描述子比较时的误判率（%，括号内为蒙特卡洛标准误）。每个模拟数据集以一件实验石核为模板，一组石核的片疤数在 3–30 中均匀抽取，另一组在 20–40 中抽取；每种设定 ", n_fmt(si_s6_fp_datasets), " 个数据集，W*d 检验置换 ", si_s6_fp_perm, " 次，显著性水平 0.05。各行为参与比较的特征及是否以片疤数为协变量。")
 
-$$
-\mathrm{IR}_{\mathrm{PRA}} = \min\!\left(\frac{2s}{c},\; \frac{c}{2s}\right).
-$$
-
-它在 $\tan^2\theta = 1/2$，即 $\theta \approx$ `r f(ir_peak_theory, 1)`° 时达到最大值 1：片疤较平缓时，IR 随倾角增大而升高，超过这一角度后又随倾角增大而降低。倾角梯度模型中 IR 的中位数在 `r f(ir_peak_grad, 1)`° 处最高，与此一致（正文图 2）。这也说明 IR 反映的是片疤整体的平均陡度，不能直接用来解释片疤倾角本身的变化。
-
-用每件石核逐片疤的 PRA 按上式推算 $\mathrm{IR}_{\mathrm{PRA}}$，与实际的 IR 比较：在 `r n_ir_pra` 件实验周缘石核上，二者显著相关（Spearman ρ = `r f(ir_pra_rho)`，*p* `r fp(ir_pra_p)`）。IR 不涉及周缘轮廓，因此这一相关说明 PRA 反映的是实际的片疤倾角，而非拟合平面造成的结果。推算值只在上述理想化条件下成立，二者不必相等。
+knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
+             col.names = c("Features", paste(si_s6_fp_m, "cores per group")))
+```
 
 \newpage
 
-# S7 Sandinggai: core by core
+# S7 Archaeological cores
+
+## S7.1 Sandinggai, core by core
 
 Sandinggai 遗址第 3、4 层的 `r n_sdg` 件石核（第 3 层 `r n_sdg_L3` 件，第 4 层 `r n_sdg_L4` 件），与 Xiao et al. (2026) 表 1 相同，类型沿用原报告（Li et al., 2022）。附表 S5 逐件给出片疤数、SPI、ER 与 IR 的原始值及其相对同片疤数随机区间的判定，以及稀疏化指数。`r sdg_periph` 件有周缘轮廓的石核另列出 CPI 与 PRA 的读数。附表 S6 按类型汇总。所有石核都有 3 条以上片疤（最少 `r sdg_scar_min` 条），均可计算稀疏化指数。
+
+<!-- TODO(update): 'Xiao et al. (2026)' is now Xiao et al. (2027). Hard-coded '附表 S5' / '附表 S6' should be @tbl-sdgcores / @tbl-sdgtype. -->
+
+<!-- TODO(update): tbl-sdgcores: CPI is reported as the per-scar median with the share of scars > 135°; the main text now reports the core mean and GMD of CPI and PRA. -->
 
 ```{r}
 #| label: tbl-sdgcores
@@ -260,6 +393,8 @@ knitr::kable(si_tbl_sdg, row.names = FALSE,
                            "rarefied SPI", "rarefied ER", "rarefied IR", "CPI", "> 135°", "PRA"))
 ```
 
+<!-- TODO(update): tbl-sdgtype: '超出随机区间有组织一侧' (now 'the concentrated side'); 'CPI majority' counts cores with more than half their scars at CPI > 135°, a reading the main text no longer uses. -->
+
 ```{r}
 #| label: tbl-sdgtype
 #| tbl-cap: "Sandinggai 石核按类型汇总。Scars 为片疤数的中位数（范围）；< 10 为少于 10 条片疤的件数；SPI、ER 与 IR 为超出随机区间有组织一侧的件数（SPI、ER 高于，IR 低于）；All inside 为三个参数都在随机区间内的件数（括号内为其中少于 10 条片疤的件数）；CPI majority 为过半片疤 CPI 大于 135° 的件数与有周缘轮廓的件数。"
@@ -269,11 +404,351 @@ knitr::kable(si_tbl_sdgtype, row.names = FALSE,
                            "All inside", "CPI majority"))
 ```
 
+## S7.2 Sandinggai, spherical harmonic descriptor
+
+[[TODO: the current pipeline has no comparison of the Sandinggai cores with the 22 SP-SPHARM features; add the analysis or drop this subsection]]
+
+## S7.3 Liang Bua
+
+@tbl-s7-lb 给出 Liang Bua 两组石核（片疤长度阈值 5 mm）比较的完整结果。
+
+```{r}
+#| label: tbl-s7-lb
+#| tbl-cap: !expr paste0("Liang Bua 两组石核的完整比较（片疤长度 ≥ 5 mm；H. floresiensis ", fp_lb_n_hf, " 件，H. sapiens ", fp_lb_n_hs, " 件）。k 为稀疏化指数每个组合的片疤数；均值列为两组的平均读数；d 为 Cohen's d（H. floresiensis 减 H. sapiens），方括号内为按组分层 bootstrap（", n_fmt(si_lb_n_boot), " 次）的 95% 百分位区间；Welch p 为 Welch t 检验，MW p 为 Mann–Whitney U 检验。片疤数的 d 区间与其他各行出自同一组 bootstrap 抽样（S8.1）。")
+
+knitr::kable(si_tbl_s7_lb, row.names = FALSE,
+             col.names = c("Variable", "k", "*H. floresiensis*", "*H. sapiens*", "d [95% CI]", "Welch p", "MW p"))
+```
+
 \newpage
 
-# S8 Using the parameters on other assemblages
+# S8 Sensitivity analyses
+
+## S8.0 Overview
+
+本节检验正文结论对数据记录、参照系与计算设置中若干不确定性的敏感程度。每项分析先在基准设置下复现正文数值，复现失败即停止运行，再只改变一项设置。@tbl-s8-overview 列出各项分析；@fig-s8-summary 汇总四种扰动下实验 Levallois 与盘状石核 CPI、PRA 比较显著的比例。
+
+```{r}
+#| label: tbl-s8-overview
+#| tbl-cap: "敏感性分析总览。Uncertainty tested 为所检验的不确定性，Setting 为扰动的设置，Claims checked 为据此核对的正文结论。"
+
+knitr::kable(si_tbl_s8_overview, row.names = FALSE,
+             col.names = c("Analysis", "Uncertainty tested", "Setting", "Claims checked", "Result"))
+```
+
+```{r}
+#| label: fig-s8-summary
+#| fig-cap: "四种扰动下，实验 Levallois 与盘状石核 CPI 与 PRA 比较（Welch t 检验）p < 0.05 的重复所占比例：（a）剥片方向的记录误差 σ；（b）起点被截断的片疤比例 f；（c）中心在交界平面内的平移（外缘平均半径的百分比）；（d）交界平面法向的倾斜角。横轴 0 为正文的分析（显著为 1，不显著为 0）。四条线分别为 CPI 均值、CPI GMD、PRA 均值与 PRA GMD；同一面板内四条线在横向上略微错开，以免重合。虚线为名义 5% 水平。"
+
+knitr::include_graphics(here::here("figures", "sensitivity", "fig_sensitivity_summary.png"))
+```
+
+## S8.1 Scar length threshold
+
+**Purpose.** 检验短片疤对正文结论的影响：片疤越短，其方向与起点的记录误差相对越大。
+
+**Setting.** 只保留长度大于 T 的片疤（L = |终点 − 起点|）：实验石核与 Sandinggai 石核取 T = `r .si_list(si8_T)` mm（正文为 0），Liang Bua 取 T = `r .si_list(si8_T)` mm（长度 ≥ T，正文为 5 mm）。起点质心、单位方向与起点向量都由保留下来的片疤重新计算，少于 3 条片疤的石核退出分析。每个 T 下重算：保留的片疤数与石核数；实验石核的单件判定；实验 Levallois 与盘状石核 CPI、PRA 的均值与 GMD 比较（Welch t 检验，同正文）；Sandinggai 周缘石核各量与稀疏化 SPI 的范围；58 件实验石核 22 个特征的五类型 *W*~d~\* 检验与 10 对两两比较（Holm 校正，置换 `r n_fmt(N_PERM_ALL)` 次，种子同正文）；Liang Bua 两组的片疤数、原始 IR 与 ER，以及 k = 3 至该 T 下所有石核都允许的最大 k（至多 6）的稀疏化 IR 与 ER，d 的区间来自按组分层的 bootstrap（`r n_fmt(si_lb_n_boot)` 次，种子同正文）。
+
+**Baseline reproduction.** T = 0（Liang Bua 为 T = 5 mm）时复现了正文的全部对应数值：`fabric.csv` 与 `verdicts.csv` 中的 SPI、ER、IR 及其判定，`cpi_pra_descriptive.csv` 与 Levallois–盘状的四项检验，`sdg_cores.csv` 中的稀疏化 SPI，描述子的总体与两两检验，以及 `lb_group_tests.csv`、`lb_d_ci.csv` 与 `lb_subset_tests.csv`。
+
+**Results.** 保留量见 @tbl-s8-len-counts，单件判定见 @tbl-s8-len-verdicts，CPI 与 PRA 见 @tbl-s8-len-angles 与 @tbl-s8-len-sdg，描述子见 @tbl-s8-len-spharm，Liang Bua 见 @tbl-s8-len-lb。
+
+```{r}
+#| label: tbl-s8-len-counts
+#| tbl-cap: "各片疤长度阈值 T（mm）下保留的片疤数 / 石核数（括号内为保留石核中最少的片疤数，即所有石核都允许的最大子集大小 k）。只统计至少 3 条片疤的石核。"
+
+knitr::kable(si_tbl_s8_len_counts, row.names = FALSE,
+             col.names = c("Group", paste("T =", si8_T)))
+```
+
+```{r}
+#| label: tbl-s8-len-verdicts
+#| tbl-cap: "各片疤长度阈值 T（mm）下，实验石核中至少一个方向指数超出同片疤数随机区间集中一侧的件数 / 保留件数。"
+
+knitr::kable(si_tbl_s8_len_verdicts, row.names = FALSE,
+             col.names = c("Type", paste("T =", si8_T)))
+```
+
+```{r}
+#| label: tbl-s8-len-angles
+#| tbl-cap: "各片疤长度阈值 T 下实验 Levallois 与盘状石核 CPI、PRA 统计量的比较（°）。Levallois 与 Discoid 为两组石核读数的均值；Difference 为 Levallois 减盘状，方括号内为 Welch t 检验的 95% 置信区间；p 为 Welch t 检验。"
+
+knitr::kable(si_tbl_s8_len_angles, row.names = FALSE,
+             col.names = c("Summary", "T (mm)", "Levallois", "Discoid", "Difference [95% CI]", "p"))
+```
+
+```{r}
+#| label: tbl-s8-len-sdg
+#| tbl-cap: "各片疤长度阈值 T（mm）下 Sandinggai 周缘石核 CPI、PRA 统计量（°）与稀疏化 SPI 的范围（最小值–最大值）。"
+
+knitr::kable(si_tbl_s8_len_sdg, row.names = FALSE,
+             col.names = c("Quantity", paste("T =", si8_T)))
+```
+
+```{r}
+#| label: tbl-s8-len-spharm
+#| tbl-cap: "各片疤长度阈值 T 下 58 件实验石核的描述子检验（22 个特征）。W*d 与 p 为五类型的总体检验；Pairs 为 Holm 校正后显著的两两比较对数；Lev.–Disc. 为 Levallois 与盘状一对的原始 p 与 Holm 校正后的 p；Largest Holm p 为 10 对中 Holm 校正后最大的 p 及其所属的一对。"
+
+knitr::kable(si_tbl_s8_len_spharm, row.names = FALSE,
+             col.names = c("T (mm)", "Cores", "*W*~d~\\*", "p", "Pairs (Holm)", "Lev.–Disc. p (raw / Holm)",
+                           "Largest Holm p"))
+```
+
+```{r}
+#| label: tbl-s8-len-lb
+#| tbl-cap: !expr paste0("各片疤长度阈值 T 下 Liang Bua 两组石核的比较。Cores 为两组保留的石核数（H. floresiensis + H. sapiens）；Hf、Hs 为两组的均值；d 为 Cohen's d（H. floresiensis 减 H. sapiens），方括号内为按组分层 bootstrap（", n_fmt(si_lb_n_boot), " 次）的 95% 百分位区间；Welch p 为 Welch t 检验，MW p 为 Mann–Whitney U 检验（只用于原始值与片疤数）。k 为稀疏化指数每个组合的片疤数，取到该 T 下所有石核都允许的最大值（至多 6）。")
+
+knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
+             col.names = c("T (mm)", "Variable", "Cores", "Hf", "Hs", "d [95% CI]", "Welch p", "MW p"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+## S8.2 Direction recording error
+
+**Purpose.** 检验剥片方向的记录误差对 CPI、PRA 结论的影响。
+
+**Setting.** 26 件实验周缘石核与 18 件 Sandinggai 周缘石核，参照系同正文。每条片疤的方向独立地随机偏转：偏转角 θ = |z|σ（z 服从标准正态分布），方位角在垂直于原方向的平面内均匀分布；起点不动，方向的极性不翻转。σ = `r .si_list(si8_sigma)`°，每档 `r si8_jit_rep` 次。每次重复计算逐片疤 CPI 与 PRA、每件石核的均值与 GMD、Levallois 与盘状四项比较的 Welch t 检验，以及 Sandinggai 周缘石核各量的范围。
+
+**Baseline reproduction.** σ = 0 时复现了 `cpi_pra_descriptive.csv`、768 条片疤的逐片疤 CPI 与 PRA，以及 Levallois 与盘状四项比较的 p 值。
+
+**Results.** Levallois 与盘状的比较见 @tbl-s8-jitter，实际的偏转角见 @tbl-s8-jitter-defl，Sandinggai 周缘石核的范围见 @tbl-s8-jitter-sdg。
+
+```{r}
+#| label: tbl-s8-jitter
+#| tbl-cap: !expr paste0("剥片方向记录误差下实验 Levallois 与盘状石核 CPI、PRA 统计量的比较。Difference 为 Levallois 减盘状（°）的中位数，方括号内为重复间的 2.5% 与 97.5% 分位数；p (median) 为 Welch t 检验 p 值的中位数；p < 0.05 (%) 为显著的重复所占比例。σ = 0 为正文的分析，其余每档 ", si8_jit_rep, " 次重复。")
+
+knitr::kable(si_tbl_s8_jitter, row.names = FALSE,
+             col.names = c("Summary", "σ (°)", "Difference", "p (median)", "p < 0.05 (%)"))
+```
+
+```{r}
+#| label: tbl-s8-jitter-defl
+#| tbl-cap: "各档 σ 实际造成的偏转角（原方向与偏转后方向的夹角），全部片疤与重复合并计算。"
+
+knitr::kable(si_tbl_s8_jitter_defl, row.names = FALSE,
+             col.names = c("σ (°)", "Median (°)", "90th percentile (°)"))
+```
+
+```{r}
+#| label: tbl-s8-jitter-sdg
+#| tbl-cap: "剥片方向记录误差下 Sandinggai 周缘石核 CPI、PRA 统计量的范围（°）：各次重复中 18 件石核的最小值与最大值，取重复间的中位数，方括号内为 2.5% 与 97.5% 分位数。"
+
+knitr::kable(si_tbl_s8_jitter_sdg, row.names = FALSE,
+             col.names = c("σ (°)", "Summary", "Range over the 18 cores (°)"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+## S8.3 Truncated starting points
+
+**Purpose.** 片疤的起点若被后续剥片截去，记录到的起点会沿剥片方向向石核内侧移动；检验这种截断对 CPI、PRA 与描述子结论的影响。
+
+**Setting.** 每条片疤以概率 f 受影响；受影响片疤的起点沿自身剥片方向内移 uL（L 为片疤长度，u ~ U(0, 0.5)），剥片方向、中心与平面都不变。f = `r .si_list(si8_f)`。CPI 与 PRA：26 件实验周缘石核，每档 `r si8_trunc_rep` 次，比较同 S8.2。描述子：58 件实验石核，由截断后的起点重新计算起点向量，22 个特征的五类型 *W*~d~\* 检验与 10 对两两比较（Holm 校正），每档 `r si8_sh_rep` 次，置换 `r n_fmt(si8_sh_perm)` 次，各次重复使用与正文相同的置换种子。
+
+**Baseline reproduction.** f = 0 时复现了 `cpi_pra_descriptive.csv`、612 条片疤的 CPI、PRA 与长度，以及 Levallois 与盘状四项比较的 p 值；描述子的 58 × 22 特征矩阵、*W*~d~\* 统计量，以及总体与 10 对两两比较的 p 值（含 Holm 校正后）都与正文相同。PRA 只取决于剥片方向与平面法向，截断不改变它；在全部重复中，方向特征 dir_1–dir_6 也保持不变。
+
+**Results.** CPI 与 PRA 的比较见 @tbl-s8-trunc 与 @tbl-s8-trunc-shift，描述子见 @tbl-s8-shtrunc。
+
+```{r}
+#| label: tbl-s8-trunc
+#| tbl-cap: !expr paste0("起点截断下实验 Levallois 与盘状石核 CPI、PRA 统计量的比较。各列同附表中剥片方向记录误差的比较；f = 0 为正文的分析，其余每档 ", si8_trunc_rep, " 次重复。PRA 不受截断影响。")
+
+knitr::kable(si_tbl_s8_trunc, row.names = FALSE,
+             col.names = c("Summary", "f", "Difference", "p (median)", "p < 0.05 (%)"))
+```
+
+```{r}
+#| label: tbl-s8-trunc-shift
+#| tbl-cap: "起点截断造成的各类别石核 CPI 统计量的平均变化（°）：每次重复先求同类石核读数变化的平均，再取重复间的平均值，方括号内为 2.5% 与 97.5% 分位数。PRA 的变化为 0，未列出。"
+
+knitr::kable(si_tbl_s8_trunc_shift, row.names = FALSE,
+             col.names = c("f", "Class", "Summary", "Mean change [2.5%, 97.5%]"))
+```
+
+```{r}
+#| label: tbl-s8-shtrunc
+#| tbl-cap: !expr paste0("起点截断下 58 件实验石核的描述子检验（22 个特征，置换 ", n_fmt(si8_sh_perm), " 次，每档 ", si8_sh_rep, " 次重复）。W*d p 为总体检验 p 值的中位数（括号内为范围）；Pairs significant 为 Holm 校正后显著的对数及其重复数；最后两列为 Levallois–盘状与双向–多台面两对在 Holm 校正后显著的重复所占比例。")
+
+knitr::kable(si_tbl_s8_sh_trunc, row.names = FALSE,
+             col.names = c("f", "*W*~d~\\* p", "*W*~d~\\* p < 0.05 (%)", "Pairs significant: replicates",
+                           "Lev.–Disc. (%)", "Bidir.–Multipl. (%)"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+## S8.4 Reference frame of CPI and PRA
+
+**Purpose.** CPI 与 PRA 以交界平面与中心为参照；检验参照系的确定方式对结论的影响，并列出 CPI < 90° 的片疤供人工核查。
+
+**Setting.** 26 件实验周缘石核与 18 件 Sandinggai 周缘石核，片疤的方向与起点都不变，只改变参照系。基准与正文相同：中心为外缘所围区域的面积形心，平面为外缘 64 个等弧长地标点的最小二乘拟合平面。（1）中心偏移：中心在交界平面内沿随机方向移动外缘平均半径（地标点到中心的平均距离）的 `r .si_list(si8_shift)`%，每件石核独立抽取；（2）平面倾斜：法向随机偏转 `r .si_list(si8_tilt)`°，方位角均匀分布，中心不动；两者每档 `r si8_frame_rep` 次。（3）换用三种中心定义各算一次：a1 为 64 个地标点的算术平均，a2 为外缘折线全部顶点（B 样条采样点）的算术平均，b 为该石核全部片疤起点的质心。每种设置报告每件石核 CPI、PRA 的均值与 GMD 相对基准的变化、Levallois 与盘状四项比较、Sandinggai 周缘石核各量的范围，以及全部 768 条片疤中 CPI < 90° 的片疤数。CPI < 90° 的片疤清单另给出起点到中心的距离与该方向上外缘半径之比 r/R（在交界平面内计算），以及起点与终点在原始数据表中的坐标。
+
+**Baseline reproduction.** 基准设置复现了 `cpi_pra_descriptive.csv`、768 条片疤的逐片疤 CPI 与 PRA，以及四项比较的 p 值；清单包含 44 件石核中 CPI < 90° 的全部 `r si8_n_cpi90` 条片疤。
+
+**Results.** 每件石核读数的变化见 @tbl-s8-frame-change，Levallois 与盘状的比较见 @tbl-s8-frame-levdisc，Sandinggai 周缘石核的范围见 @tbl-s8-frame-sdg，CPI < 90° 的片疤数见 @tbl-s8-frame-lt90，备选中心与基准中心的距离见 @tbl-s8-frame-offset。中心偏移 5% 时，CPI 均值变化最大的是 `r si8_frame_top_id`（`r si8_frame_n_scar_top` 条片疤），其变化绝对值的 97.5% 分位数为 `r f(si8_frame_top_chg, 1)`°，其余石核不超过 `r f(si8_frame_next_chg, 1)`°。CPI < 90° 的片疤清单见 @tbl-s8-cpi90。
+
+```{r}
+#| label: tbl-s8-frame-change
+#| tbl-cap: "参照系改变后每件石核 CPI、PRA 统计量相对基准的变化（°）：同类石核与各次重复合并后的中位数，方括号内为 2.5% 与 97.5% 分位数（三种中心定义各算一次，分位数取自石核之间）。中心偏移与换中心不改变 PRA。"
+
+knitr::kable(si_tbl_s8_frame_change, row.names = FALSE,
+             col.names = c("Setting", "Class", "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+```{r}
+#| label: tbl-s8-frame-levdisc
+#| tbl-cap: "参照系改变后实验 Levallois 与盘状石核的比较：Welch t 检验 p 值的中位数，括号内为 p < 0.05 的重复所占比例（只用于随机设置）。"
+
+knitr::kable(si_tbl_s8_frame_levdisc, row.names = FALSE,
+             col.names = c("Setting", "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+```{r}
+#| label: tbl-s8-frame-sdg
+#| tbl-cap: "参照系改变后 Sandinggai 周缘石核 CPI、PRA 统计量的范围（°）：18 件石核的最小值–最大值，随机设置取重复间的中位数；CPI 均值的下限另给出重复间的 2.5% 与 97.5% 分位数。"
+
+knitr::kable(si_tbl_s8_frame_sdg, row.names = FALSE,
+             col.names = c("Setting", "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+```{r}
+#| label: tbl-s8-frame-lt90
+#| tbl-cap: "参照系改变后 CPI < 90° 的片疤数：实验周缘石核（EXP）与 Sandinggai 周缘石核，随机设置给出重复间的中位数与范围。"
+
+knitr::kable(si_tbl_s8_frame_lt90, row.names = FALSE,
+             col.names = c("Setting", "EXP", "Sandinggai", "All (median)"))
+```
+
+```{r}
+#| label: tbl-s8-frame-offset
+#| tbl-cap: "三种备选中心与基准中心（面积形心）在交界平面内的距离，以外缘平均半径为单位：各类石核的中位数与最大值。"
+
+knitr::kable(si_tbl_s8_frame_offset, row.names = FALSE,
+             col.names = c("Centre", "Class", "Median", "Maximum"))
+```
+
+```{r}
+#| label: tbl-s8-cpi90
+#| tbl-cap: "CPI < 90° 的全部片疤，按 CPI 从小到大排列。Scar 为该片疤在石核中的序号（括号内为原始数据表中的片疤编号）；CPI、PRA 单位为 °，L 为片疤长度；r/R 为起点到中心的距离与该方向上外缘半径之比（在交界平面内计算，每条射线都只与外缘相交一次）；Start 与 End 为起点与终点在原始数据表中的坐标。"
+
+knitr::kable(si_tbl_s8_cpi90, row.names = FALSE,
+             col.names = c("Core", "Scar (ID)", "Class", "CPI", "PRA", "L", "r/R", "Start (x, y, z)", "End (x, y, z)"))
+```
+
+`r if (length(si8_cpi90_pose)) paste0("其中 ", paste(si8_cpi90_pose, collapse = "、"), " 的姿态在分析前经过刚体校正，表中坐标为校正前的原始值。") else ""`
+
+[[TODO: 人工核查结果]]
+
+**Implications for the main text.** [[TODO]]
+
+## S8.5 Length weighting of SPI
+
+**Purpose.** 正文的 SPI 以单位向量计算，每条片疤权重相同；检验改用按片疤长度加权的 SPI（Clarkson et al., 2006）是否改变各类型 SPI 的高低关系。
+
+**Setting.** 58 件实验石核与 49 件 Sandinggai 石核，每件石核整体计算两种 SPI：单位向量版 |Σv̂~i~|/n，与长度加权版 |Σv~i~|/Σ|v~i~|，其中 v~i~ 为终点减起点，长度为原始长度。比较两者的 Pearson 与 Spearman 相关、各类型的均值与中位数及其名次（Kendall τ），以及加权版减单位向量版的差值。
+
+**Baseline reproduction.** 107 件石核的单位向量 SPI 与片疤数都与 `fabric.csv` 一致。
+
+**Results.** 两种 SPI 的对比见 @fig-s8-spi，相关见 @tbl-s8-spi-cor，各类型的读数与名次见 @tbl-s8-spi-types，差值见 @tbl-s8-spi-diff 与 @tbl-s8-spi-top5。
+
+```{r}
+#| label: fig-s8-spi
+#| fig-cap: "长度加权 SPI 与单位向量 SPI。（a）每点为一件石核，按类型着色，虚线为 1:1 线；左为实验石核，右为 Sandinggai 石核。（b）各类型两种 SPI 的箱线图（箱为四分位，须为 1.5 倍四分位距），白色为单位向量版，灰色为长度加权版。"
+
+knitr::include_graphics(here::here("figures", "sens_spi_weighting", "fig_sens_spi_weighting.png"))
+```
+
+```{r}
+#| label: tbl-s8-spi-cor
+#| tbl-cap: "单位向量 SPI 与长度加权 SPI 的相关，按样本与类型。少于 3 件的类型不计算（–）。SDG 类型缩写同附表中 Sandinggai 的逐件结果。"
+
+knitr::kable(si_tbl_s8_spi_cor, row.names = FALSE,
+             col.names = c("Group", "n", "Pearson r", "Spearman ρ"))
+```
+
+```{r}
+#| label: tbl-s8-spi-types
+#| tbl-cap: !expr paste0("各类型两种 SPI 的均值与中位数（单位向量 / 长度加权）及其在同一样本内的名次（1 = 最高）。按均值排序的 Kendall τ：实验石核 ", f(si8_tau[["EXP"]], 2), "，Sandinggai ", f(si8_tau[["SDG"]], 2), "；按中位数：", f(si8_tau_med[["EXP"]], 2), " 与 ", f(si8_tau_med[["SDG"]], 2), "。")
+
+knitr::kable(si_tbl_s8_spi_types, row.names = FALSE,
+             col.names = c("Type", "n", "Mean (unit / weighted)", "Median (unit / weighted)",
+                           "Rank by mean", "Rank by median"))
+```
+
+```{r}
+#| label: tbl-s8-spi-diff
+#| tbl-cap: "长度加权 SPI 减单位向量 SPI 的分布。Weighted higher 为加权版较高的件数。"
+
+knitr::kable(si_tbl_s8_spi_diff, row.names = FALSE,
+             col.names = c("Sample", "n", "Median", "Range", "Median |difference|", "Weighted higher"))
+```
+
+```{r}
+#| label: tbl-s8-spi-top5
+#| tbl-cap: "两种 SPI 差值绝对值最大的 5 件石核。"
+
+knitr::kable(si_tbl_s8_spi_top5, row.names = FALSE,
+             col.names = c("Core", "Type", "n", "Unit-vector", "Length-weighted", "Difference"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+## S8.6 Highest spherical harmonic degree
+
+**Purpose.** 检验描述子的结论是否取决于球谐展开的最高阶 L（正文 L = `r PM_LMAX`）。
+
+**Setting.** L = `r .si_list(si8_L)`。四种配对类型照旧：方向–方向取 1..L 阶，起点–起点取 2..L 阶，同一片疤的方向–起点取 1..L 阶，不同片疤的方向–起点取 2..L 阶，共 4L − 2 个特征。58 件实验石核，检验同正文：五类型的 *W*~d~\* 检验与 10 对两两比较（Holm 校正），置换 `r n_fmt(N_PERM_ALL)` 次，种子同正文。
+
+**Baseline reproduction.** L = `r PM_LMAX` 时特征矩阵与正文的 `r length(PM_FEATURES)` 个特征完全相同，总体与两两检验的统计量与 p 值与正文一致。
+
+**Results.** 见 @tbl-s8-degree。
+
+```{r}
+#| label: tbl-s8-degree
+#| tbl-cap: "球谐最高阶 L 不同时 58 件实验石核的描述子检验。各列同附表中片疤长度阈值下的描述子检验。"
+
+knitr::kable(si_tbl_s8_degree, row.names = FALSE,
+             col.names = c("L", "Features", "*W*~d~\\*", "p", "Pairs (Holm)", "Lev.–Disc. p (raw / Holm)",
+                           "Largest Holm p"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+## S8.7 Cap on combinations
+
+**Purpose.** 稀疏化指数在组合数超过上限时随机抽取组合；检验上限造成的误差。
+
+**Setting.** 当前上限为 `r MAX_COMB` 个组合。对组合数 C(n, m) 超过上限的每件石核，比较实际使用的抽样值（固定种子）与全部组合的枚举值：58 件实验石核与 49 件 Sandinggai 石核（m = 3），以及 Liang Bua 的 21 件石核（片疤长度 ≥ 5 mm，m = 3–6）。
+
+**Baseline reproduction.** 本项直接与全枚举比较，不另作复现；抽样值由正文所用的函数与设置得到。
+
+**Results.** 各指数的最大绝对差值见 @tbl-s8-cap，Liang Bua 的组间比较见 @tbl-s8-cap-lb。
+
+```{r}
+#| label: tbl-s8-cap
+#| tbl-cap: !expr paste0("组合上限（", MAX_COMB, " 个）造成的稀疏化指数误差。Capped 为组合数超过上限的石核数及其片疤数范围；max |Δ| 为抽样值与全枚举值之差的最大绝对值。")
+
+knitr::kable(si_tbl_s8_cap, row.names = FALSE,
+             col.names = c("Sample", "m", "Cores", "Capped (n)", "max |Δ| SPI", "max |Δ| ER", "max |Δ| IR"))
+```
+
+```{r}
+#| label: tbl-s8-cap-lb
+#| tbl-cap: "Liang Bua 两组稀疏化 IR 与 ER 的比较：抽样值 / 全枚举值。d 为 Cohen's d（H. floresiensis 减 H. sapiens），p 为 Welch t 检验。"
+
+knitr::kable(si_tbl_s8_cap_lb, row.names = FALSE,
+             col.names = c("Index", "k", "d (capped / full)", "Welch p (capped / full)"))
+```
+
+**Implications for the main text.** [[TODO]]
+
+\newpage
+
+# S9 Using the measures on other assemblages
 
 **计算。** SPI、ER 与 IR 用 `spharmlithic` 包的 `compute_SPI()` 与 `compute_EI()` 计算（`R/debitage_params/fabric.R`），CPI 与 PRA 由 `R/debitage_params/cpi.R` 与 `pra.R` 计算，需要每件石核的周缘轮廓。稀疏化指数用 `R/rarefied/rarefied_indices.R` 中的 `rarefied_indices()` 计算；该函数只依赖基础 R，可以单独使用。输入为一件石核的片疤表（起点与终点坐标 `Start_X` … `End_Z`），也可以直接给出单位方向矩阵；输出为一行，含 rarefied SPI、rarefied ER、rarefied IR（列名 `rarefied_SPI`、`rarefied_ER`、`rarefied_IR`），参与计算的片疤数与组合数。组合超过 `r MAX_COMB` 个时，函数以固定种子随机抽取 `r MAX_COMB` 个互不重复的组合，不改变调用者的随机数序列；少于 3 条片疤的石核返回缺失值，不参与组间比较。
+
+<!-- TODO(update): Old paths: R/debitage_params/fabric.R, R/debitage_params/cpi.R, pra.R and R/rarefied/rarefied_indices.R no longer exist. SPI, ER and IR: par_fabric() in R/null_model.R (fabric.R unit); CPI and PRA: ring_angles() in R/geometry.R; rarefied_indices() in R/rarefied_indices.R. The code block below sources the old path. -->
 
 ```r
 source("R/rarefied/rarefied_indices.R")
@@ -289,12 +764,16 @@ aggregate(cbind(rarefied_SPI, rarefied_ER, rarefied_IR) ~ group, data = v,
           FUN = mean)                                           # report means
 ```
 
+<!-- TODO(update): '越过界线说明片疤有组织 ... 不宜写作缺乏组织' and '而不是“没有组织”；它的组织要由 CPI 读出': organisation wording. Old path R/null_model/scar_baseline.R is now R/scar_baseline.R (also in the code block below). Hard-coded '附表 S1' / '附表 S7' should be @tbl-baseline / @tbl-worked. -->
+
 **判读单件石核。** 三步即可：（1）数出参与计算的片疤数 $n$；（2）在附表 S1 中找到该参数与该 $n$ 的一行；（3）SPI 与 ER 与上界比较，IR 与下界比较。越过界线说明片疤有组织；落在区间内说明现有片疤不足以作出判断，不宜写作缺乏组织。随机区间只适用于不加片疤长度权重的 SPI；$n$ 是实际参与计算的片疤数，若事先按片疤大小筛选，先筛选再计数。`R/null_model/scar_baseline.R` 中的 `scar_baseline()` 按片疤数插值读取同一张表，片疤数超出表格范围时改用外推公式并给出警告。附表 S7 以一件实验盘状石核为例：三个参数都落在随机区间内，其中 SPI 甚至低于随机中位数，这是盘状石核片疤朝中心汇聚、方向相互抵消的结果，说明的是"没有单一的剥片方向"，而不是"没有组织"；它的组织要由 CPI 读出。
 
 ```r
 source("R/null_model/scar_baseline.R")    # reads results/baseline/
 scar_baseline("SPI", 0.55, 20)            # parameter, value, number of scars
 ```
+
+<!-- TODO(update): tbl-worked: the Reading column says 'organised' (si_tbl_worked in paper/_analysis.R). -->
 
 ```{r}
 #| label: tbl-worked
@@ -306,11 +785,15 @@ knitr::kable(si_tbl_worked, row.names = FALSE, digits = 3,
 
 **CPI 与 PRA。** 每件石核报告 CPI 的中位数与大于 135° 的片疤比例、PRA 的中位数与四分位距（`R/debitage_params/cpi_pra_describe.R`），组间比较直接使用这些原始值。
 
+<!-- TODO(update): This paragraph (CPI median, share > 135°, PRA median and IQR; R/debitage_params/cpi_pra_describe.R) is kept as it was; the main text now reports the core mean and Gini mean difference of CPI and PRA, and the code is in analysis/scripts/angle_summary.R. -->
+
 \newpage
 
-# S9 Computational environment
+# S10 Computational environment
 
 所有分析在 `r R.version.string` [@R-base] 中完成，所用 R 包见附表 S8。随机种子统一为 `r SEED`（`R/utils/settings.R`）；需要多个独立随机序列的步骤（例如每个片疤数一个序列）在此基础上加固定的偏移量，并在脚本中注明。置换检验均为 `r n_fmt(N_PERM_ALL)` 次。完整代码与数据见 \[\[TODO: OSF DOI\]\]，运行顺序见代码仓库中的 `README.md`（`R/run_all.R` 从原始数据依次生成全部结果）。
+
+<!-- TODO(update): Old paths: R/utils/settings.R is now R/settings.R; R/run_all.R is replaced by targets::tar_make() (_targets.R; analysis/scripts/pipeline.R lists the units). '置换检验均为 N_PERM_ALL 次' does not hold for sh_false_pos.R (999). Hard-coded '附表 S8' should be @tbl-software. -->
 
 ```{r}
 #| label: tbl-software
@@ -322,6 +805,8 @@ knitr::kable(si_pkg_tbl, row.names = FALSE, align = c("l", "l", "l", "l"),
              col.names = c(pad("Package", 15), pad("Version", 12),
                            pad("Citation", 23), "Purpose"))
 ```
+
+<!-- TODO(update): The package table lists neither targets / tarchetypes (the pipeline) nor ragg (every figure), parallel or codetools. -->
 
 \newpage
 
