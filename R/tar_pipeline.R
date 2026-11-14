@@ -298,7 +298,8 @@ unit_sens_reference_frame <- .make_unit_fn(
     "results/sens_reference_frame/frame_levdisc.csv",
     "results/sens_reference_frame/frame_sdg_ranges.csv",
     "results/sens_reference_frame/frame_cpi_lt90.csv",
-    "results/sens_reference_frame/frame_alt_centre_offset.csv"),
+    "results/sens_reference_frame/frame_alt_centre_offset.csv",
+    "results/sens_reference_frame/frame_cpi_mean_reps.csv"),
   .SS, "centre and plane of CPI / PRA perturbed")
 
 unit_sens_cpi_below90 <- .make_unit_fn(
@@ -310,6 +311,36 @@ unit_fig_sensitivity_summary <- .make_unit_fn(
   c("figures/sensitivity/fig_sensitivity_summary.png",
     "results/fig_sensitivity_summary/fig_sensitivity_summary_values.csv"),
   .SS, "Supplementary figure -- share of significant Levallois - Discoid comparisons")
+
+unit_fig_sens_length <- .make_unit_fn(
+  "analysis/scripts/fig_sens_length.R",
+  c("figures/sensitivity/fig_sens_length.png",
+    "results/fig_sens_length/fig_sens_length_values.csv"),
+  .SS, "Supplementary figure -- scar-length thresholds (Levallois - Discoid, Liang Bua d)")
+
+unit_fig_sens_frame <- .make_unit_fn(
+  "analysis/scripts/fig_sens_frame.R",
+  c("figures/sensitivity/fig_sens_frame.png",
+    "results/fig_sens_frame/fig_sens_frame_boxes.csv",
+    "results/fig_sens_frame/fig_sens_frame_sdg.csv"),
+  .SS, "Supplementary figure -- CPI mean under perturbed reference frames")
+
+unit_fig_sens_descriptor <- .make_unit_fn(
+  "analysis/scripts/fig_sens_descriptor.R",
+  c("figures/sensitivity/fig_sens_descriptor.png",
+    "results/fig_sens_descriptor/fig_sens_descriptor_values.csv"),
+  .SS, "Supplementary figure -- SP-SPHARM pairwise tests under truncation and degree L")
+
+unit_fig_sens_agreement <- .make_unit_fn(
+  "analysis/scripts/fig_sens_agreement.R",
+  c("figures/sensitivity/fig_sens_agreement.png",
+    "results/fig_sens_agreement/fig_sens_agreement_values.csv"),
+  .SS, "Supplementary figure -- agreement of each perturbation with the claims of the main text")
+
+unit_fig_sens_spi <- .make_unit_fn(
+  "analysis/scripts/fig_sens_spi.R",
+  c("figures/sensitivity/fig_sens_spi.png", "results/fig_sens_spi/fig_sens_spi_values.csv"),
+  .SS, "Supplementary figure -- length-weighted against unit-vector SPI (scatter panels)")
 
 # Evaluate paper/_analysis.R in an isolated environment and return all bindings
 # as a named list for inline R expressions and tables in the Quarto documents.

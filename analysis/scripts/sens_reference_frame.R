@@ -33,7 +33,9 @@
 #         results/scar_angles/cpi_per_scar.csv, sdg_cpi_pra_per_scar.csv
 # Output: results/sens_reference_frame/frame_core_change.csv, frame_core_detail.csv,
 #         frame_levdisc.csv, frame_sdg_ranges.csv, frame_cpi_lt90.csv,
-#         frame_alt_centre_offset.csv
+#         frame_alt_centre_offset.csv, frame_cpi_mean_reps.csv (added
+#         2026-11-13: the CPI mean of every core under every setting and
+#         replicate, for fig_sens_frame.R)
 # Seed  : centre shift, setting i (5, 10, 20% for i = 1, 2, 3), replicate r:
 #         PROJECT_SEED + 2000000 + 1000 i + r, then phi for the 44 cores in
 #         table order. Tilt, setting i (5, 10 deg for i = 1, 2):
@@ -176,6 +178,21 @@ core_detail <- do.call(rbind, lapply(SETTINGS, function(s) {
              abs_chg_q975_PRA_GMD = apply(ch[[4]], 1, stats::quantile, 0.975, names = FALSE))
 }))
 save_result(core_detail, "frame_core_detail.csv", OUT)
+
+# per core and replicate: the CPI mean (deg) under every setting, the baseline
+# as setting "baseline", replicate 1; one column per core in table order (the
+# order of cpi_pra_descriptive.csv), rounded to 1e-6 deg. Read by fig_sens_frame.R.
+cpi_reps <- rbind(
+  data.frame(setting = "baseline", replicate = 1L, t(base$cv[, "CPI_mean"]), check.names = FALSE),
+  do.call(rbind, lapply(SETTINGS, function(s) {
+    m <- matrix(sapply(runs[[s]], function(x) x$cv[, "CPI_mean"]), nrow = length(geo))
+    data.frame(setting = s, replicate = seq_len(ncol(m)), t(m), check.names = FALSE)
+  })))
+names(cpi_reps) <- c("setting", "replicate", cores$ID)
+cpi_reps[cores$ID] <- round(cpi_reps[cores$ID], 6)
+stopifnot(nrow(cpi_reps) == 1L + sum(lengths(runs)), !anyNA(cpi_reps),
+          all(abs(unlist(cpi_reps[1, cores$ID]) - base$cv[, "CPI_mean"]) < 1e-6))
+save_result(cpi_reps, "frame_cpi_mean_reps.csv", OUT)
 top <- core_detail[core_detail$setting %in% c("shift_5", "shift_10", "tilt_5"), ]
 top <- do.call(rbind, lapply(split(top, top$setting), function(d) head(d[order(-d$abs_chg_q975_CPI_mean), ], 5)))
 print(top, row.names = FALSE, digits = 3)
