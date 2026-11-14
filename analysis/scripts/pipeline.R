@@ -53,7 +53,12 @@ UNITS <- c(
   "sens_rarefied_cap.R",    # cap on the combinations of the rarefied indices
   "sens_reference_frame.R", # centre and plane of CPI / PRA perturbed
   "sens_cpi_below90.R",     # scars with CPI < 90 deg, listed for checking
-  "fig_sensitivity_summary.R"   # Supplementary figure: share of significant Levallois - Discoid comparisons
+  "fig_sensitivity_summary.R",  # Supplementary figure: share of significant Levallois - Discoid comparisons
+  "fig_sens_length.R",      # Supplementary figure: scar-length thresholds (S8.1)
+  "fig_sens_frame.R",       # Supplementary figure: CPI mean under perturbed reference frames (S8.4)
+  "fig_sens_descriptor.R",  # Supplementary figure: SP-SPHARM pairwise tests, truncation and degree L (S8.3, S8.6)
+  "fig_sens_agreement.R",   # Supplementary figure: agreement matrix of the perturbations (S8.0)
+  "fig_sens_spi.R"          # Supplementary figure: length-weighted against unit-vector SPI, scatter panels (S8.5)
 )
 
 t0 <- proc.time()[["elapsed"]]
