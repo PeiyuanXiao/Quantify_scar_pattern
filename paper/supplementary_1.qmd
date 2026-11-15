@@ -66,7 +66,7 @@ editor_options:
      Elsevier publishes supplementary files exactly as supplied, so every
      caption here is self-contained and every abbreviation is defined. The
      file is uploaded separately and cited from the main text as
-     "Appendix A. Supplementary data". Section numbers S1-S9 are written by
+     "Appendix A. Supplementary data". Section numbers S1-S8 are written by
      hand; the main text cites them literally. The text is kept short: the
      tables and figures contain the content, and their captions the details.
      ========================================================================== -->
@@ -86,7 +86,7 @@ list2env(targets::tar_read(analysis_values, store = here::here("_targets")), env
 #| label: si-software
 #| include: false
 
-# The package table of S9, and the packages.bib it writes. The version column
+# The package table of S8, and the packages.bib it writes. The version column
 # is read from the installation at render time, so it cannot go stale.
 # Every citation key here except ggplot22016 and hamidi2019 is one that
 # write_bib() below generates from the installed package (targets2021 and
@@ -150,61 +150,66 @@ n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Introduction
 
-This supplement gives the computational details, simulation designs and full results behind the main text. All values come from the same run of the analysis pipeline as the main text (seed `r SEED`). Permutation tests used `r n_fmt(N_PERM_ALL)` permutations, except the descriptor false-positive simulations in Section S6.4 (`r n_fmt(si_s6_fp_perm)` per data set).
+This supplement gives the details and full results behind the main text. Section S1 explains how the indices and the SP-SPHARM descriptor are calculated. Section S2 describes the simulations. Section S3 shows what each index reads. Section S4 gives the random reference intervals. Section S5 reports how scar count affects the indices and how well the correction works. Section S6 gives the full results for the Sandinggai and Liang Bua cores. Section S7 reports the sensitivity analyses, and Section S8 describes the code and the computational environment.
 
 \newpage
 
 # S1 Computing the indices
 
-**SPI, ER and IR.** For a core with *n* scars and unit removal directions $\hat{\mathbf v}_i$, $\mathrm{SPI} = \lVert \sum_i \hat{\mathbf v}_i \rVert / n$. Following Bretzke and Conard (2012), we used unit vectors for the whole core; Clarkson et al. (2006) weighted scars by length and recorded the two halves of a core separately (Section S8.2). $\mathrm{ER} = 1 - \lambda_2/\lambda_1$ and $\mathrm{IR} = \lambda_3/\lambda_1$, where $\lambda_1 \ge \lambda_2 \ge \lambda_3$ are the eigenvalues of the orientation tensor $\mathbf T = n^{-1}\sum_i \hat{\mathbf v}_i \hat{\mathbf v}_i^{\top}$ (Benn, 1994; Lin et al., 2024).
+## S1.1 Fabric metrics and the plane of intersection
 
-**Plane of intersection and centre.** The peripheral outline of each core was resampled to $K = 64$ equally spaced points, and the plane was fitted to them by total least squares; its normal is the right singular vector of the smallest singular value. The centre is the area centroid of the outline projected onto this plane, with plane coordinates $(x_k, y_k)$:
+ER and IR (Lin et al., 2024) summarise how the removal directions of a core spread in three dimensions. They are calculated from the orientation tensor of the unit removal directions $\hat{\mathbf v}_i$ of the $n$ scars on a core (Benn, 1994; Mardia and Jupp, 2000):
 
 $$
-A = \frac{1}{2} \sum_{k} \left( x_k y_{k+1} - x_{k+1} y_k \right), \qquad
-o_x = \frac{1}{6A} \sum_{k} \left( x_k + x_{k+1} \right) \left( x_k y_{k+1} - x_{k+1} y_k \right),
+\mathbf T = \frac{1}{n}\sum_{i=1}^{n} \hat{\mathbf v}_i \hat{\mathbf v}_i^{\top}.
 $$
 
-and $o_y$ likewise. Unlike the mean of points on the outline, the area centroid does not depend on how densely the outline is sampled.
+Its eigenvalues $\lambda_1 \ge \lambda_2 \ge \lambda_3$ describe the spread of the directions along three perpendicular axes, and ER and IR compare them:
 
-**CPI in plan view.** The removal direction and the direction from the centre to the starting point are both projected onto the plane before the angle between them is taken. The unprojected angle $\alpha_i$ satisfies $\cos\alpha_i = \cos(\mathrm{PRA}_i)\cos(\mathrm{CPI}_i)$, so it would mix centripetality with inclination, which PRA already measures.
+$$
+\mathrm{ER} = 1 - \frac{\lambda_2}{\lambda_1}, \qquad \mathrm{IR} = \frac{\lambda_3}{\lambda_1}.
+$$
 
-\newpage
+ER is 1 when all scars lie along one axis, whether they run the same way or in opposite directions. IR is 0 when all scars lie in one plane and approaches 1 when they spread evenly in all directions.
 
-# S2 Spatiodirectional SP-SPHARM
+CPI and PRA are measured against the plane of intersection and the centre of the core. The plane was fitted by least squares to 64 evenly spaced points on the peripheral outline. The centre is the area centroid of the outline. We used the area centroid rather than the average position of the outline points, because that average shifts towards parts of the outline that happen to be traced with more points. CPI is measured in plan view: the removal direction and the direction from the centre to the starting point are both projected onto the plane before the angle between them is taken. Without this step, a removal aimed straight at the centre but steeply inclined would appear less centripetal than it is, so CPI would partly measure inclination, which PRA already measures.
 
-Each scar *i* has a unit removal direction $\hat{\mathbf v}_i$ and a unit start vector $\hat{\mathbf u}_i$, from the centroid of all starting points on the core to its own starting point. With $P_l$ the Legendre polynomial of degree *l* and $w_l = \sqrt{(2l+1)/2}$, the features are
+## S1.2 Spatiodirectional SP-SPHARM
+
+SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (main text, Fig. [[TODO]]).
+
+For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are (Olver et al., 2010)
 
 $$
 \begin{aligned}
-\mathrm{dir}_l &= \frac{w_l}{n(n-1)} \sum_{i \ne j} P_l(\hat{\mathbf v}_i \cdot \hat{\mathbf v}_j), &
-\mathrm{start}_l &= \frac{w_l}{n(n-1)} \sum_{i \ne j} P_l(\hat{\mathbf u}_i \cdot \hat{\mathbf u}_j), \\
-\mathrm{same}_l &= \frac{w_l}{n} \sum_{i} P_l(\hat{\mathbf v}_i \cdot \hat{\mathbf u}_i), &
-\mathrm{diff}_l &= \frac{w_l}{n(n-1)} \sum_{i \ne j} P_l(\hat{\mathbf v}_i \cdot \hat{\mathbf u}_j),
+P_1(x) &= x, & P_2(x) &= \tfrac{1}{2}\left(3x^2 - 1\right), \\
+P_3(x) &= \tfrac{1}{2}\left(5x^3 - 3x\right), & P_4(x) &= \tfrac{1}{8}\left(35x^4 - 30x^2 + 3\right), \\
+P_5(x) &= \tfrac{1}{8}\left(63x^5 - 70x^3 + 15x\right), & P_6(x) &= \tfrac{1}{16}\left(231x^6 - 315x^4 + 105x^2 - 5\right).
 \end{aligned}
 $$
 
-for $l = 1, \dots, 6$. Under random directions, $P_l$ has variance $1/(2l+1)$, so $w_l$ gives every degree the same variance.
+The polynomials score the same angle in different ways. The degree-1 score is $\cos\theta$ itself: +1 when the two vectors point the same way, 0 when they are perpendicular and −1 when they point in opposite directions. For pairs of removal directions, its average therefore reads whether scars run the same way, as SPI does. The degree-2 score is the same for two vectors pointing the same way and for two pointing in opposite directions, so its average reads whether scars lie along a common axis, as ER and IR do (Mardia and Jupp, 2000). All odd degrees behave like degree 1 in this respect, and all even degrees like degree 2 (Olver et al., 2010). Higher degrees rise and fall more often between 0° and 180°, so they respond to finer patterns, such as two or more preferred directions.
 
-By the addition theorem of spherical harmonics (Arfken et al., 2013), the degree-*l* power of the original method (Xiao et al., 2027) is proportional to the mean of $P_l$ over all ordered pairs of directions, self-pairs included:
+Each score is multiplied by a weight that depends only on the degree *l*:
 
 $$
-\frac{1}{n^2}\sum_{i}\sum_{j} P_l(\hat{\mathbf v}_i \cdot \hat{\mathbf v}_j) = \frac{1}{n} + \frac{n-1}{n}\,\bar P_l ,
+w_l = \sqrt{\frac{2l + 1}{2}}.
 $$
 
-where $\bar P_l$ is the mean over pairs of different scars. Each self-pair contributes $P_l(1) = 1$, so the power contains a term $1/n$ that depends only on scar count; at $l = 1$ the same identity gives $\mathrm{SPI} = \sqrt{1/n + (1 - 1/n)\bar P_1}$. The features above omit self-pairs, so their expectations do not depend on *n* (Hoeffding, 1948).
+Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale (Mardia and Jupp, 2000; Olver et al., 2010).
 
-Two features are excluded. Start vectors measured from their own centroid nearly cancel, so $\mathrm{start}_1 \approx -1/(n-1)$, and, because $\sum_{i,j} \hat{\mathbf v}_i \cdot \hat{\mathbf u}_j = (\sum_i \hat{\mathbf v}_i)\cdot(\sum_j \hat{\mathbf u}_j)$, $\mathrm{diff}_1 \approx -\mathrm{same}_1/(n-1)$. The remaining `r pm_n_feat` features are compared with Euclidean distances and the *W*~d~\* test (Hamidi et al., 2019).
+Two degree-1 features are left out: those for pairs of start vectors and for pairs of the removal direction of one scar with the start vector of another. Because start vectors all point away from their common centre, they largely cancel one another on every core. As a result, both features depend mainly on the number of scars and say little about how the scars are arranged.
 
 \newpage
 
-# S3 Simulation designs
+# S2 Simulation designs
 
-All simulations are Monte Carlo experiments (Manly, 2007). @tbl-s3-gradients gives the controlled gradient models and @tbl-s3-designs the other simulations.
+All simulations are Monte Carlo simulations (Manly, 2007). @tbl-s3-gradients describes the controlled gradient models and @tbl-s3-designs the other simulations. The number of replicates sets how precise the simulated rates are. With `r n_fmt(fp_rep)` replicates, the Monte Carlo standard error of a false-positive rate near 5% is about `r f(100 * sqrt(0.05 * 0.95 / fp_rep), 1)` percentage points, and with `r n_fmt(si_s6_fp_datasets)` data sets about `r f(100 * sqrt(0.05 * 0.95 / si_s6_fp_datasets), 1)`.
 
 ```{r}
 #| label: tbl-s3-gradients
-#| tbl-cap: !expr paste0("Controlled gradient models. Each gradient varies one feature (Target, the index expected to respond) over Steps evenly spaced positions. At each position, ", si_grad_r_real, " realisations of ", si_grad_n_real, " scars were generated, and indices were computed on ", si_grad_d_draws, " draws, each keeping ", si_grad_n_matrix, " scars of one realisation at random. CPI and PRA used the known centre and plane of the synthetic core.")
+#| tbl-cap: !expr |
+#|   paste0("Controlled gradient models. Each gradient changes one feature of the scar pattern step by step, over the Range shown and in Steps evenly spaced positions; Target is the index expected to respond. At each position, ", si_grad_r_real, " realisations of ", si_grad_n_real, " scars were generated, and the indices were calculated on ", si_grad_d_draws, " draws, each taking ", si_grad_n_matrix, " scars at random from one realisation. CPI and PRA were measured against the known centre and plane of the synthetic core.")
 
 knitr::kable(si_tbl_s3_gradients, row.names = FALSE,
              col.names = c("Gradient", "Target", "From → to", "Varied", "Range", "Steps"))
@@ -212,65 +217,59 @@ knitr::kable(si_tbl_s3_gradients, row.names = FALSE,
 
 ```{r}
 #| label: tbl-s3-designs
-#| tbl-cap: "Designs of the other simulations. vMF, von Mises–Fisher distribution."
+#| tbl-cap: "Designs of the other simulations."
 
 si_tbl_s3_designs <- tibble::tribble(
   ~Simulation, ~Design,
   "Within-core subsampling: SPI, ER, IR",
-  paste0("Experimental cores with at least ", max(demo$k), " scars; ", paste(sort(unique(demo$k)), collapse = ", "),
-         " scars kept, 200 random subsets per core; shift from the value with ", max(demo$k), " scars"),
+  paste0("Experimental cores with at least ", max(demo$k), " scars. From each core, 200 random sets of k scars were drawn for k = ",
+         paste(sort(unique(demo$k)), collapse = ", "), "; the change in each index was measured against its value with ",
+         max(demo$k), " scars."),
   "Within-core subsampling: CPI, PRA",
-  paste0("Experimental Levallois and discoidal cores with at least 15 scars; ", paste(sort(unique(abias$m)), collapse = ", "),
-         " scars kept, 1000 random subsets per core; shift from the value with all scars"),
+  paste0("Experimental Levallois and discoidal cores with at least 15 scars. From each core, 1000 random sets of m scars were drawn for m = ",
+         paste(sort(unique(abias$m)), collapse = ", "), "; the change was measured against the value from all scars."),
   "False positives: directional indices",
-  paste0("SPI: vMF (κ = ", M_MODELS$SPI$level[["weak"]], " or ", M_MODELS$SPI$level[["strong"]],
-         "); ER: vMF with random sign (κ = ", M_MODELS$ER$level[["weak"]], " or ", M_MODELS$ER$level[["strong"]],
-         "); IR: uniform azimuth, angle off a plane N(0, σ) (σ = ", M_MODELS$IR$level[["weak"]], " or ",
-         M_MODELS$IR$level[["strong"]], " rad). Pool of ", n_fmt(fp_pool), " cores per scar count (3–40), rarefied with at most ",
-         fp_max_comb, " combinations; ", fp_group, " cores per group, scar counts 3–30 vs 20–40 (two groups) or 3–15, 3–30, 15–35, 20–40 (four groups); ",
-         n_fmt(fp_rep), " replicates"),
+  paste0("Simulated cores whose scar directions follow one of three models. For SPI, directions scatter around one mean direction ",
+         "(von Mises–Fisher distribution, concentration κ = ", M_MODELS$SPI$level[["weak"]], " or ", M_MODELS$SPI$level[["strong"]],
+         "). For ER, the same, but each direction is reversed at random with probability one half (κ = ", M_MODELS$ER$level[["weak"]],
+         " or ", M_MODELS$ER$level[["strong"]], "). For IR, directions lie close to one plane (angle off the plane normally distributed, σ = ",
+         M_MODELS$IR$level[["weak"]], " or ", M_MODELS$IR$level[["strong"]], " rad). For each model and each number of scars from 3 to 40, a pool of ",
+         n_fmt(fp_pool), " cores was generated; rarefied values used at most ", fp_max_comb, " sets of three scars. Groups of ", fp_group,
+         " cores were drawn from the pool, with 3–30 and 20–40 scars (two groups) or 3–15, 3–30, 15–35 and 20–40 scars (four groups). ",
+         n_fmt(fp_rep), " replicates."),
   "False positives: Liang Bua design",
-  paste0("As above, with ", fp_lb_n_hf, " and ", fp_lb_n_hs, " cores, each with the scar count of one observed Liang Bua core"),
+  paste0("As above, but with two groups of ", fp_lb_n_hf, " and ", fp_lb_n_hs, " cores, each simulated core taking the number of scars of one Liang Bua core."),
   "False positives: spherical harmonic descriptor",
-  paste0("Template drawn at random from the experimental cores; scars drawn with replacement, each direction and start vector perturbed (vMF), each core randomly rotated; ",
-         paste(si_s6_fp_m, collapse = " or "), " cores per group, 3–30 vs 20–40 scars; ", n_fmt(si_s6_fp_datasets),
-         " data sets; W*d test with ", si_s6_fp_perm, " permutations"),
+  paste0("For each data set, one experimental core was chosen at random as a template. Each simulated core drew its scars from the template with replacement; ",
+         "every direction and start vector was then scattered slightly (von Mises–Fisher distribution), and the whole core was rotated at random. ",
+         "Two groups of ", paste(si_s6_fp_m, collapse = " or "), " cores had 3–30 and 20–40 scars. ", n_fmt(si_s6_fp_datasets),
+         " data sets for each group size; W*d test with ", n_fmt(si_s6_fp_perm), " permutations."),
   "Signal preservation",
-  paste0("Two adjacent positions on the target gradient of SPI, ER and IR (raw d ≈ 1 at 20 scars, chosen in a pilot run); ",
-         n_fmt(eff_cores), " cores per position with 8 and with 20 scars")
+  paste0("For each of SPI, ER and IR, two neighbouring positions on its target gradient were chosen whose raw values differ by a Cohen's d of about 1 with 20 scars ",
+         "(selected in a pilot run). ", n_fmt(eff_cores), " cores were generated at each position, with 8 and with 20 scars.")
 )
 knitr::kable(si_tbl_s3_designs, row.names = FALSE)
 ```
 
 \newpage
 
-# S4 What each index reads
+# S3 What each index reads
 
-## S4.1 Gradient responses
+## S3.1 IR and PRA
 
-```{r}
-#| label: tbl-s4-gradients
-#| tbl-cap: !expr paste0("Responses of the indices to the five controlled gradients (", si_grad_n_matrix, " scars). GRR, the range of the median reading along the gradient divided by the width of the 95% random interval at the same scar count; ΔCPI and ΔPRA, the range of the median along the gradient (°).")
-
-knitr::kable(si_tbl_s4_gradients, row.names = FALSE, digits = c(NA, NA, 2, 2, 2, 1, 1),
-             col.names = c("Gradient", "Target", "GRR SPI", "GRR ER", "GRR IR", "ΔCPI (°)", "ΔPRA (°)"))
-```
-
-## S4.2 IR and PRA
-
-If removals run from the periphery towards the centre with inclinations $\theta_i$ and roughly uniform azimuths, the orientation tensor averaged over azimuth is $\mathrm{diag}(c/2, c/2, s)$, with $c = \overline{\cos^2\theta_i}$ and $s = 1 - c$, so that
+IR uses only the removal directions, whereas PRA depends on the fitted plane, so the two can be used to check each other. Consider a core whose removals run towards the centre from all around the periphery, each inclined to the plane at an angle $\theta_i$. Averaged around the periphery, the orientation tensor then takes a simple form, and IR can be predicted from the inclinations alone:
 
 $$
-\mathrm{IR}_{\mathrm{PRA}} = \min\!\left(\frac{2s}{c},\; \frac{c}{2s}\right).
+\mathrm{IR}_{\mathrm{PRA}} = \min\!\left(\frac{2s}{c},\; \frac{c}{2s}\right),
 $$
 
-$\mathrm{IR}_{\mathrm{PRA}}$ peaks at 1 when $\tan^2\theta = 1/2$ ($\theta \approx$ `r f(ir_peak_theory, 1)`°), so IR first rises and then falls with inclination, as on the inclination gradient (peak at `r f(ir_peak_grad, 1)`°). On the `r n_ir_pra` experimental peripherally exploited cores, $\mathrm{IR}_{\mathrm{PRA}}$ computed from the PRA of each scar correlated with the observed IR (Spearman ρ = `r f(ir_pra_rho)`, *p* `r fp(ir_pra_p)`). IR does not use the outline, so PRA reflects the actual scar inclination.
+where $c$ is the average of $\cos^2\theta_i$ and $s = 1 - c$. The predicted IR is low when removals are nearly flat, because all directions then lie close to the plane, and also when they are nearly perpendicular, because all directions then lie close to one axis. It reaches 1 at an inclination of about `r f(ir_peak_theory, 1)`°. This is why IR first rises and then falls as removals become steeper. On the `r n_ir_pra` experimental peripherally exploited cores, the IR predicted from the PRA of each scar correlated with the observed IR (Spearman ρ = `r f(ir_pra_rho)`, *p* `r fp(ir_pra_p)`). Because IR does not use the outline, this agreement shows that PRA measures the actual inclination of the scars rather than an artefact of the fitted plane.
 
-## S4.3 Idealised virtual cores
+## S3.2 Idealised virtual cores
 
 ```{r}
 #| label: tbl-s4-ideal
-#| tbl-cap: "Readings of the idealised virtual cores. n, scar count; ^+^ and ^−^, above and below the 95% random interval at the same scar count; rarefied indices use three-scar subsets; CPI and PRA mean and Gini's mean difference (GMD, °) apply only to the discoidal and Levallois models (– elsewhere)."
+#| tbl-cap: "Values of the indices for the idealised virtual cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and Gini's mean difference (GMD) in degrees, given only for the discoidal and Levallois models (– elsewhere)."
 
 knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
              col.names = c("Model", "n", "SPI", "ER", "IR", "rarefied SPI", "rarefied ER", "rarefied IR",
@@ -279,14 +278,14 @@ knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
 
 \newpage
 
-# S5 Random reference intervals
+# S4 Random reference intervals
 
-The random reference is a statistical baseline: the range of readings that chance alone produces when scar directions have no preferred orientation, for a given number of scars. A reading beyond the concentrated side shows that the directions are more concentrated than chance would produce; a reading within it shows only that the index detects no concentration at that scar count.
+The random reference shows what readings chance alone produces when scar directions have no preferred orientation. It depends on the number of scars, because a few random directions are less likely to cancel one another than many. It is a statistical baseline and does not represent any way of knapping. A reading beyond the concentrated side of the interval shows that the scar directions are more concentrated than chance would produce. A reading inside the interval shows only that the index finds no concentration at that number of scars; it does not show that flaking was random.
 
 ```{r}
 #| label: tbl-baseline
 #| tbl-cap: !expr |
-#|   paste0("Random reference intervals of SPI, ER and IR. For each scar count n, the median (med.) of ", n_fmt(N_REP_NULL), " cores with directions uniformly distributed on the sphere and the bound used for reading a core: the 97.5th percentile for SPI and ER (upper) and the 2.5th percentile for IR (lower). SPI is from its exact distribution, ER and IR from simulation.")
+#|   paste0("Random reference intervals of SPI, ER and IR. For each number of scars n, ", n_fmt(N_REP_NULL), " cores with randomly oriented scar directions were simulated. med., median reading; upper, 97.5th percentile (for SPI and ER); lower, 2.5th percentile (for IR). A core whose SPI or ER is above the upper value, or whose IR is below the lower value, has scar directions more concentrated than chance. SPI values come from its exact distribution, and ER and IR values from simulation.")
 
 knitr::kable(si_tbl_baseline, row.names = FALSE, digits = 3,
              col.names = c("n", "SPI med.", "SPI upper", "ER med.", "ER upper",
@@ -295,7 +294,7 @@ knitr::kable(si_tbl_baseline, row.names = FALSE, digits = 3,
 
 ```{r}
 #| label: tbl-s5-exp
-#| tbl-cap: "Experimental cores beyond the concentrated side of the random interval at the same scar count, by type: SPI or ER above the upper bound, IR below the lower bound; Any, at least one of the three."
+#| tbl-cap: "Number of experimental cores, by type, whose scar directions are more concentrated than chance on each index: SPI or ER above the upper bound, or IR below the lower bound, of the random interval for the same number of scars. Any, at least one of the three indices."
 
 knitr::kable(si_tbl_s5_exp, row.names = FALSE,
              col.names = c("Type", "Cores", "SPI above", "ER above", "IR below", "Any"))
@@ -303,58 +302,66 @@ knitr::kable(si_tbl_s5_exp, row.names = FALSE,
 
 \newpage
 
-# S6 Scar count effect and correction
+# S5 Scar count effect and correction
 
-## S6.1 CPI and PRA summaries
+## S5.1 CPI and PRA summaries
+
+The core-level means and GMDs of CPI and PRA should not change when fewer scars are recorded. @tbl-s6-drift shows how far they moved when scars were removed at random.
 
 ```{r}
 #| label: tbl-s6-drift
-#| tbl-cap: "Drift of the CPI and PRA summaries (°) of experimental peripherally exploited cores with at least 15 scars when only m scars are kept. Full, mean over cores of the value from all scars; m columns, mean over random subsets minus the value from all scars, averaged over cores."
+#| tbl-cap: "Change in the CPI and PRA summaries (°) of experimental peripherally exploited cores with at least 15 scars when only m scars are kept. Full, average over cores of the value from all scars. m columns, value from m randomly chosen scars minus the value from all scars, averaged over random draws and cores."
 
 knitr::kable(si_tbl_s6_angle_drift, row.names = FALSE, digits = 2,
              col.names = c("Class", "Summary", "Cores", "Full", paste0("m = ", si_s6_m)))
 ```
 
-## S6.2 Signal preservation
+## S5.2 Signal preservation
+
+Rarefaction should remove the effect of scar count without weakening real differences between groups. @tbl-effect compares the size of a known difference before and after rarefaction.
 
 ```{r}
 #| label: tbl-effect
-#| tbl-cap: !expr paste0("Effect sizes (Cohen's d) between two adjacent positions on the target gradient of each index, for raw and rarefied indices (", n_fmt(eff_cores), " cores per position). Ratio, rarefied d divided by raw d.")
+#| tbl-cap: !expr |
+#|   paste0("Group differences before and after rarefaction. For each index, two groups of ", n_fmt(eff_cores), " simulated cores were taken from neighbouring positions on its target gradient (Levels), with the same number of scars (Scars). d, Cohen's d between the groups; Ratio, d for the rarefied index divided by d for the raw index (1 means that the difference is fully kept).")
 
 knitr::kable(si_tbl_effect, row.names = FALSE, digits = 3,
              col.names = c("Parameter", "Gradient", "Levels", "Scars", "d (raw)",
                            "d (rarefied)", "Ratio"))
 ```
 
-## S6.3 False positives: directional indices
+## S5.3 False positives: directional indices
 
-Rank tests on rarefied indices gave more false positives than Welch tests because rarefied values vary more on cores with few scars (their SD at 3 scars is `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` times that at 40 scars), and rank tests read this difference in spread as a difference in location.
+When groups share the same scar pattern but differ in scar count, any significant difference between them is a false positive. With raw indices, false positives were often well above the nominal 5%. With rarefied indices compared by Welch tests, they were close to 5%. Rank-based tests on rarefied indices gave more false positives, because rarefied values vary more on cores with few scars (at 3 scars their standard deviation is `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` times that at 40 scars), and rank-based tests treat a difference in spread as a difference between groups.
 
 ```{r}
 #| label: tbl-falsepos
 #| tbl-cap: !expr |
-#|   paste0("False-positive rates (%) when groups with the same scar pattern differ only in scar count. Two groups: Wilcoxon rank-sum (rank) and Welch t tests; four groups: Kruskal–Wallis (rank) and Welch ANOVA. ", n_fmt(fp_rep), " replicate studies per setting, ", fp_group, " cores per group (@tbl-s3-designs).")
+#|   paste0("False-positive rates (%) when groups with the same scar pattern differ only in scar count. Rank, Wilcoxon rank-sum test (two groups) or Kruskal–Wallis test (four groups); Welch, Welch's t test or Welch's ANOVA. Weak and strong, two levels of concentration of the scar directions. ", n_fmt(fp_rep), " replicates per setting, ", fp_group, " cores per group (@tbl-s3-designs).")
 
 knitr::kable(si_tbl_fp, row.names = FALSE, digits = 1,
-             col.names = c("Parameter", "Organisation", "Groups", "Raw, rank", "Raw, Welch",
+             col.names = c("Parameter", "Concentration", "Groups", "Raw, rank", "Raw, Welch",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
 ```{r}
 #| label: tbl-falsepos-lb
 #| tbl-cap: !expr |
-#|   paste0("False-positive rates (%) in a design matching the Liang Bua comparison: ", fp_lb_n_hf, " and ", fp_lb_n_hs, " cores, each with the scar count of one observed core. Rank, Mann–Whitney U test; Welch, Welch's t test; ", n_fmt(fp_rep), " replicate studies per setting.")
+#|   paste0("False-positive rates (%) in a design matching the Liang Bua comparison: two groups of ", fp_lb_n_hf, " and ", fp_lb_n_hs, " cores, each simulated core taking the number of scars of one Liang Bua core. Rank, Mann–Whitney U test; Welch, Welch's t test. ", n_fmt(fp_rep), " replicates per setting.")
 
 knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r", "r"),
-             col.names = c("Parameter", "Organisation", "Raw, rank", "Raw, Welch",
+             col.names = c("Parameter", "Concentration", "Raw, rank", "Raw, Welch",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
-## S6.4 False positives: spherical harmonic descriptor
+## S5.4 False positives: spherical harmonic descriptor
+
+The same test for the spherical harmonic descriptor compares the power spectrum of Xiao et al. (2027) with the features of spatiodirectional SP-SPHARM (Section S1.2).
 
 ```{r}
 #| label: tbl-s6-shfp
-#| tbl-cap: !expr paste0("False-positive rates (%, Monte Carlo SE in parentheses) of the spherical harmonic descriptor when two groups with the same scar pattern differ only in scar count (3–30 vs 20–40 scars). ", n_fmt(si_s6_fp_datasets), " data sets per setting; W*d test with ", si_s6_fp_perm, " permutations. Rows give the features compared and whether scar count was a covariate.")
+#| tbl-cap: !expr |
+#|   paste0("False-positive rates (%) of the spherical harmonic descriptor when two groups with the same scar pattern differ only in scar count (3–30 and 20–40 scars). In parentheses, the Monte Carlo standard error. Rows give the features compared and whether scar count was included as a covariate. ", n_fmt(si_s6_fp_datasets), " data sets per setting; W*d test with ", n_fmt(si_s6_fp_perm), " permutations.")
 
 knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
              col.names = c("Features", paste(si_s6_fp_m, "cores per group")))
@@ -362,15 +369,15 @@ knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
 
 \newpage
 
-# S7 Archaeological cores
+# S6 Archaeological cores
 
-## S7.1 Sandinggai
+## S6.1 Sandinggai
 
-The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`) are those of Xiao et al. (2027), with the types of Li et al. (2022); all have at least `r sdg_scar_min` scars.
+The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respectively) are the same as in Xiao et al. (2027), with the core types of Li et al. (2022). All have at least `r sdg_scar_min` scars.
 
 ```{r}
 #| label: tbl-sdgcores
-#| tbl-cap: "Sandinggai cores. n, scar count; ^+^ and ^−^, above and below the 95% random interval at the same scar count; rarefied indices use three-scar subsets; CPI and PRA mean and GMD (°) only for peripherally exploited cores (– elsewhere). Types: UU, unifacial unidirectional; UC, unifacial centripetal; BA, bifacial adjacent; BI, bifacial independent; BC, bifacial centripetal; MF, multifacial; CF, core-on-flake."
+#| tbl-cap: "Sandinggai cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and GMD in degrees, given only for peripherally exploited cores (– elsewhere). Types: UU, unifacial unidirectional; UC, unifacial centripetal; BA, bifacial adjacent; BI, bifacial independent; BC, bifacial centripetal; MF, multifacial; CF, core-on-flake."
 
 knitr::kable(si_tbl_sdgcores, row.names = FALSE,
              col.names = c("ID", "Layer", "Type", "Raw material", "n", "SPI", "ER", "IR",
@@ -380,18 +387,18 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
 
 ```{r}
 #| label: tbl-sdgtype
-#| tbl-cap: "Sandinggai cores by type. Scars, median (range); < 10, cores with fewer than 10 scars; SPI, ER and IR, cores beyond the concentrated side of the random interval; All inside, cores within the interval on all three indices (in parentheses, those with fewer than 10 scars)."
+#| tbl-cap: "Sandinggai cores by type. Scars, median (range); < 10, cores with fewer than 10 scars; SPI, ER and IR, cores whose scar directions are more concentrated than chance on that index; All inside, cores within the random interval on all three indices (in parentheses, those with fewer than 10 scars)."
 
 knitr::kable(si_tbl_sdgtype2, row.names = FALSE,
              col.names = c("Type", "Cores", "Scars", "< 10", "SPI", "ER", "IR", "All inside"))
 ```
 
-## S7.2 Liang Bua
+## S6.2 Liang Bua
 
 ```{r}
 #| label: tbl-s7-lb
 #| tbl-cap: !expr |
-#|   paste0("Liang Bua: full comparison of the two groups (scars at least 5 mm long; H. floresiensis ", fp_lb_n_hf, " and H. sapiens ", fp_lb_n_hs, " cores). k, subset size of the rarefied indices; d, Cohen's d (H. floresiensis minus H. sapiens) with a stratified bootstrap 95% interval (", n_fmt(si_lb_n_boot), " resamples); Welch p, Welch's t test; MW p, Mann–Whitney U test.")
+#|   paste0("Liang Bua: full comparison of the *H. floresiensis* (", fp_lb_n_hf, ") and *H. sapiens* (", fp_lb_n_hs, ") cores, using scars at least 5 mm long. k, number of scars in each subset for the rarefied indices; d, Cohen's d (*H. floresiensis* minus *H. sapiens*) with a 95% stratified bootstrap interval (", n_fmt(si_lb_n_boot), " resamples, stratified by group); Welch p, Welch's t test; MW p, Mann–Whitney U test.")
 
 knitr::kable(si_tbl_s7_lb, row.names = FALSE,
              col.names = c("Variable", "k", "*H. floresiensis*", "*H. sapiens*", "d [95% CI]", "Welch p", "MW p"))
@@ -399,27 +406,33 @@ knitr::kable(si_tbl_s7_lb, row.names = FALSE,
 
 \newpage
 
-# S8 Sensitivity analyses
+# S7 Sensitivity analyses
 
-Each analysis first reproduced the main-text values under the baseline setting and then changed one setting at a time. Full results are in `results/sens_*` of the repository ([[TODO: Zenodo DOI]]).
+Each analysis first reproduced the main-text results with the original settings and then changed one setting at a time. The full results are in `results/sens_*` of the repository ([[TODO: Zenodo DOI]]).
 
-## S8.1 CPI and PRA
+## S7.1 CPI and PRA
 
-Samples: 26 experimental and `r si8_n_sdg_periph` Sandinggai peripherally exploited cores. Perturbations: scar length thresholds of 0, 5 and 10 mm (only longer scars kept); random deflection of each removal direction (σ = `r paste(si8_sigma, collapse = ", ")`°; median realised deflection `r paste(f(si8_defl_med, 1), collapse = ", ")`°); truncated starting points (a share f = `r paste(si8_f, collapse = ", ")` of scars, each start moved inwards along its removal direction by *uL*, *u* ~ U(0, 0.5), *L* the scar length); a shift of the centre by `r paste(si8_shift, collapse = ", ")`% of the mean outline radius; a tilt of the plane by `r paste(si8_tilt, collapse = ", ")`°; and three alternative centres, the mean of the 64 outline points (a1), the mean of the raw outline vertices (a2) and the centroid of the scar starting points (b). Neither a2 nor b is a suitable centre: a2 is pulled towards densely sampled parts of the outline, and b marks where the scars lie rather than the centre of the core.
+These analyses used the 26 experimental and `r si8_n_sdg_periph` Sandinggai peripherally exploited cores. Each tested one source of error:
+
+- **Scar length threshold.** Only scars longer than 0, 5 or 10 mm were kept.
+- **Direction recording error.** Each removal direction was turned by a small random angle (σ = `r paste(si8_sigma, collapse = ", ")`°; the median turn was `r paste(f(si8_defl_med, 1), collapse = ", ")`°, respectively).
+- **Truncated starting points.** In a share f = `r paste(si8_f, collapse = ", ")` of the scars, the starting point was moved inwards along the scar by up to half its length, as if the original start had been removed by later flaking.
+- **Errors in the reference frame.** The centre was shifted by `r paste(si8_shift, collapse = ", ")`% of the mean outline radius, or the plane was tilted by `r paste(si8_tilt, collapse = ", ")`°.
+- **Other definitions of the centre.** The average of the 64 outline points (a1), the average of the raw outline vertices (a2) and the centre of the scar starting points (b). Neither a2 nor b is a suitable centre: a2 shifts towards parts of the outline traced with more points, and b marks where the scars lie rather than the centre of the core.
 
 ```{r}
 #| label: tbl-s8-robust
 #| tbl-cap: !expr |
-#|   paste0("Agreement with the main-text conclusions under each perturbation. Columns: no difference between experimental Levallois and discoidal cores in mean CPI, CPI GMD and mean PRA (Welch p ≥ 0.05); higher PRA GMD in Levallois cores (p < 0.05); every Sandinggai peripheral core with mean CPI above 90°. Random perturbations: share of replicates agreeing (", si8_jit_rep, " replicates per setting for direction error, ", si8_trunc_rep, " for truncation, ", si8_frame_rep, " for centre shift and tilt); where replicate-level values were not stored, the share is given as a range bounded by the stored quantiles. Single computations (length thresholds, alternative centres): ✓ or ✗ with p, or the smallest mean CPI. PRA does not depend on the starting points or the centre. Bold, below 95% or ✗; –, not applicable.")
+#|   paste0("Whether the main-text conclusions remain valid under each perturbation. The columns are the conclusions: experimental Levallois and discoidal cores do not differ in mean CPI, CPI GMD or mean PRA (Welch p ≥ 0.05); Levallois cores have a higher PRA GMD (p < 0.05); and every Sandinggai peripheral core has a mean CPI above 90°. For random perturbations, each cell gives the share of replicates in which the conclusion remained valid (", si8_jit_rep, " replicates per setting for direction error, ", si8_trunc_rep, " for truncation and ", si8_frame_rep, " for centre shift and tilt); where only quantiles were stored, the share is given as a range bounded by them. For single calculations (length thresholds and other centres), each cell gives the Welch p value or the smallest mean CPI. Truncation and centre shifts do not change PRA. Bold, the conclusion remained valid in fewer than 95% of replicates or, for a single calculation, did not remain valid (in the first three columns, a significant difference, p < 0.05); –, not applicable.")
 
 knitr::kable(si_tbl_s8_robust, row.names = FALSE, col.names = si8_robust_colnames)
 ```
 
-With half the starting points truncated, mean CPI fell on average by `r f(-si8_trunc_cpi_shift[["Levallois"]], 2)`° on Levallois and `r f(-si8_trunc_cpi_shift[["Discoid"]], 2)`° on discoidal cores. Under a 5% shift of the centre, the most sensitive core was `r si8_frame_top_id` (`r si8_frame_n_scar_top` scars; 97.5th percentile of the change in mean CPI `r f(si8_frame_top_chg, 1)`°; all other cores ≤ `r f(si8_frame_next_chg, 1)`°).
+Truncating half of the starting points lowered mean CPI by only `r f(-si8_trunc_cpi_shift[["Levallois"]], 2)`° on Levallois cores and `r f(-si8_trunc_cpi_shift[["Discoid"]], 2)`° on discoidal cores, on average. A 5% shift of the centre changed mean CPI by more than a few degrees on only one core, `r si8_frame_top_id`, which has `r si8_frame_n_scar_top` scars: its mean CPI changed by up to `r f(si8_frame_top_chg, 1)`°, against no more than `r f(si8_frame_next_chg, 1)`° on any other core (97.5th percentiles over replicates).
 
 ```{r}
 #| label: tbl-s8-cpi90
-#| tbl-cap: "Scars with CPI below 90°, ordered by CPI. Scar, position in the core (ID in the data workbook in parentheses); CPI and PRA in degrees; L, scar length (mm); r/R, distance from the centre to the starting point divided by the outline radius in that direction, in the plane of intersection; Start and End, coordinates in the data workbook."
+#| tbl-cap: "Scars with CPI below 90°, that is, removals that appear to point along the edge or away from the centre, ordered by CPI. Scar, position in the core (ID in the data workbook in parentheses); CPI and PRA in degrees; L, scar length (mm); r/R, how far the starting point lies from the centre, as a fraction of the distance to the outline in the same direction (1 = on the outline); Start and End, coordinates in the data workbook."
 
 knitr::kable(si_tbl_s8_cpi90, row.names = FALSE,
              col.names = c("Core", "Scar (ID)", "Class", "CPI", "PRA", "L", "r/R", "Start (x, y, z)", "End (x, y, z)"))
@@ -427,14 +440,18 @@ knitr::kable(si_tbl_s8_cpi90, row.names = FALSE,
 
 `r if (length(si8_cpi90_pose)) paste0("The pose of ", paste(si8_cpi90_pose, collapse = ", "), " was corrected before analysis; the table gives the original coordinates.") else ""` [[TODO: result of the inspection of these scars]]
 
-## S8.2 Directional indices
+## S7.2 Directional indices
 
-At all three scar length thresholds, `r si8_len_disc_beyond` of `r si8_len_disc_cores` discoidal cores were beyond the random interval; the Liang Bua comparison is in @tbl-s8-len-lb. Under length weighting, unidirectional cores had the highest and discoidal cores the lowest SPI, but the order of the three intermediate types changed (Kendall τ between type rankings by mean: experimental `r f(si8_tau[["EXP"]], 2)`, Sandinggai `r f(si8_tau[["SDG"]], 2)`; @fig-s8-spi). The cap of `r MAX_COMB` combinations changed rarefied values by at most `r f(si8_cap_max, 4)`.
+At all three scar length thresholds, `r si8_len_disc_beyond` of `r si8_len_disc_cores` discoidal cores had scar directions more concentrated than chance. The Liang Bua comparison at each threshold is given in @tbl-s8-len-lb.
+
+With SPI weighted by scar length (Clarkson et al., 2006), unidirectional cores still had the highest and discoidal cores the lowest values, but the three intermediate types changed order (@fig-s8-spi). The agreement between the two rankings of types, measured by Kendall's τ (1 for the same order), was `r f(si8_tau[["EXP"]], 2)` for the experimental cores and `r f(si8_tau[["SDG"]], 2)` for the Sandinggai cores.
+
+Calculating the rarefied indices from at most `r MAX_COMB` randomly chosen sets of three scars, rather than from all sets, changed their values by at most `r f(si8_cap_max, 4)`.
 
 ```{r}
 #| label: tbl-s8-len-lb
 #| tbl-cap: !expr |
-#|   paste0("Liang Bua comparison at three scar length thresholds: Cohen's d [stratified bootstrap 95% interval, ", n_fmt(si_lb_n_boot), " resamples]; Welch p. d is H. floresiensis minus H. sapiens; T = ", LB_CUTOFF_MM, " mm is the main analysis. At T = 10 mm the largest subset size allowed by all cores is ", si8_lb_kmax_T10, "; results for k = 4–6 at 5 mm are in @tbl-s7-lb.")
+#|   paste0("Liang Bua comparison with different scar length thresholds T. Each cell gives Cohen's d [95% stratified bootstrap interval, ", n_fmt(si_lb_n_boot), " resamples] and the Welch p value; d is *H. floresiensis* minus *H. sapiens*. T = ", LB_CUTOFF_MM, " mm is the main analysis. At T = 10 mm, the largest subset that all cores allow has ", si8_lb_kmax_T10, " scars; results with subsets of 4–6 scars at 5 mm are given in @tbl-s7-lb.")
 
 knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
              col.names = c("Variable", "T = 0 mm", paste0("T = ", LB_CUTOFF_MM, " mm (main text)"), "T = 10 mm"))
@@ -442,27 +459,28 @@ knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
 
 ```{r}
 #| label: fig-s8-spi
-#| fig-cap: "Length-weighted versus unit-vector SPI. Each point is one core, coloured by type; dashed line, 1:1. Left, experimental cores; right, Sandinggai cores."
+#| fig-cap: "SPI with and without length weighting. Each point is one core, coloured by type. Horizontal axis, SPI from unit vectors (main text); vertical axis, SPI weighted by scar length (Clarkson et al., 2006); dashed line, equal values. Left, experimental cores; right, Sandinggai cores."
 
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_spi.png"))
 ```
 
-## S8.3 Spherical harmonic descriptor
+## S7.3 Spherical harmonic descriptor
 
-At all three scar length thresholds, the five-type test gave *p* ≤ `r .si_p(si8_len_wd_p_max)` and `r si8_len_pairs_sig_min` of `r si8_len_pairs` pairs remained significant. Truncated starting points (start vectors recomputed, directions unchanged) and the highest degree *L* are shown in @fig-sens-descriptor.
+At all three scar length thresholds, the five experimental core types still differed (*p* ≤ `r .si_p(si8_len_wd_p_max)`), and all `r si8_len_pairs` pairs of types remained different after adjustment for multiple comparisons. @fig-sens-descriptor shows how truncated starting points and the highest degree *L* affect the comparisons. In the truncation analysis, start vectors were recalculated from the truncated starting points and the removal directions were left unchanged.
 
 ```{r}
 #| label: fig-sens-descriptor
-#| fig-cap: !expr paste0("Pairwise comparisons of the ", si8_len_cores, " experimental cores with the descriptor. (a) Share of replicates in which each pair of types is significant after Holm adjustment, against the share f of scars with truncated starts (", si8_sh_rep, " replicates per setting, ", n_fmt(si8_sh_perm), " permutations). (b) Holm-adjusted p of each pair against the highest degree L (log scale); dashed line, 0.05; L = ", PM_LMAX, " is the main analysis. Grey, the other eight pairs. The overall W*d test was significant in every setting (p ≤ ", .si_p(si8_shtrunc_wd_p_max), " under truncation, p ≤ ", .si_p(si8_deg_wd_p_max), " across L). In (b), ", f(si8_p_floor_holm, 3), " is the permutation floor, 1/(", n_fmt(N_PERM_ALL), " + 1) multiplied by ", si8_len_pairs, " for the Holm adjustment.")
+#| fig-cap: !expr |
+#|   paste0("Robustness of the comparisons between the five types of the ", si8_len_cores, " experimental cores with the descriptor. (a) Share of replicates in which each pair of types differed significantly after Holm adjustment for multiple comparisons, as more starting points were truncated (f, share of scars affected; ", si8_sh_rep, " replicates per setting, ", n_fmt(si8_sh_perm), " permutations). (b) Adjusted p value of each pair as the highest degree L changes (log scale); dashed line, 0.05; L = ", PM_LMAX, " is the main analysis. Grey lines, the other eight pairs. The overall difference among the five types was significant in every setting (p ≤ ", .si_p(si8_shtrunc_wd_p_max), " under truncation and p ≤ ", .si_p(si8_deg_wd_p_max), " across L). The lowest adjusted p value that can be obtained in (b), ", f(si8_p_floor_holm, 3), ", is set by the number of permutations.")
 
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_descriptor.png"))
 ```
 
 \newpage
 
-# S9 Code and computational environment
+# S8 Code and computational environment
 
-All analyses were done in `r R.version.string` [@R-base] with the packages in @tbl-software; every random process uses a fixed offset from seed `r SEED` (`R/settings.R`). Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [[TODO: link to the package documentation]].
+All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [[TODO: link to the package documentation]].
 
 ```{r}
 #| label: tbl-software

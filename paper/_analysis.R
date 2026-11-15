@@ -1403,10 +1403,10 @@ si_tbl_worked2$reading <- unname(.si_rd[si_tbl_worked$reading])
   } else {
     v <- .si_rb_fixed(r$group, r$row)
     ok <- if (k <= 3) v$p[k] >= 0.05 else if (k == 4) v$p[4] < 0.05 && v$diff[4] > 0 else v$min > 90
-    txt <- paste0(if (ok) "✓" else "✗", " (",
-                  if (k <= 4) paste0("p ", fp(v$p[k])) else paste0("min ", f(v$min, 1), "°"), ")")
+    # the value only ("p = 0.096", "p < 0.001", "min 131.0°"); bold where the conclusion fails
+    txt <- if (k <= 4) paste0("p ", fp(v$p[k])) else paste0("min ", f(v$min, 1), "°")
     bold <- !ok
-    stopifnot(txt == paste0(r$main, " (", r$sub, ")"))           # the text of the figure
+    stopifnot(txt == r$sub, ok == (r$main == "✓"))               # the text and the mark of the figure
   }
   stopifnot(bold == (r$fill %in% c("partial", "disagree")))      # its colour
   if (bold) paste0("**", txt, "**") else txt
