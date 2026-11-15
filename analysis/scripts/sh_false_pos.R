@@ -9,7 +9,8 @@
 # direction and the start vector of a scar stay on the same row (the cross
 # spectrum pairs them). Each vector gets its own vMF perturbation
 # (kappa = KAPPA), the whole core one random rotation. W*d with Freedman-Lane,
-# 999 permutations shared by every test of a data set; 1000 data sets per m.
+# N_PERM (R/settings.R; 9999) permutations shared by every test of a data set;
+# 1000 data sets per m.
 #
 #   PM         the 22 SP-SPHARM features of pair_mean_features() (dir_1..dir_6,
 #              start_2..start_6, same_1..same_6, diff_2..diff_6), no covariate
@@ -36,7 +37,7 @@ suppressPackageStartupMessages(library(parallel))
 OUT <- "sh_false_pos"
 
 SEED_PF <- PROJECT_SEED + 1500000L
-D_SETS <- 1000L; B <- 999L; MS <- c(10L, 20L); RANGES <- list(c(3L, 30L), c(20L, 40L))
+D_SETS <- 1000L; B <- N_PERM; MS <- c(10L, 20L); RANGES <- list(c(3L, 30L), c(20L, 40L))
 # at most 14, and never more than the machine's cores less two: on a 2-core CI
 # runner the 14 forks of par_lapply() starved it. Each data set seeds itself
 # (one_dataset()), so the results do not depend on the number of workers.
