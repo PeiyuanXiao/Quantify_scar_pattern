@@ -11,6 +11,7 @@ UNITS <- c(
   "angle_summary.R",        # CPI and PRA core by core, and the pooled readings
   "angle_bias.R",           # scar-count drift of the CPI and PRA core summaries
   "ir_pra_check.R",         # IR against the IR implied by the per-scar PRA
+  "fig_angles.R",           # Figure: CPI and PRA of the EXP peripheral cores, Levallois against Discoid
   "null_anchors.R",         # analytic anchors of the random cores; stops the run if one fails
   "baseline.R",             # random intervals of SPI, ER, IR for every n = 3..200
   "worked_example.R",       # EXP16 read against the random intervals
@@ -29,7 +30,7 @@ UNITS <- c(
   "sh_false_pos.R",         # false positives of the spherical-harmonic group tests: SP-SPHARM features (22), published form (parallel)
   "fig_scarcount.R",        # Figure 3: scar count: random intervals, rarefaction, false positives
   "sh_type_test.R",         # SP-SPHARM features (22): core types, overall and pairwise (W*d)
-  "fig_sh_lda.R",           # Figure: LDA of the 58 EXP cores, SP-SPHARM features (22) and the published power spectrum
+  "fig_sh_lda.R",           # Figure: LDA of the 58 EXP cores, SP-SPHARM features (22)
   "sandinggai_summary.R",   # the 49 Sandinggai cores, core by core and by type
   "sandinggai_groups.R",    # the four structural groups; peripheral cores against EXP
   "liangbua_vectors.R",     # read the Liang Bua vector files

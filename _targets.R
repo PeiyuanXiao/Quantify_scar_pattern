@@ -158,6 +158,12 @@ list(
     format = "file",
     description = "Stage 1/9: IR against IR implied by per-scar PRA"
   ),
+  tar_target(
+    fig_angles,
+    unit_fig_angles(scar_angles, angle_summary),
+    format = "file",
+    description = "Stage 1/9: Figure -- CPI and PRA of the EXP peripheral cores (Levallois vs Discoid)"
+  ),
 
   # ---- 2. Isotropic null baseline and specimen verdicts ----------------------
   tar_target(
@@ -283,9 +289,9 @@ list(
   ),
   tar_target(
     fig_sh_lda,
-    unit_fig_sh_lda(raw_scar_xlsx, pose_repairs_csv, raw_spharm_direction),
+    unit_fig_sh_lda(raw_scar_xlsx, pose_repairs_csv),
     format = "file",
-    description = "Stage 5/9: Figure -- LDA of 58 EXP cores (22 features vs power spectrum)"
+    description = "Stage 5/9: Figure -- LDA of 58 EXP cores (22 SP-SPHARM features)"
   ),
 
   # ---- 6. Sandinggai case study ----------------------------------------------
@@ -522,6 +528,7 @@ list(
       angle_summary,
       angle_bias,
       ir_pra_check,
+      fig_angles,
       null_anchors,
       baseline,
       worked_example,
@@ -539,6 +546,7 @@ list(
       pm_check,
       sh_false_pos,
       sh_type_test,
+      fig_sh_lda,
       sandinggai_summary,
       sandinggai_groups,
       liangbua_vectors,

@@ -402,6 +402,32 @@ stopifnot(length(pm_p_lev_disc) == 1L, !is.na(pm_p_lev_disc))
 pm_pairs_ns_zh <- paste(vapply(.pm_ns, function(x) paste0(TYPE_ZH[[x[1]]], "与", TYPE_ZH[[x[2]]], "石核"), ""),
                         collapse = "、")                             # results/sh_type_test/pm_type_pairwise.csv
 
+# the 10 pairs as a lower-triangle table of Holm-adjusted p (main-text table of the pairwise comparisons):
+# rows Bidirectional to Multiplatform, columns Unidirectional to Discoidal (written out, no sample sizes);
+# the pair "A - B" has A before B in TYPOLOGY_ORDER and goes in row B, column A; the other cells stay ""
+.pw_nm   <- function(x) sub("^Discoid$", "Discoidal", x)
+.pw_rows <- TYPOLOGY_ORDER[-1]
+.pw_cols <- TYPOLOGY_ORDER[-length(TYPOLOGY_ORDER)]
+pm_pw_mat <- matrix("", length(.pw_rows), length(.pw_cols),
+                    dimnames = list(.pw_nm(.pw_rows), .pw_nm(.pw_cols)))   # results/sh_type_test/pm_type_pairwise.csv
+for (.i in seq_len(nrow(pm_pw_tab))) {
+  .ab <- strsplit(pm_pw_tab$pair[.i], " - ", fixed = TRUE)[[1]]
+  stopifnot(length(.ab) == 2L, match(.ab[1], TYPOLOGY_ORDER) < match(.ab[2], TYPOLOGY_ORDER),
+            pm_pw_mat[.pw_nm(.ab[2]), .pw_nm(.ab[1])] == "")               # each cell filled once
+  pm_pw_mat[.pw_nm(.ab[2]), .pw_nm(.ab[1])] <- formatC(pm_pw_tab$p_holm[.i], format = "f", digits = 3)   # results/sh_type_test/pm_type_pairwise.csv
+}
+# all 10 pairs in, and only in the cells where the column type comes before the row type
+stopifnot(sum(pm_pw_mat != "") == 10L, sum(pm_pw_mat != "") == nrow(pm_pw_tab),
+          all((pm_pw_mat != "") == outer(seq_along(.pw_rows) + 1L, seq_along(.pw_cols), ">")))
+
+# leave-one-out accuracy of the LDA of the EXP core types on the 22 SP-SPHARM features (analysis/scripts/fig_sh_lda.R)
+.lda_acc <- .rd("fig_sh_lda", "fig_sh_lda_accuracy.csv")           # results/fig_sh_lda/fig_sh_lda_accuracy.csv
+.lda_all <- .lda_acc[.lda_acc$set == "pm" & .lda_acc$type == "all", ]
+stopifnot(nrow(.lda_all) == 1L, .lda_all$cores == 58L)
+lda_loo_n   <- as.integer(round(.lda_all$leave_one_out * .lda_all$cores))   # results/fig_sh_lda/fig_sh_lda_accuracy.csv
+lda_loo_pct <- pc(.lda_all$leave_one_out, 1)                                # results/fig_sh_lda/fig_sh_lda_accuracy.csv
+stopifnot(abs(lda_loo_n / .lda_all$cores - .lda_all$leave_one_out) < 1e-9)
+
 # Liang Bua, the Lin et al. (2024) sample: two-group W*d, no covariate
 pm_lb_tab <- .rd("liangbua_sh_test", "pm_lb_tests.csv")            # results/liangbua_sh_test/pm_lb_tests.csv
 pm_lb_p   <- pm_lb_tab$p[pm_lb_tab$sample == "lin2024" & pm_lb_tab$test == "W*d, group"]  # results/liangbua_sh_test/pm_lb_tests.csv
@@ -737,7 +763,7 @@ sdg12_excl_material <- .s12_out$raw_material                      # results/shui
 
 # every new value is a single, non-missing value (a failed lookup would give numeric(0))
 .new_2026_10 <- grep("^(pm_|np_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
-.new_2026_10 <- setdiff(.new_2026_10, c("pm_fp_tab", "pm_type_tab", "pm_pw_tab", "pm_lb_tab", "pm_s1_tab",
+.new_2026_10 <- setdiff(.new_2026_10, c("pm_fp_tab", "pm_type_tab", "pm_pw_tab", "pm_pw_mat", "pm_lb_tab", "pm_s1_tab",
                                         "sdgg_sum", "sdgg_rule", "sdgg_w", "sdgg_mf", "lb_gt", "lb_rep"))
 stopifnot(all(vapply(mget(.new_2026_10), function(x) length(x) == 1L && !is.na(x), TRUE)))
 stopifnot(all(c(paste0("lb_d_", rep(c("ir_raw", "ir_rar", "er_raw", "er_rar"), each = 2), c("_lo", "_hi")),
@@ -951,6 +977,14 @@ stopifnot(all(vapply(mget(.new_ci), function(x) length(x) == 1L && !is.na(x), TR
                              pra_mean_lev - pra_mean_disc, pra_gmd_lev - pra_gmd_disc))),
           isTRUE(all.equal(c(.ci_cpimean[["p"]], .ci_cpigmd[["p"]], .ci_pramean[["p"]], .ci_pragmd[["p"]]),
                            c(cpi_mean_p, cpi_gmd_p, pra_mean_p, pra_gmd_p))))
+
+# fig-angles (analysis/scripts/fig_angles.R): the p values and group means drawn equal those above
+.fig_ang <- .rd("fig_angles", "fig_angles_tests.csv")                # results/fig_angles/fig_angles_tests.csv
+stopifnot(identical(.fig_ang$measure, c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")),
+          all(.fig_ang$n_Discoid == n_disc), all(.fig_ang$n_Levallois == n_lev),
+          max(abs(.fig_ang$p_welch - c(cpi_mean_p, cpi_gmd_p, pra_mean_p, pra_gmd_p))) < 1e-12,
+          max(abs(.fig_ang$mean_Discoid - c(cpi_mean_disc, cpi_gmd_disc, pra_mean_disc, pra_gmd_disc))) < 1e-9,
+          max(abs(.fig_ang$mean_Levallois - c(cpi_mean_lev, cpi_gmd_lev, pra_mean_lev, pra_gmd_lev))) < 1e-9)
 
 # ---------------------------------------------------------------------------
 # ---- SI (2026-11) ----
