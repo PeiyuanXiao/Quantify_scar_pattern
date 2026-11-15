@@ -72,6 +72,13 @@ unit_ir_pra_check <- .make_unit_fn(
   "analysis/scripts/ir_pra_check.R", "results/ir_pra_check/ir_pra_check.csv",
   .S1, "IR against IR implied by per-scar PRA")
 
+unit_fig_angles <- .make_unit_fn(
+  "analysis/scripts/fig_angles.R",
+  c("figures/fig_angles.png",
+    "results/fig_angles/fig_angles_values.csv",
+    "results/fig_angles/fig_angles_tests.csv"),
+  .S1, "Figure -- CPI and PRA of the EXP peripheral cores, Levallois against Discoid")
+
 unit_null_anchors <- .make_unit_fn(
   "analysis/scripts/null_anchors.R", "results/null_anchors/analytic_check.csv",
   .S2, "analytic anchors of random cores (12 checks)")
@@ -170,7 +177,7 @@ unit_fig_sh_lda <- .make_unit_fn(
     "results/fig_sh_lda/fig_sh_lda_axes.csv",
     "results/fig_sh_lda/fig_sh_lda_loadings.csv",
     "results/fig_sh_lda/fig_sh_lda_accuracy.csv"),
-  .S5, "Figure -- LDA of 58 EXP cores (SP-SPHARM 22 features vs power spectrum)")
+  .S5, "Figure -- LDA of 58 EXP cores (SP-SPHARM 22 features)")
 
 unit_sandinggai_summary <- .make_unit_fn(
   "analysis/scripts/sandinggai_summary.R",
