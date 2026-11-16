@@ -86,7 +86,7 @@ list2env(targets::tar_read(analysis_values, store = here::here("_targets")), env
 #| label: si-software
 #| include: false
 
-# The package table of S8, and the packages.bib it writes. The version column
+# The package table of S7, and the packages.bib it writes. The version column
 # is read from the installation at render time, so it cannot go stale.
 # Every citation key here except ggplot22016 and hamidi2019 is one that
 # write_bib() below generates from the installed package (targets2021 and
@@ -150,7 +150,7 @@ n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Introduction
 
-This supplement gives the details and full results behind the main text. Section S1 explains how the indices and the SP-SPHARM descriptor are calculated. Section S2 describes the simulations. Section S3 shows what each index reads. Section S4 gives the random reference intervals. Section S5 reports how scar count affects the indices and how well the correction works. Section S6 gives the full results for the Sandinggai and Liang Bua cores. Section S7 reports the sensitivity analyses, and Section S8 describes the code and the computational environment.
+This supplement gives the details and full results behind the main text. Section S1 explains how the indices and the SP-SPHARM descriptor are calculated. Section S2 describes the simulations. Section S3 gives the random reference intervals. Section S4 reports how scar count affects the indices and how well the correction works. Section S5 gives the values of the indices for the idealised virtual cores and the full results for the Sandinggai and Liang Bua cores. Section S6 reports the sensitivity analyses, and Section S7 describes the code and the computational environment.
 
 \newpage
 
@@ -176,7 +176,7 @@ CPI and PRA are measured against the plane of intersection and the centre of the
 
 ## S1.2 Spatiodirectional SP-SPHARM
 
-SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (main text, Fig. [[TODO]]).
+SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (Fig. 2).
 
 For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are (Olver et al., 2010)
 
@@ -197,6 +197,14 @@ w_l = \sqrt{\frac{2l + 1}{2}}.
 $$
 
 Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale (Mardia and Jupp, 2000; Olver et al., 2010).
+
+The power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics, the spherical harmonics of degree *l* at two directions, multiplied and summed over all orders *m*, depend only on the angle between the two directions (Arfken et al., 2013):
+
+$$
+\sum_{m=-l}^{l} Y_{lm}(\hat{\mathbf v}_i)\, Y_{lm}^{*}(\hat{\mathbf v}_j) = \frac{2l + 1}{4\pi}\, P_l(\cos\theta_{ij}).
+$$
+
+The degree-*l* power of a core sums the squared spherical harmonic coefficients of its scar directions over all orders *m*. By this identity, it is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated.
 
 Two degree-1 features are left out: those for pairs of start vectors and for pairs of the removal direction of one scar with the start vector of another. Because start vectors all point away from their common centre, they largely cancel one another on every core. As a result, both features depend mainly on the number of scars and say little about how the scars are arranged.
 
@@ -253,34 +261,9 @@ knitr::kable(si_tbl_s3_designs, row.names = FALSE)
 
 \newpage
 
-# S3 What each index reads
+# S3 Random reference intervals
 
-## S3.1 IR and PRA
-
-IR uses only the removal directions, whereas PRA depends on the fitted plane, so the two can be used to check each other. Consider a core whose removals run towards the centre from all around the periphery, each inclined to the plane at an angle $\theta_i$. Averaged around the periphery, the orientation tensor then takes a simple form, and IR can be predicted from the inclinations alone:
-
-$$
-\mathrm{IR}_{\mathrm{PRA}} = \min\!\left(\frac{2s}{c},\; \frac{c}{2s}\right),
-$$
-
-where $c$ is the average of $\cos^2\theta_i$ and $s = 1 - c$. The predicted IR is low when removals are nearly flat, because all directions then lie close to the plane, and also when they are nearly perpendicular, because all directions then lie close to one axis. It reaches 1 at an inclination of about `r f(ir_peak_theory, 1)`°. This is why IR first rises and then falls as removals become steeper. On the `r n_ir_pra` experimental peripherally exploited cores, the IR predicted from the PRA of each scar correlated with the observed IR (Spearman ρ = `r f(ir_pra_rho)`, *p* `r fp(ir_pra_p)`). Because IR does not use the outline, this agreement shows that PRA measures the actual inclination of the scars rather than an artefact of the fitted plane.
-
-## S3.2 Idealised virtual cores
-
-```{r}
-#| label: tbl-s4-ideal
-#| tbl-cap: "Values of the indices for the idealised virtual cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and Gini's mean difference (GMD) in degrees, given only for the discoidal and Levallois models (– elsewhere)."
-
-knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
-             col.names = c("Model", "n", "SPI", "ER", "IR", "rarefied SPI", "rarefied ER", "rarefied IR",
-                           "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
-```
-
-\newpage
-
-# S4 Random reference intervals
-
-The random reference shows what readings chance alone produces when scar directions have no preferred orientation. It depends on the number of scars, because a few random directions are less likely to cancel one another than many. It is a statistical baseline and does not represent any way of knapping. A reading beyond the concentrated side of the interval shows that the scar directions are more concentrated than chance would produce. A reading inside the interval shows only that the index finds no concentration at that number of scars; it does not show that flaking was random.
+@tbl-baseline gives the random reference intervals, and @tbl-s5-exp the experimental cores whose scar directions are more concentrated than chance. How the intervals are read is described in the main text.
 
 ```{r}
 #| label: tbl-baseline
@@ -302,9 +285,9 @@ knitr::kable(si_tbl_s5_exp, row.names = FALSE,
 
 \newpage
 
-# S5 Scar count effect and correction
+# S4 Scar count effect and correction
 
-## S5.1 CPI and PRA summaries
+## S4.1 CPI and PRA summaries
 
 The core-level means and GMDs of CPI and PRA should not change when fewer scars are recorded. @tbl-s6-drift shows how far they moved when scars were removed at random.
 
@@ -316,7 +299,7 @@ knitr::kable(si_tbl_s6_angle_drift, row.names = FALSE, digits = 2,
              col.names = c("Class", "Summary", "Cores", "Full", paste0("m = ", si_s6_m)))
 ```
 
-## S5.2 Signal preservation
+## S4.2 Signal preservation
 
 Rarefaction should remove the effect of scar count without weakening real differences between groups. @tbl-effect compares the size of a known difference before and after rarefaction.
 
@@ -330,9 +313,9 @@ knitr::kable(si_tbl_effect, row.names = FALSE, digits = 3,
                            "d (rarefied)", "Ratio"))
 ```
 
-## S5.3 False positives: directional indices
+## S4.3 False positives: directional indices
 
-When groups share the same scar pattern but differ in scar count, any significant difference between them is a false positive. With raw indices, false positives were often well above the nominal 5%. With rarefied indices compared by Welch tests, they were close to 5%. Rank-based tests on rarefied indices gave more false positives, because rarefied values vary more on cores with few scars (at 3 scars their standard deviation is `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` times that at 40 scars), and rank-based tests treat a difference in spread as a difference between groups.
+When groups share the same scar pattern but differ in scar count, any significant difference between them is a false positive. Rank-based tests on rarefied indices gave more false positives than Welch tests, because rarefied values vary more on cores with few scars (at 3 scars their standard deviation is `r f(min(fpsd$ratio), 1)`–`r f(max(fpsd$ratio), 1)` times that at 40 scars), and rank-based tests treat a difference in spread as a difference between groups.
 
 ```{r}
 #| label: tbl-falsepos
@@ -354,7 +337,7 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
-## S5.4 False positives: spherical harmonic descriptor
+## S4.4 False positives: spherical harmonic descriptor
 
 The same test for the spherical harmonic descriptor compares the power spectrum of Xiao et al. (2027) with the features of spatiodirectional SP-SPHARM (Section S1.2).
 
@@ -369,9 +352,20 @@ knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
 
 \newpage
 
-# S6 Archaeological cores
+# S5 Idealised virtual and archaeological cores
 
-## S6.1 Sandinggai
+## S5.1 Idealised virtual cores
+
+```{r}
+#| label: tbl-s4-ideal
+#| tbl-cap: "Values of the indices for the idealised virtual cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and Gini's mean difference (GMD) in degrees, given only for the discoidal and Levallois models (– elsewhere)."
+
+knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
+             col.names = c("Model", "n", "SPI", "ER", "IR", "rarefied SPI", "rarefied ER", "rarefied IR",
+                           "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+## S5.2 Sandinggai
 
 The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respectively) are the same as in Xiao et al. (2027), with the core types of Li et al. (2022). All have at least `r sdg_scar_min` scars.
 
@@ -385,15 +379,7 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
                            "PRA mean", "PRA GMD"))
 ```
 
-```{r}
-#| label: tbl-sdgtype
-#| tbl-cap: "Sandinggai cores by type. Scars, median (range); < 10, cores with fewer than 10 scars; SPI, ER and IR, cores whose scar directions are more concentrated than chance on that index; All inside, cores within the random interval on all three indices (in parentheses, those with fewer than 10 scars)."
-
-knitr::kable(si_tbl_sdgtype2, row.names = FALSE,
-             col.names = c("Type", "Cores", "Scars", "< 10", "SPI", "ER", "IR", "All inside"))
-```
-
-## S6.2 Liang Bua
+## S5.3 Liang Bua
 
 ```{r}
 #| label: tbl-s7-lb
@@ -406,11 +392,11 @@ knitr::kable(si_tbl_s7_lb, row.names = FALSE,
 
 \newpage
 
-# S7 Sensitivity analyses
+# S6 Sensitivity analyses
 
 Each analysis first reproduced the main-text results with the original settings and then changed one setting at a time. The full results are in `results/sens_*` of the repository ([[TODO: Zenodo DOI]]).
 
-## S7.1 CPI and PRA
+## S6.1 CPI and PRA
 
 These analyses used the 26 experimental and `r si8_n_sdg_periph` Sandinggai peripherally exploited cores. Each tested one source of error:
 
@@ -418,7 +404,7 @@ These analyses used the 26 experimental and `r si8_n_sdg_periph` Sandinggai peri
 - **Direction recording error.** Each removal direction was turned by a small random angle (σ = `r paste(si8_sigma, collapse = ", ")`°; the median turn was `r paste(f(si8_defl_med, 1), collapse = ", ")`°, respectively).
 - **Truncated starting points.** In a share f = `r paste(si8_f, collapse = ", ")` of the scars, the starting point was moved inwards along the scar by up to half its length, as if the original start had been removed by later flaking.
 - **Errors in the reference frame.** The centre was shifted by `r paste(si8_shift, collapse = ", ")`% of the mean outline radius, or the plane was tilted by `r paste(si8_tilt, collapse = ", ")`°.
-- **Other definitions of the centre.** The average of the 64 outline points (a1), the average of the raw outline vertices (a2) and the centre of the scar starting points (b). Neither a2 nor b is a suitable centre: a2 shifts towards parts of the outline traced with more points, and b marks where the scars lie rather than the centre of the core.
+- **Other definitions of the centre.** The average of the 64 outline points (a1), the average of the raw outline vertices (a2) and the centre of the scar starting points (b).
 
 ```{r}
 #| label: tbl-s8-robust
@@ -428,19 +414,9 @@ These analyses used the 26 experimental and `r si8_n_sdg_periph` Sandinggai peri
 knitr::kable(si_tbl_s8_robust, row.names = FALSE, col.names = si8_robust_colnames)
 ```
 
-Truncating half of the starting points lowered mean CPI by only `r f(-si8_trunc_cpi_shift[["Levallois"]], 2)`° on Levallois cores and `r f(-si8_trunc_cpi_shift[["Discoid"]], 2)`° on discoidal cores, on average. A 5% shift of the centre changed mean CPI by more than a few degrees on only one core, `r si8_frame_top_id`, which has `r si8_frame_n_scar_top` scars: its mean CPI changed by up to `r f(si8_frame_top_chg, 1)`°, against no more than `r f(si8_frame_next_chg, 1)`° on any other core (97.5th percentiles over replicates).
+Truncating half of the starting points lowered mean CPI by only `r f(-si8_trunc_cpi_shift[["Levallois"]], 2)`° on Levallois cores and `r f(-si8_trunc_cpi_shift[["Discoid"]], 2)`° on discoidal cores, on average.
 
-```{r}
-#| label: tbl-s8-cpi90
-#| tbl-cap: "Scars with CPI below 90°, that is, removals that appear to point along the edge or away from the centre, ordered by CPI. Scar, position in the core (ID in the data workbook in parentheses); CPI and PRA in degrees; L, scar length (mm); r/R, how far the starting point lies from the centre, as a fraction of the distance to the outline in the same direction (1 = on the outline); Start and End, coordinates in the data workbook."
-
-knitr::kable(si_tbl_s8_cpi90, row.names = FALSE,
-             col.names = c("Core", "Scar (ID)", "Class", "CPI", "PRA", "L", "r/R", "Start (x, y, z)", "End (x, y, z)"))
-```
-
-`r if (length(si8_cpi90_pose)) paste0("The pose of ", paste(si8_cpi90_pose, collapse = ", "), " was corrected before analysis; the table gives the original coordinates.") else ""` [[TODO: result of the inspection of these scars]]
-
-## S7.2 Directional indices
+## S6.2 Directional indices
 
 At all three scar length thresholds, `r si8_len_disc_beyond` of `r si8_len_disc_cores` discoidal cores had scar directions more concentrated than chance. The Liang Bua comparison at each threshold is given in @tbl-s8-len-lb.
 
@@ -464,7 +440,7 @@ knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_spi.png"))
 ```
 
-## S7.3 Spherical harmonic descriptor
+## S6.3 Spherical harmonic descriptor
 
 At all three scar length thresholds, the five experimental core types still differed (*p* ≤ `r .si_p(si8_len_wd_p_max)`), and all `r si8_len_pairs` pairs of types remained different after adjustment for multiple comparisons. @fig-sens-descriptor shows how truncated starting points and the highest degree *L* affect the comparisons. In the truncation analysis, start vectors were recalculated from the truncated starting points and the removal directions were left unchanged.
 
@@ -478,7 +454,7 @@ knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_descripto
 
 \newpage
 
-# S8 Code and computational environment
+# S7 Code and computational environment
 
 All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [[TODO: link to the package documentation]].
 
