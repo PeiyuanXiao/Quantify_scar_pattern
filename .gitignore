@@ -8,6 +8,14 @@ paper/_polish/
 # evidence lives here; promote a script into R/ before it becomes load-bearing.
 scratch/
 
+# --- scar checks: drawings and tables made to inspect single cores' scars, not
+# part of the pipeline; the scripts and everything they write stay local ---
+analysis/scripts/check_cpi_below90_plots.R
+analysis/scripts/check_spharm_specimen.R
+figures/checks/
+results/check_cpi_below90/
+results/check_spharm_specimen/
+
 # --- rendered manuscript output ---
 # templates/template.docx is the reference doc and stays tracked; these are
 # build products of `quarto render` and are regenerated from the .qmd sources.
