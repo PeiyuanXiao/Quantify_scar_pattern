@@ -1,0 +1,8 @@
+block,max_abs_diff,ok
+old compute_spi/compute_ei vs results/fabric/fabric.csv,1.1102230246251565e-16,TRUE
+rarefied (project code) vs results/sandinggai_summary/sdg_cores.csv,1.1102230246251565e-16,TRUE
+rarefied (project code) vs results/ideal_models/ideal_models_rarefied.csv,1.1102230246251565e-16,TRUE
+"LB raw IR, ER (project code) vs results/fig_archaeo/fig_archaeo_values.csv",5.551115123125783e-17,TRUE
+LB rarefied k = 3 full enumeration vs lb_subset_cores.csv (all enumerated),1.3877787807814457e-17,TRUE
+EXP 22 features: W*d statistic vs results/sh_type_test/pm_type_test.csv,0,TRUE
+LB 22 features: W*d statistic vs results/liangbua_sh_test/pm_lb_tests.csv,1.1102230246251565e-16,TRUE

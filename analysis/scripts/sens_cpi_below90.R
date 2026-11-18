@@ -14,12 +14,10 @@
 #     r_over_R uses the nearest crossing and r_over_R_far the farthest
 #   start_to_outline_over_Rbar: 3D distance from the start to the outline
 #     polyline / mean landmark radius (Rbar)
-#   start and end coordinates as recorded in the workbook (read_scar_orientation(
-#     apply_pose = FALSE)), and the same points in the analysis frame (pose
-#     repairs applied; pose_repaired says whether the core has one)
+#   start and end coordinates as recorded in the workbook (read_scar_orientation())
 # Sorted by CPI, smallest first.
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines/;
+# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv;
 #         results/angle_summary/cpi_pra_descriptive.csv, results/scar_angles/
 # Output: results/sens_cpi_below90/cpi_below90.csv
 # Seed  : none
@@ -27,10 +25,8 @@
 source("analysis/scripts/setup.R")
 OUT <- "sens_cpi_below90"
 
-raw_an <- read_scar_orientation()                      # analysis frame
-raw_wb <- read_scar_orientation(apply_pose = FALSE)    # workbook coordinates
-stopifnot(identical(raw_an$ID, raw_wb$ID), identical(raw_an$Scar_ID, raw_wb$Scar_ID))
-specs <- specimen_vectors(raw_an)
+raw_wb <- read_scar_orientation()                      # workbook coordinates
+specs <- specimen_vectors(raw_wb)
 cp_desc <- sens_read("angle_summary", "cpi_pra_descriptive.csv")
 cls <- ifelse(cp_desc$assemblage == "EXP", paste("EXP", cp_desc$class), paste("SDG", cp_desc$type))
 ps <- rbind(sens_read("scar_angles", "cpi_per_scar.csv")[, c("ID", "scar", "CPI", "PRA", "L")],
@@ -51,7 +47,7 @@ rows <- list()
 for (k in seq_len(nrow(cp_desc))) {
   id <- cp_desc$ID[k]
   sp <- specs[[id]]
-  ob <- outline_basis(outline_path(id), 64L)
+  ob <- outline_basis(id, 64L)
   B <- ob$plane$basis[1:2, , drop = FALSE]
   cen <- ob$centroid_area
   a <- ring_angles(sp$S, sp$v_hat, cen, ob$normal)
@@ -63,8 +59,7 @@ for (k in seq_len(nrow(cp_desc))) {
   if (any(abs(loop2[nrow(loop2), ] - loop2[1, ]) > 1e-9)) loop2 <- rbind(loop2, loop2[1, ])
   Rbar <- mean(sqrt(rowSums(sweep(ob$landmarks, 2, cen)^2)))
   wb <- raw_wb[raw_wb$ID == id, ][sp$keep, ]
-  an <- raw_an[raw_an$ID == id, ][sp$keep, ]
-  stopifnot(nrow(wb) == nrow(sp$S), sens_near(as.vector(as.matrix(an[, c("Start_X", "Start_Y", "Start_Z")])),
+  stopifnot(nrow(wb) == nrow(sp$S), sens_near(as.vector(as.matrix(wb[, c("Start_X", "Start_Y", "Start_Z")])),
                                          as.vector(sp$S)))
   for (j in lo) {
     s2 <- as.vector((sp$S[j, ] - cen) %*% t(B))
@@ -77,10 +72,7 @@ for (k in seq_len(nrow(cp_desc))) {
       r_over_R_far = if (length(hits)) rr / hits[length(hits)] else NA_real_, n_cross = length(hits),
       start_to_outline_over_Rbar = dist / Rbar,
       wb_Start_X = wb$Start_X[j], wb_Start_Y = wb$Start_Y[j], wb_Start_Z = wb$Start_Z[j],
-      wb_End_X = wb$End_X[j], wb_End_Y = wb$End_Y[j], wb_End_Z = wb$End_Z[j],
-      pose_repaired = isTRUE(an$pose_repaired[j]),
-      an_Start_X = an$Start_X[j], an_Start_Y = an$Start_Y[j], an_Start_Z = an$Start_Z[j],
-      an_End_X = an$End_X[j], an_End_Y = an$End_Y[j], an_End_Z = an$End_Z[j])
+      wb_End_X = wb$End_X[j], wb_End_Y = wb$End_Y[j], wb_End_Z = wb$End_Z[j])
   }
 }
 tab <- do.call(rbind, rows)

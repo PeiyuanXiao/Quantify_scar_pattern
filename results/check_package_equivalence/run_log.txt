@@ -1,0 +1,272 @@
+=== Package equivalence check ===
+ quantity                                   
+ spharmlithic (new, checked) version        
+ spharmlithic (new) RemoteSha               
+ spharmlithic (new) library                 
+ spharmlithic (new) built                   
+ spharmlithic (old, formal pipeline) version
+ spharmlithic (old) RemoteSha               
+ spharmlithic (old) library                 
+ spharmlithic (old) built                   
+ R version                                  
+ platform                                   
+ value                                      
+ 0.1.0                                      
+ 12ffd30a58e81d4f517b08d6d2ac546f8e1e7ac3   
+ F:/R/lib_spharm_check                      
+ R 4.6.1; ; 2026-11-17 22:30:55 UTC; windows
+ 0.1.0                                      
+ 4103282ef444084b3a72da1608300a42db4b854b   
+ F:/R/R-4.6.1/library                       
+ R 4.6.1; ; 2026-10-28 02:11:26 UTC; windows
+ R version 4.6.1 (2026-06-24 ucrt)          
+ x86_64-w64-mingw32                         
+  wrote results/check_package_equivalence/env.csv (10 rows)
+  wrote results/check_package_equivalence/1_lb_min_length_counts.csv (21 rows)
+
+  project side: running the project code with the old package in a separate process ...
+  project process used spharmlithic 4103282ef444084b3a72da1608300a42db4b854b from F:/R/R-4.6.1/library/spharmlithic 
+                                                                      block
+                    old compute_spi/compute_ei vs results/fabric/fabric.csv
+        rarefied (project code) vs results/sandinggai_summary/sdg_cores.csv
+  rarefied (project code) vs results/ideal_models/ideal_models_rarefied.csv
+ LB raw IR, ER (project code) vs results/fig_archaeo/fig_archaeo_values.csv
+ LB rarefied k = 3 full enumeration vs lb_subset_cores.csv (all enumerated)
+    EXP 22 features: W*d statistic vs results/sh_type_test/pm_type_test.csv
+  LB 22 features: W*d statistic vs results/liangbua_sh_test/pm_lb_tests.csv
+ max_abs_diff   ok
+     1.11e-16 TRUE
+     1.11e-16 TRUE
+     1.11e-16 TRUE
+     5.55e-17 TRUE
+     1.39e-17 TRUE
+     0.00e+00 TRUE
+     1.11e-16 TRUE
+  wrote results/check_package_equivalence/0_project_side_validation.csv (7 rows)
+
+=== 2.1 raw and rarefied SPI, ER, IR ===
+  wrote results/check_package_equivalence/2_1_indices_raw_rarefied.csv (846 rows)
+  wrote results/check_package_equivalence/2_1_rarefied_full_enumeration.csv (75 rows)
+  wrote results/check_package_equivalence/2_1_lb_k4_k6.csv (189 rows)
+  wrote results/check_package_equivalence/2_1_old_vs_new_compute_spi_ei.csv (756 rows)
+
+=== 2.2 random intervals ===
+  wrote results/check_package_equivalence/2_2_random_interval.csv (594 rows)
+  wrote results/check_package_equivalence/2_2_verdicts.csv (360 rows)
+  wrote results/check_package_equivalence/2_2_verdicts_changed.csv (0 rows)
+  wrote results/check_package_equivalence/2_2_tbl_s5_exp.csv (6 rows)
+
+=== 2.3 CPI and PRA ===
+  wrote results/check_package_equivalence/2_3a_planes.csv (44 rows)
+  wrote results/check_package_equivalence/2_3a_per_scar.csv (768 rows)
+  wrote results/check_package_equivalence/2_3a_per_core.csv (44 rows)
+  wrote results/check_package_equivalence/2_3a_frame_check.csv (44 rows)
+
+=== 2.4 SP-SPHARM features ===
+  wrote results/check_package_equivalence/2_4_features_per_core.csv (1738 rows)
+  wrote results/check_package_equivalence/2_4_features_by_feature.csv (44 rows)
+
+=== 2.5 group tests ===
+  wrote results/check_package_equivalence/2_5_compare_groups_pairwise.csv (10 rows)
+  wrote results/check_package_equivalence/2_5_compare_groups_overall.csv (2 rows)
+  wrote results/check_package_equivalence/2_5_compare_groups_exp_package_overall_all_tests.csv (3 rows)
+  wrote results/check_package_equivalence/2_5_compare_indices_lb.csv (10 rows)
+  wrote results/check_package_equivalence/2_5_compare_indices_exp_cpi_pra.csv (4 rows)
+
+=== text values ===
+  wrote results/check_package_equivalence/5_text_values.csv (118 rows)
+                                 variable project_text package_text
+ lb_d_ir_raw_lo (tbl-liangbua, seed 2226)         0.60         0.61
+ lb_d_ir_raw_hi (tbl-liangbua, seed 2226)         2.55         2.57
+ lb_d_ir_rar_lo (tbl-liangbua, seed 2226)        -0.20        -0.18
+ lb_d_ir_rar_hi (tbl-liangbua, seed 2226)         1.74         1.83
+  lb_d_ir_k4_lo (tbl-liangbua, seed 2226)        -0.10        -0.07
+  lb_d_ir_k4_hi (tbl-liangbua, seed 2226)         1.87         1.93
+  lb_d_ir_k5_lo (tbl-liangbua, seed 2226)        -0.05        -0.03
+  lb_d_ir_k5_hi (tbl-liangbua, seed 2226)         1.95         1.99
+  lb_d_ir_k6_lo (tbl-liangbua, seed 2226)         0.05         0.06
+  lb_d_ir_k6_hi (tbl-liangbua, seed 2226)         2.09         2.14
+ lb_d_er_raw_hi (tbl-liangbua, seed 2226)         2.16         2.17
+ lb_d_er_rar_hi (tbl-liangbua, seed 2226)         1.94         1.99
+  lb_d_er_k4_lo (tbl-liangbua, seed 2226)         0.27         0.26
+  lb_d_er_k4_hi (tbl-liangbua, seed 2226)         2.28         2.29
+  lb_d_er_k5_hi (tbl-liangbua, seed 2226)         2.42         2.43
+  lb_d_er_k6_lo (tbl-liangbua, seed 2226)         0.37         0.38
+  wrote results/check_package_equivalence/3_summary.csv (50 rows)
+  wrote results/check_package_equivalence/package_messages.csv (9 rows)
+
+=== summary ===
+ section
+ 1      
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.1    
+ 2.2    
+ 2.2    
+ 2.2    
+ 2.2    
+ 2.2    
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.3a   
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.4    
+ 2.5    
+ 2.5    
+ 2.5    
+ 2.5    
+ 2.5    
+ 2.5    
+ 2.5    
+ 2.5    
+ item                                                                              
+ Liang Bua scars kept: liangbua_select() vs min_length = 5                         
+ IM raw SPI/ER/IR                                                                  
+ IM rarefied m = 3, C(n,3) <= 2000: every combination                              
+ IM rarefied m = 3, C(n,3) > 2000: 2000 drawn                                      
+ SDG (49) raw SPI/ER/IR                                                            
+ SDG (49) rarefied m = 3, C(n,3) <= 2000: every combination                        
+ SDG (49) rarefied m = 3, C(n,3) > 2000: 2000 drawn                                
+ EXP (58) raw SPI/ER/IR                                                            
+ EXP (58) rarefied m = 3, C(n,3) <= 2000: every combination                        
+ EXP (58) rarefied m = 3, C(n,3) > 2000: 2000 drawn                                
+ EXP (other) raw SPI/ER/IR                                                         
+ EXP (other) rarefied m = 3, C(n,3) <= 2000: every combination                     
+ LB raw SPI/ER/IR                                                                  
+ LB rarefied m = 3, C(n,3) <= 2000: every combination                              
+ rarefied m = 3 at full enumeration, cores with C(n,3) > 2000 (both sides)         
+ LB rarefied k = 4-6, every combination                                            
+ LB rarefied k = 4-6, 2000 drawn                                                   
+ LB rarefied k = 4-6 at full enumeration (both sides)                              
+ old compute_spi/compute_ei (fabric.csv) vs new $SPI_raw, $ER_raw, $IR_raw, lambdas
+ random interval SPI, n = 3..37 (bounds)                                           
+ random interval ER, n = 3..37 (bounds)                                            
+ random interval IR, n = 3..37 (bounds)                                            
+ verdict per specimen x index (EXP all, SDG 49, IM): changed calls                 
+ tbl-s5-exp counts (incl. Discoid any = 0/5)                                       
+ plane normal angle (deg), outlines.csv                                            
+ plane centre distance (mm), outlines.csv                                          
+ per-scar CPI (deg), outlines.csv                                                  
+ per-scar PRA (deg), outlines.csv                                                  
+ per-core CPI_mean, outlines.csv                                                   
+ per-core CPI_GMD, outlines.csv                                                    
+ per-core PRA_mean, outlines.csv                                                   
+ per-core PRA_GMD, outlines.csv                                                    
+ per-core n_cpi, outlines.csv                                                      
+ frame check: package start_dist vs project resid_frac                             
+ EXP (58) features, block dir                                                      
+ EXP (58) features, block start                                                    
+ EXP (58) features, block same                                                     
+ EXP (58) features, block diff                                                     
+ LB (21) features, block dir                                                       
+ LB (21) features, block start                                                     
+ LB (21) features, block same                                                      
+ LB (21) features, block diff                                                      
+ compare_groups W*d statistic (EXP overall, 10 pairs, LB)                          
+ compare_groups W*d p (EXP overall, LB)                                            
+ compare_groups pairwise W*d p and Holm p (one call, seed SEED + 3500)             
+ compare_groups pairwise W*d p and Holm p (per-pair seeds SEED + 3600 + k)         
+ compare_indices LB: Welch p, means, SMD (raw, k = 3..6)                           
+ compare_indices LB: SMD 95% CI, seed = formal SEED_LB + 20                        
+ compare_indices LB: SMD 95% CI, package default seed 2226                         
+ compare_indices EXP Levallois vs Discoid: Welch p and means (CPI/PRA mean, GMD)   
+ n_compared max_abs_diff class                 
+  21        0.00e+00     consistent            
+  36        1.11e-16     consistent            
+  24        1.11e-16     consistent            
+  12        0.00e+00     consistent            
+ 147        1.11e-16     consistent            
+ 144        1.11e-16     consistent            
+   3        0.00e+00     consistent            
+ 174        1.11e-16     consistent            
+ 114        0.00e+00     consistent            
+  60        0.00e+00     consistent            
+   3        5.55e-17     consistent            
+   3        0.00e+00     consistent            
+  63        5.55e-17     consistent            
+  63        1.39e-17     consistent            
+  75        0.00e+00     consistent            
+ 126        5.55e-17     consistent            
+  63        5.55e-17     consistent            
+ 189        0.00e+00     consistent            
+ 756        9.99e-16     consistent            
+  70        1.22e-15     consistent            
+  70        6.52e-16     consistent            
+  70        6.11e-16     consistent            
+ 360        0.00e+00     consistent            
+  30        0.00e+00     consistent            
+  44        0.00e+00     consistent            
+  44        0.00e+00     consistent            
+ 768        2.84e-14     consistent            
+ 768        7.11e-15     consistent            
+  44        2.84e-14     consistent            
+  44        1.42e-14     consistent            
+  44        7.11e-15     consistent            
+  44        3.55e-15     consistent            
+  44        0.00e+00     consistent            
+  44        0.00e+00     consistent            
+ 348        0.00e+00     consistent            
+ 290        0.00e+00     consistent            
+ 348        0.00e+00     consistent            
+ 290        0.00e+00     consistent            
+ 126        0.00e+00     consistent            
+ 105        0.00e+00     consistent            
+ 126        0.00e+00     consistent            
+ 105        0.00e+00     consistent            
+  12        7.11e-15     consistent            
+   2        0.00e+00     consistent            
+  20        3.80e-03     Monte Carlo difference
+  20        6.60e-03     Monte Carlo difference
+  40        2.22e-16     consistent            
+  20        2.22e-16     consistent            
+  20        8.11e-02     substantive difference
+  12        6.38e-16     consistent            
+  wrote results/check_package_equivalence/si_repro_table.csv (7 rows)
+ row n_cores_text                                                              
+ 1   58 experimental, 49 Sandinggai, 12 idealised and 21 Liang Bua             
+ 2   as above                                                                  
+ 3   58 experimental, 49 Sandinggai and 12 idealised                           
+ 4   26 experimental and 18 Sandinggai peripherally exploited cores (768 scars)
+ 5   58 experimental and 21 Liang Bua                                          
+ 6   58 experimental and 21 Liang Bua                                          
+ 7   21 Liang Bua and 26 experimental peripherally exploited cores             
+ max_abs_diff p_pair_max_diff n_sig_project n_sig_package n_calls_changed
+ 1.11e-16         NA          NA            NA            NA             
+ 1.11e-16         NA          NA            NA            NA             
+ 1.22e-15         NA          NA            NA             0             
+ 2.84e-14         NA          NA            NA            NA             
+ 0.00e+00         NA          NA            NA            NA             
+ 7.11e-15     0.0066          10            10            NA             
+ 6.38e-16         NA          NA            NA            NA             
+
+real	0m51.691s
+user	0m0.031s
+sys	0m0.015s

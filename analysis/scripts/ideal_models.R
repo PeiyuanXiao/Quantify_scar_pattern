@@ -5,7 +5,7 @@
 # Same function and settings as every other rarefied value of the text:
 # rarefied_indices(), m = 3, at most max_comb combinations.
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/derived/pose_repairs.csv;
+# Input : data/raw/Scar_orientation_data.xlsx;
 #         results/fabric/fabric.csv (the scar counts, checked)
 # Output: results/ideal_models/ideal_models_rarefied.csv
 # Seed  : RAREFIED_SEED inside rarefied_indices() (the caller's stream is restored)

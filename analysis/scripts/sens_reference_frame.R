@@ -19,8 +19,8 @@
 #       200 replicates each
 #   centre_vertices  centre = arithmetic mean of the outline vertices: (a1) the 64
 #       equal-arc-length landmarks (= centroid_curve of outline_basis()), and
-#       (a2) the raw polyline vertices of the loop (B-spline samples, the
-#       repeated closing point dropped)
+#       (a2) the points of the outline (data/raw/outlines.csv, the closing
+#       point not repeated)
 #   centre_starts    centre = centroid of all the core's scar starts (b)
 # Per replicate: per-scar CPI and PRA (ring_angles()), core mean and GMD
 # (ring_angle_summary()), the change of every core value from the baseline,
@@ -28,7 +28,7 @@
 # SDG cores, and the number of scars (of all 768) with CPI < 90 deg.
 # The baseline must reproduce cpi_pra_descriptive.csv and the per-scar CPI/PRA.
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines/;
+# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv;
 #         results/angle_summary/cpi_pra_descriptive.csv,
 #         results/scar_angles/cpi_per_scar.csv, sdg_cpi_pra_per_scar.csv
 # Output: results/sens_reference_frame/frame_core_change.csv, frame_core_detail.csv,
@@ -59,7 +59,7 @@ cores <- data.frame(ID = cp_desc$ID,
 stopifnot(nrow(cores) == 44L)
 geo <- lapply(cores$ID, function(id) {
   sp <- specs[[id]]
-  ob <- outline_basis(outline_path(id), 64L)
+  ob <- outline_basis(id, 64L)
   B <- ob$plane$basis
   loop <- ob$loop
   if (all(abs(loop[nrow(loop), ] - loop[1, ]) < 1e-12)) loop <- loop[-nrow(loop), , drop = FALSE]

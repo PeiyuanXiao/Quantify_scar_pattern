@@ -4,7 +4,7 @@
 # 2026-10-20.
 #
 # Sample: the 26 EXP peripheral cores (Levallois 21, Discoid 5), reference of
-# scar_angles.R (outline_basis(outline_path(id), 64): area centroid, best-fit
+# scar_angles.R (outline_basis(id, 64): area centroid, best-fit
 # plane). Each scar is affected with probability f; an affected scar has its
 # start moved along its own removal direction, S' = S + u L v_hat (u ~ U(0,
 # 0.5)); v_hat, centre and plane unchanged. f = 0.1, 0.2, 0.3, 0.5, 200
@@ -14,7 +14,7 @@
 # f = 0 must reproduce cpi_pra_descriptive.csv, the per-scar angles and lengths
 # and the Levallois - Discoid Welch tests (tbl-angles).
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines/;
+# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv;
 #         results/scar_angles/cpi_per_scar.csv, results/angle_summary/cpi_pra_descriptive.csv
 # Output: results/sens_start_truncation/trunc_levdisc.csv, trunc_class_shift.csv
 # Seed  : PROJECT_SEED + 1800000 + 1000 i + r before replicate r of setting i
@@ -38,7 +38,7 @@ cores <- data.frame(ID = cp_desc$ID, class = cp_desc$class)
 stopifnot(nrow(cores) == 26L, sum(cores$class == "Levallois") == 21L, sum(cores$class == "Discoid") == 5L)
 geo <- lapply(cores$ID, function(id) {
   sp <- specs[[id]]
-  ob <- outline_basis(outline_path(id), 64L)
+  ob <- outline_basis(id, 64L)
   list(S = sp$S, V = sp$v_hat, L = sp$L, centre = ob$centroid_area, normal = ob$normal)
 })
 n_sc <- vapply(geo, function(g) nrow(g$V), 1L)

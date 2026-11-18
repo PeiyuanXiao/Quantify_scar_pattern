@@ -4,11 +4,6 @@
 raw_path <- function(...) here::here("data", "raw", ...)
 
 # create-on-demand output locations
-derived_dir <- function(...) {
-  p <- here::here("data", "derived", ...)
-  dir.create(p, recursive = TRUE, showWarnings = FALSE)
-  p
-}
 results_dir <- function(...) {
   p <- here::here("results", ...)
   dir.create(p, recursive = TRUE, showWarnings = FALSE)
@@ -21,8 +16,6 @@ figures_dir <- function(...) {
 }
 
 PATH_SCAR_XLSX   <- function() raw_path("Scar_orientation_data.xlsx")
-PATH_DIRECTION   <- function() raw_path("SPHARM_direction.csv")
-PATH_ALIGNED_SVD <- function() raw_path("directions_aligned_svd.csv")
 PATH_SDG_METRIC  <- function() raw_path("SDG_core_metric.xlsx")
 
 COORD_COLS <- c("Start_X", "Start_Y", "Start_Z", "End_X", "End_Y", "End_Z")
@@ -30,9 +23,9 @@ COORD_COLS <- c("Start_X", "Start_Y", "Start_Z", "End_X", "End_Y", "End_Z")
 # Read Scar_orientation_data.xlsx, all sheets stacked in file order (Ideal_model,
 # Archeaogical_model, Exp_model), ID trimmed, one row per scar. A fixed schema is
 # built per sheet before binding: the sheets do not share every column, and
-# absent columns become NA. `apply_pose = TRUE` moves the specimens that have a
-# stored pose repair (apply_pose_repairs(), pose_repair.R).
-read_scar_orientation <- function(path = PATH_SCAR_XLSX(), apply_pose = TRUE) {
+# absent columns become NA. The coordinates are returned as they are in the
+# workbook.
+read_scar_orientation <- function(path = PATH_SCAR_XLSX()) {
   if (!file.exists(path)) {
     stop("Scar_orientation_data.xlsx not found at ", path, call. = FALSE)
   }
@@ -54,16 +47,7 @@ read_scar_orientation <- function(path = PATH_SCAR_XLSX(), apply_pose = TRUE) {
     out
   }))
   raw$Typology[is.na(raw$Typology) | raw$Typology == "nan"] <- ""
-  if (apply_pose) raw <- apply_pose_repairs(raw) else raw$pose_repaired <- FALSE
   raw
-}
-
-read_spharm_direction <- function(path = PATH_DIRECTION()) {
-  readr::read_csv(path, show_col_types = FALSE)
-}
-
-read_directions_aligned_svd <- function(path = PATH_ALIGNED_SVD()) {
-  readr::read_csv(path, show_col_types = FALSE)
 }
 
 # The recorded core type of every SDG specimen, from SDG_core_metric.xlsx:

@@ -20,6 +20,20 @@ suppressPackageStartupMessages(library(dplyr))
 .rdc <- function(...) readr::read_csv(.res(...), comment = "#", show_col_types = FALSE)
 short_id <- function(id) sub("_.*$", "", id)
 
+# Cross-references between the manuscript and the supplementary material
+# (R/xref.R). The number of a figure, table or section is read from the Quarto
+# source when the reference is made, so a renumbered item is cited by its new
+# number; a label that does not exist stops the render.
+#   si("tbl-x") -> "Table S3", si("fig-x") -> "Fig. S1", si("sec-si-x") -> "Section S4.3"
+#   mt("fig-x") -> "Fig. 5",   mt("tbl-x") -> "Table 3", mt("sec-x")    -> "Section 4.3"
+#   si_n(), mt_n(): the number alone ("S3", "5"), for "Tables S3 and S4"
+.xref_si <- function(label) xref_lookup(here::here("paper", "supplementary_1.qmd"), label)
+.xref_mt <- function(label) xref_lookup(here::here("paper", "manuscript.qmd"), label)
+si_n <- function(label) paste0("S", .xref_si(label)$number)
+si   <- function(label) paste(XREF_WORD[[.xref_si(label)$type]], si_n(label))
+mt_n <- function(label) .xref_mt(label)$number
+mt   <- function(label) paste(XREF_WORD[[.xref_mt(label)$type]], mt_n(label))
+
 # ---------------------------------------------------------------------------
 # 2. The result tables
 # ---------------------------------------------------------------------------
@@ -255,10 +269,6 @@ grad_n     <- unique(grad$n)
 grad_draws <- unique(grad$n_draws)
 grad_real  <- readRDS(.res("gradients", "gradient_sim.rds"))$spec$R_REAL
 stopifnot(length(grad_n) == 1L, length(grad_draws) == 1L)
-
-# the power spectrum P_1..P_6, closed form against the production coefficients:
-# the lowest correlation over the six degrees (58 EXP cores)
-sh_pow_cor_min <- min(.rd("sh_coef_check", "power_check.csv")$cor)
 
 spi_val      <- .rd("baseline", "spi_analytic_validation.csv")
 spi_val_zmax <- max(abs(spi_val$z[spi_val$role == "table"]))
@@ -680,86 +690,6 @@ stopifnot(nrow(si_tbl_fp_lb) == 6L, !anyNA(si_tbl_fp_lb),
           pc(fp_lb_rar_min) %in% si_tbl_fp_lb$rarefied_welch, pc(fp_lb_rar_max) %in% si_tbl_fp_lb$rarefied_welch,
           setequal(c(pc(fp_lb_raw_ir_min), pc(fp_lb_raw_ir_max)), si_tbl_fp_lb$raw_welch[.ir_rows]),
           setequal(c(pc(fp_lb_rar_ir_min), pc(fp_lb_rar_ir_max)), si_tbl_fp_lb$rarefied_welch[.ir_rows]))
-
-# 11.4 SDG12 (analysis/scripts/shuidonggou_*.R), dolomite against chert, by scar class
-s12_pt <- .rd("shuidonggou_tests", "sdg12_parameter_tests.csv")                         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-.s12 <- function(reading, v, col) s12_pt[[col]][s12_pt$reading == reading & s12_pt$variable == v]
-.PL <- "platform scars: rarefied index"; .MB <- "microblade scars: rarefied index"
-.BO <- "body scars: rarefied index";     .AL <- "all scars: rarefied index"
-# cores entering each comparison (the same for every index of a scar class; checked below)
-sdg12_ndol_plat_count <- .s12("platform scars: count", "n", "n_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_nch_plat_count  <- .s12("platform scars: count", "n", "n_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_ndol_plat <- .s12(.PL, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_nch_plat  <- .s12(.PL, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_ndol_mb   <- .s12(.MB, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_nch_mb    <- .s12(.MB, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_ndol_body <- .s12(.BO, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_nch_body  <- .s12(.BO, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_ndol_all  <- .s12(.AL, "rarefied_SPI", "n_dolomite")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_nch_all   <- .s12(.AL, "rarefied_SPI", "n_chert")            # results/shuidonggou_tests/sdg12_parameter_tests.csv
-stopifnot(.s12(.PL, "rarefied_ER", "n_dolomite") == sdg12_ndol_plat, .s12(.PL, "rarefied_ER", "n_chert") == sdg12_nch_plat,
-          .s12("platform scars: raw", "ER", "n_dolomite") == sdg12_ndol_plat,
-          .s12("platform scars: raw", "ER", "n_chert") == sdg12_nch_plat,
-          all(vapply(c("rarefied_ER", "rarefied_IR"), function(v) .s12(.MB, v, "n_dolomite") == sdg12_ndol_mb &&
-                       .s12(.MB, v, "n_chert") == sdg12_nch_mb &&
-                       .s12(.BO, v, "n_dolomite") == sdg12_ndol_body && .s12(.BO, v, "n_chert") == sdg12_nch_body &&
-                       .s12(.AL, v, "n_dolomite") == sdg12_ndol_all && .s12(.AL, v, "n_chert") == sdg12_nch_all, TRUE)))
-# rarefied indices by scar class: dolomite mean, chert mean, Welch p
-sdg12_plat_rspi_dol <- .s12(.PL, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_rspi_ch  <- .s12(.PL, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_rspi_p   <- .s12(.PL, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_rer_dol  <- .s12(.PL, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_rer_ch   <- .s12(.PL, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_rer_p    <- .s12(.PL, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rspi_dol   <- .s12(.MB, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rspi_ch    <- .s12(.MB, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rspi_p     <- .s12(.MB, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rer_dol    <- .s12(.MB, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rer_ch     <- .s12(.MB, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rer_p      <- .s12(.MB, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rir_dol    <- .s12(.MB, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rir_ch     <- .s12(.MB, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_mb_rir_p      <- .s12(.MB, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rspi_dol <- .s12(.BO, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rspi_ch  <- .s12(.BO, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rspi_p   <- .s12(.BO, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rer_dol  <- .s12(.BO, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rer_ch   <- .s12(.BO, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rer_p    <- .s12(.BO, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rir_dol  <- .s12(.BO, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rir_ch   <- .s12(.BO, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_body_rir_p    <- .s12(.BO, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rspi_dol  <- .s12(.AL, "rarefied_SPI", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rspi_ch   <- .s12(.AL, "rarefied_SPI", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rspi_p    <- .s12(.AL, "rarefied_SPI", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rer_dol   <- .s12(.AL, "rarefied_ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rer_ch    <- .s12(.AL, "rarefied_ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rer_p     <- .s12(.AL, "rarefied_ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rir_dol   <- .s12(.AL, "rarefied_IR", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rir_ch    <- .s12(.AL, "rarefied_IR", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_all_rir_p     <- .s12(.AL, "rarefied_IR", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-# platform scars: raw ER (3-D), and the platform scar count
-sdg12_plat_er_dol   <- .s12("platform scars: raw", "ER", "mean_dolomite")   # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_er_ch    <- .s12("platform scars: raw", "ER", "mean_chert")      # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_er_p     <- .s12("platform scars: raw", "ER", "p_welch")         # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_n_dol    <- .s12("platform scars: count", "n", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_n_ch     <- .s12("platform scars: count", "n", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-# platform scars: raw SPI, of the unit directions (this paper) and length-weighted (Clarkson et al., 2006;
-# Cao et al., 2025); the same cores as the rarefied indices of the platform scars
-.PR <- "platform scars: raw"; .PW <- "platform scars: raw, length-weighted"
-sdg12_plat_spi_dol  <- .s12(.PR, "SPI", "mean_dolomite")           # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_spi_ch   <- .s12(.PR, "SPI", "mean_chert")              # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_spi_p    <- .s12(.PR, "SPI", "p_welch")                 # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_wspi_dol <- .s12(.PW, "SPI_weighted", "mean_dolomite")  # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_wspi_ch  <- .s12(.PW, "SPI_weighted", "mean_chert")     # results/shuidonggou_tests/sdg12_parameter_tests.csv
-sdg12_plat_wspi_p   <- .s12(.PW, "SPI_weighted", "p_welch")        # results/shuidonggou_tests/sdg12_parameter_tests.csv
-stopifnot(.s12(.PR, "SPI", "n_dolomite") == sdg12_ndol_plat, .s12(.PR, "SPI", "n_chert") == sdg12_nch_plat,
-          .s12(.PW, "SPI_weighted", "n_dolomite") == sdg12_ndol_plat,
-          .s12(.PW, "SPI_weighted", "n_chert") == sdg12_nch_plat)# the core with scar vectors that is neither dolomite nor chert, left out of the comparisons
-s12_cores <- .rd("shuidonggou_vectors", "sdg12_cores.csv")                                # results/shuidonggou_vectors/sdg12_cores.csv
-.s12_out  <- s12_cores[s12_cores$has_vectors & !s12_cores$material %in% c("dolomite", "chert"), ]
-stopifnot(nrow(.s12_out) == 1L)
-sdg12_excl_material <- .s12_out$raw_material                      # results/shuidonggou_vectors/sdg12_cores.csv
 
 # every new value is a single, non-missing value (a failed lookup would give numeric(0))
 .new_2026_10 <- grep("^(pm_|np_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
@@ -1257,7 +1187,6 @@ si_tbl_s8_cpi90 <- data.frame(
   CPI = f(.si_c90$CPI, 1), PRA = f(.si_c90$PRA, 1), L = f(.si_c90$L, 1), rR = f(.si_c90$r_over_R, 2),
   start = .si_xyz(.si_c90$wb_Start_X, .si_c90$wb_Start_Y, .si_c90$wb_Start_Z),
   end = .si_xyz(.si_c90$wb_End_X, .si_c90$wb_End_Y, .si_c90$wb_End_Z))
-si8_cpi90_pose <- .si_c90$ID[.si_c90$pose_repaired]               # results/sens_cpi_below90/cpi_below90.csv
 stopifnot(all(.si_c90$n_cross == 1L))
 
 # S8.5 length weighting of SPI (sens_spi_weighting.R): the figure only, no values quoted
@@ -1467,3 +1396,59 @@ stopifnot(identical(.si_rb_groups, c("Scar length threshold", "Direction recordi
           identical(setdiff(si_tbl_s8_robust$perturbation, paste0("**", .si_rb_groups, "**")), unique(.si_rb_ag$row)),
           !anyNA(as.matrix(si_tbl_s8_robust)),
           si_tbl_s8_robust$perturbation[2] == "T = 0 mm (main analysis)")
+
+# ---- S7.1 reproduction with spharmlithic (tbl-repro), added 2026-11-17 ---------
+# results/check_package_equivalence/si_repro_table.csv is written outside the
+# targets pipeline by analysis/scripts/check_package_equivalence.R (row 4 from
+# make_public_outlines.R; run that first). One row per table row; the Cores and
+# Agreement columns are built from it here.
+.si_rp <- .si_read("check_package_equivalence", "si_repro_table.csv")  # results/check_package_equivalence/si_repro_table.csv
+stopifnot(identical(as.integer(.si_rp$row), 1:7), !anyNA(.si_rp$max_abs_diff), !anyNA(.si_rp$n_cores_text),
+          !anyNA(.si_rp$n_calls_changed[3]), !anyNA(unlist(.si_rp[6, c("p_pair_max_diff", "n_sig_project", "n_sig_package")])))
+# decimal places of agreement: floor(-log10(max |difference|)), at most 13
+.si_rp_dp <- function(x) if (x == 0) 13L else min(13L, as.integer(floor(-log10(x))))
+.si_rp_ident <- function(x) sprintf("Identical to at least %d decimal places", .si_rp_dp(x))
+.si_rp_agree <- function(i) {
+  r <- .si_rp[i, ]
+  switch(as.character(r$row),
+    "3" = if (r$n_calls_changed == 0) "Identical bounds; every core falls on the same side of the interval"
+          else sprintf("%s; %d core–index calls fall on a different side of the interval",
+                       .si_rp_ident(r$max_abs_diff), as.integer(r$n_calls_changed)),
+    "4" = .si_rp_ident(r$max_abs_diff),
+    "6" = paste0(if (r$max_abs_diff < 1e-12) "Identical statistics and overall *p* values"
+                 else paste0(.si_rp_ident(r$max_abs_diff), " for the statistics and overall *p* values"),
+                 ". Pairwise *p* values differ by up to ", f(r$p_pair_max_diff, 3),
+                 " because the random permutations differ; ",
+                 if (r$n_sig_project == 10 && r$n_sig_package == 10) "all ten pairs are significant in both"
+                 else sprintf("%d of 10 pairs are significant in the analysis reported here and %d with spharmlithic",
+                              as.integer(r$n_sig_project), as.integer(r$n_sig_package))),
+    "7" = if (r$max_abs_diff < 1e-12) "Identical when the same bootstrap seed is used"
+          else paste0(.si_rp_ident(r$max_abs_diff), " when the same bootstrap seed is used"),
+    .si_rp_ident(r$max_abs_diff))
+}
+si_tbl_repro <- data.frame(
+  result = c(paste0("Raw SPI, ER and IR (Sections ", mt_n("sec-results-indices"), ", ",
+                    mt_n("sec-results-scarcount"), ", ", mt_n("sec-results-liangbua"), "; Figs ",
+                    mt_n("fig-gradients"), ", ", mt_n("fig-scarcount"), "a and ", mt_n("fig-liangbua"), "; ",
+                    mt("tbl-liangbua"), ")"),
+             paste0("Rarefied SPI, ER and IR, subsets of 3–6 scars (Sections ", mt_n("sec-results-scarcount"),
+                    ", ", mt_n("sec-results-liangbua"), "; Figs ", mt_n("fig-scarcount"), "b, ",
+                    mt_n("fig-scarcount"), "c and ", mt_n("fig-liangbua"), "; ", mt("tbl-liangbua"), ")"),
+             paste0("Random reference intervals and the cores beyond them (Sections ", mt_n("sec-results-cpipra"),
+                    ", ", mt_n("sec-results-scarcount"), "; ", mt("fig-scarcount"), "a; Tables ",
+                    si_n("tbl-baseline"), " and ", si_n("tbl-s5-exp"), ")"),
+             paste0("CPI and PRA of each scar, and their core means and GMDs (Sections ", mt_n("sec-results-cpipra"),
+                    ", ", mt_n("sec-results-scarcount"), "; Figs ", mt_n("fig-angles"), " and ",
+                    mt_n("fig-scarcount"), "b; Tables ", si_n("tbl-s6-drift"), ", ", si_n("tbl-sdgcores"), " and ",
+                    si_n("tbl-s8-robust"), ")"),
+             paste0("Features of spatiodirectional SP-SPHARM (", mt("sec-results-scarcount"), "; ", mt("fig-lda"), ")"),
+             paste0("*W*~d~\\* tests among core types (", mt("sec-results-scarcount"), "; ", mt("tbl-pairwise"), ")"),
+             paste0("Welch tests and standardised mean differences with bootstrap intervals (Sections ",
+                    mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ", mt("tbl-liangbua"), ")")),
+  fun = c("`spi_ei_batch()`", "`spi_ei_batch()`", "`random_interval()`, `spi_ei_batch()`",
+          "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_spatiodirection()`", "`compare_groups()`",
+          "`compare_indices()`"),
+  cores = .si_rp$n_cores_text,
+  agreement = vapply(seq_len(nrow(.si_rp)), .si_rp_agree, ""),
+  stringsAsFactors = FALSE)
+si_repro_colnames <- c("Result (where reported)", "spharmlithic function", "Cores", "Agreement")

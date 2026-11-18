@@ -7,9 +7,8 @@
 #   unit-vector SPI (the text):           |sum_i v_hat_i| / n
 #   length-weighted SPI (Clarkson et al. 2006): |sum_i v_i| / sum_i |v_i|,
 #     v_i = End - Start at its recorded length
-# Both on the scars kept by derive_scar_vectors() (L > SCAR_LEN_MIN), in the
-# analysis frame (read_scar_orientation(), pose repairs applied; the repairs are
-# rigid, so lengths do not change).
+# Both on the scars kept by derive_scar_vectors() (L > SCAR_LEN_MIN), as read
+# by read_scar_orientation().
 # Check: the unit-vector SPI equals SPI of results/fabric/fabric.csv.
 #
 # Input : data/raw/Scar_orientation_data.xlsx, SDG_core_metric.xlsx;

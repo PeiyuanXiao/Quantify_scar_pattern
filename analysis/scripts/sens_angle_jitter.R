@@ -18,7 +18,7 @@
 # sigma = 0 must reproduce cpi_pra_descriptive.csv, the per-scar angles and the
 # Levallois - Discoid Welch tests (tbl-angles).
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines/;
+# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv;
 #         results/scar_angles/cpi_per_scar.csv, sdg_cpi_pra_per_scar.csv,
 #         results/angle_summary/cpi_pra_descriptive.csv
 # Output: results/sens_angle_jitter/jitter_levdisc.csv, jitter_realized.csv,
@@ -44,7 +44,7 @@ stopifnot(nrow(cores) == 44L, sum(cores$class == "EXP Levallois") == 21L,
           sum(cores$class == "EXP Discoid") == 5L, sum(cores$class == "SDG peripheral") == 18L)
 geo <- lapply(cores$ID, function(id) {
   sp <- specs[[id]]
-  ob <- outline_basis(outline_path(id), 64L)
+  ob <- outline_basis(id, 64L)
   list(S = sp$S, V = sp$v_hat, centre = ob$centroid_area, normal = ob$normal)
 })
 n_sc <- vapply(geo, function(g) nrow(g$V), 1L)

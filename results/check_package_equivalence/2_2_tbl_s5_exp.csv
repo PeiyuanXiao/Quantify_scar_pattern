@@ -1,0 +1,7 @@
+type,cores_project,SPI_project,ER_project,IR_project,any_project,cores_package,SPI_package,ER_package,IR_package,any_package
+Unidirectional,16,14,14,14,16,16,14,14,14,16
+Bidirectional,6,0,2,5,5,6,0,2,5,5
+Levallois,21,14,3,4,16,21,14,3,4,16
+Discoid,5,0,0,0,0,5,0,0,0,0
+Multiplatform,10,5,2,3,7,10,5,2,3,7
+All,58,33,21,26,44,58,33,21,26,44

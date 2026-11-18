@@ -18,10 +18,7 @@ The compendium quantifies flake scar patterning on cores: the directional indice
 
 - [:file_folder: paper](paper): Quarto source for the manuscript ([`manuscript.qmd`](paper/manuscript.qmd)), supplementary documents and the bibliography. Every in-text number is read from `results/` by [`_analysis.R`](paper/_analysis.R).
 
-- [:file_folder: data](data):
-
-  - `raw/` — scar orientation and core metric data, curve outlines of the cores' peripheries (`outlines/`), and the Liang Bua (Lin et al. 2024) and Shuidonggou 12 scar vectors (Cao et al. 2025).
-  - `derived/`
+- [:file_folder: data](data): the input data, all in `raw/`: scar orientation and core metric data, the peripheral outlines of the cores (`outlines.csv`) and the Liang Bua scar vectors (Lin et al. 2024). [`data/README.md`](data/README.md) describes every file: its contents, source, units and columns.
 
 - [:file_folder: R](R): shared functions (rarefied indices, random intervals, scar angles, spherical harmonic features).
 
