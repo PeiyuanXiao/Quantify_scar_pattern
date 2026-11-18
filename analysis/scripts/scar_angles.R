@@ -5,8 +5,8 @@
 # start-cloud values CPI_start, PRA_start beside them), and the Sandinggai
 # cores of the peripheral types that carry an outline.
 #
-# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines/,
-#         data/raw/SDG_core_metric.xlsx, data/derived/pose_repairs.csv
+# Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv,
+#         data/raw/SDG_core_metric.xlsx
 # Output: results/scar_angles/cpi.csv, cpi_per_scar.csv, pra.csv,
 #         sdg_cpi_pra_per_scar.csv
 # Seed  : none
@@ -28,7 +28,7 @@ angles_of <- function(sid, sp) {
   in_frame <- isTRUE(frames$in_frame[match(sid, frames$ID)])
   a_out <- NULL
   if (in_frame) {
-    ob <- outline_basis(outline_path(sid), 64L)
+    ob <- outline_basis(sid, 64L)
     a_out <- ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
   }
   list(start = a_start, out = a_out, in_frame = in_frame,
@@ -81,10 +81,10 @@ save_result(cpi_scar, "cpi_per_scar.csv", OUT)
 save_result(pra_tbl, "pra.csv", OUT)
 
 # ---- Sandinggai -----------------------------------------------------------------
-# Two cores fail outline_frame_check() although their frame is right: most of
-# their starts sit inboard of the rim, on the flaking surface, and no rigid
-# refit of the pose is admissible. Centre and plane come from the outline alone,
-# so both are read as they are.
+# Two cores fail outline_frame_check() although their outline and scars share
+# one frame: most of their starts sit inboard of the rim, on the flaking
+# surface, so the start-to-outline distance is large. Centre and plane come
+# from the outline alone, so both cores are included and read as they are.
 FRAME_ADMITTED   <- c("SDG_L3_1066", "SDG_L3_804")
 PERIPHERAL_TYPES <- c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")
 
@@ -95,7 +95,7 @@ sdg_meta <- sdg_sample()
 sdg_angles <- function(sid) {
   sp <- specs[[sid]]
   if (is.null(sp) || sp$n_good < 3 || !usable(sid)) return(NULL)
-  ob <- outline_basis(outline_path(sid), 64L)
+  ob <- outline_basis(sid, 64L)
   a <- ring_angles(sp$S, sp$v_hat, ob$centroid_area, ob$normal)
   tibble::tibble(ID = sid, block = sp$block, scar = seq_along(a$cpi),
                  CPI = a$cpi, PRA = a$pra, L = sp$L)

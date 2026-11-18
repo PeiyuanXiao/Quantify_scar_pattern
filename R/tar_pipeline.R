@@ -43,7 +43,6 @@ run_unit_script <- function(script, out, stage = NULL, desc = NULL,
 .S5 <- "Stage 5/9: Spherical harmonics"
 .S6 <- "Stage 6/9: Sandinggai case study"
 .S7 <- "Stage 7/9: Liang Bua case study"
-.S8 <- "Stage 8/9: Shuidonggou 12 case study"
 
 unit_fabric <- .make_unit_fn(
   "analysis/scripts/fabric.R", "results/fabric/fabric.csv",
@@ -140,11 +139,6 @@ unit_rarefaction_demo <- .make_unit_fn(
   "analysis/scripts/rarefaction_demo.R", "results/rarefaction_demo/rarefaction_demo_by_type.csv",
   .S4, "EXP cores subsampled at successively smaller scar counts")
 
-unit_sh_coef_check <- .make_unit_fn(
-  "analysis/scripts/sh_coef_check.R",
-  c("results/sh_coef_check/degree_check.csv", "results/sh_coef_check/power_check.csv"),
-  .S5, "closed-form SH coefficients against production SPHARM file")
-
 unit_pm_check <- .make_unit_fn(
   "analysis/scripts/pm_check.R",
   c("results/pm_check/pm_identity.csv", "results/pm_check/pm_random.csv",
@@ -224,20 +218,6 @@ unit_fig_archaeo <- .make_unit_fn(
 unit_liangbua_sh_test <- .make_unit_fn(
   "analysis/scripts/liangbua_sh_test.R", "results/liangbua_sh_test/pm_lb_tests.csv",
   .S7, "H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)")
-
-unit_shuidonggou_vectors <- .make_unit_fn(
-  "analysis/scripts/shuidonggou_vectors.R",
-  c("results/shuidonggou_vectors/sdg12_scars.csv", "results/shuidonggou_vectors/sdg12_cores.csv"),
-  .S8, "read Shuidonggou 12 TPS scar vector files")
-
-unit_shuidonggou_tests <- .make_unit_fn(
-  "analysis/scripts/shuidonggou_tests.R", "results/shuidonggou_tests/sdg12_parameter_tests.csv",
-  .S8, "dolomite vs chert comparisons by scar class")
-
-unit_fig_shuidonggou <- .make_unit_fn(
-  "analysis/scripts/fig_shuidonggou.R",
-  c("figures/fig_shuidonggou.png", "results/fig_shuidonggou/fig_shuidonggou_values.csv"),
-  .S8, "Figure -- Shuidonggou 12 platform SPI against platform scar count")
 
 # ---- supplementary material (added 2026-11) -----------------------------------------
 unit_ideal_models <- .make_unit_fn(

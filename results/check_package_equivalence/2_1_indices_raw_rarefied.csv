@@ -1,0 +1,847 @@
+group,ID,n,n_project,index,reading,enumerated,project,package,project_source,diff
+IM,IM_discoid,16,16,SPI,raw,NA,0.00543108960549521,0.005431089605495211,results/fabric/fabric.csv,1.734723475976807e-18
+IM,IM_biface,24,24,SPI,raw,NA,0.04113555554854583,0.04113555554854583,results/fabric/fabric.csv,0
+IM,IM_conical_unipolar_cortical,12,12,SPI,raw,NA,0.966253708970724,0.9662537089707239,results/fabric/fabric.csv,-1.1102230246251565e-16
+IM,IM_conical_unipolar_scarred,13,13,SPI,raw,NA,0.8952941303859053,0.8952941303859053,results/fabric/fabric.csv,0
+IM,IM_cylindrical_unipolar_cortical,12,12,SPI,raw,NA,0.999988446239816,0.999988446239816,results/fabric/fabric.csv,0
+IM,IM_cylindrical_unipolar_scarred,13,13,SPI,raw,NA,0.9262364038308158,0.9262364038308158,results/fabric/fabric.csv,0
+IM,IM_cylindrical_bipolar,12,12,SPI,raw,NA,5.637542694360815e-4,5.637542694360815e-4,results/fabric/fabric.csv,0
+IM,IM_Levallois_convergent,24,24,SPI,raw,NA,0.16748182896654654,0.16748182896654654,results/fabric/fabric.csv,0
+IM,IM_Levallois_laminar,25,25,SPI,raw,NA,0.16566265495915988,0.16566265495915988,results/fabric/fabric.csv,0
+IM,IM_Levallois_preferential,24,24,SPI,raw,NA,0.15357844110034471,0.15357844110034471,results/fabric/fabric.csv,0
+IM,IM_Multiplatform,6,6,SPI,raw,NA,0.00754536716196927,0.007545367161969272,results/fabric/fabric.csv,1.734723475976807e-18
+IM,IM_discoid_unifacial,8,8,SPI,raw,NA,0.4732479362762772,0.4732479362762772,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_55,6,6,SPI,raw,NA,0.575222444439425,0.575222444439425,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_155,15,15,SPI,raw,NA,0.46939873845801133,0.46939873845801133,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_188,7,7,SPI,raw,NA,0.9086957813055314,0.9086957813055314,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_434,6,6,SPI,raw,NA,0.8553946064834391,0.8553946064834391,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_804,6,6,SPI,raw,NA,0.4026138105415464,0.40261381054154644,results/fabric/fabric.csv,5.551115123125783e-17
+SDG (49),SDG_L3_890,4,4,SPI,raw,NA,0.8548481957618461,0.8548481957618461,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_978,7,7,SPI,raw,NA,0.527669041055665,0.527669041055665,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1066,12,12,SPI,raw,NA,0.7942737179825791,0.7942737179825791,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1416,11,11,SPI,raw,NA,0.6302131750895552,0.6302131750895552,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1437,8,8,SPI,raw,NA,0.5111287691117118,0.5111287691117118,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1492,12,12,SPI,raw,NA,0.5504153808500233,0.5504153808500233,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2165,6,6,SPI,raw,NA,0.12687167441016256,0.12687167441016256,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2182,13,13,SPI,raw,NA,0.9210578474510972,0.9210578474510971,results/fabric/fabric.csv,-1.1102230246251565e-16
+SDG (49),SDG_L4_1884,7,7,SPI,raw,NA,0.7013153067125465,0.7013153067125465,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1951,7,7,SPI,raw,NA,0.7901767019509014,0.7901767019509014,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2001,4,4,SPI,raw,NA,0.8371825777672697,0.8371825777672697,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2004,9,9,SPI,raw,NA,0.2418380839912582,0.2418380839912582,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2164,6,6,SPI,raw,NA,0.3807215580734951,0.3807215580734951,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4386,7,7,SPI,raw,NA,0.7593196367443085,0.7593196367443085,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4460,8,8,SPI,raw,NA,0.928688657464476,0.928688657464476,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4604,26,26,SPI,raw,NA,0.2577653780550863,0.2577653780550863,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3971,7,7,SPI,raw,NA,0.8520183878064291,0.8520183878064291,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_645,3,3,SPI,raw,NA,0.871044542047847,0.871044542047847,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1547,10,10,SPI,raw,NA,0.3921817645019301,0.39218176450193004,results/fabric/fabric.csv,-5.551115123125783e-17
+SDG (49),SDG_L3_1748,7,7,SPI,raw,NA,0.6941537785641343,0.6941537785641343,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1788,6,6,SPI,raw,NA,0.7047169340195912,0.7047169340195912,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2158,20,20,SPI,raw,NA,0.557161713329622,0.557161713329622,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1916,12,12,SPI,raw,NA,0.3058421618852653,0.3058421618852653,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2389,16,16,SPI,raw,NA,0.4129971072750097,0.4129971072750097,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3513,21,21,SPI,raw,NA,0.7900322818345135,0.7900322818345135,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3952,3,3,SPI,raw,NA,0.5925662009530446,0.5925662009530446,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2213,5,5,SPI,raw,NA,0.4692047434332699,0.4692047434332699,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2527,8,8,SPI,raw,NA,0.8293996124083497,0.8293996124083497,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2733,8,8,SPI,raw,NA,0.4025107644694648,0.4025107644694648,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4262,7,7,SPI,raw,NA,0.3335424897648992,0.3335424897648992,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3095,6,6,SPI,raw,NA,0.7023358536497356,0.7023358536497356,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_303,10,10,SPI,raw,NA,0.3202155971661545,0.3202155971661545,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1191,6,6,SPI,raw,NA,0.8156952632992666,0.8156952632992666,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1677,8,8,SPI,raw,NA,0.6835764269078269,0.6835764269078269,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2292,5,5,SPI,raw,NA,0.3565837492510524,0.3565837492510524,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3192,6,6,SPI,raw,NA,0.7431118915737533,0.7431118915737533,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3342,8,8,SPI,raw,NA,0.41895549007440375,0.41895549007440375,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3506,16,16,SPI,raw,NA,0.42255745874754497,0.42255745874754497,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3821,6,6,SPI,raw,NA,0.21785814145656943,0.21785814145656943,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4583,7,7,SPI,raw,NA,0.7238005944072636,0.7238005944072636,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1163,6,6,SPI,raw,NA,0.6193528264948112,0.6193528264948112,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2818,10,10,SPI,raw,NA,0.8414645514979668,0.8414645514979668,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3155,9,9,SPI,raw,NA,0.8487924859864171,0.8487924859864171,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3283,10,10,SPI,raw,NA,0.6870965193188345,0.6870965193188345,results/fabric/fabric.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,SPI,raw,NA,0.37900457626082623,0.37900457626082623,results/fabric/fabric.csv,0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,SPI,raw,NA,0.3992214748771324,0.3992214748771324,results/fabric/fabric.csv,0
+EXP (58),EXP03_Conical unidirectional,10,10,SPI,raw,NA,0.9199517228805012,0.9199517228805012,results/fabric/fabric.csv,0
+EXP (58),EXP04_Levallois preferential,29,29,SPI,raw,NA,0.40406760129133185,0.40406760129133185,results/fabric/fabric.csv,0
+EXP (58),EXP05_Levallois preferential,24,24,SPI,raw,NA,0.30810725751181117,0.30810725751181117,results/fabric/fabric.csv,0
+EXP (58),EXP06_Levallois convergent,22,22,SPI,raw,NA,0.5483630464190171,0.5483630464190171,results/fabric/fabric.csv,0
+EXP (58),EXP07_Levallois preferential,27,27,SPI,raw,NA,0.3374133602944177,0.3374133602944177,results/fabric/fabric.csv,0
+EXP (58),EXP08_Levallois preferential,28,28,SPI,raw,NA,0.4724126725478056,0.4724126725478056,results/fabric/fabric.csv,0
+EXP (58),EXP09_Levallois preferential,27,27,SPI,raw,NA,0.3181243063835072,0.3181243063835072,results/fabric/fabric.csv,0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,SPI,raw,NA,0.8384609202886374,0.8384609202886374,results/fabric/fabric.csv,0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,SPI,raw,NA,0.13045979535504987,0.13045979535504987,results/fabric/fabric.csv,0
+EXP (58),EXP12_Discoid,17,17,SPI,raw,NA,0.11893937158751476,0.11893937158751475,results/fabric/fabric.csv,-1.3877787807814457e-17
+EXP (58),EXP13_Conical unidirectional,16,16,SPI,raw,NA,0.45487820688154373,0.45487820688154373,results/fabric/fabric.csv,0
+EXP (58),EXP14_Levallois convergent,19,19,SPI,raw,NA,0.512322024202709,0.512322024202709,results/fabric/fabric.csv,0
+EXP (58),EXP15_Levallois convergent,17,17,SPI,raw,NA,0.604479148600373,0.604479148600373,results/fabric/fabric.csv,0
+EXP (58),EXP16_Discoid,17,17,SPI,raw,NA,0.11722490706703362,0.11722490706703362,results/fabric/fabric.csv,0
+EXP (58),EXP17_Discoid,18,18,SPI,raw,NA,0.1419911471621378,0.1419911471621378,results/fabric/fabric.csv,0
+EXP (58),EXP18_Discoid,16,16,SPI,raw,NA,0.3700014085543399,0.3700014085543399,results/fabric/fabric.csv,0
+EXP (58),EXP19_Levallois preferential,27,27,SPI,raw,NA,0.30167914226535486,0.30167914226535486,results/fabric/fabric.csv,0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,SPI,raw,NA,0.3256473419395323,0.3256473419395323,results/fabric/fabric.csv,0
+EXP (58),EXP21_Levallois preferential,37,37,SPI,raw,NA,0.2820838448374591,0.2820838448374591,results/fabric/fabric.csv,0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,SPI,raw,NA,0.6713983951138682,0.6713983951138682,results/fabric/fabric.csv,0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,SPI,raw,NA,0.8281794454961683,0.8281794454961683,results/fabric/fabric.csv,0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,SPI,raw,NA,0.932214155512077,0.932214155512077,results/fabric/fabric.csv,0
+EXP (58),EXP25_Levallois Nubian,24,24,SPI,raw,NA,0.4534953526718856,0.4534953526718856,results/fabric/fabric.csv,0
+EXP (58),EXP26_Levallois recurrent,21,21,SPI,raw,NA,0.5200970392946855,0.5200970392946855,results/fabric/fabric.csv,0
+EXP (58),EXP27_Levallois convergent,22,22,SPI,raw,NA,0.37706488843811686,0.37706488843811686,results/fabric/fabric.csv,0
+EXP (58),EXP28_Levallois convergent,21,21,SPI,raw,NA,0.5251937060220527,0.5251937060220527,results/fabric/fabric.csv,0
+EXP (58),EXP29_Levallois preferential,35,35,SPI,raw,NA,0.35749079548830026,0.35749079548830026,results/fabric/fabric.csv,0
+EXP (58),EXP30_Levallois Nubian,29,29,SPI,raw,NA,0.531572178901545,0.531572178901545,results/fabric/fabric.csv,0
+EXP (58),EXP31_Levallois laminar,32,32,SPI,raw,NA,0.2056667280381599,0.2056667280381599,results/fabric/fabric.csv,0
+EXP (58),EXP32_Conical unidirectional,16,16,SPI,raw,NA,0.42733303277550727,0.42733303277550727,results/fabric/fabric.csv,0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,SPI,raw,NA,0.22422867048727577,0.22422867048727577,results/fabric/fabric.csv,0
+EXP (58),EXP34_Multiplatform,12,12,SPI,raw,NA,0.550500738721356,0.550500738721356,results/fabric/fabric.csv,0
+EXP (58),EXP35_Levallois laminar,16,16,SPI,raw,NA,0.37712588801950775,0.37712588801950775,results/fabric/fabric.csv,0
+EXP (58),EXP36_Conical unidirectional,25,25,SPI,raw,NA,0.8453407444037192,0.8453407444037192,results/fabric/fabric.csv,0
+EXP (58),EXP37_Conical unidirectional,19,19,SPI,raw,NA,0.6374165299423231,0.6374165299423231,results/fabric/fabric.csv,0
+EXP (58),EXP38_Multiplatform,17,17,SPI,raw,NA,0.13489867313709072,0.13489867313709072,results/fabric/fabric.csv,0
+EXP (58),EXP39_Multiplatform,25,25,SPI,raw,NA,0.3603640201719499,0.36036402017194996,results/fabric/fabric.csv,5.551115123125783e-17
+EXP (58),EXP40_Conical unidirectional,24,24,SPI,raw,NA,0.5275727800573778,0.5275727800573778,results/fabric/fabric.csv,0
+EXP (58),EXP41_Subconical unidirectional,11,11,SPI,raw,NA,0.5002870110079529,0.5002870110079529,results/fabric/fabric.csv,0
+EXP (58),EXP42_Multiplatform,16,16,SPI,raw,NA,0.4434380021856379,0.4434380021856379,results/fabric/fabric.csv,0
+EXP (other),EXP43_Biface,19,19,SPI,raw,NA,0.1737725070239827,0.1737725070239827,results/fabric/fabric.csv,0
+EXP (58),EXP44_Multiplatform,14,14,SPI,raw,NA,0.34419483558412345,0.34419483558412345,results/fabric/fabric.csv,0
+EXP (58),EXP45_Conical unidirectional,19,19,SPI,raw,NA,0.9666793610266544,0.9666793610266545,results/fabric/fabric.csv,1.1102230246251565e-16
+EXP (58),EXP46_Conical unidirectional,19,19,SPI,raw,NA,0.9311939597488926,0.9311939597488926,results/fabric/fabric.csv,0
+EXP (58),EXP47_Conical bidirectional,13,13,SPI,raw,NA,0.4630903679921174,0.4630903679921174,results/fabric/fabric.csv,0
+EXP (58),EXP48_Multiplatform,17,17,SPI,raw,NA,0.6403226400027977,0.6403226400027977,results/fabric/fabric.csv,0
+EXP (58),EXP49_Discoid,12,12,SPI,raw,NA,0.27434752253232847,0.27434752253232847,results/fabric/fabric.csv,0
+EXP (58),EXP50_Multiplatform,13,13,SPI,raw,NA,0.30306413648149944,0.30306413648149944,results/fabric/fabric.csv,0
+EXP (58),EXP51_Conical unidirectional,15,15,SPI,raw,NA,0.6913293369780678,0.6913293369780678,results/fabric/fabric.csv,0
+EXP (58),EXP52_Levallois preferential,26,26,SPI,raw,NA,0.35583854354335825,0.35583854354335825,results/fabric/fabric.csv,0
+EXP (58),EXP53_Levallois recurrent,14,14,SPI,raw,NA,0.43116972869195497,0.43116972869195497,results/fabric/fabric.csv,0
+EXP (58),EXP54_Multiplatform,10,10,SPI,raw,NA,0.36987733654964033,0.36987733654964033,results/fabric/fabric.csv,0
+EXP (58),EXP55_Multiplatform,11,11,SPI,raw,NA,0.592943253443719,0.592943253443719,results/fabric/fabric.csv,0
+EXP (58),EXP56_Multiplatform,15,15,SPI,raw,NA,0.4417737108897723,0.44177371088977235,results/fabric/fabric.csv,5.551115123125783e-17
+EXP (58),EXP57_Conical bidirectional,14,14,SPI,raw,NA,0.4012841652796689,0.4012841652796689,results/fabric/fabric.csv,0
+EXP (58),EXP58_Conical unidirectional,16,16,SPI,raw,NA,0.47509023000308054,0.47509023000308054,results/fabric/fabric.csv,0
+EXP (58),EXP59_Subconical unidirectional,26,26,SPI,raw,NA,0.37352732046022746,0.37352732046022746,results/fabric/fabric.csv,0
+IM,IM_discoid,16,16,SPI,rarefied m = 3,TRUE,0.5044192736102949,0.5044192736102949,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_biface,24,24,SPI,rarefied m = 3,FALSE,0.5107887881993194,0.5107887881993194,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_conical_unipolar_cortical,12,12,SPI,rarefied m = 3,TRUE,0.9755418946218084,0.9755418946218085,results/ideal_models/ideal_models_rarefied.csv,1.1102230246251565e-16
+IM,IM_conical_unipolar_scarred,13,13,SPI,rarefied m = 3,TRUE,0.9197424944562976,0.9197424944562976,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_cylindrical_unipolar_cortical,12,12,SPI,rarefied m = 3,TRUE,0.9999915972631264,0.9999915972631265,results/ideal_models/ideal_models_rarefied.csv,1.1102230246251565e-16
+IM,IM_cylindrical_unipolar_scarred,13,13,SPI,rarefied m = 3,TRUE,0.9412021391466292,0.9412021391466291,results/ideal_models/ideal_models_rarefied.csv,-1.1102230246251565e-16
+IM,IM_cylindrical_bipolar,12,12,SPI,rarefied m = 3,TRUE,0.454548124977845,0.454548124977845,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_convergent,24,24,SPI,rarefied m = 3,FALSE,0.533709304673931,0.533709304673931,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_laminar,25,25,SPI,rarefied m = 3,FALSE,0.5337701933666644,0.5337701933666644,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_preferential,24,24,SPI,rarefied m = 3,FALSE,0.5307555722901102,0.5307555722901102,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Multiplatform,6,6,SPI,rarefied m = 3,TRUE,0.4309663603080866,0.4309663603080866,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_discoid_unifacial,8,8,SPI,rarefied m = 3,TRUE,0.6287519233589944,0.6287519233589944,results/ideal_models/ideal_models_rarefied.csv,0
+SDG (49),SDG_L3_55,6,6,SPI,rarefied m = 3,TRUE,0.6464367807388515,0.6464367807388515,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_155,15,15,SPI,rarefied m = 3,TRUE,0.6270081634164211,0.6270081634164211,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_188,7,7,SPI,rarefied m = 3,TRUE,0.92930713730557,0.9293071373055701,results/sandinggai_summary/sdg_cores.csv,1.1102230246251565e-16
+SDG (49),SDG_L3_434,6,6,SPI,rarefied m = 3,TRUE,0.88382939449566,0.88382939449566,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_804,6,6,SPI,rarefied m = 3,TRUE,0.5205656467990143,0.5205656467990143,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_890,4,4,SPI,rarefied m = 3,TRUE,0.8707660593714293,0.8707660593714293,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_978,7,7,SPI,rarefied m = 3,TRUE,0.6384688552305494,0.6384688552305494,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1066,12,12,SPI,rarefied m = 3,TRUE,0.851156699974733,0.851156699974733,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1416,11,11,SPI,rarefied m = 3,TRUE,0.7344465976896095,0.7344465976896095,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1437,8,8,SPI,rarefied m = 3,TRUE,0.6474843088117176,0.6474843088117176,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1492,12,12,SPI,rarefied m = 3,TRUE,0.6806214842009674,0.6806214842009674,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2165,6,6,SPI,rarefied m = 3,TRUE,0.4212666588163707,0.4212666588163707,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2182,13,13,SPI,rarefied m = 3,TRUE,0.9432339469228758,0.9432339469228758,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1884,7,7,SPI,rarefied m = 3,TRUE,0.772799400102013,0.772799400102013,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1951,7,7,SPI,rarefied m = 3,TRUE,0.8378552897495007,0.8378552897495007,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2001,4,4,SPI,rarefied m = 3,TRUE,0.8543399584710034,0.8543399584710034,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2004,9,9,SPI,rarefied m = 3,TRUE,0.4980777163328508,0.4980777163328508,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2164,6,6,SPI,rarefied m = 3,TRUE,0.51175471936632555,0.51175471936632555,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4386,7,7,SPI,rarefied m = 3,TRUE,0.8143004384240674,0.8143004384240674,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4460,8,8,SPI,rarefied m = 3,TRUE,0.945818143176288,0.9458181431762881,results/sandinggai_summary/sdg_cores.csv,1.1102230246251565e-16
+SDG (49),SDG_L4_4604,26,26,SPI,rarefied m = 3,FALSE,0.5559404020856422,0.5559404020856422,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3971,7,7,SPI,rarefied m = 3,TRUE,0.8851630533805652,0.8851630533805652,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_645,3,3,SPI,rarefied m = 3,TRUE,0.871044542047847,0.871044542047847,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1547,10,10,SPI,rarefied m = 3,TRUE,0.5735356014005065,0.5735356014005065,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1748,7,7,SPI,rarefied m = 3,TRUE,0.7681027304149153,0.7681027304149153,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1788,6,6,SPI,rarefied m = 3,TRUE,0.7408694628485084,0.7408694628485084,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2158,20,20,SPI,rarefied m = 3,TRUE,0.6896193459125481,0.6896193459125481,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1916,12,12,SPI,rarefied m = 3,TRUE,0.5477705845417082,0.5477705845417082,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2389,16,16,SPI,rarefied m = 3,TRUE,0.6005874545963875,0.6005874545963875,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3513,21,21,SPI,rarefied m = 3,TRUE,0.8518687490157202,0.8518687490157202,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3952,3,3,SPI,rarefied m = 3,TRUE,0.5925662009530446,0.5925662009530446,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2213,5,5,SPI,rarefied m = 3,TRUE,0.5701961257503453,0.5701961257503453,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2527,8,8,SPI,rarefied m = 3,TRUE,0.8643211175918949,0.8643211175918949,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2733,8,8,SPI,rarefied m = 3,TRUE,0.5583610225219605,0.5583610225219605,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4262,7,7,SPI,rarefied m = 3,TRUE,0.5314517040235285,0.5314517040235285,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3095,6,6,SPI,rarefied m = 3,TRUE,0.7555998099307154,0.7555998099307154,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_303,10,10,SPI,rarefied m = 3,TRUE,0.5357164455313914,0.5357164455313914,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1191,6,6,SPI,rarefied m = 3,TRUE,0.8517371821499272,0.8517371821499272,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1677,8,8,SPI,rarefied m = 3,TRUE,0.7586293695064072,0.7586293695064072,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2292,5,5,SPI,rarefied m = 3,TRUE,0.4863359616130132,0.4863359616130132,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3192,6,6,SPI,rarefied m = 3,TRUE,0.793252435806821,0.793252435806821,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3342,8,8,SPI,rarefied m = 3,TRUE,0.5843160759467236,0.5843160759467236,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3506,16,16,SPI,rarefied m = 3,TRUE,0.6184073100344979,0.6184073100344979,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3821,6,6,SPI,rarefied m = 3,TRUE,0.45053274453307257,0.45053274453307257,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4583,7,7,SPI,rarefied m = 3,TRUE,0.7843035967223084,0.7843035967223084,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1163,6,6,SPI,rarefied m = 3,TRUE,0.6973539478515943,0.6973539478515943,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2818,10,10,SPI,rarefied m = 3,TRUE,0.8805243299641199,0.8805243299641199,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3155,9,9,SPI,rarefied m = 3,TRUE,0.8837753307249279,0.8837753307249279,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3283,10,10,SPI,rarefied m = 3,TRUE,0.768964114439867,0.768964114439867,results/sandinggai_summary/sdg_cores.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.5997415097948631,0.5997415097948631,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,SPI,rarefied m = 3,TRUE,0.5959522866605622,0.5959522866605622,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,SPI,rarefied m = 3,TRUE,0.9408011125675426,0.9408011125675426,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,SPI,rarefied m = 3,FALSE,0.6160585428763685,0.6160585428763685,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,SPI,rarefied m = 3,FALSE,0.5732103057764758,0.5732103057764758,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6969638077533883,0.6969638077533883,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5858268104190579,0.5858268104190579,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,SPI,rarefied m = 3,FALSE,0.64970539101282,0.64970539101282,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5770004662356397,0.5770004662356397,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,SPI,rarefied m = 3,FALSE,0.8824910520292096,0.8824910520292096,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,SPI,rarefied m = 3,TRUE,0.5151465443128809,0.5151465443128809,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5152095233007876,0.5152095233007876,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6182954197286102,0.6182954197286102,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,SPI,rarefied m = 3,TRUE,0.6752338134465304,0.6752338134465304,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,SPI,rarefied m = 3,TRUE,0.7279385311172677,0.7279385311172677,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5143459299758987,0.5143459299758987,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,SPI,rarefied m = 3,TRUE,0.5216272396105311,0.5216272396105311,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,SPI,rarefied m = 3,TRUE,0.5922270268390561,0.5922270268390561,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5736975504852376,0.5736975504852376,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,SPI,rarefied m = 3,TRUE,0.5527642759308662,0.5527642759308662,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,SPI,rarefied m = 3,FALSE,0.5694725014388042,0.5694725014388042,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.7625044548466624,0.7625044548466624,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,SPI,rarefied m = 3,FALSE,0.8693947554884794,0.8693947554884794,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,SPI,rarefied m = 3,TRUE,0.950762680606369,0.950762680606369,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,SPI,rarefied m = 3,FALSE,0.6442093691720804,0.6442093691720804,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,SPI,rarefied m = 3,TRUE,0.6701071630658411,0.6701071630658411,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6037580028799822,0.6037580028799822,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,SPI,rarefied m = 3,TRUE,0.6775362064527088,0.6775362064527088,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.6028626378339186,0.6028626378339186,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,SPI,rarefied m = 3,FALSE,0.6834149129051545,0.6834149129051545,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,SPI,rarefied m = 3,FALSE,0.5493262957247961,0.5493262957247961,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.5994916398248699,0.5994916398248699,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,SPI,rarefied m = 3,TRUE,0.5208117920630206,0.5208117920630206,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,SPI,rarefied m = 3,TRUE,0.6796684885908414,0.6796684885908414,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,SPI,rarefied m = 3,TRUE,0.5911098839326687,0.5911098839326687,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,SPI,rarefied m = 3,FALSE,0.8852995201817885,0.8852995201817885,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.7440891501847663,0.7440891501847663,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.5186923282333545,0.5186923282333545,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,SPI,rarefied m = 3,FALSE,0.5990988769528238,0.5990988769528238,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.6700316333917966,0.6700316333917966,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,SPI,rarefied m = 3,TRUE,0.6456878437765088,0.6456878437765088,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,SPI,rarefied m = 3,TRUE,0.6241418273908175,0.6241418273908175,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,SPI,rarefied m = 3,TRUE,0.5274911189208068,0.5274911189208068,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,SPI,rarefied m = 3,TRUE,0.5659470237150472,0.5659470237150472,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9765682692598514,0.9765682692598514,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9513850991941574,0.9513850991941574,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,SPI,rarefied m = 3,TRUE,0.6220435015705129,0.6220435015705129,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.7428708986124338,0.7428708986124338,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,SPI,rarefied m = 3,TRUE,0.5359580963436735,0.5359580963436735,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,SPI,rarefied m = 3,TRUE,0.5543197358404774,0.5543197358404774,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,SPI,rarefied m = 3,TRUE,0.7598774506198838,0.7598774506198838,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,SPI,rarefied m = 3,FALSE,0.5929625076779302,0.5929625076779302,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,SPI,rarefied m = 3,TRUE,0.6165430446808193,0.6165430446808193,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,SPI,rarefied m = 3,TRUE,0.5726481913911,0.5726481913911,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,SPI,rarefied m = 3,TRUE,0.689388869233262,0.689388869233262,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,SPI,rarefied m = 3,TRUE,0.6229880438336468,0.6229880438336468,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,SPI,rarefied m = 3,TRUE,0.587666679524778,0.587666679524778,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6371126434528417,0.6371126434528417,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,SPI,rarefied m = 3,FALSE,0.5937689416250317,0.5937689416250317,project rarefied_indices() (old-package process; not saved in results/),0
+IM,IM_discoid,16,16,ER,raw,NA,0.00737074187801578,0.007370741878015785,results/fabric/fabric.csv,5.204170427930421e-18
+IM,IM_biface,24,24,ER,raw,NA,0.38247059431664554,0.38247059431664554,results/fabric/fabric.csv,0
+IM,IM_conical_unipolar_cortical,12,12,ER,raw,NA,0.9644184173629372,0.9644184173629371,results/fabric/fabric.csv,-1.1102230246251565e-16
+IM,IM_conical_unipolar_scarred,13,13,ER,raw,NA,0.8752371467114234,0.8752371467114234,results/fabric/fabric.csv,0
+IM,IM_cylindrical_unipolar_cortical,12,12,ER,raw,NA,0.999985627649902,0.9999856276499021,results/fabric/fabric.csv,1.1102230246251565e-16
+IM,IM_cylindrical_unipolar_scarred,13,13,ER,raw,NA,0.916653076458787,0.916653076458787,results/fabric/fabric.csv,0
+IM,IM_cylindrical_bipolar,12,12,ER,raw,NA,0.99999087192025915,0.99999087192025915,results/fabric/fabric.csv,0
+IM,IM_Levallois_convergent,24,24,ER,raw,NA,0.02901229615152267,0.029012296151522676,results/fabric/fabric.csv,6.938893903907228e-18
+IM,IM_Levallois_laminar,25,25,ER,raw,NA,0.18180971467541007,0.18180971467541007,results/fabric/fabric.csv,0
+IM,IM_Levallois_preferential,24,24,ER,raw,NA,0.05202585726976871,0.052025857269768716,results/fabric/fabric.csv,6.938893903907228e-18
+IM,IM_Multiplatform,6,6,ER,raw,NA,0.01845713118082204,0.01845713118082204,results/fabric/fabric.csv,0
+IM,IM_discoid_unifacial,8,8,ER,raw,NA,0.0109204266309314,0.010920426630931401,results/fabric/fabric.csv,1.734723475976807e-18
+SDG (49),SDG_L3_55,6,6,ER,raw,NA,0.7088757124271003,0.7088757124271003,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_155,15,15,ER,raw,NA,0.5656571520262899,0.5656571520262899,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_188,7,7,ER,raw,NA,0.871457806835763,0.871457806835763,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_434,6,6,ER,raw,NA,0.8284937801948064,0.8284937801948064,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_804,6,6,ER,raw,NA,0.7774602700830332,0.7774602700830332,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_890,4,4,ER,raw,NA,0.7434863910396046,0.7434863910396046,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_978,7,7,ER,raw,NA,0.3734015365739405,0.3734015365739405,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1066,12,12,ER,raw,NA,0.6483341981647535,0.6483341981647535,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1416,11,11,ER,raw,NA,0.1166605033404915,0.1166605033404915,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1437,8,8,ER,raw,NA,0.28762484544013567,0.28762484544013567,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1492,12,12,ER,raw,NA,0.4430464130411371,0.4430464130411371,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2165,6,6,ER,raw,NA,0.7153551698273146,0.7153551698273146,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2182,13,13,ER,raw,NA,0.8770808902364772,0.8770808902364772,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1884,7,7,ER,raw,NA,0.3609589606694843,0.3609589606694843,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1951,7,7,ER,raw,NA,0.514387150393631,0.514387150393631,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2001,4,4,ER,raw,NA,0.631780137015509,0.631780137015509,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2004,9,9,ER,raw,NA,0.6475119625637713,0.6475119625637713,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2164,6,6,ER,raw,NA,0.940123400144215,0.940123400144215,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4386,7,7,ER,raw,NA,0.47043253148136943,0.47043253148136943,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4460,8,8,ER,raw,NA,0.8745603308304376,0.8745603308304376,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4604,26,26,ER,raw,NA,0.39055458729493064,0.39055458729493064,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3971,7,7,ER,raw,NA,0.678514330922591,0.678514330922591,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_645,3,3,ER,raw,NA,0.7179120447103036,0.7179120447103036,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1547,10,10,ER,raw,NA,0.17991398438985196,0.17991398438985196,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1748,7,7,ER,raw,NA,0.2053346697439411,0.2053346697439411,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1788,6,6,ER,raw,NA,0.8545053097005662,0.8545053097005662,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2158,20,20,ER,raw,NA,0.5710961259598848,0.5710961259598848,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1916,12,12,ER,raw,NA,0.7106268568444618,0.7106268568444618,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2389,16,16,ER,raw,NA,0.6157013819152318,0.6157013819152318,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3513,21,21,ER,raw,NA,0.6732381957988909,0.6732381957988909,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3952,3,3,ER,raw,NA,0.6925462010218876,0.6925462010218876,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2213,5,5,ER,raw,NA,0.664093439769033,0.664093439769033,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2527,8,8,ER,raw,NA,0.7398572450601217,0.7398572450601217,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2733,8,8,ER,raw,NA,0.7073249177228558,0.7073249177228558,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4262,7,7,ER,raw,NA,0.11005491630365404,0.11005491630365405,results/fabric/fabric.csv,1.3877787807814457e-17
+SDG (49),SDG_L4_3095,6,6,ER,raw,NA,0.515829211081458,0.515829211081458,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_303,10,10,ER,raw,NA,0.8135093399219886,0.8135093399219886,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1191,6,6,ER,raw,NA,0.6858328898745698,0.6858328898745698,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1677,8,8,ER,raw,NA,0.5608702953936948,0.5608702953936948,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2292,5,5,ER,raw,NA,0.7790480924226604,0.7790480924226604,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3192,6,6,ER,raw,NA,0.7180532525451557,0.7180532525451557,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3342,8,8,ER,raw,NA,0.2680738402410019,0.2680738402410019,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3506,16,16,ER,raw,NA,0.15384335300104657,0.15384335300104657,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3821,6,6,ER,raw,NA,0.3236387236113589,0.3236387236113589,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4583,7,7,ER,raw,NA,0.5056519102607284,0.5056519102607284,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1163,6,6,ER,raw,NA,0.40972080738336014,0.40972080738336014,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2818,10,10,ER,raw,NA,0.7335934341143897,0.7335934341143897,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3155,9,9,ER,raw,NA,0.8252406949024916,0.8252406949024916,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3283,10,10,ER,raw,NA,0.5894190777984831,0.5894190777984831,results/fabric/fabric.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,ER,raw,NA,0.3987823842117759,0.3987823842117759,results/fabric/fabric.csv,0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,ER,raw,NA,0.6509858648999636,0.6509858648999636,results/fabric/fabric.csv,0
+EXP (58),EXP03_Conical unidirectional,10,10,ER,raw,NA,0.8353857352535979,0.8353857352535979,results/fabric/fabric.csv,0
+EXP (58),EXP04_Levallois preferential,29,29,ER,raw,NA,0.4206771301471274,0.4206771301471274,results/fabric/fabric.csv,0
+EXP (58),EXP05_Levallois preferential,24,24,ER,raw,NA,0.17237801367203354,0.17237801367203354,results/fabric/fabric.csv,0
+EXP (58),EXP06_Levallois convergent,22,22,ER,raw,NA,0.2983935585221863,0.2983935585221863,results/fabric/fabric.csv,0
+EXP (58),EXP07_Levallois preferential,27,27,ER,raw,NA,0.4631126791501866,0.4631126791501866,results/fabric/fabric.csv,0
+EXP (58),EXP08_Levallois preferential,28,28,ER,raw,NA,0.5599663822716869,0.5599663822716869,results/fabric/fabric.csv,0
+EXP (58),EXP09_Levallois preferential,27,27,ER,raw,NA,0.4089622075521,0.4089622075521,results/fabric/fabric.csv,0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,ER,raw,NA,0.8320423505618432,0.8320423505618432,results/fabric/fabric.csv,0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,ER,raw,NA,0.3719595550620148,0.37195955506201483,results/fabric/fabric.csv,5.551115123125783e-17
+EXP (58),EXP12_Discoid,17,17,ER,raw,NA,0.188973305552146,0.18897330555214598,results/fabric/fabric.csv,-2.7755575615628914e-17
+EXP (58),EXP13_Conical unidirectional,16,16,ER,raw,NA,0.6734153756043098,0.6734153756043098,results/fabric/fabric.csv,0
+EXP (58),EXP14_Levallois convergent,19,19,ER,raw,NA,0.34002582643214097,0.34002582643214097,results/fabric/fabric.csv,0
+EXP (58),EXP15_Levallois convergent,17,17,ER,raw,NA,0.35763764610334103,0.35763764610334103,results/fabric/fabric.csv,0
+EXP (58),EXP16_Discoid,17,17,ER,raw,NA,0.16459368646395078,0.16459368646395078,results/fabric/fabric.csv,0
+EXP (58),EXP17_Discoid,18,18,ER,raw,NA,0.1393369675551489,0.1393369675551489,results/fabric/fabric.csv,0
+EXP (58),EXP18_Discoid,16,16,ER,raw,NA,0.3067692532498896,0.3067692532498896,results/fabric/fabric.csv,0
+EXP (58),EXP19_Levallois preferential,27,27,ER,raw,NA,0.47904318860332906,0.47904318860332906,results/fabric/fabric.csv,0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,ER,raw,NA,0.4331982432416376,0.4331982432416376,results/fabric/fabric.csv,0
+EXP (58),EXP21_Levallois preferential,37,37,ER,raw,NA,0.262666581852382,0.262666581852382,results/fabric/fabric.csv,0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,ER,raw,NA,0.6678183819909191,0.6678183819909191,results/fabric/fabric.csv,0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,ER,raw,NA,0.8842197480663199,0.8842197480663199,results/fabric/fabric.csv,0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,ER,raw,NA,0.8696142941426849,0.8696142941426849,results/fabric/fabric.csv,0
+EXP (58),EXP25_Levallois Nubian,24,24,ER,raw,NA,0.2949840951279885,0.2949840951279885,results/fabric/fabric.csv,0
+EXP (58),EXP26_Levallois recurrent,21,21,ER,raw,NA,0.47720240726694174,0.47720240726694174,results/fabric/fabric.csv,0
+EXP (58),EXP27_Levallois convergent,22,22,ER,raw,NA,0.2393550353094528,0.2393550353094528,results/fabric/fabric.csv,0
+EXP (58),EXP28_Levallois convergent,21,21,ER,raw,NA,0.3532161307769678,0.3532161307769678,results/fabric/fabric.csv,0
+EXP (58),EXP29_Levallois preferential,35,35,ER,raw,NA,0.22051326180488273,0.22051326180488273,results/fabric/fabric.csv,0
+EXP (58),EXP30_Levallois Nubian,29,29,ER,raw,NA,0.3316460793572149,0.3316460793572149,results/fabric/fabric.csv,0
+EXP (58),EXP31_Levallois laminar,32,32,ER,raw,NA,0.4637048188128261,0.4637048188128261,results/fabric/fabric.csv,0
+EXP (58),EXP32_Conical unidirectional,16,16,ER,raw,NA,0.6509572388782935,0.6509572388782935,results/fabric/fabric.csv,0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,ER,raw,NA,0.6122371718663892,0.6122371718663892,results/fabric/fabric.csv,0
+EXP (58),EXP34_Multiplatform,12,12,ER,raw,NA,0.16503416856105924,0.16503416856105924,results/fabric/fabric.csv,0
+EXP (58),EXP35_Levallois laminar,16,16,ER,raw,NA,0.06045234909367458,0.060452349093674584,results/fabric/fabric.csv,6.938893903907228e-18
+EXP (58),EXP36_Conical unidirectional,25,25,ER,raw,NA,0.8183712246392374,0.8183712246392374,results/fabric/fabric.csv,0
+EXP (58),EXP37_Conical unidirectional,19,19,ER,raw,NA,0.34659827414779365,0.34659827414779365,results/fabric/fabric.csv,0
+EXP (58),EXP38_Multiplatform,17,17,ER,raw,NA,0.18270830477483505,0.18270830477483502,results/fabric/fabric.csv,-2.7755575615628914e-17
+EXP (58),EXP39_Multiplatform,25,25,ER,raw,NA,0.3042675473146623,0.3042675473146623,results/fabric/fabric.csv,0
+EXP (58),EXP40_Conical unidirectional,24,24,ER,raw,NA,0.5545375106785371,0.5545375106785371,results/fabric/fabric.csv,0
+EXP (58),EXP41_Subconical unidirectional,11,11,ER,raw,NA,0.6865109510153153,0.6865109510153153,results/fabric/fabric.csv,0
+EXP (58),EXP42_Multiplatform,16,16,ER,raw,NA,0.3007619600217042,0.3007619600217042,results/fabric/fabric.csv,0
+EXP (other),EXP43_Biface,19,19,ER,raw,NA,0.24088478580065376,0.24088478580065376,results/fabric/fabric.csv,0
+EXP (58),EXP44_Multiplatform,14,14,ER,raw,NA,0.5655231867116295,0.5655231867116295,results/fabric/fabric.csv,0
+EXP (58),EXP45_Conical unidirectional,19,19,ER,raw,NA,0.9523390898593144,0.9523390898593145,results/fabric/fabric.csv,1.1102230246251565e-16
+EXP (58),EXP46_Conical unidirectional,19,19,ER,raw,NA,0.9057612653453608,0.9057612653453608,results/fabric/fabric.csv,0
+EXP (58),EXP47_Conical bidirectional,13,13,ER,raw,NA,0.087453258446471,0.087453258446471,results/fabric/fabric.csv,0
+EXP (58),EXP48_Multiplatform,17,17,ER,raw,NA,0.6980503062041019,0.6980503062041019,results/fabric/fabric.csv,0
+EXP (58),EXP49_Discoid,12,12,ER,raw,NA,0.2372765181722285,0.2372765181722285,results/fabric/fabric.csv,0
+EXP (58),EXP50_Multiplatform,13,13,ER,raw,NA,0.16763396354215365,0.16763396354215365,results/fabric/fabric.csv,0
+EXP (58),EXP51_Conical unidirectional,15,15,ER,raw,NA,0.6883828525063654,0.6883828525063654,results/fabric/fabric.csv,0
+EXP (58),EXP52_Levallois preferential,26,26,ER,raw,NA,0.4434183771916682,0.4434183771916682,results/fabric/fabric.csv,0
+EXP (58),EXP53_Levallois recurrent,14,14,ER,raw,NA,0.3291369405704898,0.3291369405704898,results/fabric/fabric.csv,0
+EXP (58),EXP54_Multiplatform,10,10,ER,raw,NA,0.06997418503603581,0.06997418503603581,results/fabric/fabric.csv,0
+EXP (58),EXP55_Multiplatform,11,11,ER,raw,NA,0.6182846416618615,0.6182846416618615,results/fabric/fabric.csv,0
+EXP (58),EXP56_Multiplatform,15,15,ER,raw,NA,0.6268336251997859,0.6268336251997859,results/fabric/fabric.csv,0
+EXP (58),EXP57_Conical bidirectional,14,14,ER,raw,NA,0.5783186208477634,0.5783186208477634,results/fabric/fabric.csv,0
+EXP (58),EXP58_Conical unidirectional,16,16,ER,raw,NA,0.4666854836349972,0.4666854836349972,results/fabric/fabric.csv,0
+EXP (58),EXP59_Subconical unidirectional,26,26,ER,raw,NA,0.515108484296209,0.515108484296209,results/fabric/fabric.csv,0
+IM,IM_discoid,16,16,ER,rarefied m = 3,TRUE,0.5354375960514436,0.5354375960514436,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_biface,24,24,ER,rarefied m = 3,FALSE,0.623686363099374,0.623686363099374,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_conical_unipolar_cortical,12,12,ER,rarefied m = 3,TRUE,0.9569072106427362,0.9569072106427362,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_conical_unipolar_scarred,13,13,ER,rarefied m = 3,TRUE,0.8476807220346528,0.8476807220346528,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_cylindrical_unipolar_cortical,12,12,ER,rarefied m = 3,TRUE,0.99998499381549,0.9999849938154899,results/ideal_models/ideal_models_rarefied.csv,-1.1102230246251565e-16
+IM,IM_cylindrical_unipolar_scarred,13,13,ER,rarefied m = 3,TRUE,0.8846028056981671,0.8846028056981671,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_cylindrical_bipolar,12,12,ER,rarefied m = 3,TRUE,0.9999895606930778,0.9999895606930778,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_convergent,24,24,ER,rarefied m = 3,FALSE,0.5612577892923827,0.5612577892923827,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_laminar,25,25,ER,rarefied m = 3,FALSE,0.5667556629067928,0.5667556629067928,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_preferential,24,24,ER,rarefied m = 3,FALSE,0.5591447388652983,0.5591447388652983,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Multiplatform,6,6,ER,rarefied m = 3,TRUE,0.309894240787476,0.309894240787476,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_discoid_unifacial,8,8,ER,rarefied m = 3,TRUE,0.495355762640824,0.495355762640824,results/ideal_models/ideal_models_rarefied.csv,0
+SDG (49),SDG_L3_55,6,6,ER,rarefied m = 3,TRUE,0.6762078135380654,0.6762078135380654,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_155,15,15,ER,rarefied m = 3,TRUE,0.6671445343781958,0.6671445343781958,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_188,7,7,ER,rarefied m = 3,TRUE,0.8674795981623566,0.8674795981623566,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_434,6,6,ER,rarefied m = 3,TRUE,0.7602982203381502,0.7602982203381502,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_804,6,6,ER,rarefied m = 3,TRUE,0.794102492035485,0.794102492035485,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_890,4,4,ER,rarefied m = 3,TRUE,0.7290160870313429,0.7290160870313429,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_978,7,7,ER,rarefied m = 3,TRUE,0.5240147240218771,0.5240147240218771,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1066,12,12,ER,rarefied m = 3,TRUE,0.6742042262320913,0.6742042262320913,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1416,11,11,ER,rarefied m = 3,TRUE,0.5579124726900352,0.5579124726900352,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1437,8,8,ER,rarefied m = 3,TRUE,0.4864664230878615,0.4864664230878615,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1492,12,12,ER,rarefied m = 3,TRUE,0.5957431147703062,0.5957431147703062,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2165,6,6,ER,rarefied m = 3,TRUE,0.7143677256130884,0.7143677256130884,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2182,13,13,ER,rarefied m = 3,TRUE,0.8901073368953177,0.8901073368953177,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1884,7,7,ER,rarefied m = 3,TRUE,0.5224077917619306,0.5224077917619306,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1951,7,7,ER,rarefied m = 3,TRUE,0.6441459226988601,0.6441459226988601,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2001,4,4,ER,rarefied m = 3,TRUE,0.6489512260719907,0.6489512260719907,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2004,9,9,ER,rarefied m = 3,TRUE,0.6690839227146851,0.6690839227146851,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2164,6,6,ER,rarefied m = 3,TRUE,0.9366321839105872,0.9366321839105872,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4386,7,7,ER,rarefied m = 3,TRUE,0.5979112423142047,0.5979112423142047,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4460,8,8,ER,rarefied m = 3,TRUE,0.893554459339786,0.893554459339786,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4604,26,26,ER,rarefied m = 3,FALSE,0.5740310040385685,0.5740310040385685,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3971,7,7,ER,rarefied m = 3,TRUE,0.7440607637528062,0.7440607637528062,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_645,3,3,ER,rarefied m = 3,TRUE,0.7179120447103038,0.7179120447103038,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1547,10,10,ER,rarefied m = 3,TRUE,0.5475886315424721,0.5475886315424721,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1748,7,7,ER,rarefied m = 3,TRUE,0.5364464967906634,0.5364464967906634,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1788,6,6,ER,rarefied m = 3,TRUE,0.8447033126526776,0.8447033126526776,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2158,20,20,ER,rarefied m = 3,TRUE,0.5981890459577318,0.5981890459577318,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1916,12,12,ER,rarefied m = 3,TRUE,0.6771073815068966,0.6771073815068966,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2389,16,16,ER,rarefied m = 3,TRUE,0.6399718199768766,0.6399718199768766,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3513,21,21,ER,rarefied m = 3,TRUE,0.703211571503878,0.703211571503878,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3952,3,3,ER,rarefied m = 3,TRUE,0.6925462010218877,0.6925462010218877,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2213,5,5,ER,rarefied m = 3,TRUE,0.7167813728615158,0.7167813728615158,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2527,8,8,ER,rarefied m = 3,TRUE,0.7410798642860417,0.7410798642860417,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2733,8,8,ER,rarefied m = 3,TRUE,0.6725542907234127,0.6725542907234127,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4262,7,7,ER,rarefied m = 3,TRUE,0.46143889307755287,0.46143889307755287,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3095,6,6,ER,rarefied m = 3,TRUE,0.6275274260236798,0.6275274260236798,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_303,10,10,ER,rarefied m = 3,TRUE,0.851580712755812,0.851580712755812,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1191,6,6,ER,rarefied m = 3,TRUE,0.6816838801065856,0.6816838801065856,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1677,8,8,ER,rarefied m = 3,TRUE,0.5543100569094178,0.5543100569094178,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2292,5,5,ER,rarefied m = 3,TRUE,0.7843059551564129,0.7843059551564129,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3192,6,6,ER,rarefied m = 3,TRUE,0.5419014943235771,0.5419014943235771,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3342,8,8,ER,rarefied m = 3,TRUE,0.4896178221470363,0.48961782214703636,results/sandinggai_summary/sdg_cores.csv,5.551115123125783e-17
+SDG (49),SDG_L4_3506,16,16,ER,rarefied m = 3,TRUE,0.5012604188241251,0.5012604188241251,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3821,6,6,ER,rarefied m = 3,TRUE,0.5324121912379738,0.5324121912379738,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4583,7,7,ER,rarefied m = 3,TRUE,0.6139649557209363,0.6139649557209363,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1163,6,6,ER,rarefied m = 3,TRUE,0.5988269190707091,0.5988269190707091,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2818,10,10,ER,rarefied m = 3,TRUE,0.7535214337775574,0.7535214337775574,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3155,9,9,ER,rarefied m = 3,TRUE,0.7599507143074707,0.7599507143074707,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3283,10,10,ER,rarefied m = 3,TRUE,0.5703750916889669,0.5703750916889669,results/sandinggai_summary/sdg_cores.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.6229793907900472,0.6229793907900472,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,ER,rarefied m = 3,TRUE,0.6411351888495114,0.6411351888495114,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,ER,rarefied m = 3,TRUE,0.8743155065225802,0.8743155065225802,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,ER,rarefied m = 3,FALSE,0.5930523270627914,0.5930523270627914,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,ER,rarefied m = 3,FALSE,0.5551928915887085,0.5551928915887085,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5461369308710203,0.5461369308710203,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.6054798177950711,0.6054798177950711,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,ER,rarefied m = 3,FALSE,0.6166744992998138,0.6166744992998138,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5690716430841211,0.5690716430841211,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,ER,rarefied m = 3,FALSE,0.7914261577154328,0.7914261577154328,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,ER,rarefied m = 3,TRUE,0.6176818855530776,0.6176818855530776,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,ER,rarefied m = 3,TRUE,0.527002371134719,0.527002371134719,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6229025616642915,0.6229025616642915,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,ER,rarefied m = 3,TRUE,0.5400355410050046,0.5400355410050046,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,ER,rarefied m = 3,TRUE,0.552673440976275,0.552673440976275,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,ER,rarefied m = 3,TRUE,0.5401251635737916,0.5401251635737916,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,ER,rarefied m = 3,TRUE,0.5077690293492446,0.5077690293492446,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,ER,rarefied m = 3,TRUE,0.5386418677914869,0.5386418677914869,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5799824677492263,0.5799824677492263,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,ER,rarefied m = 3,TRUE,0.5195762694286612,0.5195762694286612,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,ER,rarefied m = 3,FALSE,0.5576166233911244,0.5576166233911244,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6406645755813057,0.6406645755813057,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,ER,rarefied m = 3,FALSE,0.7765165550859776,0.7765165550859776,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,ER,rarefied m = 3,TRUE,0.8990156757048718,0.8990156757048718,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,ER,rarefied m = 3,FALSE,0.5405272556538059,0.5405272556538059,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,ER,rarefied m = 3,TRUE,0.5949242232870727,0.5949242232870727,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5292463480268143,0.5292463480268143,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,ER,rarefied m = 3,TRUE,0.5679677663701101,0.5679677663701101,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.5614719201905153,0.5614719201905153,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,ER,rarefied m = 3,FALSE,0.5691512913078779,0.5691512913078779,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,ER,rarefied m = 3,FALSE,0.5765044302052166,0.5765044302052166,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6674639754896432,0.6674639754896432,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,ER,rarefied m = 3,TRUE,0.6854717041376285,0.6854717041376285,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,ER,rarefied m = 3,TRUE,0.5358996658626519,0.5358996658626519,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,ER,rarefied m = 3,TRUE,0.5231213751272604,0.5231213751272604,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,ER,rarefied m = 3,FALSE,0.7904553136106179,0.7904553136106179,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.6125246767726381,0.6125246767726381,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.507715566294427,0.507715566294427,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,ER,rarefied m = 3,FALSE,0.5411907272962573,0.5411907272962573,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6429745992872551,0.6429745992872551,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,ER,rarefied m = 3,TRUE,0.6576435276368359,0.6576435276368359,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,ER,rarefied m = 3,TRUE,0.5409547513514961,0.5409547513514961,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,ER,rarefied m = 3,TRUE,0.5515281176384471,0.5515281176384471,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,ER,rarefied m = 3,TRUE,0.6607612463240997,0.6607612463240997,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.9562540308300481,0.9562540308300481,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.90267560928552,0.90267560928552,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,ER,rarefied m = 3,TRUE,0.5961720309058204,0.5961720309058204,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.6494017562309505,0.6494017562309505,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,ER,rarefied m = 3,TRUE,0.5276401164784569,0.5276401164784569,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,ER,rarefied m = 3,TRUE,0.5095097117457609,0.5095097117457609,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,ER,rarefied m = 3,TRUE,0.7243424967559408,0.7243424967559408,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,ER,rarefied m = 3,FALSE,0.5595075876870974,0.5595075876870974,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,ER,rarefied m = 3,TRUE,0.5354872515007324,0.5354872515007324,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,ER,rarefied m = 3,TRUE,0.4892517662268388,0.4892517662268388,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,ER,rarefied m = 3,TRUE,0.6331458563516987,0.6331458563516987,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,ER,rarefied m = 3,TRUE,0.6234679871534329,0.6234679871534329,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,ER,rarefied m = 3,TRUE,0.6310474798553456,0.6310474798553456,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.5426155201031134,0.5426155201031134,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,ER,rarefied m = 3,FALSE,0.5999465985123886,0.5999465985123886,project rarefied_indices() (old-package process; not saved in results/),0
+IM,IM_discoid,16,16,IR,raw,NA,0.5849762173615614,0.5849762173615614,results/fabric/fabric.csv,0
+IM,IM_biface,24,24,IR,raw,NA,0.18245220859812417,0.18245220859812414,results/fabric/fabric.csv,-2.7755575615628914e-17
+IM,IM_conical_unipolar_cortical,12,12,IR,raw,NA,0.03548784584364928,0.03548784584364928,results/fabric/fabric.csv,0
+IM,IM_conical_unipolar_scarred,13,13,IR,raw,NA,0.03556229652516685,0.03556229652516685,results/fabric/fabric.csv,0
+IM,IM_cylindrical_unipolar_cortical,12,12,IR,raw,NA,8.735426620563646e-6,8.735426620563646e-6,results/fabric/fabric.csv,0
+IM,IM_cylindrical_unipolar_scarred,13,13,IR,raw,NA,1.1428657214287732e-5,1.1428657214287733e-5,results/fabric/fabric.csv,1.6940658945086007e-21
+IM,IM_cylindrical_bipolar,12,12,IR,raw,NA,7.1662773991408635e-6,7.1662773991408635e-6,results/fabric/fabric.csv,0
+IM,IM_Levallois_convergent,24,24,IR,raw,NA,0.435756107943713,0.435756107943713,results/fabric/fabric.csv,0
+IM,IM_Levallois_laminar,25,25,IR,raw,NA,0.3838945781103559,0.3838945781103559,results/fabric/fabric.csv,0
+IM,IM_Levallois_preferential,24,24,IR,raw,NA,0.4497012126697842,0.4497012126697842,results/fabric/fabric.csv,0
+IM,IM_Multiplatform,6,6,IR,raw,NA,0.9673225156356045,0.9673225156356045,results/fabric/fabric.csv,0
+IM,IM_discoid_unifacial,8,8,IR,raw,NA,0.5738927441406527,0.5738927441406527,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_55,6,6,IR,raw,NA,0.05983744697685389,0.05983744697685389,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_155,15,15,IR,raw,NA,0.06235612297553927,0.06235612297553927,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_188,7,7,IR,raw,NA,0.07793482946180356,0.07793482946180356,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_434,6,6,IR,raw,NA,0.14918078685929592,0.14918078685929592,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_804,6,6,IR,raw,NA,0.03632458176655406,0.036324581766554065,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L3_890,4,4,IR,raw,NA,0.08236037770822859,0.08236037770822859,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_978,7,7,IR,raw,NA,0.2249676101993888,0.2249676101993888,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1066,12,12,IR,raw,NA,0.1523128141674459,0.1523128141674459,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1416,11,11,IR,raw,NA,0.2571893533366663,0.2571893533366663,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1437,8,8,IR,raw,NA,0.4387336248252749,0.43873362482527484,results/fabric/fabric.csv,-5.551115123125783e-17
+SDG (49),SDG_L3_1492,12,12,IR,raw,NA,0.18223509675860303,0.18223509675860303,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2165,6,6,IR,raw,NA,0.09469407714529636,0.09469407714529636,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2182,13,13,IR,raw,NA,0.05238428941001092,0.05238428941001092,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1884,7,7,IR,raw,NA,0.28188892583849123,0.28188892583849123,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1951,7,7,IR,raw,NA,0.06339427946330405,0.06339427946330405,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2001,4,4,IR,raw,NA,0.01071654489872135,0.010716544898721357,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L4_2004,9,9,IR,raw,NA,0.12286517575796815,0.12286517575796815,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2164,6,6,IR,raw,NA,0.03777586724873875,0.037775867248738756,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L4_4386,7,7,IR,raw,NA,0.11956334318221223,0.11956334318221223,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4460,8,8,IR,raw,NA,0.03138572421119837,0.031385724211198375,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L4_4604,26,26,IR,raw,NA,0.359034968486456,0.359034968486456,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3971,7,7,IR,raw,NA,0.03364312371301953,0.03364312371301953,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_645,3,3,IR,raw,NA,0.02133989985825642,0.021339899858256423,results/fabric/fabric.csv,3.469446951953614e-18
+SDG (49),SDG_L3_1547,10,10,IR,raw,NA,0.21778349028564975,0.21778349028564975,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1748,7,7,IR,raw,NA,0.16826073422345184,0.16826073422345184,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1788,6,6,IR,raw,NA,0.07095706603532868,0.07095706603532868,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2158,20,20,IR,raw,NA,0.35765381582271916,0.35765381582271916,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_1916,12,12,IR,raw,NA,0.18411674108339612,0.18411674108339612,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2389,16,16,IR,raw,NA,0.2209579915632771,0.2209579915632771,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3513,21,21,IR,raw,NA,0.12050140809228985,0.12050140809228985,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3952,3,3,IR,raw,NA,0.01717194848693596,0.017171948486935967,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L4_2213,5,5,IR,raw,NA,0.0175869860034969,0.0175869860034969,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2527,8,8,IR,raw,NA,0.030729008474674,0.030729008474674004,results/fabric/fabric.csv,3.469446951953614e-18
+SDG (49),SDG_L4_2733,8,8,IR,raw,NA,0.1865665591047047,0.18656655910470474,results/fabric/fabric.csv,2.7755575615628914e-17
+SDG (49),SDG_L4_4262,7,7,IR,raw,NA,0.4695410399883149,0.4695410399883149,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3095,6,6,IR,raw,NA,0.06161668988842565,0.06161668988842565,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_303,10,10,IR,raw,NA,0.01419983311126871,0.014199833111268715,results/fabric/fabric.csv,5.204170427930421e-18
+SDG (49),SDG_L3_1191,6,6,IR,raw,NA,0.09638888686313732,0.09638888686313732,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1677,8,8,IR,raw,NA,0.25734673612362186,0.25734673612362186,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_2292,5,5,IR,raw,NA,0.0429273950757781,0.0429273950757781,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3192,6,6,IR,raw,NA,0.26645814058792927,0.26645814058792927,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3342,8,8,IR,raw,NA,0.4799782386456843,0.4799782386456843,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3506,16,16,IR,raw,NA,0.6502358368232736,0.6502358368232736,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_3821,6,6,IR,raw,NA,0.17469146287124088,0.17469146287124088,results/fabric/fabric.csv,0
+SDG (49),SDG_L4_4583,7,7,IR,raw,NA,0.0994949181686458,0.0994949181686458,results/fabric/fabric.csv,0
+SDG (49),SDG_L3_1163,6,6,IR,raw,NA,0.00366648513170957,0.003666485131709573,results/fabric/fabric.csv,3.0357660829594124e-18
+SDG (49),SDG_L4_2818,10,10,IR,raw,NA,0.06145000224522148,0.061450002245221486,results/fabric/fabric.csv,6.938893903907228e-18
+SDG (49),SDG_L4_3155,9,9,IR,raw,NA,0.11393655869244508,0.11393655869244507,results/fabric/fabric.csv,-1.3877787807814457e-17
+SDG (49),SDG_L4_3283,10,10,IR,raw,NA,0.24866953455848767,0.24866953455848767,results/fabric/fabric.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,IR,raw,NA,0.19445342647667677,0.19445342647667677,results/fabric/fabric.csv,0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,IR,raw,NA,0.121664691710606,0.121664691710606,results/fabric/fabric.csv,0
+EXP (58),EXP03_Conical unidirectional,10,10,IR,raw,NA,0.01270572619622099,0.012705726196220991,results/fabric/fabric.csv,1.734723475976807e-18
+EXP (58),EXP04_Levallois preferential,29,29,IR,raw,NA,0.3381432207044538,0.3381432207044538,results/fabric/fabric.csv,0
+EXP (58),EXP05_Levallois preferential,24,24,IR,raw,NA,0.38347009948096633,0.38347009948096633,results/fabric/fabric.csv,0
+EXP (58),EXP06_Levallois convergent,22,22,IR,raw,NA,0.3725022295866003,0.3725022295866003,results/fabric/fabric.csv,0
+EXP (58),EXP07_Levallois preferential,27,27,IR,raw,NA,0.32411013137248834,0.32411013137248834,results/fabric/fabric.csv,0
+EXP (58),EXP08_Levallois preferential,28,28,IR,raw,NA,0.33129908704142047,0.33129908704142047,results/fabric/fabric.csv,0
+EXP (58),EXP09_Levallois preferential,27,27,IR,raw,NA,0.37642597676290646,0.37642597676290646,results/fabric/fabric.csv,0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,IR,raw,NA,0.06451832299787022,0.06451832299787022,results/fabric/fabric.csv,0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,IR,raw,NA,0.13049894427277917,0.13049894427277917,results/fabric/fabric.csv,0
+EXP (58),EXP12_Discoid,17,17,IR,raw,NA,0.46677485999424995,0.46677485999424995,results/fabric/fabric.csv,0
+EXP (58),EXP13_Conical unidirectional,16,16,IR,raw,NA,0.21504406705898055,0.21504406705898055,results/fabric/fabric.csv,0
+EXP (58),EXP14_Levallois convergent,19,19,IR,raw,NA,0.4865548322356243,0.4865548322356243,results/fabric/fabric.csv,0
+EXP (58),EXP15_Levallois convergent,17,17,IR,raw,NA,0.3262248965555186,0.3262248965555186,results/fabric/fabric.csv,0
+EXP (58),EXP16_Discoid,17,17,IR,raw,NA,0.4132666601879571,0.41326666018795716,results/fabric/fabric.csv,5.551115123125783e-17
+EXP (58),EXP17_Discoid,18,18,IR,raw,NA,0.7809724331655834,0.7809724331655834,results/fabric/fabric.csv,0
+EXP (58),EXP18_Discoid,16,16,IR,raw,NA,0.4792942381903867,0.4792942381903867,results/fabric/fabric.csv,0
+EXP (58),EXP19_Levallois preferential,27,27,IR,raw,NA,0.3931555922998933,0.3931555922998933,results/fabric/fabric.csv,0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,IR,raw,NA,0.370495398757284,0.370495398757284,results/fabric/fabric.csv,0
+EXP (58),EXP21_Levallois preferential,37,37,IR,raw,NA,0.4502885969205254,0.4502885969205254,results/fabric/fabric.csv,0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,IR,raw,NA,0.16537108003890227,0.16537108003890227,results/fabric/fabric.csv,0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,IR,raw,NA,0.10540312900238816,0.10540312900238816,results/fabric/fabric.csv,0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,IR,raw,NA,0.01700261207427688,0.017002612074276887,results/fabric/fabric.csv,6.938893903907228e-18
+EXP (58),EXP25_Levallois Nubian,24,24,IR,raw,NA,0.5027475892200078,0.5027475892200078,results/fabric/fabric.csv,0
+EXP (58),EXP26_Levallois recurrent,21,21,IR,raw,NA,0.3533689202202675,0.3533689202202675,results/fabric/fabric.csv,0
+EXP (58),EXP27_Levallois convergent,22,22,IR,raw,NA,0.5600209983907338,0.5600209983907338,results/fabric/fabric.csv,0
+EXP (58),EXP28_Levallois convergent,21,21,IR,raw,NA,0.3676631327620148,0.3676631327620148,results/fabric/fabric.csv,0
+EXP (58),EXP29_Levallois preferential,35,35,IR,raw,NA,0.4152277704882736,0.4152277704882736,results/fabric/fabric.csv,0
+EXP (58),EXP30_Levallois Nubian,29,29,IR,raw,NA,0.38296112524018494,0.38296112524018494,results/fabric/fabric.csv,0
+EXP (58),EXP31_Levallois laminar,32,32,IR,raw,NA,0.4426402175494153,0.4426402175494153,results/fabric/fabric.csv,0
+EXP (58),EXP32_Conical unidirectional,16,16,IR,raw,NA,0.12401751411547152,0.12401751411547152,results/fabric/fabric.csv,0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,IR,raw,NA,0.06606255327112451,0.06606255327112451,results/fabric/fabric.csv,0
+EXP (58),EXP34_Multiplatform,12,12,IR,raw,NA,0.2195682318196267,0.2195682318196267,results/fabric/fabric.csv,0
+EXP (58),EXP35_Levallois laminar,16,16,IR,raw,NA,0.4122460380058429,0.4122460380058429,results/fabric/fabric.csv,0
+EXP (58),EXP36_Conical unidirectional,25,25,IR,raw,NA,0.0684338386536556,0.0684338386536556,results/fabric/fabric.csv,0
+EXP (58),EXP37_Conical unidirectional,19,19,IR,raw,NA,0.1125617018596973,0.1125617018596973,results/fabric/fabric.csv,0
+EXP (58),EXP38_Multiplatform,17,17,IR,raw,NA,0.7728550253524714,0.7728550253524714,results/fabric/fabric.csv,0
+EXP (58),EXP39_Multiplatform,25,25,IR,raw,NA,0.5210530550312696,0.5210530550312696,results/fabric/fabric.csv,0
+EXP (58),EXP40_Conical unidirectional,24,24,IR,raw,NA,0.15865711448774192,0.15865711448774192,results/fabric/fabric.csv,0
+EXP (58),EXP41_Subconical unidirectional,11,11,IR,raw,NA,0.20087405659931867,0.20087405659931867,results/fabric/fabric.csv,0
+EXP (58),EXP42_Multiplatform,16,16,IR,raw,NA,0.36041511706468166,0.36041511706468166,results/fabric/fabric.csv,0
+EXP (other),EXP43_Biface,19,19,IR,raw,NA,0.3906158792690764,0.39061587926907637,results/fabric/fabric.csv,-5.551115123125783e-17
+EXP (58),EXP44_Multiplatform,14,14,IR,raw,NA,0.1399346698029233,0.1399346698029233,results/fabric/fabric.csv,0
+EXP (58),EXP45_Conical unidirectional,19,19,IR,raw,NA,0.02156718915935067,0.02156718915935067,results/fabric/fabric.csv,0
+EXP (58),EXP46_Conical unidirectional,19,19,IR,raw,NA,0.04999139114613761,0.04999139114613761,results/fabric/fabric.csv,0
+EXP (58),EXP47_Conical bidirectional,13,13,IR,raw,NA,0.0653177292977102,0.0653177292977102,results/fabric/fabric.csv,0
+EXP (58),EXP48_Multiplatform,17,17,IR,raw,NA,0.2203788519695925,0.2203788519695925,results/fabric/fabric.csv,0
+EXP (58),EXP49_Discoid,12,12,IR,raw,NA,0.4443633161191351,0.4443633161191351,results/fabric/fabric.csv,0
+EXP (58),EXP50_Multiplatform,13,13,IR,raw,NA,0.5462667898064666,0.5462667898064666,results/fabric/fabric.csv,0
+EXP (58),EXP51_Conical unidirectional,15,15,IR,raw,NA,0.06507791340705095,0.06507791340705095,results/fabric/fabric.csv,0
+EXP (58),EXP52_Levallois preferential,26,26,IR,raw,NA,0.4834623183696183,0.4834623183696183,results/fabric/fabric.csv,0
+EXP (58),EXP53_Levallois recurrent,14,14,IR,raw,NA,0.35065077289947283,0.35065077289947283,results/fabric/fabric.csv,0
+EXP (58),EXP54_Multiplatform,10,10,IR,raw,NA,0.484034735659484,0.48403473565948396,results/fabric/fabric.csv,-5.551115123125783e-17
+EXP (58),EXP55_Multiplatform,11,11,IR,raw,NA,0.1358509793531847,0.1358509793531847,results/fabric/fabric.csv,0
+EXP (58),EXP56_Multiplatform,15,15,IR,raw,NA,0.25208100784569015,0.25208100784569015,results/fabric/fabric.csv,0
+EXP (58),EXP57_Conical bidirectional,14,14,IR,raw,NA,0.15359478778984595,0.15359478778984595,results/fabric/fabric.csv,0
+EXP (58),EXP58_Conical unidirectional,16,16,IR,raw,NA,0.3413592790806906,0.3413592790806906,results/fabric/fabric.csv,0
+EXP (58),EXP59_Subconical unidirectional,26,26,IR,raw,NA,0.27054822844944787,0.27054822844944787,results/fabric/fabric.csv,0
+IM,IM_discoid,16,16,IR,rarefied m = 3,TRUE,0.09831109249803732,0.09831109249803731,results/ideal_models/ideal_models_rarefied.csv,-1.3877787807814457e-17
+IM,IM_biface,24,24,IR,rarefied m = 3,FALSE,0.04479995622833565,0.04479995622833565,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_conical_unipolar_cortical,12,12,IR,rarefied m = 3,TRUE,0.00768136632283887,0.007681366322838874,results/ideal_models/ideal_models_rarefied.csv,4.336808689942018e-18
+IM,IM_conical_unipolar_scarred,13,13,IR,rarefied m = 3,TRUE,0.01012392941308099,0.010123929413080997,results/ideal_models/ideal_models_rarefied.csv,6.938893903907228e-18
+IM,IM_cylindrical_unipolar_cortical,12,12,IR,rarefied m = 3,TRUE,1.7995611805754936e-6,1.7995611805754936e-6,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_cylindrical_unipolar_scarred,13,13,IR,rarefied m = 3,TRUE,2.8228368542189715e-6,2.8228368542189715e-6,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_cylindrical_bipolar,12,12,IR,rarefied m = 3,TRUE,1.411168027191003e-6,1.411168027191003e-6,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_convergent,24,24,IR,rarefied m = 3,FALSE,0.0772818052824393,0.0772818052824393,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_laminar,25,25,IR,rarefied m = 3,FALSE,0.07317555005936488,0.07317555005936488,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Levallois_preferential,24,24,IR,rarefied m = 3,FALSE,0.07920002784699118,0.07920002784699118,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_Multiplatform,6,6,IR,rarefied m = 3,TRUE,0.38047308747395175,0.38047308747395175,results/ideal_models/ideal_models_rarefied.csv,0
+IM,IM_discoid_unifacial,8,8,IR,rarefied m = 3,TRUE,0.12154177460819927,0.12154177460819929,results/ideal_models/ideal_models_rarefied.csv,1.3877787807814457e-17
+SDG (49),SDG_L3_55,6,6,IR,rarefied m = 3,TRUE,0.02273458052387998,0.022734580523879985,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L3_155,15,15,IR,rarefied m = 3,TRUE,0.01887643689921889,0.018876436899218894,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L3_188,7,7,IR,rarefied m = 3,TRUE,0.02628521207245716,0.026285212072457164,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L3_434,6,6,IR,rarefied m = 3,TRUE,0.04994560577970575,0.049945605779705755,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L3_804,6,6,IR,rarefied m = 3,TRUE,0.01689983023254358,0.016899830232543583,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L3_890,4,4,IR,rarefied m = 3,TRUE,0.04570282001235793,0.04570282001235793,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_978,7,7,IR,rarefied m = 3,TRUE,0.07766736104349976,0.07766736104349976,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1066,12,12,IR,rarefied m = 3,TRUE,0.04381678750602109,0.04381678750602109,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1416,11,11,IR,rarefied m = 3,TRUE,0.06608361495465906,0.06608361495465906,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1437,8,8,IR,rarefied m = 3,TRUE,0.14110607291008936,0.14110607291008936,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1492,12,12,IR,rarefied m = 3,TRUE,0.05543770493687396,0.05543770493687396,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2165,6,6,IR,rarefied m = 3,TRUE,0.03979446500723541,0.03979446500723541,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2182,13,13,IR,rarefied m = 3,TRUE,0.01490231759374998,0.01490231759374998,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1884,7,7,IR,rarefied m = 3,TRUE,0.0957201387927374,0.09572013879273741,results/sandinggai_summary/sdg_cores.csv,1.3877787807814457e-17
+SDG (49),SDG_L4_1951,7,7,IR,rarefied m = 3,TRUE,0.02496486158151351,0.02496486158151351,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2001,4,4,IR,rarefied m = 3,TRUE,0.00649070857016977,0.00649070857016977,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2004,9,9,IR,rarefied m = 3,TRUE,0.04161956612265523,0.04161956612265523,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2164,6,6,IR,rarefied m = 3,TRUE,0.01334454614487757,0.013344546144877574,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L4_4386,7,7,IR,rarefied m = 3,TRUE,0.04500704961701808,0.04500704961701808,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4460,8,8,IR,rarefied m = 3,TRUE,0.01181206836498888,0.011812068364988883,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L4_4604,26,26,IR,rarefied m = 3,FALSE,0.07489755164932571,0.07489755164932571,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3971,7,7,IR,rarefied m = 3,TRUE,0.01327773005580066,0.01327773005580066,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_645,3,3,IR,rarefied m = 3,TRUE,0.02133989985825512,0.021339899858255122,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L3_1547,10,10,IR,rarefied m = 3,TRUE,0.06028899184154814,0.06028899184154814,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1748,7,7,IR,rarefied m = 3,TRUE,0.05395821921301792,0.05395821921301792,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1788,6,6,IR,rarefied m = 3,TRUE,0.02412916682533803,0.024129166825338038,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L4_2158,20,20,IR,rarefied m = 3,TRUE,0.07100869954381238,0.07100869954381238,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_1916,12,12,IR,rarefied m = 3,TRUE,0.0467739133117369,0.0467739133117369,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2389,16,16,IR,rarefied m = 3,TRUE,0.05751591877594596,0.057515918775945966,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L4_3513,21,21,IR,rarefied m = 3,TRUE,0.03188215567154424,0.03188215567154424,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3952,3,3,IR,rarefied m = 3,TRUE,0.01717194848693607,0.01717194848693607,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_2213,5,5,IR,rarefied m = 3,TRUE,0.01021935877316766,0.010219358773167667,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L4_2527,8,8,IR,rarefied m = 3,TRUE,0.01206075916255703,0.012060759162557035,results/sandinggai_summary/sdg_cores.csv,5.204170427930421e-18
+SDG (49),SDG_L4_2733,8,8,IR,rarefied m = 3,TRUE,0.05881498911172678,0.058814989111726786,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L4_4262,7,7,IR,rarefied m = 3,TRUE,0.13779134257986378,0.13779134257986378,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3095,6,6,IR,rarefied m = 3,TRUE,0.0303985084575034,0.030398508457503408,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L3_303,10,10,IR,rarefied m = 3,TRUE,0.00516643171652416,0.005166431716524167,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L3_1191,6,6,IR,rarefied m = 3,TRUE,0.03881401164016363,0.03881401164016363,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1677,8,8,IR,rarefied m = 3,TRUE,0.0912071645684668,0.09120716456846681,results/sandinggai_summary/sdg_cores.csv,1.3877787807814457e-17
+SDG (49),SDG_L4_2292,5,5,IR,rarefied m = 3,TRUE,0.02217363851812694,0.022173638518126943,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L4_3192,6,6,IR,rarefied m = 3,TRUE,0.13228166881000572,0.13228166881000572,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3342,8,8,IR,rarefied m = 3,TRUE,0.11882847196904708,0.11882847196904708,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3506,16,16,IR,rarefied m = 3,TRUE,0.11043838040816956,0.11043838040816957,results/sandinggai_summary/sdg_cores.csv,1.3877787807814457e-17
+SDG (49),SDG_L4_3821,6,6,IR,rarefied m = 3,TRUE,0.07004465497933801,0.07004465497933801,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_4583,7,7,IR,rarefied m = 3,TRUE,0.03813997604107559,0.03813997604107559,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L3_1163,6,6,IR,rarefied m = 3,TRUE,0.00155010915297233,0.0015501091529723334,results/sandinggai_summary/sdg_cores.csv,3.469446951953614e-18
+SDG (49),SDG_L4_2818,10,10,IR,rarefied m = 3,TRUE,0.02217009339804747,0.02217009339804747,results/sandinggai_summary/sdg_cores.csv,0
+SDG (49),SDG_L4_3155,9,9,IR,rarefied m = 3,TRUE,0.0290408821988812,0.029040882198881207,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
+SDG (49),SDG_L4_3283,10,10,IR,rarefied m = 3,TRUE,0.08095242364877367,0.08095242364877367,results/sandinggai_summary/sdg_cores.csv,0
+EXP (58),EXP01_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.04690758489485714,0.04690758489485714,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,IR,rarefied m = 3,TRUE,0.04398844520496111,0.04398844520496111,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,IR,rarefied m = 3,TRUE,0.004452436312173691,0.004452436312173691,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,IR,rarefied m = 3,FALSE,0.07043021650422862,0.07043021650422862,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,IR,rarefied m = 3,FALSE,0.079311591713557,0.079311591713557,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.0856591080179525,0.0856591080179525,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.06773006356616851,0.06773006356616851,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,IR,rarefied m = 3,FALSE,0.06406864359289928,0.06406864359289928,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.0748886121134159,0.0748886121134159,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,IR,rarefied m = 3,FALSE,0.0159514815916951,0.0159514815916951,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,IR,rarefied m = 3,TRUE,0.03461310392840791,0.03461310392840791,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08768337629421201,0.08768337629421201,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.052689733802030896,0.052689733802030896,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,IR,rarefied m = 3,TRUE,0.09113671496797462,0.09113671496797462,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,IR,rarefied m = 3,TRUE,0.08556381969244714,0.08556381969244714,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08442780791813397,0.08442780791813397,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,IR,rarefied m = 3,TRUE,0.10247435769311193,0.10247435769311193,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,IR,rarefied m = 3,TRUE,0.09140825753599437,0.09140825753599437,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.07858964490201169,0.07858964490201169,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,IR,rarefied m = 3,TRUE,0.10607076434408133,0.10607076434408133,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,IR,rarefied m = 3,FALSE,0.0813975519884814,0.0813975519884814,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.049091919075866984,0.049091919075866984,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,IR,rarefied m = 3,FALSE,0.02151033122669385,0.02151033122669385,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,IR,rarefied m = 3,TRUE,0.005957934699243617,0.005957934699243617,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,IR,rarefied m = 3,FALSE,0.09282802243656703,0.09282802243656703,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,IR,rarefied m = 3,TRUE,0.0749871435996044,0.0749871435996044,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.09272326448241258,0.09272326448241258,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,IR,rarefied m = 3,TRUE,0.07715491647408473,0.07715491647408473,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.075198731315857,0.075198731315857,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,IR,rarefied m = 3,FALSE,0.0774443668048999,0.0774443668048999,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,IR,rarefied m = 3,FALSE,0.07646965263788687,0.07646965263788687,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.03977140735338975,0.03977140735338975,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,IR,rarefied m = 3,TRUE,0.020283195032386327,0.020283195032386327,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,IR,rarefied m = 3,TRUE,0.08570370629894247,0.08570370629894247,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,IR,rarefied m = 3,TRUE,0.0919310615801639,0.0919310615801639,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,IR,rarefied m = 3,FALSE,0.016250147521096818,0.016250147521096818,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.030023224237724088,0.030023224237724088,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.10590053790184491,0.10590053790184491,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,IR,rarefied m = 3,FALSE,0.09513841599211047,0.09513841599211047,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.04362010815159694,0.04362010815159694,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,IR,rarefied m = 3,TRUE,0.05273711720120535,0.05273711720120535,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,IR,rarefied m = 3,TRUE,0.08328032908716923,0.08328032908716923,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,IR,rarefied m = 3,TRUE,0.08237961710304348,0.08237961710304348,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,IR,rarefied m = 3,TRUE,0.04358173422393703,0.04358173422393703,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.005175324559773045,0.005175324559773045,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.010413560992471309,0.010413560992471309,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,IR,rarefied m = 3,TRUE,0.018338274528765117,0.018338274528765117,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.0502393136050554,0.0502393136050554,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,IR,rarefied m = 3,TRUE,0.09871887401429247,0.09871887401429247,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,IR,rarefied m = 3,TRUE,0.10630226391625414,0.10630226391625414,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,IR,rarefied m = 3,TRUE,0.01934330014890229,0.01934330014890229,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,IR,rarefied m = 3,FALSE,0.0828884427782275,0.0828884427782275,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,IR,rarefied m = 3,TRUE,0.08924694677076428,0.08924694677076428,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,IR,rarefied m = 3,TRUE,0.10757818600095777,0.10757818600095777,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,IR,rarefied m = 3,TRUE,0.047167967944955716,0.047167967944955716,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,IR,rarefied m = 3,TRUE,0.06067569868332722,0.06067569868332722,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,IR,rarefied m = 3,TRUE,0.04679993009821844,0.04679993009821844,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.08764844081350107,0.08764844081350107,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,IR,rarefied m = 3,FALSE,0.06582326865990683,0.06582326865990683,project rarefied_indices() (old-package process; not saved in results/),0
+LB,LBA01_BW019,18,18,SPI,raw,NA,0.321466536035292,0.321466536035292,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA02_BW031,14,14,SPI,raw,NA,0.5477744500701972,0.5477744500701972,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA03_BW033,19,19,SPI,raw,NA,0.25620777479142987,0.25620777479142987,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA04_BW006,11,11,SPI,raw,NA,0.2913995859300752,0.2913995859300752,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA05_BW041,15,15,SPI,raw,NA,0.37801693660091107,0.37801693660091107,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA06_BW009,14,14,SPI,raw,NA,0.6406434881574259,0.6406434881574259,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA07_BW003,12,12,SPI,raw,NA,0.5399088453366727,0.5399088453366727,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA08_BW039,18,18,SPI,raw,NA,0.35897067620041934,0.35897067620041934,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA09_BW020,12,12,SPI,raw,NA,0.1310333167021544,0.1310333167021544,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA10_688,15,15,SPI,raw,NA,0.2893294310333609,0.2893294310333609,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA11_169,12,12,SPI,raw,NA,0.3067028601381214,0.3067028601381214,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA12_168,7,7,SPI,raw,NA,0.5075657825269103,0.5075657825269103,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA13_BW021,10,10,SPI,raw,NA,0.29073210033140523,0.29073210033140523,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA14_BW024,6,6,SPI,raw,NA,0.49200224516574464,0.49200224516574464,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA15_166,14,14,SPI,raw,NA,0.32638705855299743,0.32638705855299743,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA16_BW015,8,8,SPI,raw,NA,0.4633297136392847,0.4633297136392847,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA17_BW007,8,8,SPI,raw,NA,0.41966698626510435,0.41966698626510435,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA18_BW040,10,10,SPI,raw,NA,0.544375750658893,0.544375750658893,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA19_BW035,12,12,SPI,raw,NA,0.5302810977648703,0.5302810977648703,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA20_BW016,15,15,SPI,raw,NA,0.3467839434806019,0.3467839434806019,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA21_BW022,12,12,SPI,raw,NA,0.3472731525467501,0.3472731525467501,project par_fabric() (old-package process; not saved in results/),0
+LB,LBA01_BW019,18,18,ER,raw,NA,0.5366813245737854,0.5366813245737854,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA02_BW031,14,14,ER,raw,NA,0.2183485796506731,0.2183485796506731,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA03_BW033,19,19,ER,raw,NA,0.6063580665208839,0.6063580665208839,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA04_BW006,11,11,ER,raw,NA,0.4002693078733415,0.4002693078733415,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA05_BW041,15,15,ER,raw,NA,0.6483048993521736,0.6483048993521736,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA06_BW009,14,14,ER,raw,NA,0.12438536582814586,0.12438536582814586,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA07_BW003,12,12,ER,raw,NA,0.584053605332679,0.584053605332679,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA08_BW039,18,18,ER,raw,NA,0.3384390419597022,0.3384390419597022,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA09_BW020,12,12,ER,raw,NA,0.6262052569015303,0.6262052569015303,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA10_688,15,15,ER,raw,NA,0.3606555327998776,0.3606555327998776,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA11_169,12,12,ER,raw,NA,0.4134422607686408,0.41344226076864077,results/fig_archaeo/fig_archaeo_values.csv,-5.551115123125783e-17
+LB,LBA12_168,7,7,ER,raw,NA,0.4467835936971901,0.4467835936971901,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA13_BW021,10,10,ER,raw,NA,0.53065974003635,0.53065974003635,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA14_BW024,6,6,ER,raw,NA,0.6002393850045871,0.6002393850045871,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA15_166,14,14,ER,raw,NA,0.7925224555822729,0.7925224555822729,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA16_BW015,8,8,ER,raw,NA,0.6605778330478081,0.6605778330478081,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA17_BW007,8,8,ER,raw,NA,0.554719583985947,0.554719583985947,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA18_BW040,10,10,ER,raw,NA,0.3836841222288364,0.3836841222288364,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA19_BW035,12,12,ER,raw,NA,0.5296055964407345,0.5296055964407345,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA20_BW016,15,15,ER,raw,NA,0.5519949086533871,0.5519949086533871,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA21_BW022,12,12,ER,raw,NA,0.24972057815507664,0.24972057815507664,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA01_BW019,18,18,IR,raw,NA,0.3613570638654909,0.3613570638654909,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA02_BW031,14,14,IR,raw,NA,0.635597102825953,0.635597102825953,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA03_BW033,19,19,IR,raw,NA,0.3318147746473406,0.3318147746473406,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA04_BW006,11,11,IR,raw,NA,0.3108217718329434,0.3108217718329434,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA05_BW041,15,15,IR,raw,NA,0.09563515414571984,0.09563515414571983,results/fig_archaeo/fig_archaeo_values.csv,-1.3877787807814457e-17
+LB,LBA06_BW009,14,14,IR,raw,NA,0.21272029943892057,0.21272029943892054,results/fig_archaeo/fig_archaeo_values.csv,-2.7755575615628914e-17
+LB,LBA07_BW003,12,12,IR,raw,NA,0.2221093470222757,0.2221093470222757,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA08_BW039,18,18,IR,raw,NA,0.5616605734590628,0.5616605734590628,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA09_BW020,12,12,IR,raw,NA,0.147803200530045,0.147803200530045,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA10_688,15,15,IR,raw,NA,0.38396421473253944,0.38396421473253944,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA11_169,12,12,IR,raw,NA,0.209256607373698,0.209256607373698,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA12_168,7,7,IR,raw,NA,0.2797545342699603,0.2797545342699603,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA13_BW021,10,10,IR,raw,NA,0.3374133109110068,0.3374133109110068,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA14_BW024,6,6,IR,raw,NA,0.15073900451472996,0.15073900451472996,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA15_166,14,14,IR,raw,NA,0.12918034833556874,0.12918034833556874,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA16_BW015,8,8,IR,raw,NA,0.00897930568698903,0.008979305686989038,results/fig_archaeo/fig_archaeo_values.csv,8.673617379884035e-18
+LB,LBA17_BW007,8,8,IR,raw,NA,0.2316766015337585,0.2316766015337585,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA18_BW040,10,10,IR,raw,NA,0.06909349245050046,0.06909349245050046,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA19_BW035,12,12,IR,raw,NA,0.2273415736228424,0.2273415736228424,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA20_BW016,15,15,IR,raw,NA,0.3184766819356229,0.3184766819356229,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA21_BW022,12,12,IR,raw,NA,0.3637191681591622,0.3637191681591622,results/fig_archaeo/fig_archaeo_values.csv,0
+LB,LBA01_BW019,18,18,SPI,rarefied m = 3,TRUE,0.5697385150115978,0.5697385150115978,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA02_BW031,14,14,SPI,rarefied m = 3,TRUE,0.6874479874087364,0.6874479874087364,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA03_BW033,19,19,SPI,rarefied m = 3,TRUE,0.5447264569421235,0.5447264569421235,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA04_BW006,11,11,SPI,rarefied m = 3,TRUE,0.535430268324811,0.535430268324811,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA05_BW041,15,15,SPI,rarefied m = 3,TRUE,0.5766887521566034,0.5766887521566034,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA06_BW009,14,14,SPI,rarefied m = 3,TRUE,0.7512472716912068,0.7512472716912068,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA07_BW003,12,12,SPI,rarefied m = 3,TRUE,0.6629904612926069,0.6629904612926069,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA08_BW039,18,18,SPI,rarefied m = 3,TRUE,0.5863497030695584,0.5863497030695584,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA09_BW020,12,12,SPI,rarefied m = 3,TRUE,0.49061865497705615,0.49061865497705615,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA10_688,15,15,SPI,rarefied m = 3,TRUE,0.5522098518863131,0.5522098518863131,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA11_169,12,12,SPI,rarefied m = 3,TRUE,0.5437062132582422,0.5437062132582422,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA12_168,7,7,SPI,rarefied m = 3,TRUE,0.6375898526488011,0.6375898526488011,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA13_BW021,10,10,SPI,rarefied m = 3,TRUE,0.5378928218323005,0.5378928218323005,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA14_BW024,6,6,SPI,rarefied m = 3,TRUE,0.6137301993460903,0.6137301993460903,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA15_166,14,14,SPI,rarefied m = 3,TRUE,0.5626997838058457,0.5626997838058457,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA16_BW015,8,8,SPI,rarefied m = 3,TRUE,0.6109259468536063,0.6109259468536063,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA17_BW007,8,8,SPI,rarefied m = 3,TRUE,0.5733115396175261,0.5733115396175261,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA18_BW040,10,10,SPI,rarefied m = 3,TRUE,0.6578427961351565,0.6578427961351565,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA19_BW035,12,12,SPI,rarefied m = 3,TRUE,0.662242650847696,0.662242650847696,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA20_BW016,15,15,SPI,rarefied m = 3,TRUE,0.5798398682802537,0.5798398682802537,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA21_BW022,12,12,SPI,rarefied m = 3,TRUE,0.5630508422127597,0.5630508422127597,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA01_BW019,18,18,ER,rarefied m = 3,TRUE,0.5690375588370787,0.5690375588370787,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA02_BW031,14,14,ER,rarefied m = 3,TRUE,0.4931892569471741,0.4931892569471741,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA03_BW033,19,19,ER,rarefied m = 3,TRUE,0.5947052654167418,0.5947052654167418,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA04_BW006,11,11,ER,rarefied m = 3,TRUE,0.5522784777798607,0.5522784777798607,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA05_BW041,15,15,ER,rarefied m = 3,TRUE,0.697173032005056,0.697173032005056,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA06_BW009,14,14,ER,rarefied m = 3,TRUE,0.569422884202638,0.569422884202638,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA07_BW003,12,12,ER,rarefied m = 3,TRUE,0.6024804654811923,0.6024804654811923,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA08_BW039,18,18,ER,rarefied m = 3,TRUE,0.5177735585428155,0.5177735585428155,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA09_BW020,12,12,ER,rarefied m = 3,TRUE,0.6265045094930413,0.6265045094930413,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA10_688,15,15,ER,rarefied m = 3,TRUE,0.5536410992569544,0.5536410992569544,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA11_169,12,12,ER,rarefied m = 3,TRUE,0.5682132812397013,0.5682132812397013,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA12_168,7,7,ER,rarefied m = 3,TRUE,0.5292365374260734,0.5292365374260734,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA13_BW021,10,10,ER,rarefied m = 3,TRUE,0.5575088747980196,0.5575088747980196,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA14_BW024,6,6,ER,rarefied m = 3,TRUE,0.6516224748208462,0.6516224748208462,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA15_166,14,14,ER,rarefied m = 3,TRUE,0.7367074380265163,0.7367074380265163,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA16_BW015,8,8,ER,rarefied m = 3,TRUE,0.7435414867666759,0.7435414867666759,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA17_BW007,8,8,ER,rarefied m = 3,TRUE,0.5637633937428368,0.5637633937428368,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA18_BW040,10,10,ER,rarefied m = 3,TRUE,0.6098294458871274,0.6098294458871274,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA19_BW035,12,12,ER,rarefied m = 3,TRUE,0.6222019621489698,0.6222019621489698,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA20_BW016,15,15,ER,rarefied m = 3,TRUE,0.5755579290116711,0.5755579290116711,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA21_BW022,12,12,ER,rarefied m = 3,TRUE,0.5212893463848363,0.5212893463848363,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA01_BW019,18,18,IR,rarefied m = 3,TRUE,0.08044863592187003,0.08044863592187003,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA02_BW031,14,14,IR,rarefied m = 3,TRUE,0.12050040967599328,0.12050040967599328,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA03_BW033,19,19,IR,rarefied m = 3,TRUE,0.07051215475215065,0.07051215475215065,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA04_BW006,11,11,IR,rarefied m = 3,TRUE,0.08473445737882722,0.08473445737882722,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA05_BW041,15,15,IR,rarefied m = 3,TRUE,0.02769101646994577,0.027691016469945772,results/liangbua_subsets/lb_subset_cores.csv (k = 3),3.469446951953614e-18
+LB,LBA06_BW009,14,14,IR,rarefied m = 3,TRUE,0.05176833894828517,0.05176833894828517,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA07_BW003,12,12,IR,rarefied m = 3,TRUE,0.06252452092826428,0.06252452092826428,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA08_BW039,18,18,IR,rarefied m = 3,TRUE,0.10663343620459162,0.10663343620459162,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA09_BW020,12,12,IR,rarefied m = 3,TRUE,0.05523613773155119,0.05523613773155119,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA10_688,15,15,IR,rarefied m = 3,TRUE,0.08506271618271341,0.08506271618271341,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA11_169,12,12,IR,rarefied m = 3,TRUE,0.06016395740082209,0.06016395740082209,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA12_168,7,7,IR,rarefied m = 3,TRUE,0.11865411769502336,0.11865411769502335,results/liangbua_subsets/lb_subset_cores.csv (k = 3),-1.3877787807814457e-17
+LB,LBA13_BW021,10,10,IR,rarefied m = 3,TRUE,0.08120132855641869,0.08120132855641869,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA14_BW024,6,6,IR,rarefied m = 3,TRUE,0.06128617011891441,0.06128617011891441,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA15_166,14,14,IR,rarefied m = 3,TRUE,0.02911114676589421,0.02911114676589421,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA16_BW015,8,8,IR,rarefied m = 3,TRUE,0.00327059799891282,0.0032705979989128275,results/liangbua_subsets/lb_subset_cores.csv (k = 3),7.37257477290143e-18
+LB,LBA17_BW007,8,8,IR,rarefied m = 3,TRUE,0.09949857483048724,0.09949857483048724,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA18_BW040,10,10,IR,rarefied m = 3,TRUE,0.02344988515276885,0.023449885152768857,results/liangbua_subsets/lb_subset_cores.csv (k = 3),6.938893903907228e-18
+LB,LBA19_BW035,12,12,IR,rarefied m = 3,TRUE,0.0635789785278992,0.0635789785278992,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA20_BW016,15,15,IR,rarefied m = 3,TRUE,0.07468419484874957,0.07468419484874957,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0
+LB,LBA21_BW022,12,12,IR,rarefied m = 3,TRUE,0.09056774787074456,0.09056774787074456,results/liangbua_subsets/lb_subset_cores.csv (k = 3),0

@@ -3,6 +3,7 @@
 Every number is an inline `r name` defined in `paper/_analysis.R`; the name is
 given here with the file it is read from and the script that writes the file.
 Paths under `results/` and `figures/`. Scripts are run in order by `R/run_all.R`.
+The input data are described in `data/README.md`.
 
 ## Main text: figures and tables
 
@@ -63,9 +64,8 @@ that still need a script under `R/`.
 
 ## Upstream of everything above
 
-`fabric.R`, `cpi.R`, `pra.R`, `sdg_cpi_pra.R` (parameters); `01_outline_pose.R`
-and `R/model_processing/pose.R` (which outlines are usable, pose repairs);
+`fabric.R`, `cpi.R`, `pra.R`, `sdg_cpi_pra.R` (parameters);
 `01_analytic_anchors.R`, `02_null_distributions.R`, `10a_ir_extension.R`
 (null simulations the baseline is built from). Checks that gate or verify the
 chain: `01_analytic_anchors.R`, `R/rarefied/00_check_rarefied_indices.R`, `R/verify/01_verify_port.R`,
-`R/verify/02_regression_checks.R`, `R/model_processing/03_pose_invariance.R`.
+`R/verify/02_regression_checks.R`.

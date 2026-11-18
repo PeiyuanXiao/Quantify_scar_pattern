@@ -3,18 +3,23 @@ archive/
 asset/
 paper/_polish/
 
+# --- local working files, kept out of the repository ---
+local/
+
 # --- scratch: ad-hoc & temporary analysis scripts and their output ---
 # Everything under scratch/ is exploratory. Nothing in the paper's chain of
 # evidence lives here; promote a script into R/ before it becomes load-bearing.
 scratch/
 
-# --- scar checks: drawings and tables made to inspect single cores' scars, not
-# part of the pipeline; the scripts and everything they write stay local ---
-analysis/scripts/check_cpi_below90_plots.R
-analysis/scripts/check_spharm_specimen.R
-figures/checks/
-results/check_cpi_below90/
-results/check_spharm_specimen/
+# --- figures the documents do not use: drafts, and pipeline outputs that
+# neither the manuscript nor the supplementary material includes (tar_make()
+# writes them again) ---
+figures/drafts/
+figures/sens_spi_weighting/
+figures/sensitivity/fig_sens_agreement.png
+figures/sensitivity/fig_sens_frame.png
+figures/sensitivity/fig_sens_length.png
+figures/sensitivity/fig_sensitivity_summary.png
 
 # --- rendered manuscript output ---
 # templates/template.docx is the reference doc and stays tracked; these are
@@ -46,41 +51,3 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user

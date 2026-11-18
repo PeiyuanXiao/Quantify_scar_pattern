@@ -14,25 +14,25 @@ Scar length threshold,T = 10 mm,CPI_GMD,fixed,0,0,TRUE,✗,p = 0.006,disagree
 Scar length threshold,T = 10 mm,PRA_mean,fixed,100,100,TRUE,✓,p = 0.384,agree
 Scar length threshold,T = 10 mm,PRA_GMD,fixed,100,100,TRUE,✓,p = 0.004,agree
 Scar length threshold,T = 10 mm,SDG,fixed,100,100,TRUE,✓,min 126.8°,agree
-Direction recording error,σ = 5°,CPI_mean,random,84,84,TRUE,84%,,partial
+Direction recording error,σ = 5°,CPI_mean,random,83,83,TRUE,83%,,partial
 Direction recording error,σ = 5°,CPI_GMD,random,100,100,TRUE,100%,,agree
 Direction recording error,σ = 5°,PRA_mean,random,100,100,TRUE,100%,,agree
 Direction recording error,σ = 5°,PRA_GMD,random,97,100,FALSE,97–100%,,agree
 Direction recording error,σ = 5°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 10°,CPI_mean,random,60,60,TRUE,60%,,partial
+Direction recording error,σ = 10°,CPI_mean,random,59,59,TRUE,59%,,partial
 Direction recording error,σ = 10°,CPI_GMD,random,99,99,TRUE,99%,,agree
 Direction recording error,σ = 10°,PRA_mean,random,100,100,TRUE,100%,,agree
-Direction recording error,σ = 10°,PRA_GMD,random,84,87,FALSE,84–87%,,partial
+Direction recording error,σ = 10°,PRA_GMD,random,81,84,FALSE,81–84%,,partial
 Direction recording error,σ = 10°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 15°,CPI_mean,random,59,59,TRUE,59%,,partial
-Direction recording error,σ = 15°,CPI_GMD,random,93,93,TRUE,93%,,partial
-Direction recording error,σ = 15°,PRA_mean,random,100,100,TRUE,100%,,agree
+Direction recording error,σ = 15°,CPI_mean,random,53,53,TRUE,53%,,partial
+Direction recording error,σ = 15°,CPI_GMD,random,92,92,TRUE,92%,,partial
+Direction recording error,σ = 15°,PRA_mean,random,99,99,TRUE,99%,,agree
 Direction recording error,σ = 15°,PRA_GMD,random,54.99999999999999,57.99999999999999,FALSE,55–58%,,partial
 Direction recording error,σ = 15°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 20°,CPI_mean,random,62,62,TRUE,62%,,partial
-Direction recording error,σ = 20°,CPI_GMD,random,91,91,TRUE,91%,,partial
+Direction recording error,σ = 20°,CPI_mean,random,61,61,TRUE,61%,,partial
+Direction recording error,σ = 20°,CPI_GMD,random,88,88,TRUE,88%,,partial
 Direction recording error,σ = 20°,PRA_mean,random,99,99,TRUE,99%,,agree
-Direction recording error,σ = 20°,PRA_GMD,random,35,38,FALSE,35–38%,,disagree
+Direction recording error,σ = 20°,PRA_GMD,random,33,36,FALSE,33–36%,,disagree
 Direction recording error,σ = 20°,SDG,random,97,100,FALSE,97–100%,,agree
 Truncated starting points,f = 0.1,CPI_mean,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.1,CPI_GMD,random,100,100,TRUE,100%,,agree
@@ -54,30 +54,30 @@ Truncated starting points,f = 0.5,CPI_GMD,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.5,PRA_mean,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.5,PRA_GMD,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.5,SDG,na,NA,NA,TRUE,—,,na
-Reference frame,Centre moved 5%,CPI_mean,random,96.5,96.5,TRUE,96.5%,,agree
+Reference frame,Centre moved 5%,CPI_mean,random,95,95,TRUE,95%,,agree
 Reference frame,Centre moved 5%,CPI_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 5%,PRA_mean,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 5%,PRA_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 5%,SDG,random,100,100,TRUE,100%,,agree
-Reference frame,Centre moved 10%,CPI_mean,random,67.5,67.5,TRUE,67.5%,,partial
+Reference frame,Centre moved 10%,CPI_mean,random,66,66,TRUE,66%,,partial
 Reference frame,Centre moved 10%,CPI_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 10%,PRA_mean,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 10%,PRA_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 10%,SDG,random,100,100,TRUE,100%,,agree
-Reference frame,Centre moved 20%,CPI_mean,random,60,60,TRUE,60%,,partial
-Reference frame,Centre moved 20%,CPI_GMD,random,100,100,TRUE,100%,,agree
+Reference frame,Centre moved 20%,CPI_mean,random,58.5,58.5,TRUE,58.5%,,partial
+Reference frame,Centre moved 20%,CPI_GMD,random,99.5,99.5,TRUE,99.5%,,agree
 Reference frame,Centre moved 20%,PRA_mean,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 20%,PRA_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Centre moved 20%,SDG,random,100,100,TRUE,100%,,agree
-Reference frame,Plane tilted 5°,CPI_mean,random,97.5,97.5,TRUE,97.5%,,agree
+Reference frame,Plane tilted 5°,CPI_mean,random,98,98,TRUE,98%,,agree
 Reference frame,Plane tilted 5°,CPI_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Plane tilted 5°,PRA_mean,random,100,100,TRUE,100%,,agree
 Reference frame,Plane tilted 5°,PRA_GMD,random,97.5,100,FALSE,97.5–100%,,agree
 Reference frame,Plane tilted 5°,SDG,random,100,100,TRUE,100%,,agree
-Reference frame,Plane tilted 10°,CPI_mean,random,63.5,63.5,TRUE,63.5%,,partial
+Reference frame,Plane tilted 10°,CPI_mean,random,62.5,62.5,TRUE,62.5%,,partial
 Reference frame,Plane tilted 10°,CPI_GMD,random,100,100,TRUE,100%,,agree
 Reference frame,Plane tilted 10°,PRA_mean,random,100,100,TRUE,100%,,agree
-Reference frame,Plane tilted 10°,PRA_GMD,random,68,70.5,FALSE,68–70.5%,,partial
+Reference frame,Plane tilted 10°,PRA_GMD,random,69,71.5,FALSE,69–71.5%,,partial
 Reference frame,Plane tilted 10°,SDG,random,100,100,TRUE,100%,,agree
 Reference frame,Centre = landmark mean,CPI_mean,fixed,100,100,TRUE,✓,p = 0.091,agree
 Reference frame,Centre = landmark mean,CPI_GMD,fixed,100,100,TRUE,✓,p = 0.272,agree

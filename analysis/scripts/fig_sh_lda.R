@@ -44,7 +44,7 @@ PLANES <- list(c(1L, 2L), c(3L, 4L))
 ELL_LEVEL <- 0.5          # share of a type's cores inside its ellipse
 ELL_SEG   <- 100L         # segments of an ellipse
 
-# ---- style (as fig_shuidonggou.R) --------------------------------------------------
+# ---- style ------------------------------------------------------------------------
 FONT      <- "Arial"
 FS_TICK   <- 6.5          # tick labels
 FS_TITLE  <- 7.5          # axis titles
