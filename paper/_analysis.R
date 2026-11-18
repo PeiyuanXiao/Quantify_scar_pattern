@@ -19,6 +19,8 @@ suppressPackageStartupMessages(library(dplyr))
 .rd  <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
 .rdc <- function(...) readr::read_csv(.res(...), comment = "#", show_col_types = FALSE)
 short_id <- function(id) sub("_.*$", "", id)
+# a signed value with a true minus sign (U+2212): differences, d, t
+fm <- function(x, digits = 2) sub("^-", "\u2212", f(x, digits))
 
 # Cross-references between the manuscript and the supplementary material
 # (R/xref.R). The number of a figure, table or section is read from the Quarto
@@ -399,6 +401,7 @@ pm_fp_perm       <- unique(pm_fp_tab$permutations)                  # results/sh
 # EXP core types (S8): W*d of the types, no covariate
 pm_type_tab <- .rd("sh_type_test", "pm_type_test.csv")             # results/sh_type_test/pm_type_test.csv
 .pmt <- function(q) pm_type_tab$value[pm_type_tab$quantity == q]
+pm_type_stat        <- .pmt("W*d Typology alone, statistic")                                 # results/sh_type_test/pm_type_test.csv
 pm_type_p_alone     <- .pmt("W*d Typology alone, p")                                         # results/sh_type_test/pm_type_test.csv
 
 # EXP core types, the 10 pairs: two-group W*d without covariates, Holm over the pairs
@@ -541,9 +544,9 @@ lb_rir_hs  <- .lbg("rarefied_IR", "mean_Hs")                       # results/lia
 lb_rir_p   <- .lbg("rarefied_IR", "p_welch")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
 # raw ER (Mann-Whitney, as Lin et al.); its p is the one Lin et al. report, as reproduced
 stopifnot(isTRUE(all.equal(.lbg("ER", "p_mw"), lb_rep$reproduced[lb_rep$quantity == "elongation, Mann-Whitney p"])))
-# effect sizes, Hf against Hs: Cohen d as cohen_d() of analysis/scripts/effect_size.R, absolute,
-# |mean_Hf - mean_Hs| / sqrt((sd_Hf^2 + sd_Hs^2) / 2)
-.lbd <- function(v) abs(.lbg(v, "mean_Hf") - .lbg(v, "mean_Hs")) / sqrt((.lbg(v, "sd_Hf")^2 + .lbg(v, "sd_Hs")^2) / 2)
+# effect sizes, signed, H. floresiensis minus H. sapiens:
+# (mean_Hf - mean_Hs) / sqrt((sd_Hf^2 + sd_Hs^2) / 2)
+.lbd <- function(v) (.lbg(v, "mean_Hf") - .lbg(v, "mean_Hs")) / sqrt((.lbg(v, "sd_Hf")^2 + .lbg(v, "sd_Hs")^2) / 2)
 lb_d_ir_raw <- .lbd("IR")                                          # results/liangbua_groups/lb_group_tests.csv
 lb_d_ir_rar <- .lbd("rarefied_IR")                                 # results/liangbua_groups/lb_group_tests.csv (m = 3)
 lb_d_er_raw <- .lbd("ER")                                          # results/liangbua_groups/lb_group_tests.csv
@@ -552,18 +555,19 @@ lb_d_er_rar <- .lbd("rarefied_ER")                                 # results/lia
 lb_ir_p_welch <- .lbg("IR", "p_welch")                             # results/liangbua_groups/lb_group_tests.csv
 lb_er_p_welch <- .lbg("ER", "p_welch")                             # results/liangbua_groups/lb_group_tests.csv
 lb_er_p_mw    <- .lbg("ER", "p_mw")                                # results/liangbua_groups/lb_group_tests.csv
+# Mann-Whitney U (W of wilcox.test, H. floresiensis first), as reported by Lin et al. (2024)
+lb_ir_u_mw <- .lbg("IR", "W_mw")                                   # results/liangbua_groups/lb_group_tests.csv
+lb_er_u_mw <- .lbg("ER", "W_mw")                                   # results/liangbua_groups/lb_group_tests.csv
+stopifnot(lb_ir_u_mw == lb_rep$reproduced[lb_rep$quantity == "isotropy, Mann-Whitney W"],
+          lb_er_u_mw == lb_rep$reproduced[lb_rep$quantity == "elongation, Mann-Whitney W"])
 lb_rir_p_mw   <- .lbg("rarefied_IR", "p_mw")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
 lb_rer_p_mw   <- .lbg("rarefied_ER", "p_mw")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
-# Cohen d with its 95% interval (bootstrap stratified by group, percentile; liangbua_groups.R), point
-# estimate and interval multiplied by the sign of the observed d, so the estimate is positive and the
-# lower end may be negative
+# signed d with its 95% interval (bootstrap stratified by group, percentile; liangbua_groups.R)
 .lb_dci <- .rd("liangbua_groups", "lb_d_ci.csv")                                          # results/liangbua_groups/lb_d_ci.csv
 .lbdci <- function(v, which) {
   r <- .lb_dci[.lb_dci$variable == v, ]
   stopifnot(nrow(r) == 1L)
-  s <- sign(r$d)
-  x <- sort(s * c(r$ci_lo, r$ci_hi))
-  c(d = s * r$d, lo = x[1], hi = x[2])[[which]]
+  c(d = r$d, lo = r$ci_lo, hi = r$ci_hi)[[which]]
 }
 lb_d_ir_raw_lo <- .lbdci("IR", "lo")                               # results/liangbua_groups/lb_d_ci.csv
 lb_d_ir_raw_hi <- .lbdci("IR", "hi")                               # results/liangbua_groups/lb_d_ci.csv
@@ -583,15 +587,14 @@ lb_er_p_max <- max(lb_er_p_welch, lb_er_p_mw, lb_rer_p, lb_rer_p_mw)   # results
 
 # 11.3a Liang Bua, rarefied IR and ER on subsets of k = 4, 5, 6 scars (analysis/scripts/liangbua_subsets.R;
 # every core has at least 6 scars; each k with the rule of k = 3: every combination, or MAX_COMB of
-# them drawn under the fixed seed). Welch t p; Cohen d absolute, from the group means and SDs as
-# lb_d_ir_rar; 95% interval from the bootstrap of liangbua_groups.R, signed as .lbdci
+# them drawn under the fixed seed). Welch t p; d signed (H. floresiensis minus H. sapiens), from the
+# group means and SDs as lb_d_ir_rar; 95% interval from the bootstrap of liangbua_subsets.R
 .lb_kt <- .rd("liangbua_subsets", "lb_subset_tests.csv")                                   # results/liangbua_subsets/lb_subset_tests.csv
 .lbk <- function(v, k, which) {
   r <- .lb_kt[.lb_kt$variable == v & .lb_kt$k == k, ]
   stopifnot(nrow(r) == 1L)
-  x <- sort(sign(r$d_signed) * c(r$ci_lo, r$ci_hi))
-  c(d = abs(r$mean_Hf - r$mean_Hs) / sqrt((r$sd_Hf^2 + r$sd_Hs^2) / 2),
-    p = r$p_welch, lo = x[1], hi = x[2])[[which]]
+  c(d = (r$mean_Hf - r$mean_Hs) / sqrt((r$sd_Hf^2 + r$sd_Hs^2) / 2),
+    p = r$p_welch, lo = r$ci_lo, hi = r$ci_hi)[[which]]
 }
 lb_d_ir_k4    <- .lbk("rarefied_IR", 4, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
 lb_d_ir_k5    <- .lbk("rarefied_IR", 5, "d")                       # results/liangbua_subsets/lb_subset_tests.csv
@@ -707,7 +710,7 @@ stopifnot(pm_pairs_total == 10L)
 .welch_ci <- function(col) {
   tt <- stats::t.test(.exp_ang("Levallois", col), .exp_ang("Discoid", col))
   c(diff = unname(tt$estimate[1] - tt$estimate[2]), lo = tt$conf.int[1], hi = tt$conf.int[2],
-    p = tt$p.value)
+    p = tt$p.value, t = unname(tt$statistic), df = unname(tt$parameter))
 }
 .welch_ld <- function(col) .welch_ci(col)[["p"]]
 .ci_cpimean <- .welch_ci("CPI_mean")                    # results/angle_summary/cpi_pra_descriptive.csv
@@ -882,6 +885,11 @@ pra_mean_ci_hi <- .ci_pramean[["hi"]]                   # results/angle_summary/
 pra_gmd_diff   <- .ci_pragmd[["diff"]]                  # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_ci_lo  <- .ci_pragmd[["lo"]]                    # results/angle_summary/cpi_pra_descriptive.csv
 pra_gmd_ci_hi  <- .ci_pragmd[["hi"]]                    # results/angle_summary/cpi_pra_descriptive.csv
+# Welch t and its degrees of freedom for the same four comparisons
+cpi_mean_t  <- .ci_cpimean[["t"]]; cpi_mean_df <- .ci_cpimean[["df"]]   # results/angle_summary/cpi_pra_descriptive.csv
+cpi_gmd_t   <- .ci_cpigmd[["t"]];  cpi_gmd_df  <- .ci_cpigmd[["df"]]    # results/angle_summary/cpi_pra_descriptive.csv
+pra_mean_t  <- .ci_pramean[["t"]]; pra_mean_df <- .ci_pramean[["df"]]   # results/angle_summary/cpi_pra_descriptive.csv
+pra_gmd_t   <- .ci_pragmd[["t"]];  pra_gmd_df  <- .ci_pragmd[["df"]]    # results/angle_summary/cpi_pra_descriptive.csv
 # cores in the two groups
 n_disc <- length(.exp_ang("Discoid", "CPI_mean"))       # results/angle_summary/cpi_pra_descriptive.csv
 n_lev  <- length(.exp_ang("Levallois", "CPI_mean"))     # results/angle_summary/cpi_pra_descriptive.csv
@@ -930,7 +938,7 @@ stopifnot(identical(.fig_ang$measure, c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_
                             ifelse(p < 5e-5, "< 0.0001",
                                    ifelse(p < 0.01, formatC(p, format = "f", digits = 4),
                                           formatC(p, format = "f", digits = 3))))
-.si_ci <- function(est, lo, hi, d = 2) sprintf("%s [%s, %s]", f(est, d), f(lo, d), f(hi, d))
+.si_ci <- function(est, lo, hi, d = 2) sprintf("%s [%s, %s]", fm(est, d), fm(lo, d), fm(hi, d))
 .si_or_dash <- function(x, d) ifelse(is.na(x), "–", f(x, d))
 .si_list <- function(x) paste(x, collapse = "、")          # "5、10、15、20"
 .si_read <- function(...) readr::read_csv(.res(...), show_col_types = FALSE)
@@ -1071,7 +1079,8 @@ stopifnot(abs(.si_mw(3, "rarefied_IR") - .si_t("rarefied_IR", "p_mw")) < 1e-12,
 .si_lb_raw <- function(v, label, dd) data.frame(
   variable = label, k = "–", mean_Hf = f(.si_t(v, "mean_Hf"), if (v == "n") 1 else 3),
   mean_Hs = f(.si_t(v, "mean_Hs"), if (v == "n") 1 else 3),
-  d = .si_ci(dd$d, dd$lo, dd$hi), p_welch = .si_p(.si_t(v, "p_welch")), p_mw = .si_p(.si_t(v, "p_mw")))
+  d = .si_ci(dd$d, dd$lo, dd$hi), t_df = sprintf("%s (%s)", fm(.si_t(v, "t")), f(.si_t(v, "df"), 1)),
+  p_welch = .si_p(.si_t(v, "p_welch")), p_mw = .si_p(.si_t(v, "p_mw")))
 .si_dd <- function(v) { r <- .si_lbd[.si_lbd$variable == v, ]; list(d = r$d, lo = r$ci_lo, hi = r$ci_hi) }
 si_tbl_s7_lb <- rbind(
   .si_lb_raw("n", "Scar count", list(d = .si_n5$d, lo = .si_n5$d_ci_lo, hi = .si_n5$d_ci_hi)),
@@ -1082,6 +1091,7 @@ si_tbl_s7_lb <- rbind(
     stopifnot(nrow(r) == 1L)
     data.frame(variable = if (v == "rarefied_IR") "Rarefied IR" else "Rarefied ER", k = as.character(k),
                mean_Hf = f(r$mean_Hf, 3), mean_Hs = f(r$mean_Hs, 3), d = .si_ci(r$d_signed, r$ci_lo, r$ci_hi),
+               t_df = sprintf("%s (%s)", fm(r$t), f(r$df, 1)),
                p_welch = .si_p(r$p_welch), p_mw = .si_p(.si_mw(k, v)))
   })))))
 # k = 3 of liangbua_subsets.R is the rarefied row of liangbua_groups.R
