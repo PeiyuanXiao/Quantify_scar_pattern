@@ -947,11 +947,18 @@ stopifnot(identical(.fig_ang$measure, c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_
 .si_gsim <- readRDS(.res("gradients", "gradient_sim.rds"))     # results/gradients/gradient_sim.rds
 .si_gfam <- gradient_families()                                 # the order of spec$steps (gradients.R)
 stopifnot(length(.si_gsim$spec$steps) == length(.si_gfam), setequal(unique(.si_gsim$curves$family), .si_gfam))
+# gradient names as in the text and Fig. 3 (GRADIENTS[[f]]$label are the internal names)
+.si_gname <- c(polarity = "Unidirectional to opposed", dispersion = "In-plane spread",
+               filling = "Out-of-plane spread", radial = "Centripetal to centrifugal", plunge = "Inclination")
+.si_gfromto <- c(polarity = "unidirectional → opposed", dispersion = "one axis → all directions in the plane",
+                 filling = "one plane → all directions in space", radial = "centripetal → centrifugal",
+                 plunge = "parallel → perpendicular")
+stopifnot(setequal(names(.si_gname), .si_gfam), setequal(names(.si_gfromto), .si_gfam))
 si_tbl_s3_gradients <- do.call(rbind, lapply(seq_along(.si_gfam), function(i) {
   fam <- .si_gfam[i]; st <- .si_gsim$spec$steps[[i]]; g <- GRADIENTS[[fam]]
   xs <- sort(unique(.si_gsim$curves$x[.si_gsim$curves$family == fam]))
   stopifnot(isTRUE(all.equal(sort(st), xs)), isTRUE(all.equal(st, g$steps)))
-  data.frame(gradient = g$label, target = g$target, from_to = paste(g$from, "→", g$to),
+  data.frame(gradient = .si_gname[[fam]], target = g$target, from_to = .si_gfromto[[fam]],
              varied = g$axis_label,
              range = sprintf("%s–%s", format(g$display(st[1])), format(g$display(st[length(st)]))),
              steps = length(st))
@@ -970,7 +977,7 @@ si_grad_n_real   <- GRADIENT_N                                   # scars of one 
 .si_gchg <- function(fam, p) { m <- grad$median[grad$family == fam & grad$parameter == p]; max(m) - min(m) }
 .si_grr  <- function(fam, p) resp$R_star[resp$gradient == fam & resp$parameter == p]
 si_tbl_s4_gradients <- data.frame(
-  gradient = vapply(.si_gfam, function(fm) GRADIENTS[[fm]]$label, ""),
+  gradient = unname(.si_gname[.si_gfam]),
   target   = vapply(.si_gfam, function(fm) GRADIENTS[[fm]]$target, ""),
   GRR_SPI  = vapply(.si_gfam, .si_grr, 0, p = "SPI"),            # results/response_matrix/response_matrix.csv
   GRR_ER   = vapply(.si_gfam, .si_grr, 0, p = "ER"),             # results/response_matrix/response_matrix.csv
@@ -1440,10 +1447,10 @@ si_tbl_repro <- data.frame(
   result = c(paste0("Raw SPI, ER and IR (Sections ", mt_n("sec-results-indices"), ", ",
                     mt_n("sec-results-scarcount"), ", ", mt_n("sec-results-liangbua"), "; Figs ",
                     mt_n("fig-gradients"), ", ", mt_n("fig-scarcount"), "a and ", mt_n("fig-liangbua"), "; ",
-                    mt("tbl-liangbua"), ")"),
+                    si("tbl-s7-lb"), ")"),
              paste0("Rarefied SPI, ER and IR, subsets of 3–6 scars (Sections ", mt_n("sec-results-scarcount"),
                     ", ", mt_n("sec-results-liangbua"), "; Figs ", mt_n("fig-scarcount"), "b, ",
-                    mt_n("fig-scarcount"), "c and ", mt_n("fig-liangbua"), "; ", mt("tbl-liangbua"), ")"),
+                    mt_n("fig-scarcount"), "c and ", mt_n("fig-liangbua"), "; ", si("tbl-s7-lb"), ")"),
              paste0("Random reference intervals and the cores beyond them (Sections ", mt_n("sec-results-cpipra"),
                     ", ", mt_n("sec-results-scarcount"), "; ", mt("fig-scarcount"), "a; Tables ",
                     si_n("tbl-baseline"), " and ", si_n("tbl-s5-exp"), ")"),
@@ -1454,7 +1461,8 @@ si_tbl_repro <- data.frame(
              paste0("Features of spatiodirectional SP-SPHARM (", mt("sec-results-scarcount"), "; ", mt("fig-lda"), ")"),
              paste0("*W*~d~\\* tests among core types (", mt("sec-results-scarcount"), "; ", mt("tbl-pairwise"), ")"),
              paste0("Welch tests and standardised mean differences with bootstrap intervals (Sections ",
-                    mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ", mt("tbl-liangbua"), ")")),
+                    mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ", mt("tbl-angles"), ", ",
+                    mt("fig-liangbua"), " and ", si("tbl-s7-lb"), ")")),
   fun = c("`spi_ei_batch()`", "`spi_ei_batch()`", "`random_interval()`, `spi_ei_batch()`",
           "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_spatiodirection()`", "`compare_groups()`",
           "`compare_indices()`"),

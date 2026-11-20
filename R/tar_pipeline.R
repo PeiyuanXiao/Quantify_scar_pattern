@@ -213,7 +213,7 @@ unit_false_pos_lb <- .make_unit_fn(
 unit_fig_archaeo <- .make_unit_fn(
   "analysis/scripts/fig_archaeo.R",
   c("figures/fig_archaeo.png", "results/fig_archaeo/fig_archaeo_values.csv"),
-  .S7, "Fig. 3 -- Liang Bua IR and ER against scar count (raw and rarefied)")
+  .S7, "Fig. 7 -- Liang Bua IR and ER against scar count (raw, rarefied k = 3-6) and d")
 
 unit_liangbua_sh_test <- .make_unit_fn(
   "analysis/scripts/liangbua_sh_test.R", "results/liangbua_sh_test/pm_lb_tests.csv",

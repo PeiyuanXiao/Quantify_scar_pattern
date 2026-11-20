@@ -39,13 +39,14 @@ suppressPackageStartupMessages(library(grid))
 
 N_FIG    <- 20
 FAMILIES <- c("polarity", "dispersion", "filling", "radial", "plunge")
-ROW_LABEL <- c(polarity   = "Reversal: unidirectional \u2192 bidirectional",
-               dispersion = "In-plane spread: one axis \u2192 multi-directions in the plane",
-               filling    = "Out-of-plane spread: flat \u2192 multi-directions in space",
+# gradient names as in the text (manuscript Section 4.1) and Tables S1 and S4
+ROW_LABEL <- c(polarity   = "Unidirectional \u2192 opposed",
+               dispersion = "In-plane spread: one axis \u2192 all directions in the plane",
+               filling    = "Out-of-plane spread: one plane \u2192 all directions in space",
                radial     = "Centripetal \u2192 centrifugal",
-               plunge     = "Plunge: flat \u2192 perpendicular")
-SHORT_LABEL <- c(polarity = "Reversal", dispersion = "In-plane", filling = "Out-of-plane",
-                 radial = "Centri", plunge = "Plunge")
+               plunge     = "Inclination: parallel \u2192 perpendicular")
+SHORT_LABEL <- c(polarity = "Opposed", dispersion = "In-plane", filling = "Out-of-plane",
+                 radial = "Centripetal", plunge = "Inclination")
 SET_PARAMS <- c("SPI", "ER", "IR")                     # carry a random interval
 ANG_PARAMS <- c("CPI", "PRA")
 ALL_PARAMS <- c(SET_PARAMS, ANG_PARAMS)

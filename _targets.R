@@ -314,9 +314,9 @@ list(
   ),
   tar_target(
     fig_archaeo,
-    unit_fig_archaeo(liangbua_vectors, liangbua_groups, liangbua_replication),
+    unit_fig_archaeo(liangbua_vectors, liangbua_groups, liangbua_replication, liangbua_subsets),
     format = "file",
-    description = "Stage 7/9: Fig. 3 -- Liang Bua IR and ER against scar count"
+    description = "Stage 7/9: Fig. 7 -- Liang Bua IR and ER against scar count (raw, rarefied k = 3-6) and d"
   ),
   tar_target(
     liangbua_sh_test,

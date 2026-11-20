@@ -247,6 +247,17 @@ sdg_cores <- readr::read_csv(here::here("results", "sandinggai_summary", "sdg_co
 im_rar <- readr::read_csv(here::here("results", "ideal_models", "ideal_models_rarefied.csv"), show_col_types = FALSE)
 lb_k <- readr::read_csv(here::here("results", "liangbua_subsets", "lb_subset_cores.csv"), show_col_types = FALSE)
 lb_fig <- readr::read_csv(here::here("results", "fig_archaeo", "fig_archaeo_values.csv"), show_col_types = FALSE)
+# fig_archaeo_values.csv is one long table (kind = point, slope, box, box_point,
+# d); the raw IR and ER of each core are its points with k = "Raw". One row per
+# core: core, n, raw_IR, raw_ER
+lb_fig <- local({
+  p <- lb_fig[lb_fig$kind == "point" & lb_fig$k == "Raw", ]
+  ir <- p[p$variable == "IR", ]; er <- p[p$variable == "ER", ]
+  j <- match(ir$core, er$core)
+  stopifnot(nrow(ir) == nrow(lb_cores), nrow(er) == nrow(lb_cores), !anyDuplicated(ir$core),
+            !anyNA(j), all(ir$n == er$n[j]), setequal(ir$core, lb_cores$core))
+  data.frame(core = ir$core, n = ir$n, raw_IR = ir$value, raw_ER = er$value[j])
+})
 pm_type <- readr::read_csv(here::here("results", "sh_type_test", "pm_type_test.csv"), show_col_types = FALSE)
 pm_pw <- readr::read_csv(here::here("results", "sh_type_test", "pm_type_pairwise.csv"), show_col_types = FALSE)
 pm_lb <- readr::read_csv(here::here("results", "liangbua_sh_test", "pm_lb_tests.csv"), show_col_types = FALSE)
@@ -789,13 +800,14 @@ add_summary("2.5", "compare_indices EXP Levallois vs Discoid: Welch p and means 
 cat("\n=== text values ===\n")
 fmt <- function(x, how) switch(how, f0 = f(x, 0), f1 = f(x, 1), f2 = f(x, 2), f3 = f(x, 3),
                                fp = fp(x), pc0 = pc(x, 0), int = as.character(x))
+# the package values of a Liang Bua column; d and its interval signed, as the
+# text values lb_d_* (H. floresiensis minus H. sapiens; group1 of compare_indices)
 lbv <- function(cc, what, seed = "formal") {
   r <- d25_ci[d25_ci$index == cc, ]
-  s <- sign(r$smd_package)
+  stopifnot(nrow(r) == 1L, r$group1 == "H. floresiensis", r$group2 == "H. sapiens")
   lo <- if (seed == "formal") r$ci_lo_package_seed_formal else r$ci_lo_package_seed_2226
   hi <- if (seed == "formal") r$ci_hi_package_seed_formal else r$ci_hi_package_seed_2226
-  x <- sort(s * c(lo, hi))
-  switch(what, d = abs(r$smd_package), lo = x[1], hi = x[2], p = r$p_package,
+  switch(what, d = r$smd_package, lo = lo, hi = hi, p = r$p_package,
          m1 = r$mean1_package, m2 = r$mean2_package)
 }
 tt_ang <- function(col) {
