@@ -177,7 +177,7 @@ CPI and PRA are measured against the plane of intersection and the centre of the
 
 ## Spatiodirectional SP-SPHARM {#sec-si-spharm}
 
-SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (`r mt("fig-spharm")`).
+Spatiodirectional SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (`r mt("fig-spharm")`).
 
 For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are (Olver et al., 2010)
 
@@ -199,7 +199,7 @@ $$
 
 Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale (Mardia and Jupp, 2000; Olver et al., 2010).
 
-The power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics, the spherical harmonics of degree *l* at two directions, multiplied and summed over all orders *m*, depend only on the angle between the two directions (Arfken et al., 2013):
+The SP-SPHARM power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics, the spherical harmonics of degree *l* at two directions, multiplied and summed over all orders *m*, depend only on the angle between the two directions (Arfken et al., 2013):
 
 $$
 \sum_{m=-l}^{l} Y_{lm}(\hat{\mathbf v}_i)\, Y_{lm}^{*}(\hat{\mathbf v}_j) = \frac{2l + 1}{4\pi}\, P_l(\cos\theta_{ij}).
@@ -340,7 +340,7 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
 
 ## False positives: spherical harmonic descriptor {#sec-si-fp-spharm}
 
-The same test for the spherical harmonic descriptor compares the power spectrum of Xiao et al. (2027) with the features of spatiodirectional SP-SPHARM (`r si("sec-si-spharm")`).
+The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of Xiao et al. (2027) with the features of spatiodirectional SP-SPHARM (`r si("sec-si-spharm")`).
 
 ```{r}
 #| label: tbl-s6-shfp

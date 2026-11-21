@@ -1043,7 +1043,7 @@ stopifnot(nrow(si_tbl_s6_angle_drift) == 2L * length(.si_ang_sum),
   covariates = c("none", "n", "none", "n", "none", "none", "none"),
   label = c("Normalised power spectrum of the directions (Xiao et al., 2027)",
             "  the same, scar count as covariate",
-            "SP-SPHARM, 22 features", "  the same, scar count as covariate",
+            "Spatiodirectional SP-SPHARM, 22 features", "  the same, scar count as covariate",
             "Pair mean of the directions only (dir_1–dir_6)",
             "22 features and start_1", "22 features and diff_1"))
 .si_fp_cell <- function(feat, cov, m) {
