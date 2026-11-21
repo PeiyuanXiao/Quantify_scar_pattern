@@ -280,6 +280,12 @@ list(
     format = "file",
     description = "Stage 6/9: four structural groups and peripheral vs EXP comparisons"
   ),
+  tar_target(
+    sdg_jamt_check,
+    unit_sdg_jamt_check(sandinggai_summary, raw_scar_xlsx, raw_sdg_metric, pm_check),
+    format = "file",
+    description = "Stage 6/9: factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA, W*d)"
+  ),
 
   # ---- 7. Liang Bua case study (Fig. 3) --------------------------------------
   tar_target(
@@ -490,6 +496,7 @@ list(
       fig_sh_lda,
       sandinggai_summary,
       sandinggai_groups,
+      sdg_jamt_check,
       liangbua_vectors,
       liangbua_replication,
       liangbua_groups,

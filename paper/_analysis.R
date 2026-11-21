@@ -1470,3 +1470,59 @@ si_tbl_repro <- data.frame(
   agreement = vapply(seq_len(nrow(.si_rp)), .si_rp_agree, ""),
   stringsAsFactors = FALSE)
 si_repro_colnames <- c("Result (where reported)", "spharmlithic function", "Cores", "Agreement")
+
+# ---- Sandinggai, the factor tests of JAMT (sdg_jamt_check.R), added 2026-11-20 ------
+# Core type (Core_type_Li_merged with the levels of fewer than 3 cores dropped,
+# as in JAMT: 6 levels, 48 cores), raw material and layer (49 cores), each in
+# its own model; PERMANOVA (adonis2) and W*d on the published form (NP_dir,
+# power spectrum, all pairs), the direction pair means (PM_dir) and the 22
+# SP-SPHARM features (PM). Written by analysis/scripts/sdg_jamt_check.R.
+.sj  <- .si_read("sdg_jamt", "sdg_jamt_tests.csv")                  # results/sdg_jamt/sdg_jamt_tests.csv
+.sjc <- .si_read("sdg_jamt", "sdg_jamt_scar_counts.csv")            # results/sdg_jamt/sdg_jamt_scar_counts.csv
+.sjt <- .si_read("sdg_jamt", "sdg_jamt_scar_count_tests.csv")       # results/sdg_jamt/sdg_jamt_scar_count_tests.csv
+.sj_get <- function(feat, fac, col) {
+  v <- .sj[[col]][.sj$features == feat & .sj$factor == fac]
+  stopifnot(length(v) == 1L, !is.na(v))
+  v
+}
+sdg_jamt_r2_np     <- .sj_get("NP_dir", "core_type", "permanova_R2")   # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_r2_pmdir  <- .sj_get("PM_dir", "core_type", "permanova_R2")   # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_r2_pm     <- .sj_get("PM", "core_type", "permanova_R2")       # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_p_np      <- .sj_get("NP_dir", "core_type", "permanova_p")    # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_p_pmdir   <- .sj_get("PM_dir", "core_type", "permanova_p")    # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_p_pm      <- .sj_get("PM", "core_type", "permanova_p")        # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_wdp_pm    <- .sj_get("PM", "core_type", "wd_p")               # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_n_type    <- as.integer(.sj_get("NP_dir", "core_type", "n_cores"))  # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_kw_p_type <- .sjt$kw_p[.sjt$factor == "core_type"]            # results/sdg_jamt/sdg_jamt_scar_count_tests.csv
+.sj_all <- .sjc[.sjc$factor == "core_type" & .sjc$level == "all", ]    # results/sdg_jamt/sdg_jamt_scar_counts.csv
+sdg_jamt_scar_min  <- .sj_all$scars_min                                # results/sdg_jamt/sdg_jamt_scar_counts.csv
+sdg_jamt_scar_max  <- .sj_all$scars_max                                # results/sdg_jamt/sdg_jamt_scar_counts.csv
+sdg_jamt_scar_med  <- .sj_all$scars_median                             # results/sdg_jamt/sdg_jamt_scar_counts.csv
+# the 48 cores of the core-type test, from the Sandinggai summary
+.sj_n48 <- sdg_cores$n[sdg_cores$core_type %in% .sjc$level[.sjc$factor == "core_type"]]
+stopifnot(nrow(.sj) == 9L, !anyNA(.sj), sdg_jamt_n_type == 48L,
+          all(.sj$n_cores[.sj$factor == "core_type"] == sdg_jamt_n_type),
+          all(.sj$n_cores[.sj$factor != "core_type"] == n_sdg),
+          length(sdg_jamt_kw_p_type) == 1L, !is.na(sdg_jamt_kw_p_type),
+          nrow(.sj_all) == 1L, .sj_all$n_cores == sdg_jamt_n_type, length(.sj_n48) == sdg_jamt_n_type,
+          sdg_jamt_scar_min == min(.sj_n48), sdg_jamt_scar_max == max(.sj_n48),
+          sdg_jamt_scar_med == stats::median(.sj_n48))
+.sj_feat <- c(NP_dir = "Power spectrum, all pairs", PM_dir = "Pair mean, pairs of different scars",
+              PM = "Spatiodirectional SP-SPHARM, 22 features")
+.sj_fac  <- c(core_type = "Core type", raw_material = "Raw material", layer = "Layer")
+stopifnot(setequal(.sj$features, names(.sj_feat)), setequal(.sj$factor, names(.sj_fac)))
+.sj_o <- .sj[order(match(.sj$features, names(.sj_feat)), match(.sj$factor, names(.sj_fac))), ]
+si_tbl_sdg_jamt <- data.frame(                                         # results/sdg_jamt/sdg_jamt_tests.csv
+  Features      = unname(.sj_feat[.sj_o$features]),
+  Factor        = unname(.sj_fac[.sj_o$factor]),
+  Cores         = as.integer(.sj_o$n_cores),
+  R2            = f(.sj_o$permanova_R2, 3),
+  `pseudo-F`    = f(.sj_o$permanova_F, 2),
+  `PERMANOVA p` = .si_p(.sj_o$permanova_p),
+  `W*d p`       = .si_p(.sj_o$wd_p),
+  check.names = FALSE, stringsAsFactors = FALSE, row.names = NULL)
+# column headers for kable(col.names = ), in the markup of the other SI tables
+si_sdg_jamt_colnames <- c("Features", "Factor", "Cores", "*R*^2^", "Pseudo-*F*", "PERMANOVA *p*",
+                          "*W*~d~\\* *p*")
+stopifnot(nrow(si_tbl_sdg_jamt) == 9L, !anyNA(as.matrix(si_tbl_sdg_jamt)),
+          length(si_sdg_jamt_colnames) == ncol(si_tbl_sdg_jamt))

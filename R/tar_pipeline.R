@@ -187,6 +187,13 @@ unit_sandinggai_groups <- .make_unit_fn(
     "results/sandinggai_groups/sdg_peripheral_vs_exp.csv"),
   .S6, "four structural groups and peripheral vs EXP comparisons")
 
+unit_sdg_jamt_check <- .make_unit_fn(
+  "analysis/scripts/sdg_jamt_check.R",
+  c("results/sdg_jamt/sdg_jamt_tests.csv",
+    "results/sdg_jamt/sdg_jamt_scar_counts.csv",
+    "results/sdg_jamt/sdg_jamt_scar_count_tests.csv"),
+  .S6, "factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA and W*d)")
+
 unit_liangbua_vectors <- .make_unit_fn(
   "analysis/scripts/liangbua_vectors.R",
   c("results/liangbua_vectors/lb_scars.csv", "results/liangbua_vectors/lb_cores.csv"),

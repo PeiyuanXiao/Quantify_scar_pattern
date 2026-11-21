@@ -30,6 +30,7 @@ Imports:
     targets,
     tibble,
     tidyr,
+    vegan,
     WdStar
 Remotes:
     PeiyuanXiao/spharmlithic,
