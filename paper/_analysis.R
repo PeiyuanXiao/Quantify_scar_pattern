@@ -1526,3 +1526,6 @@ si_sdg_jamt_colnames <- c("Features", "Factor", "Cores", "*R*^2^", "Pseudo-*F*",
                           "*W*~d~\\* *p*")
 stopifnot(nrow(si_tbl_sdg_jamt) == 9L, !anyNA(as.matrix(si_tbl_sdg_jamt)),
           length(si_sdg_jamt_colnames) == ncol(si_tbl_sdg_jamt))
+# the text (main text, Discussion; SI, Sandinggai comparisons): core types do not differ in scar
+# count, and the power spectrum and the pair means give almost the same R2 for core type
+stopifnot(sdg_jamt_kw_p_type > 0.05, abs(sdg_jamt_r2_np - sdg_jamt_r2_pmdir) < 0.01)
