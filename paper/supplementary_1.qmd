@@ -199,13 +199,7 @@ $$
 
 Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale (Mardia and Jupp, 2000; Olver et al., 2010).
 
-The SP-SPHARM power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics, the spherical harmonics of degree *l* at two directions, multiplied and summed over all orders *m*, depend only on the angle between the two directions (Arfken et al., 2013):
-
-$$
-\sum_{m=-l}^{l} Y_{lm}(\hat{\mathbf v}_i)\, Y_{lm}^{*}(\hat{\mathbf v}_j) = \frac{2l + 1}{4\pi}\, P_l(\cos\theta_{ij}).
-$$
-
-The degree-*l* power of a core sums the squared spherical harmonic coefficients of its scar directions over all orders *m*. By this identity, it is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated.
+The SP-SPHARM power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics (Arfken et al., 2013), the degree-*l* power of a core is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated.
 
 Two degree-1 features are left out: those for pairs of start vectors and for pairs of the removal direction of one scar with the start vector of another. Because start vectors all point away from their common centre, they largely cancel one another on every core. As a result, both features depend mainly on the number of scars and say little about how the scars are arranged.
 
@@ -349,6 +343,18 @@ The same test for the spherical harmonic descriptor compares the SP-SPHARM power
 
 knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
              col.names = c("Features", paste(si_s6_fp_m, "cores per group")))
+```
+
+## Sandinggai comparisons with the two forms of SP-SPHARM {#sec-si-sdg-jamt}
+
+Xiao et al. (2027) compared the Sandinggai cores by core type, raw material and layer with the SP-SPHARM power spectrum and PERMANOVA. @tbl-sdg-jamt repeats these comparisons on the same cores with pair means of scar directions and with the 22 features of spatiodirectional SP-SPHARM. Scar count did not differ among the core types (Kruskal–Wallis *p* = `r f(sdg_jamt_kw_p_type, 2)`), and core type explained almost the same share of variation with the power spectrum and with the pair means.
+
+```{r}
+#| label: tbl-sdg-jamt
+#| tbl-cap: !expr |
+#|   paste0("Comparisons of the Sandinggai cores of Layers 3 and 4 with three sets of features. Core types with fewer than three cores are left out, as in Xiao et al. (2027), who also included two Layer 2 cores (*R*^2^ = 0.168 for core type). *R*^2^ and pseudo-*F*, PERMANOVA; *p* values from ", n_fmt(N_PERM_ALL), " permutations.")
+
+knitr::kable(si_tbl_sdg_jamt, row.names = FALSE, col.names = si_sdg_jamt_colnames)
 ```
 
 \newpage
