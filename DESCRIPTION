@@ -1,12 +1,13 @@
-Package: CoreReductionFramework
-Title: Research Compendium for a Question-Guided Framework of Flake Scar Patterning on Cores
+Package: QuantifyScarPattern
+Title: Research Compendium for 'Counting What Counts: Measuring Centripetality and Controlling for Scar Count in Core Scar Pattern Analysis'
 Version: 0.0.0.9000
-Description: Research compendium for Xiao, Li and Marwick, "Horses for
-    courses: a question-guided framework integrating revised and extended
-    measures of flake scar patterning on cores". This file declares the R
-    packages the analysis pipeline and the manuscript need, so that one
-    command installs them (remotes::install_deps()) and the continuous
-    integration installs the same set; it is not an installable package.
+Description: Research compendium for Xiao, Li and Marwick, "Counting What
+    Counts: Measuring Centripetality and Controlling for Scar Count in Core
+    Scar Pattern Analysis": the data, analysis code and results behind the
+    paper. This file declares the R packages the analysis pipeline and the
+    manuscript need, so that one command installs them
+    (remotes::install_deps()) and the continuous integration installs the
+    same set; it is a research compendium, not an installable package.
 Encoding: UTF-8
 Imports:
     codetools,
@@ -33,5 +34,5 @@ Imports:
     vegan,
     WdStar
 Remotes:
-    PeiyuanXiao/spharmlithic,
-    alekseyenko/WdStar
+    PeiyuanXiao/spharmlithic@v0.2.0,
+    alekseyenko/WdStar@e7d747e

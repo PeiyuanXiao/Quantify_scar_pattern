@@ -1,6 +1,9 @@
 # fabric.R -- SPI, ER and IR of every specimen, read off its unit removal
-# directions (spharmlithic::compute_spi and compute_ei), with the eigenvalues
-# of the orientation tensor behind ER and IR.
+# directions, with the eigenvalues of the orientation tensor behind ER and IR.
+# The values come from par_fabric() (R/null_model.R: the arithmetic of
+# compute_spi() and compute_ei() of spharmlithic 0.1.0, with which the formal
+# results were made); compute_spi() and compute_ei() of the installed
+# spharmlithic (0.2.0) only check them.
 #
 #   SPI = |mean(v_hat)|      ER = 1 - lam2 / lam1      IR = lam3 / lam1
 #
@@ -15,17 +18,16 @@ raw   <- read_scar_orientation()
 specs <- specimen_vectors(raw)
 
 # one specimen -> the three parameters and the eigenvalues behind two of them;
-# a specimen needs at least one usable direction
+# a specimen needs at least one usable direction (with one or two, ER and IR
+# come from the same arithmetic, as in the old pipeline)
 fabric_of <- function(sp) {
   out <- c(SPI = NA_real_, ER = NA_real_, IR = NA_real_,
            lam1 = NA_real_, lam2 = NA_real_, lam3 = NA_real_)
   if (sp$n_kept < 1) return(out)
-  V  <- sp$v_hat
-  ei <- compute_ei(V[, 1], V[, 2], V[, 3])
-  c(SPI   = compute_spi(V[, 1], V[, 2], V[, 3]),
-    ER = ei$E,
-    IR   = ei$I,
-    lam1  = ei$lambda1, lam2 = ei$lambda2, lam3 = ei$lambda3)
+  V   <- sp$v_hat
+  lam <- pmax(sort(eigen((t(V) %*% V) / nrow(V), symmetric = TRUE)$values,
+                   decreasing = TRUE), 0)                 # as par_fabric()
+  c(par_fabric(V), lam1 = lam[1], lam2 = lam[2], lam3 = lam[3])
 }
 
 tbl <- bind_rows(lapply(specs, function(sp) {
@@ -36,10 +38,27 @@ tbl <- bind_rows(lapply(specs, function(sp) {
                  lam1 = v[["lam1"]], lam2 = v[["lam2"]], lam3 = v[["lam3"]])
 }))
 
-# par_fabric() (R/null_model.R), which reads the random cores, gives the same
-# numbers to the bit
-for (sp in specs) if (sp$n_kept >= 1)
-  stopifnot(identical(unname(par_fabric(sp$v_hat)), unname(fabric_of(sp)[1:3])))
+# check against the package: the raw values of compute_spi() and compute_ei()
+# (no rarefied values, no random interval). spharmlithic 0.2.0 normalises the
+# input vectors again, so the last bits may differ: tolerance 1e-12. It returns
+# NA for ER and IR below three directions; such specimens (values as in the old
+# pipeline, see fabric_of()) are left out of the check.
+PKG_TOL <- 1e-12
+pkg_chk <- bind_rows(lapply(specs, function(sp) {
+  if (sp$n_kept < 3) return(NULL)
+  V  <- sp$v_hat
+  v  <- fabric_of(sp)
+  ps <- compute_spi(V[, 1], V[, 2], V[, 3], rarefied = FALSE, random_interval = FALSE)
+  pe <- compute_ei(V[, 1], V[, 2], V[, 3], rarefied = FALSE, random_interval = FALSE)
+  tibble::tibble(ID = sp$ID,
+                 SPI  = ps$SPI_raw - v[["SPI"]],  ER   = pe$ER_raw - v[["ER"]],
+                 IR   = pe$IR_raw - v[["IR"]],    lam1 = pe$lambda1 - v[["lam1"]],
+                 lam2 = pe$lambda2 - v[["lam2"]], lam3 = pe$lambda3 - v[["lam3"]])
+}))
+pkg_maxdiff <- vapply(pkg_chk[, -1], function(x) max(abs(x)), numeric(1))
+n_below3 <- sum(tbl$n_used < 3)
+stopifnot(nrow(pkg_chk) == sum(tbl$n_used >= 3), !anyNA(pkg_maxdiff),
+          all(pkg_maxdiff <= PKG_TOL))
 
 # --- console report -----------------------------------------------------------
 
@@ -47,7 +66,7 @@ PARAMS <- c(SPI   = "|mean(v_hat)|, polar concentration",
             ER = "1 - lam2/lam1, axial concentration on one axis",
             IR   = "lam3/lam1, axial fill of the sphere")
 
-cat("=== Removal-direction fabric, via spharmlithic ",
+cat("=== Removal-direction fabric (par_fabric), checked against spharmlithic ",
     as.character(utils::packageVersion("spharmlithic")), " ===\n", sep = "")
 cat(sprintf("  %d specimens (%s); %d scars read, %d dropped as zero-length\n",
             nrow(tbl),
@@ -55,6 +74,9 @@ cat(sprintf("  %d specimens (%s); %d scars read, %d dropped as zero-length\n",
                   collapse = ", "),
             sum(tbl$n_scar), sum(tbl$n_scar - tbl$n_used)))
 for (nm in names(PARAMS)) cat(sprintf("  %-5s  %s\n", nm, PARAMS[[nm]]))
+cat(sprintf("  package check (raw compute_spi/compute_ei), %d specimens with >= 3 directions, max |diff|: %s\n",
+            nrow(pkg_chk), paste(sprintf("%s %.2g", names(pkg_maxdiff), pkg_maxdiff), collapse = ", ")))
+cat(sprintf("  specimens with fewer than 3 directions (not checked): %d\n", n_below3))
 
 save_result(tbl, "fabric.csv", "fabric")
 

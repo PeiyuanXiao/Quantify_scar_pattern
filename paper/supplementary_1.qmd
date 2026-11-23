@@ -144,6 +144,16 @@ if (length(si_wd)) {
   if (length(si_yr))
     si_lines[si_yr] <- sprintf("  year = {%s},", WDSTAR_YEAR)
 }
+
+# write_bib() has no DOI field: add the Zenodo DOI of the installed
+# spharmlithic release, only when the installed version is one listed here.
+SPHARMLITHIC_DOI <- c("0.2.0" = "10.5281/zenodo.24452386")
+si_sp     <- grep("^@Manual\\{R-spharmlithic", si_lines)
+si_sp_ver <- si_pkg_tbl$Version[si_pkg_tbl$Package == "spharmlithic"]
+if (length(si_sp) && si_sp_ver %in% names(SPHARMLITHIC_DOI))
+  si_lines <- append(si_lines,
+                     sprintf("  doi = {%s},", SPHARMLITHIC_DOI[[si_sp_ver]]),
+                     after = si_sp[1])
 writeLines(si_lines, si_bib)
 
 n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -159,7 +169,7 @@ This supplement gives the details and full results behind the main text. `r si("
 
 ## Fabric metrics and the plane of intersection {#sec-si-fabric-plane}
 
-ER and IR (Lin et al., 2024) summarise how the removal directions of a core spread in three dimensions. They are calculated from the orientation tensor of the unit removal directions $\hat{\mathbf v}_i$ of the $n$ scars on a core (Benn, 1994; Mardia and Jupp, 2000):
+ER and IR [@lin2024] summarise how the removal directions of a core spread in three dimensions. They are calculated from the orientation tensor of the unit removal directions $\hat{\mathbf v}_i$ of the $n$ scars on a core [@benn1994; @mardia2000directional]:
 
 $$
 \mathbf T = \frac{1}{n}\sum_{i=1}^{n} \hat{\mathbf v}_i \hat{\mathbf v}_i^{\top}.
@@ -179,7 +189,7 @@ CPI and PRA are measured against the plane of intersection and the centre of the
 
 Spatiodirectional SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (`r mt("fig-spharm")`).
 
-For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are (Olver et al., 2010)
+For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are [@olver2010nist]
 
 $$
 \begin{aligned}
@@ -189,7 +199,7 @@ P_5(x) &= \tfrac{1}{8}\left(63x^5 - 70x^3 + 15x\right), & P_6(x) &= \tfrac{1}{16
 \end{aligned}
 $$
 
-The polynomials score the same angle in different ways. The degree-1 score is $\cos\theta$ itself: +1 when the two vectors point the same way, 0 when they are perpendicular and −1 when they point in opposite directions. For pairs of removal directions, its average therefore reads whether scars run the same way, as SPI does. The degree-2 score is the same for two vectors pointing the same way and for two pointing in opposite directions, so its average reads whether scars lie along a common axis, as ER and IR do (Mardia and Jupp, 2000). All odd degrees behave like degree 1 in this respect, and all even degrees like degree 2 (Olver et al., 2010). Higher degrees rise and fall more often between 0° and 180°, so they respond to finer patterns, such as two or more preferred directions.
+The polynomials score the same angle in different ways. The degree-1 score is $\cos\theta$ itself: +1 when the two vectors point the same way, 0 when they are perpendicular and −1 when they point in opposite directions. For pairs of removal directions, its average therefore reads whether scars run the same way, as SPI does. The degree-2 score is the same for two vectors pointing the same way and for two pointing in opposite directions, so its average reads whether scars lie along a common axis, as ER and IR do [@mardia2000directional]. All odd degrees behave like degree 1 in this respect, and all even degrees like degree 2 [@olver2010nist]. Higher degrees rise and fall more often between 0° and 180°, so they respond to finer patterns, such as two or more preferred directions.
 
 Each score is multiplied by a weight that depends only on the degree *l*:
 
@@ -197,9 +207,9 @@ $$
 w_l = \sqrt{\frac{2l + 1}{2}}.
 $$
 
-Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale (Mardia and Jupp, 2000; Olver et al., 2010).
+Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale [@mardia2000directional; @olver2010nist].
 
-The SP-SPHARM power spectrum of Xiao et al. (2027) can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics (Arfken et al., 2013), the degree-*l* power of a core is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated.
+The SP-SPHARM power spectrum of @spharmlithic2027 can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics [@arfken2013mathematical], the degree-*l* power of a core is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated.
 
 Two degree-1 features are left out: those for pairs of start vectors and for pairs of the removal direction of one scar with the start vector of another. Because start vectors all point away from their common centre, they largely cancel one another on every core. As a result, both features depend mainly on the number of scars and say little about how the scars are arranged.
 
@@ -207,7 +217,7 @@ Two degree-1 features are left out: those for pairs of start vectors and for pai
 
 # Simulation designs {#sec-si-simulations}
 
-All simulations are Monte Carlo simulations (Manly, 2007). @tbl-s3-gradients describes the controlled gradient models and @tbl-s3-designs the other simulations. The number of replicates sets how precise the simulated rates are. With `r n_fmt(fp_rep)` replicates, the Monte Carlo standard error of a false-positive rate near 5% is about `r f(100 * sqrt(0.05 * 0.95 / fp_rep), 1)` percentage points, and with `r n_fmt(si_s6_fp_datasets)` data sets about `r f(100 * sqrt(0.05 * 0.95 / si_s6_fp_datasets), 1)`.
+All simulations are Monte Carlo simulations [@manly2007randomization]. @tbl-s3-gradients describes the controlled gradient models and @tbl-s3-designs the other simulations. The number of replicates sets how precise the simulated rates are. With `r n_fmt(fp_rep)` replicates, the Monte Carlo standard error of a false-positive rate near 5% is about `r f(100 * sqrt(0.05 * 0.95 / fp_rep), 1)` percentage points, and with `r n_fmt(si_s6_fp_datasets)` data sets about `r f(100 * sqrt(0.05 * 0.95 / si_s6_fp_datasets), 1)`.
 
 ```{r}
 #| label: tbl-s3-gradients
@@ -334,7 +344,7 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
 
 ## False positives: spherical harmonic descriptor {#sec-si-fp-spharm}
 
-The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of Xiao et al. (2027) with the features of spatiodirectional SP-SPHARM (`r si("sec-si-spharm")`).
+The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of @spharmlithic2027 with the features of spatiodirectional SP-SPHARM (`r si("sec-si-spharm")`).
 
 ```{r}
 #| label: tbl-s6-shfp
@@ -347,12 +357,12 @@ knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
 
 ## Sandinggai comparisons with the two forms of SP-SPHARM {#sec-si-sdg-jamt}
 
-Xiao et al. (2027) compared the Sandinggai cores by core type, raw material and layer with the SP-SPHARM power spectrum and PERMANOVA. @tbl-sdg-jamt repeats these comparisons on the same cores with pair means of scar directions and with the 22 features of spatiodirectional SP-SPHARM. Scar count did not differ among the core types (Kruskal–Wallis *p* = `r f(sdg_jamt_kw_p_type, 2)`), and core type explained almost the same share of variation with the power spectrum and with the pair means.
+@spharmlithic2027 compared the Sandinggai cores by core type, raw material and layer with the SP-SPHARM power spectrum and PERMANOVA. @tbl-sdg-jamt repeats these comparisons on the same cores with pair means of scar directions and with the 22 features of spatiodirectional SP-SPHARM. Scar count did not differ among the core types (Kruskal–Wallis *p* = `r f(sdg_jamt_kw_p_type, 2)`), and core type explained almost the same share of variation with the power spectrum and with the pair means.
 
 ```{r}
 #| label: tbl-sdg-jamt
 #| tbl-cap: !expr |
-#|   paste0("Comparisons of the Sandinggai cores of Layers 3 and 4 with three sets of features. Core types with fewer than three cores are left out, as in Xiao et al. (2027), who also included two Layer 2 cores (*R*^2^ = 0.168 for core type). *R*^2^ and pseudo-*F*, PERMANOVA; *p* values from ", n_fmt(N_PERM_ALL), " permutations.")
+#|   paste0("Comparisons of the Sandinggai cores of Layers 3 and 4 with three sets of features. Core types with fewer than three cores are left out, as in @spharmlithic2027, who also included two Layer 2 cores (*R*^2^ = 0.168 for core type). *R*^2^ and pseudo-*F*, PERMANOVA; *p* values from ", n_fmt(N_PERM_ALL), " permutations.")
 
 knitr::kable(si_tbl_sdg_jamt, row.names = FALSE, col.names = si_sdg_jamt_colnames)
 ```
@@ -374,7 +384,7 @@ knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
 
 ## Sandinggai {#sec-si-sandinggai}
 
-The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respectively) are the same as in Xiao et al. (2027), with the core types of Li et al. (2022). All have at least `r sdg_scar_min` scars.
+The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respectively) are the same as in @spharmlithic2027, with the core types of @li2022continuous. All have at least `r sdg_scar_min` scars.
 
 ```{r}
 #| label: tbl-sdgcores
@@ -439,7 +449,7 @@ Truncating half of the starting points lowered mean CPI by only `r f(-si8_trunc_
 
 At all three scar length thresholds, `r si8_len_disc_beyond` of `r si8_len_disc_cores` discoidal cores had scar directions more concentrated than chance. The Liang Bua comparison at each threshold is given in @tbl-s8-len-lb.
 
-With SPI weighted by scar length (Clarkson et al., 2006), unidirectional cores still had the highest and discoidal cores the lowest values, but the three intermediate types changed order (@fig-s8-spi). The agreement between the two rankings of types, measured by Kendall's τ (1 for the same order), was `r f(si8_tau[["EXP"]], 2)` for the experimental cores and `r f(si8_tau[["SDG"]], 2)` for the Sandinggai cores.
+With SPI weighted by scar length [@clarkson2006], unidirectional cores still had the highest and discoidal cores the lowest values, but the three intermediate types changed order (@fig-s8-spi). The agreement between the two rankings of types, measured by Kendall's τ (1 for the same order), was `r f(si8_tau[["EXP"]], 2)` for the experimental cores and `r f(si8_tau[["SDG"]], 2)` for the Sandinggai cores.
 
 Calculating the rarefied indices from at most `r MAX_COMB` randomly chosen sets of three scars, rather than from all sets, changed their values by at most `r f(si8_cap_max, 4)`.
 
@@ -454,7 +464,7 @@ knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
 
 ```{r}
 #| label: fig-s8-spi
-#| fig-cap: "SPI with and without length weighting. Each point is one core, coloured by type. Horizontal axis, SPI from unit vectors (main text); vertical axis, SPI weighted by scar length (Clarkson et al., 2006); dashed line, equal values. Left, experimental cores; right, Sandinggai cores."
+#| fig-cap: "SPI with and without length weighting. Each point is one core, coloured by type. Horizontal axis, SPI from unit vectors (main text); vertical axis, SPI weighted by scar length [@clarkson2006]; dashed line, equal values. Left, experimental cores; right, Sandinggai cores."
 
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_spi.png"))
 ```
@@ -475,7 +485,7 @@ knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_descripto
 
 # Code and computational environment {#sec-si-code}
 
-All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [[TODO: link to the package documentation]].
+All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [@R-spharmlithic], documented at <https://peiyuanxiao.github.io/spharmlithic/>.
 
 ```{r}
 #| label: tbl-software

@@ -35,7 +35,7 @@
 #         frame_levdisc.csv, frame_sdg_ranges.csv, frame_cpi_lt90.csv,
 #         frame_alt_centre_offset.csv, frame_cpi_mean_reps.csv (added
 #         2026-11-13: the CPI mean of every core under every setting and
-#         replicate, for fig_sens_frame.R)
+#         replicate, read by fig_sens_agreement.R and paper/_analysis.R)
 # Seed  : centre shift, setting i (5, 10, 20% for i = 1, 2, 3), replicate r:
 #         PROJECT_SEED + 2000000 + 1000 i + r, then phi for the 44 cores in
 #         table order. Tilt, setting i (5, 10 deg for i = 1, 2):
@@ -181,7 +181,8 @@ save_result(core_detail, "frame_core_detail.csv", OUT)
 
 # per core and replicate: the CPI mean (deg) under every setting, the baseline
 # as setting "baseline", replicate 1; one column per core in table order (the
-# order of cpi_pra_descriptive.csv), rounded to 1e-6 deg. Read by fig_sens_frame.R.
+# order of cpi_pra_descriptive.csv), rounded to 1e-6 deg. Read by
+# fig_sens_agreement.R and paper/_analysis.R.
 cpi_reps <- rbind(
   data.frame(setting = "baseline", replicate = 1L, t(base$cv[, "CPI_mean"]), check.names = FALSE),
   do.call(rbind, lapply(SETTINGS, function(s) {

@@ -180,65 +180,65 @@ SDG (49),SDG_L3_1163,6,6,SPI,rarefied m = 3,TRUE,0.6973539478515943,0.6973539478
 SDG (49),SDG_L4_2818,10,10,SPI,rarefied m = 3,TRUE,0.8805243299641199,0.8805243299641199,results/sandinggai_summary/sdg_cores.csv,0
 SDG (49),SDG_L4_3155,9,9,SPI,rarefied m = 3,TRUE,0.8837753307249279,0.8837753307249279,results/sandinggai_summary/sdg_cores.csv,0
 SDG (49),SDG_L4_3283,10,10,SPI,rarefied m = 3,TRUE,0.768964114439867,0.768964114439867,results/sandinggai_summary/sdg_cores.csv,0
-EXP (58),EXP01_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.5997415097948631,0.5997415097948631,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP02_Cylindrical bidirectional,19,19,SPI,rarefied m = 3,TRUE,0.5959522866605622,0.5959522866605622,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP03_Conical unidirectional,10,10,SPI,rarefied m = 3,TRUE,0.9408011125675426,0.9408011125675426,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP04_Levallois preferential,29,29,SPI,rarefied m = 3,FALSE,0.6160585428763685,0.6160585428763685,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP05_Levallois preferential,24,24,SPI,rarefied m = 3,FALSE,0.5732103057764758,0.5732103057764758,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP06_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6969638077533883,0.6969638077533883,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP07_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5858268104190579,0.5858268104190579,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP08_Levallois preferential,28,28,SPI,rarefied m = 3,FALSE,0.64970539101282,0.64970539101282,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP09_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5770004662356397,0.5770004662356397,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP10_Cylindrical unidirectional,33,33,SPI,rarefied m = 3,FALSE,0.8824910520292096,0.8824910520292096,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP11_Cylindrical bidirectional,20,20,SPI,rarefied m = 3,TRUE,0.5151465443128809,0.5151465443128809,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP12_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5152095233007876,0.5152095233007876,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP13_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6182954197286102,0.6182954197286102,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP14_Levallois convergent,19,19,SPI,rarefied m = 3,TRUE,0.6752338134465304,0.6752338134465304,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP15_Levallois convergent,17,17,SPI,rarefied m = 3,TRUE,0.7279385311172677,0.7279385311172677,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP16_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5143459299758987,0.5143459299758987,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP17_Discoid,18,18,SPI,rarefied m = 3,TRUE,0.5216272396105311,0.5216272396105311,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP18_Discoid,16,16,SPI,rarefied m = 3,TRUE,0.5922270268390561,0.5922270268390561,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP19_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5736975504852376,0.5736975504852376,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP20_Cylindrical bidirectional,11,11,SPI,rarefied m = 3,TRUE,0.5527642759308662,0.5527642759308662,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP21_Levallois preferential,37,37,SPI,rarefied m = 3,FALSE,0.5694725014388042,0.5694725014388042,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP22_Cylindrical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.7625044548466624,0.7625044548466624,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP23_Cylindrical unidirectional,27,27,SPI,rarefied m = 3,FALSE,0.8693947554884794,0.8693947554884794,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP24_Cylindrical unidirectional,12,12,SPI,rarefied m = 3,TRUE,0.950762680606369,0.950762680606369,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP25_Levallois Nubian,24,24,SPI,rarefied m = 3,FALSE,0.6442093691720804,0.6442093691720804,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP26_Levallois recurrent,21,21,SPI,rarefied m = 3,TRUE,0.6701071630658411,0.6701071630658411,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP27_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6037580028799822,0.6037580028799822,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP28_Levallois convergent,21,21,SPI,rarefied m = 3,TRUE,0.6775362064527088,0.6775362064527088,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP29_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.6028626378339186,0.6028626378339186,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP30_Levallois Nubian,29,29,SPI,rarefied m = 3,FALSE,0.6834149129051545,0.6834149129051545,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP31_Levallois laminar,32,32,SPI,rarefied m = 3,FALSE,0.5493262957247961,0.5493262957247961,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP32_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.5994916398248699,0.5994916398248699,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP33_Cylindrical bidirectional,15,15,SPI,rarefied m = 3,TRUE,0.5208117920630206,0.5208117920630206,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP34_Multiplatform,12,12,SPI,rarefied m = 3,TRUE,0.6796684885908414,0.6796684885908414,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP35_Levallois laminar,16,16,SPI,rarefied m = 3,TRUE,0.5911098839326687,0.5911098839326687,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP36_Conical unidirectional,25,25,SPI,rarefied m = 3,FALSE,0.8852995201817885,0.8852995201817885,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP37_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.7440891501847663,0.7440891501847663,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP38_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.5186923282333545,0.5186923282333545,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP39_Multiplatform,25,25,SPI,rarefied m = 3,FALSE,0.5990988769528238,0.5990988769528238,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP40_Conical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.6700316333917966,0.6700316333917966,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP41_Subconical unidirectional,11,11,SPI,rarefied m = 3,TRUE,0.6456878437765088,0.6456878437765088,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP42_Multiplatform,16,16,SPI,rarefied m = 3,TRUE,0.6241418273908175,0.6241418273908175,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (other),EXP43_Biface,19,19,SPI,rarefied m = 3,TRUE,0.5274911189208068,0.5274911189208068,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP44_Multiplatform,14,14,SPI,rarefied m = 3,TRUE,0.5659470237150472,0.5659470237150472,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP45_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9765682692598514,0.9765682692598514,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP46_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9513850991941574,0.9513850991941574,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP47_Conical bidirectional,13,13,SPI,rarefied m = 3,TRUE,0.6220435015705129,0.6220435015705129,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP48_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.7428708986124338,0.7428708986124338,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP49_Discoid,12,12,SPI,rarefied m = 3,TRUE,0.5359580963436735,0.5359580963436735,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP50_Multiplatform,13,13,SPI,rarefied m = 3,TRUE,0.5543197358404774,0.5543197358404774,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP51_Conical unidirectional,15,15,SPI,rarefied m = 3,TRUE,0.7598774506198838,0.7598774506198838,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP52_Levallois preferential,26,26,SPI,rarefied m = 3,FALSE,0.5929625076779302,0.5929625076779302,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP53_Levallois recurrent,14,14,SPI,rarefied m = 3,TRUE,0.6165430446808193,0.6165430446808193,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP54_Multiplatform,10,10,SPI,rarefied m = 3,TRUE,0.5726481913911,0.5726481913911,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP55_Multiplatform,11,11,SPI,rarefied m = 3,TRUE,0.689388869233262,0.689388869233262,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP56_Multiplatform,15,15,SPI,rarefied m = 3,TRUE,0.6229880438336468,0.6229880438336468,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP57_Conical bidirectional,14,14,SPI,rarefied m = 3,TRUE,0.587666679524778,0.587666679524778,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP58_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6371126434528417,0.6371126434528417,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP59_Subconical unidirectional,26,26,SPI,rarefied m = 3,FALSE,0.5937689416250317,0.5937689416250317,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP01_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.5997415097948631,0.5997415097948631,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,SPI,rarefied m = 3,TRUE,0.5959522866605622,0.5959522866605622,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,SPI,rarefied m = 3,TRUE,0.9408011125675426,0.9408011125675426,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,SPI,rarefied m = 3,FALSE,0.6160585428763685,0.6160585428763685,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,SPI,rarefied m = 3,FALSE,0.5732103057764758,0.5732103057764758,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6969638077533883,0.6969638077533883,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5858268104190579,0.5858268104190579,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,SPI,rarefied m = 3,FALSE,0.64970539101282,0.64970539101282,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5770004662356397,0.5770004662356397,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,SPI,rarefied m = 3,FALSE,0.8824910520292096,0.8824910520292096,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,SPI,rarefied m = 3,TRUE,0.5151465443128809,0.5151465443128809,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5152095233007876,0.5152095233007876,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6182954197286102,0.6182954197286102,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,SPI,rarefied m = 3,TRUE,0.6752338134465304,0.6752338134465304,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,SPI,rarefied m = 3,TRUE,0.7279385311172677,0.7279385311172677,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,SPI,rarefied m = 3,TRUE,0.5143459299758987,0.5143459299758987,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,SPI,rarefied m = 3,TRUE,0.5216272396105311,0.5216272396105311,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,SPI,rarefied m = 3,TRUE,0.5922270268390561,0.5922270268390561,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,SPI,rarefied m = 3,FALSE,0.5736975504852376,0.5736975504852376,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,SPI,rarefied m = 3,TRUE,0.5527642759308662,0.5527642759308662,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,SPI,rarefied m = 3,FALSE,0.5694725014388042,0.5694725014388042,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.7625044548466624,0.7625044548466624,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,SPI,rarefied m = 3,FALSE,0.8693947554884794,0.8693947554884794,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,SPI,rarefied m = 3,TRUE,0.950762680606369,0.950762680606369,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,SPI,rarefied m = 3,FALSE,0.6442093691720804,0.6442093691720804,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,SPI,rarefied m = 3,TRUE,0.6701071630658411,0.6701071630658411,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,SPI,rarefied m = 3,TRUE,0.6037580028799822,0.6037580028799822,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,SPI,rarefied m = 3,TRUE,0.6775362064527088,0.6775362064527088,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,SPI,rarefied m = 3,FALSE,0.6028626378339186,0.6028626378339186,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,SPI,rarefied m = 3,FALSE,0.6834149129051545,0.6834149129051545,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,SPI,rarefied m = 3,FALSE,0.5493262957247961,0.5493262957247961,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.5994916398248699,0.5994916398248699,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,SPI,rarefied m = 3,TRUE,0.5208117920630206,0.5208117920630206,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,SPI,rarefied m = 3,TRUE,0.6796684885908414,0.6796684885908414,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,SPI,rarefied m = 3,TRUE,0.5911098839326687,0.5911098839326687,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,SPI,rarefied m = 3,FALSE,0.8852995201817885,0.8852995201817885,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.7440891501847663,0.7440891501847663,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.5186923282333545,0.5186923282333545,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,SPI,rarefied m = 3,FALSE,0.5990988769528238,0.5990988769528238,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,SPI,rarefied m = 3,FALSE,0.6700316333917966,0.6700316333917966,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,SPI,rarefied m = 3,TRUE,0.6456878437765088,0.6456878437765088,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,SPI,rarefied m = 3,TRUE,0.6241418273908175,0.6241418273908175,project rarefied_indices() (project process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,SPI,rarefied m = 3,TRUE,0.5274911189208068,0.5274911189208068,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,SPI,rarefied m = 3,TRUE,0.5659470237150472,0.5659470237150472,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9765682692598514,0.9765682692598514,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,SPI,rarefied m = 3,TRUE,0.9513850991941574,0.9513850991941574,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,SPI,rarefied m = 3,TRUE,0.6220435015705129,0.6220435015705129,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,SPI,rarefied m = 3,TRUE,0.7428708986124338,0.7428708986124338,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,SPI,rarefied m = 3,TRUE,0.5359580963436735,0.5359580963436735,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,SPI,rarefied m = 3,TRUE,0.5543197358404774,0.5543197358404774,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,SPI,rarefied m = 3,TRUE,0.7598774506198838,0.7598774506198838,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,SPI,rarefied m = 3,FALSE,0.5929625076779302,0.5929625076779302,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,SPI,rarefied m = 3,TRUE,0.6165430446808193,0.6165430446808193,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,SPI,rarefied m = 3,TRUE,0.5726481913911,0.5726481913911,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,SPI,rarefied m = 3,TRUE,0.689388869233262,0.689388869233262,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,SPI,rarefied m = 3,TRUE,0.6229880438336468,0.6229880438336468,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,SPI,rarefied m = 3,TRUE,0.587666679524778,0.587666679524778,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,SPI,rarefied m = 3,TRUE,0.6371126434528417,0.6371126434528417,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,SPI,rarefied m = 3,FALSE,0.5937689416250317,0.5937689416250317,project rarefied_indices() (project process; not saved in results/),0
 IM,IM_discoid,16,16,ER,raw,NA,0.00737074187801578,0.007370741878015785,results/fabric/fabric.csv,5.204170427930421e-18
 IM,IM_biface,24,24,ER,raw,NA,0.38247059431664554,0.38247059431664554,results/fabric/fabric.csv,0
 IM,IM_conical_unipolar_cortical,12,12,ER,raw,NA,0.9644184173629372,0.9644184173629371,results/fabric/fabric.csv,-1.1102230246251565e-16
@@ -420,65 +420,65 @@ SDG (49),SDG_L3_1163,6,6,ER,rarefied m = 3,TRUE,0.5988269190707091,0.59882691907
 SDG (49),SDG_L4_2818,10,10,ER,rarefied m = 3,TRUE,0.7535214337775574,0.7535214337775574,results/sandinggai_summary/sdg_cores.csv,0
 SDG (49),SDG_L4_3155,9,9,ER,rarefied m = 3,TRUE,0.7599507143074707,0.7599507143074707,results/sandinggai_summary/sdg_cores.csv,0
 SDG (49),SDG_L4_3283,10,10,ER,rarefied m = 3,TRUE,0.5703750916889669,0.5703750916889669,results/sandinggai_summary/sdg_cores.csv,0
-EXP (58),EXP01_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.6229793907900472,0.6229793907900472,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP02_Cylindrical bidirectional,19,19,ER,rarefied m = 3,TRUE,0.6411351888495114,0.6411351888495114,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP03_Conical unidirectional,10,10,ER,rarefied m = 3,TRUE,0.8743155065225802,0.8743155065225802,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP04_Levallois preferential,29,29,ER,rarefied m = 3,FALSE,0.5930523270627914,0.5930523270627914,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP05_Levallois preferential,24,24,ER,rarefied m = 3,FALSE,0.5551928915887085,0.5551928915887085,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP06_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5461369308710203,0.5461369308710203,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP07_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.6054798177950711,0.6054798177950711,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP08_Levallois preferential,28,28,ER,rarefied m = 3,FALSE,0.6166744992998138,0.6166744992998138,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP09_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5690716430841211,0.5690716430841211,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP10_Cylindrical unidirectional,33,33,ER,rarefied m = 3,FALSE,0.7914261577154328,0.7914261577154328,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP11_Cylindrical bidirectional,20,20,ER,rarefied m = 3,TRUE,0.6176818855530776,0.6176818855530776,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP12_Discoid,17,17,ER,rarefied m = 3,TRUE,0.527002371134719,0.527002371134719,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP13_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6229025616642915,0.6229025616642915,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP14_Levallois convergent,19,19,ER,rarefied m = 3,TRUE,0.5400355410050046,0.5400355410050046,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP15_Levallois convergent,17,17,ER,rarefied m = 3,TRUE,0.552673440976275,0.552673440976275,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP16_Discoid,17,17,ER,rarefied m = 3,TRUE,0.5401251635737916,0.5401251635737916,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP17_Discoid,18,18,ER,rarefied m = 3,TRUE,0.5077690293492446,0.5077690293492446,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP18_Discoid,16,16,ER,rarefied m = 3,TRUE,0.5386418677914869,0.5386418677914869,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP19_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5799824677492263,0.5799824677492263,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP20_Cylindrical bidirectional,11,11,ER,rarefied m = 3,TRUE,0.5195762694286612,0.5195762694286612,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP21_Levallois preferential,37,37,ER,rarefied m = 3,FALSE,0.5576166233911244,0.5576166233911244,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP22_Cylindrical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6406645755813057,0.6406645755813057,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP23_Cylindrical unidirectional,27,27,ER,rarefied m = 3,FALSE,0.7765165550859776,0.7765165550859776,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP24_Cylindrical unidirectional,12,12,ER,rarefied m = 3,TRUE,0.8990156757048718,0.8990156757048718,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP25_Levallois Nubian,24,24,ER,rarefied m = 3,FALSE,0.5405272556538059,0.5405272556538059,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP26_Levallois recurrent,21,21,ER,rarefied m = 3,TRUE,0.5949242232870727,0.5949242232870727,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP27_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5292463480268143,0.5292463480268143,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP28_Levallois convergent,21,21,ER,rarefied m = 3,TRUE,0.5679677663701101,0.5679677663701101,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP29_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.5614719201905153,0.5614719201905153,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP30_Levallois Nubian,29,29,ER,rarefied m = 3,FALSE,0.5691512913078779,0.5691512913078779,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP31_Levallois laminar,32,32,ER,rarefied m = 3,FALSE,0.5765044302052166,0.5765044302052166,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP32_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6674639754896432,0.6674639754896432,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP33_Cylindrical bidirectional,15,15,ER,rarefied m = 3,TRUE,0.6854717041376285,0.6854717041376285,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP34_Multiplatform,12,12,ER,rarefied m = 3,TRUE,0.5358996658626519,0.5358996658626519,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP35_Levallois laminar,16,16,ER,rarefied m = 3,TRUE,0.5231213751272604,0.5231213751272604,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP36_Conical unidirectional,25,25,ER,rarefied m = 3,FALSE,0.7904553136106179,0.7904553136106179,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP37_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.6125246767726381,0.6125246767726381,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP38_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.507715566294427,0.507715566294427,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP39_Multiplatform,25,25,ER,rarefied m = 3,FALSE,0.5411907272962573,0.5411907272962573,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP40_Conical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6429745992872551,0.6429745992872551,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP41_Subconical unidirectional,11,11,ER,rarefied m = 3,TRUE,0.6576435276368359,0.6576435276368359,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP42_Multiplatform,16,16,ER,rarefied m = 3,TRUE,0.5409547513514961,0.5409547513514961,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (other),EXP43_Biface,19,19,ER,rarefied m = 3,TRUE,0.5515281176384471,0.5515281176384471,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP44_Multiplatform,14,14,ER,rarefied m = 3,TRUE,0.6607612463240997,0.6607612463240997,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP45_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.9562540308300481,0.9562540308300481,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP46_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.90267560928552,0.90267560928552,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP47_Conical bidirectional,13,13,ER,rarefied m = 3,TRUE,0.5961720309058204,0.5961720309058204,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP48_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.6494017562309505,0.6494017562309505,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP49_Discoid,12,12,ER,rarefied m = 3,TRUE,0.5276401164784569,0.5276401164784569,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP50_Multiplatform,13,13,ER,rarefied m = 3,TRUE,0.5095097117457609,0.5095097117457609,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP51_Conical unidirectional,15,15,ER,rarefied m = 3,TRUE,0.7243424967559408,0.7243424967559408,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP52_Levallois preferential,26,26,ER,rarefied m = 3,FALSE,0.5595075876870974,0.5595075876870974,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP53_Levallois recurrent,14,14,ER,rarefied m = 3,TRUE,0.5354872515007324,0.5354872515007324,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP54_Multiplatform,10,10,ER,rarefied m = 3,TRUE,0.4892517662268388,0.4892517662268388,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP55_Multiplatform,11,11,ER,rarefied m = 3,TRUE,0.6331458563516987,0.6331458563516987,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP56_Multiplatform,15,15,ER,rarefied m = 3,TRUE,0.6234679871534329,0.6234679871534329,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP57_Conical bidirectional,14,14,ER,rarefied m = 3,TRUE,0.6310474798553456,0.6310474798553456,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP58_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.5426155201031134,0.5426155201031134,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP59_Subconical unidirectional,26,26,ER,rarefied m = 3,FALSE,0.5999465985123886,0.5999465985123886,project rarefied_indices() (old-package process; not saved in results/),0
+EXP (58),EXP01_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.6229793907900472,0.6229793907900472,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,ER,rarefied m = 3,TRUE,0.6411351888495114,0.6411351888495114,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,ER,rarefied m = 3,TRUE,0.8743155065225802,0.8743155065225802,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,ER,rarefied m = 3,FALSE,0.5930523270627914,0.5930523270627914,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,ER,rarefied m = 3,FALSE,0.5551928915887085,0.5551928915887085,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5461369308710203,0.5461369308710203,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.6054798177950711,0.6054798177950711,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,ER,rarefied m = 3,FALSE,0.6166744992998138,0.6166744992998138,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5690716430841211,0.5690716430841211,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,ER,rarefied m = 3,FALSE,0.7914261577154328,0.7914261577154328,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,ER,rarefied m = 3,TRUE,0.6176818855530776,0.6176818855530776,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,ER,rarefied m = 3,TRUE,0.527002371134719,0.527002371134719,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6229025616642915,0.6229025616642915,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,ER,rarefied m = 3,TRUE,0.5400355410050046,0.5400355410050046,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,ER,rarefied m = 3,TRUE,0.552673440976275,0.552673440976275,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,ER,rarefied m = 3,TRUE,0.5401251635737916,0.5401251635737916,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,ER,rarefied m = 3,TRUE,0.5077690293492446,0.5077690293492446,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,ER,rarefied m = 3,TRUE,0.5386418677914869,0.5386418677914869,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,ER,rarefied m = 3,FALSE,0.5799824677492263,0.5799824677492263,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,ER,rarefied m = 3,TRUE,0.5195762694286612,0.5195762694286612,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,ER,rarefied m = 3,FALSE,0.5576166233911244,0.5576166233911244,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6406645755813057,0.6406645755813057,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,ER,rarefied m = 3,FALSE,0.7765165550859776,0.7765165550859776,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,ER,rarefied m = 3,TRUE,0.8990156757048718,0.8990156757048718,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,ER,rarefied m = 3,FALSE,0.5405272556538059,0.5405272556538059,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,ER,rarefied m = 3,TRUE,0.5949242232870727,0.5949242232870727,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,ER,rarefied m = 3,TRUE,0.5292463480268143,0.5292463480268143,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,ER,rarefied m = 3,TRUE,0.5679677663701101,0.5679677663701101,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,ER,rarefied m = 3,FALSE,0.5614719201905153,0.5614719201905153,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,ER,rarefied m = 3,FALSE,0.5691512913078779,0.5691512913078779,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,ER,rarefied m = 3,FALSE,0.5765044302052166,0.5765044302052166,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.6674639754896432,0.6674639754896432,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,ER,rarefied m = 3,TRUE,0.6854717041376285,0.6854717041376285,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,ER,rarefied m = 3,TRUE,0.5358996658626519,0.5358996658626519,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,ER,rarefied m = 3,TRUE,0.5231213751272604,0.5231213751272604,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,ER,rarefied m = 3,FALSE,0.7904553136106179,0.7904553136106179,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.6125246767726381,0.6125246767726381,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.507715566294427,0.507715566294427,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,ER,rarefied m = 3,FALSE,0.5411907272962573,0.5411907272962573,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,ER,rarefied m = 3,FALSE,0.6429745992872551,0.6429745992872551,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,ER,rarefied m = 3,TRUE,0.6576435276368359,0.6576435276368359,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,ER,rarefied m = 3,TRUE,0.5409547513514961,0.5409547513514961,project rarefied_indices() (project process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,ER,rarefied m = 3,TRUE,0.5515281176384471,0.5515281176384471,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,ER,rarefied m = 3,TRUE,0.6607612463240997,0.6607612463240997,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.9562540308300481,0.9562540308300481,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,ER,rarefied m = 3,TRUE,0.90267560928552,0.90267560928552,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,ER,rarefied m = 3,TRUE,0.5961720309058204,0.5961720309058204,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,ER,rarefied m = 3,TRUE,0.6494017562309505,0.6494017562309505,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,ER,rarefied m = 3,TRUE,0.5276401164784569,0.5276401164784569,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,ER,rarefied m = 3,TRUE,0.5095097117457609,0.5095097117457609,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,ER,rarefied m = 3,TRUE,0.7243424967559408,0.7243424967559408,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,ER,rarefied m = 3,FALSE,0.5595075876870974,0.5595075876870974,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,ER,rarefied m = 3,TRUE,0.5354872515007324,0.5354872515007324,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,ER,rarefied m = 3,TRUE,0.4892517662268388,0.4892517662268388,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,ER,rarefied m = 3,TRUE,0.6331458563516987,0.6331458563516987,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,ER,rarefied m = 3,TRUE,0.6234679871534329,0.6234679871534329,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,ER,rarefied m = 3,TRUE,0.6310474798553456,0.6310474798553456,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,ER,rarefied m = 3,TRUE,0.5426155201031134,0.5426155201031134,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,ER,rarefied m = 3,FALSE,0.5999465985123886,0.5999465985123886,project rarefied_indices() (project process; not saved in results/),0
 IM,IM_discoid,16,16,IR,raw,NA,0.5849762173615614,0.5849762173615614,results/fabric/fabric.csv,0
 IM,IM_biface,24,24,IR,raw,NA,0.18245220859812417,0.18245220859812414,results/fabric/fabric.csv,-2.7755575615628914e-17
 IM,IM_conical_unipolar_cortical,12,12,IR,raw,NA,0.03548784584364928,0.03548784584364928,results/fabric/fabric.csv,0
@@ -660,86 +660,86 @@ SDG (49),SDG_L3_1163,6,6,IR,rarefied m = 3,TRUE,0.00155010915297233,0.0015501091
 SDG (49),SDG_L4_2818,10,10,IR,rarefied m = 3,TRUE,0.02217009339804747,0.02217009339804747,results/sandinggai_summary/sdg_cores.csv,0
 SDG (49),SDG_L4_3155,9,9,IR,rarefied m = 3,TRUE,0.0290408821988812,0.029040882198881207,results/sandinggai_summary/sdg_cores.csv,6.938893903907228e-18
 SDG (49),SDG_L4_3283,10,10,IR,rarefied m = 3,TRUE,0.08095242364877367,0.08095242364877367,results/sandinggai_summary/sdg_cores.csv,0
-EXP (58),EXP01_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.04690758489485714,0.04690758489485714,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP02_Cylindrical bidirectional,19,19,IR,rarefied m = 3,TRUE,0.04398844520496111,0.04398844520496111,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP03_Conical unidirectional,10,10,IR,rarefied m = 3,TRUE,0.004452436312173691,0.004452436312173691,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP04_Levallois preferential,29,29,IR,rarefied m = 3,FALSE,0.07043021650422862,0.07043021650422862,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP05_Levallois preferential,24,24,IR,rarefied m = 3,FALSE,0.079311591713557,0.079311591713557,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP06_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.0856591080179525,0.0856591080179525,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP07_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.06773006356616851,0.06773006356616851,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP08_Levallois preferential,28,28,IR,rarefied m = 3,FALSE,0.06406864359289928,0.06406864359289928,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP09_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.0748886121134159,0.0748886121134159,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP10_Cylindrical unidirectional,33,33,IR,rarefied m = 3,FALSE,0.0159514815916951,0.0159514815916951,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP11_Cylindrical bidirectional,20,20,IR,rarefied m = 3,TRUE,0.03461310392840791,0.03461310392840791,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP12_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08768337629421201,0.08768337629421201,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP13_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.052689733802030896,0.052689733802030896,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP14_Levallois convergent,19,19,IR,rarefied m = 3,TRUE,0.09113671496797462,0.09113671496797462,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP15_Levallois convergent,17,17,IR,rarefied m = 3,TRUE,0.08556381969244714,0.08556381969244714,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP16_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08442780791813397,0.08442780791813397,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP17_Discoid,18,18,IR,rarefied m = 3,TRUE,0.10247435769311193,0.10247435769311193,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP18_Discoid,16,16,IR,rarefied m = 3,TRUE,0.09140825753599437,0.09140825753599437,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP19_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.07858964490201169,0.07858964490201169,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP20_Cylindrical bidirectional,11,11,IR,rarefied m = 3,TRUE,0.10607076434408133,0.10607076434408133,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP21_Levallois preferential,37,37,IR,rarefied m = 3,FALSE,0.0813975519884814,0.0813975519884814,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP22_Cylindrical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.049091919075866984,0.049091919075866984,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP23_Cylindrical unidirectional,27,27,IR,rarefied m = 3,FALSE,0.02151033122669385,0.02151033122669385,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP24_Cylindrical unidirectional,12,12,IR,rarefied m = 3,TRUE,0.005957934699243617,0.005957934699243617,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP25_Levallois Nubian,24,24,IR,rarefied m = 3,FALSE,0.09282802243656703,0.09282802243656703,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP26_Levallois recurrent,21,21,IR,rarefied m = 3,TRUE,0.0749871435996044,0.0749871435996044,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP27_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.09272326448241258,0.09272326448241258,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP28_Levallois convergent,21,21,IR,rarefied m = 3,TRUE,0.07715491647408473,0.07715491647408473,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP29_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.075198731315857,0.075198731315857,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP30_Levallois Nubian,29,29,IR,rarefied m = 3,FALSE,0.0774443668048999,0.0774443668048999,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP31_Levallois laminar,32,32,IR,rarefied m = 3,FALSE,0.07646965263788687,0.07646965263788687,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP32_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.03977140735338975,0.03977140735338975,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP33_Cylindrical bidirectional,15,15,IR,rarefied m = 3,TRUE,0.020283195032386327,0.020283195032386327,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP34_Multiplatform,12,12,IR,rarefied m = 3,TRUE,0.08570370629894247,0.08570370629894247,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP35_Levallois laminar,16,16,IR,rarefied m = 3,TRUE,0.0919310615801639,0.0919310615801639,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP36_Conical unidirectional,25,25,IR,rarefied m = 3,FALSE,0.016250147521096818,0.016250147521096818,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP37_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.030023224237724088,0.030023224237724088,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP38_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.10590053790184491,0.10590053790184491,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP39_Multiplatform,25,25,IR,rarefied m = 3,FALSE,0.09513841599211047,0.09513841599211047,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP40_Conical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.04362010815159694,0.04362010815159694,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP41_Subconical unidirectional,11,11,IR,rarefied m = 3,TRUE,0.05273711720120535,0.05273711720120535,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP42_Multiplatform,16,16,IR,rarefied m = 3,TRUE,0.08328032908716923,0.08328032908716923,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (other),EXP43_Biface,19,19,IR,rarefied m = 3,TRUE,0.08237961710304348,0.08237961710304348,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP44_Multiplatform,14,14,IR,rarefied m = 3,TRUE,0.04358173422393703,0.04358173422393703,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP45_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.005175324559773045,0.005175324559773045,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP46_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.010413560992471309,0.010413560992471309,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP47_Conical bidirectional,13,13,IR,rarefied m = 3,TRUE,0.018338274528765117,0.018338274528765117,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP48_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.0502393136050554,0.0502393136050554,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP49_Discoid,12,12,IR,rarefied m = 3,TRUE,0.09871887401429247,0.09871887401429247,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP50_Multiplatform,13,13,IR,rarefied m = 3,TRUE,0.10630226391625414,0.10630226391625414,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP51_Conical unidirectional,15,15,IR,rarefied m = 3,TRUE,0.01934330014890229,0.01934330014890229,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP52_Levallois preferential,26,26,IR,rarefied m = 3,FALSE,0.0828884427782275,0.0828884427782275,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP53_Levallois recurrent,14,14,IR,rarefied m = 3,TRUE,0.08924694677076428,0.08924694677076428,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP54_Multiplatform,10,10,IR,rarefied m = 3,TRUE,0.10757818600095777,0.10757818600095777,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP55_Multiplatform,11,11,IR,rarefied m = 3,TRUE,0.047167967944955716,0.047167967944955716,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP56_Multiplatform,15,15,IR,rarefied m = 3,TRUE,0.06067569868332722,0.06067569868332722,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP57_Conical bidirectional,14,14,IR,rarefied m = 3,TRUE,0.04679993009821844,0.04679993009821844,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP58_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.08764844081350107,0.08764844081350107,project rarefied_indices() (old-package process; not saved in results/),0
-EXP (58),EXP59_Subconical unidirectional,26,26,IR,rarefied m = 3,FALSE,0.06582326865990683,0.06582326865990683,project rarefied_indices() (old-package process; not saved in results/),0
-LB,LBA01_BW019,18,18,SPI,raw,NA,0.321466536035292,0.321466536035292,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA02_BW031,14,14,SPI,raw,NA,0.5477744500701972,0.5477744500701972,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA03_BW033,19,19,SPI,raw,NA,0.25620777479142987,0.25620777479142987,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA04_BW006,11,11,SPI,raw,NA,0.2913995859300752,0.2913995859300752,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA05_BW041,15,15,SPI,raw,NA,0.37801693660091107,0.37801693660091107,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA06_BW009,14,14,SPI,raw,NA,0.6406434881574259,0.6406434881574259,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA07_BW003,12,12,SPI,raw,NA,0.5399088453366727,0.5399088453366727,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA08_BW039,18,18,SPI,raw,NA,0.35897067620041934,0.35897067620041934,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA09_BW020,12,12,SPI,raw,NA,0.1310333167021544,0.1310333167021544,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA10_688,15,15,SPI,raw,NA,0.2893294310333609,0.2893294310333609,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA11_169,12,12,SPI,raw,NA,0.3067028601381214,0.3067028601381214,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA12_168,7,7,SPI,raw,NA,0.5075657825269103,0.5075657825269103,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA13_BW021,10,10,SPI,raw,NA,0.29073210033140523,0.29073210033140523,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA14_BW024,6,6,SPI,raw,NA,0.49200224516574464,0.49200224516574464,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA15_166,14,14,SPI,raw,NA,0.32638705855299743,0.32638705855299743,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA16_BW015,8,8,SPI,raw,NA,0.4633297136392847,0.4633297136392847,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA17_BW007,8,8,SPI,raw,NA,0.41966698626510435,0.41966698626510435,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA18_BW040,10,10,SPI,raw,NA,0.544375750658893,0.544375750658893,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA19_BW035,12,12,SPI,raw,NA,0.5302810977648703,0.5302810977648703,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA20_BW016,15,15,SPI,raw,NA,0.3467839434806019,0.3467839434806019,project par_fabric() (old-package process; not saved in results/),0
-LB,LBA21_BW022,12,12,SPI,raw,NA,0.3472731525467501,0.3472731525467501,project par_fabric() (old-package process; not saved in results/),0
+EXP (58),EXP01_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.04690758489485714,0.04690758489485714,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP02_Cylindrical bidirectional,19,19,IR,rarefied m = 3,TRUE,0.04398844520496111,0.04398844520496111,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP03_Conical unidirectional,10,10,IR,rarefied m = 3,TRUE,0.004452436312173691,0.004452436312173691,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP04_Levallois preferential,29,29,IR,rarefied m = 3,FALSE,0.07043021650422862,0.07043021650422862,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP05_Levallois preferential,24,24,IR,rarefied m = 3,FALSE,0.079311591713557,0.079311591713557,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP06_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.0856591080179525,0.0856591080179525,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP07_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.06773006356616851,0.06773006356616851,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP08_Levallois preferential,28,28,IR,rarefied m = 3,FALSE,0.06406864359289928,0.06406864359289928,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP09_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.0748886121134159,0.0748886121134159,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP10_Cylindrical unidirectional,33,33,IR,rarefied m = 3,FALSE,0.0159514815916951,0.0159514815916951,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP11_Cylindrical bidirectional,20,20,IR,rarefied m = 3,TRUE,0.03461310392840791,0.03461310392840791,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP12_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08768337629421201,0.08768337629421201,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP13_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.052689733802030896,0.052689733802030896,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP14_Levallois convergent,19,19,IR,rarefied m = 3,TRUE,0.09113671496797462,0.09113671496797462,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP15_Levallois convergent,17,17,IR,rarefied m = 3,TRUE,0.08556381969244714,0.08556381969244714,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP16_Discoid,17,17,IR,rarefied m = 3,TRUE,0.08442780791813397,0.08442780791813397,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP17_Discoid,18,18,IR,rarefied m = 3,TRUE,0.10247435769311193,0.10247435769311193,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP18_Discoid,16,16,IR,rarefied m = 3,TRUE,0.09140825753599437,0.09140825753599437,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP19_Levallois preferential,27,27,IR,rarefied m = 3,FALSE,0.07858964490201169,0.07858964490201169,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP20_Cylindrical bidirectional,11,11,IR,rarefied m = 3,TRUE,0.10607076434408133,0.10607076434408133,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP21_Levallois preferential,37,37,IR,rarefied m = 3,FALSE,0.0813975519884814,0.0813975519884814,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP22_Cylindrical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.049091919075866984,0.049091919075866984,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP23_Cylindrical unidirectional,27,27,IR,rarefied m = 3,FALSE,0.02151033122669385,0.02151033122669385,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP24_Cylindrical unidirectional,12,12,IR,rarefied m = 3,TRUE,0.005957934699243617,0.005957934699243617,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP25_Levallois Nubian,24,24,IR,rarefied m = 3,FALSE,0.09282802243656703,0.09282802243656703,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP26_Levallois recurrent,21,21,IR,rarefied m = 3,TRUE,0.0749871435996044,0.0749871435996044,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP27_Levallois convergent,22,22,IR,rarefied m = 3,TRUE,0.09272326448241258,0.09272326448241258,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP28_Levallois convergent,21,21,IR,rarefied m = 3,TRUE,0.07715491647408473,0.07715491647408473,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP29_Levallois preferential,35,35,IR,rarefied m = 3,FALSE,0.075198731315857,0.075198731315857,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP30_Levallois Nubian,29,29,IR,rarefied m = 3,FALSE,0.0774443668048999,0.0774443668048999,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP31_Levallois laminar,32,32,IR,rarefied m = 3,FALSE,0.07646965263788687,0.07646965263788687,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP32_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.03977140735338975,0.03977140735338975,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP33_Cylindrical bidirectional,15,15,IR,rarefied m = 3,TRUE,0.020283195032386327,0.020283195032386327,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP34_Multiplatform,12,12,IR,rarefied m = 3,TRUE,0.08570370629894247,0.08570370629894247,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP35_Levallois laminar,16,16,IR,rarefied m = 3,TRUE,0.0919310615801639,0.0919310615801639,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP36_Conical unidirectional,25,25,IR,rarefied m = 3,FALSE,0.016250147521096818,0.016250147521096818,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP37_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.030023224237724088,0.030023224237724088,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP38_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.10590053790184491,0.10590053790184491,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP39_Multiplatform,25,25,IR,rarefied m = 3,FALSE,0.09513841599211047,0.09513841599211047,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP40_Conical unidirectional,24,24,IR,rarefied m = 3,FALSE,0.04362010815159694,0.04362010815159694,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP41_Subconical unidirectional,11,11,IR,rarefied m = 3,TRUE,0.05273711720120535,0.05273711720120535,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP42_Multiplatform,16,16,IR,rarefied m = 3,TRUE,0.08328032908716923,0.08328032908716923,project rarefied_indices() (project process; not saved in results/),0
+EXP (other),EXP43_Biface,19,19,IR,rarefied m = 3,TRUE,0.08237961710304348,0.08237961710304348,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP44_Multiplatform,14,14,IR,rarefied m = 3,TRUE,0.04358173422393703,0.04358173422393703,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP45_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.005175324559773045,0.005175324559773045,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP46_Conical unidirectional,19,19,IR,rarefied m = 3,TRUE,0.010413560992471309,0.010413560992471309,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP47_Conical bidirectional,13,13,IR,rarefied m = 3,TRUE,0.018338274528765117,0.018338274528765117,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP48_Multiplatform,17,17,IR,rarefied m = 3,TRUE,0.0502393136050554,0.0502393136050554,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP49_Discoid,12,12,IR,rarefied m = 3,TRUE,0.09871887401429247,0.09871887401429247,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP50_Multiplatform,13,13,IR,rarefied m = 3,TRUE,0.10630226391625414,0.10630226391625414,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP51_Conical unidirectional,15,15,IR,rarefied m = 3,TRUE,0.01934330014890229,0.01934330014890229,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP52_Levallois preferential,26,26,IR,rarefied m = 3,FALSE,0.0828884427782275,0.0828884427782275,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP53_Levallois recurrent,14,14,IR,rarefied m = 3,TRUE,0.08924694677076428,0.08924694677076428,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP54_Multiplatform,10,10,IR,rarefied m = 3,TRUE,0.10757818600095777,0.10757818600095777,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP55_Multiplatform,11,11,IR,rarefied m = 3,TRUE,0.047167967944955716,0.047167967944955716,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP56_Multiplatform,15,15,IR,rarefied m = 3,TRUE,0.06067569868332722,0.06067569868332722,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP57_Conical bidirectional,14,14,IR,rarefied m = 3,TRUE,0.04679993009821844,0.04679993009821844,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP58_Conical unidirectional,16,16,IR,rarefied m = 3,TRUE,0.08764844081350107,0.08764844081350107,project rarefied_indices() (project process; not saved in results/),0
+EXP (58),EXP59_Subconical unidirectional,26,26,IR,rarefied m = 3,FALSE,0.06582326865990683,0.06582326865990683,project rarefied_indices() (project process; not saved in results/),0
+LB,LBA01_BW019,18,18,SPI,raw,NA,0.321466536035292,0.321466536035292,project par_fabric() (project process; not saved in results/),0
+LB,LBA02_BW031,14,14,SPI,raw,NA,0.5477744500701972,0.5477744500701972,project par_fabric() (project process; not saved in results/),0
+LB,LBA03_BW033,19,19,SPI,raw,NA,0.25620777479142987,0.25620777479142987,project par_fabric() (project process; not saved in results/),0
+LB,LBA04_BW006,11,11,SPI,raw,NA,0.2913995859300752,0.2913995859300752,project par_fabric() (project process; not saved in results/),0
+LB,LBA05_BW041,15,15,SPI,raw,NA,0.37801693660091107,0.37801693660091107,project par_fabric() (project process; not saved in results/),0
+LB,LBA06_BW009,14,14,SPI,raw,NA,0.6406434881574259,0.6406434881574259,project par_fabric() (project process; not saved in results/),0
+LB,LBA07_BW003,12,12,SPI,raw,NA,0.5399088453366727,0.5399088453366727,project par_fabric() (project process; not saved in results/),0
+LB,LBA08_BW039,18,18,SPI,raw,NA,0.35897067620041934,0.35897067620041934,project par_fabric() (project process; not saved in results/),0
+LB,LBA09_BW020,12,12,SPI,raw,NA,0.1310333167021544,0.1310333167021544,project par_fabric() (project process; not saved in results/),0
+LB,LBA10_688,15,15,SPI,raw,NA,0.2893294310333609,0.2893294310333609,project par_fabric() (project process; not saved in results/),0
+LB,LBA11_169,12,12,SPI,raw,NA,0.3067028601381214,0.3067028601381214,project par_fabric() (project process; not saved in results/),0
+LB,LBA12_168,7,7,SPI,raw,NA,0.5075657825269103,0.5075657825269103,project par_fabric() (project process; not saved in results/),0
+LB,LBA13_BW021,10,10,SPI,raw,NA,0.29073210033140523,0.29073210033140523,project par_fabric() (project process; not saved in results/),0
+LB,LBA14_BW024,6,6,SPI,raw,NA,0.49200224516574464,0.49200224516574464,project par_fabric() (project process; not saved in results/),0
+LB,LBA15_166,14,14,SPI,raw,NA,0.32638705855299743,0.32638705855299743,project par_fabric() (project process; not saved in results/),0
+LB,LBA16_BW015,8,8,SPI,raw,NA,0.4633297136392847,0.4633297136392847,project par_fabric() (project process; not saved in results/),0
+LB,LBA17_BW007,8,8,SPI,raw,NA,0.41966698626510435,0.41966698626510435,project par_fabric() (project process; not saved in results/),0
+LB,LBA18_BW040,10,10,SPI,raw,NA,0.544375750658893,0.544375750658893,project par_fabric() (project process; not saved in results/),0
+LB,LBA19_BW035,12,12,SPI,raw,NA,0.5302810977648703,0.5302810977648703,project par_fabric() (project process; not saved in results/),0
+LB,LBA20_BW016,15,15,SPI,raw,NA,0.3467839434806019,0.3467839434806019,project par_fabric() (project process; not saved in results/),0
+LB,LBA21_BW022,12,12,SPI,raw,NA,0.3472731525467501,0.3472731525467501,project par_fabric() (project process; not saved in results/),0
 LB,LBA01_BW019,18,18,ER,raw,NA,0.5366813245737854,0.5366813245737854,results/fig_archaeo/fig_archaeo_values.csv,0
 LB,LBA02_BW031,14,14,ER,raw,NA,0.2183485796506731,0.2183485796506731,results/fig_archaeo/fig_archaeo_values.csv,0
 LB,LBA03_BW033,19,19,ER,raw,NA,0.6063580665208839,0.6063580665208839,results/fig_archaeo/fig_archaeo_values.csv,0

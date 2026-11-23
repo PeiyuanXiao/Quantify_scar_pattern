@@ -7,8 +7,8 @@
 #      Holm correction (p_holm <= 0.05; f = 0 is the main analysis, 0 or 1)
 #      (sens_sh_start_truncation.R). One line per pair of types.
 #   b  x = highest degree L (4-8; L = 6 is the main analysis); y = Holm p of
-#      every pair (log10 axis); dashed line at 0.05 (COL_ACCENT, as
-#      fig_sensitivity_summary.R) (sens_sh_degree.R).
+#      every pair (log10 axis); dashed line at 0.05 (COL_ACCENT of
+#      R/palette.R) (sens_sh_degree.R).
 # The eight other pairs are light grey; Bidirectional - Multiplatform and
 # Levallois - Discoid take the type colours of R/palette.R (teal of
 # Bidirectional, red of Levallois) and are labelled in the panel. COL_ACCENT
@@ -28,7 +28,7 @@ suppressPackageStartupMessages({
 })
 OUT <- "fig_sens_descriptor"
 
-# ---- style (fig_scarcount.R, fig_sensitivity_summary.R) ---------------------------
+# ---- style (as fig_scarcount.R) --------------------------------------------------
 FONT <- "Arial"; FS_TICK <- 6.5; FS_TITLE <- 7.5; FS_LEG <- 6.5
 FRAME_COL <- "grey30"; LW_FRAME <- 0.5
 LW_LINE <- 0.7; LW_GREY <- 0.5; LW_RED <- 0.5; LT_RED <- "44"

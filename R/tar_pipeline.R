@@ -247,8 +247,7 @@ unit_sens_spi_weighting <- .make_unit_fn(
     "results/sens_spi_weighting/spi_type_summary.csv",
     "results/sens_spi_weighting/spi_kendall.csv",
     "results/sens_spi_weighting/spi_diff_summary.csv",
-    "results/sens_spi_weighting/spi_diff_top5.csv",
-    "figures/sens_spi_weighting/fig_sens_spi_weighting.png"),
+    "results/sens_spi_weighting/spi_diff_top5.csv"),
   .SS, "length-weighted against unit-vector SPI (EXP 58, Sandinggai 49)")
 
 unit_sens_scar_length <- .make_unit_fn(
@@ -306,25 +305,6 @@ unit_sens_cpi_below90 <- .make_unit_fn(
   "analysis/scripts/sens_cpi_below90.R", "results/sens_cpi_below90/cpi_below90.csv",
   .SS, "list of the scars with CPI < 90 deg (EXP and Sandinggai peripheral cores)")
 
-unit_fig_sensitivity_summary <- .make_unit_fn(
-  "analysis/scripts/fig_sensitivity_summary.R",
-  c("figures/sensitivity/fig_sensitivity_summary.png",
-    "results/fig_sensitivity_summary/fig_sensitivity_summary_values.csv"),
-  .SS, "Supplementary figure -- share of significant Levallois - Discoid comparisons")
-
-unit_fig_sens_length <- .make_unit_fn(
-  "analysis/scripts/fig_sens_length.R",
-  c("figures/sensitivity/fig_sens_length.png",
-    "results/fig_sens_length/fig_sens_length_values.csv"),
-  .SS, "Supplementary figure -- scar-length thresholds (Levallois - Discoid, Liang Bua d)")
-
-unit_fig_sens_frame <- .make_unit_fn(
-  "analysis/scripts/fig_sens_frame.R",
-  c("figures/sensitivity/fig_sens_frame.png",
-    "results/fig_sens_frame/fig_sens_frame_boxes.csv",
-    "results/fig_sens_frame/fig_sens_frame_sdg.csv"),
-  .SS, "Supplementary figure -- CPI mean under perturbed reference frames")
-
 unit_fig_sens_descriptor <- .make_unit_fn(
   "analysis/scripts/fig_sens_descriptor.R",
   c("figures/sensitivity/fig_sens_descriptor.png",
@@ -333,9 +313,8 @@ unit_fig_sens_descriptor <- .make_unit_fn(
 
 unit_fig_sens_agreement <- .make_unit_fn(
   "analysis/scripts/fig_sens_agreement.R",
-  c("figures/sensitivity/fig_sens_agreement.png",
-    "results/fig_sens_agreement/fig_sens_agreement_values.csv"),
-  .SS, "Supplementary figure -- agreement of each perturbation with the claims of the main text")
+  "results/fig_sens_agreement/fig_sens_agreement_values.csv",
+  .SS, "agreement of each perturbation with the claims of the main text (values of tbl-s8-robust)")
 
 unit_fig_sens_spi <- .make_unit_fn(
   "analysis/scripts/fig_sens_spi.R",

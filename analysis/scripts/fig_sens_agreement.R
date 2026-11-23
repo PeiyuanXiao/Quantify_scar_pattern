@@ -1,6 +1,7 @@
-# fig_sens_agreement.R -- supplementary figure (S8.0): how often each claim of
-# the main text survives each perturbation, drawn as a table (geom_tile +
-# geom_text).
+# fig_sens_agreement.R -- supplementary S8: how often each claim of the main
+# text survives each perturbation, cell by cell. paper/_analysis.R builds the
+# agreement table of the supplementary material (tbl-s8-robust) from it; no
+# figure is drawn.
 #
 # Columns (claims of the main text):
 #   1 CPI mean: no difference between experimental Levallois and Discoid cores
@@ -30,45 +31,25 @@
 #   column 5 under sigma: only quantiles of the per-replicate minimum are
 #     stored; its 2.5% quantile is > 90, so the share lies in
 #     [100 - 100 floor(h) / n, 100].
-#   These cells are drawn as ranges; the script stops if a range spans two
-#   colour classes.
+#   These cells are given as ranges; the script stops if a range spans two
+#   classes.
 # PRA does not depend on the scar starts or the centre: under truncation and
 # under a moved centre the PRA columns are those of the main analysis (checked).
-# Colour classes: >= 95% or tick, light green; 50-95%, light yellow; < 50% or
-# cross, light red; dash, white. R/palette.R has no light fills of this kind,
-# so they are defined here (see CELL_FILL).
+# Classes (column fill): >= 95% or tick, agree; 50-95%, partial; < 50% or
+# cross, disagree; dash, na.
 #
 # Input : results/sens_scar_length/angles_levdisc.csv, angles_sdg_ranges.csv;
 #         results/sens_angle_jitter/jitter_levdisc.csv, jitter_sdg_ranges.csv;
 #         results/sens_start_truncation/trunc_levdisc.csv;
 #         results/sens_reference_frame/frame_levdisc.csv, frame_cpi_mean_reps.csv,
 #         frame_core_detail.csv
-# Output: figures/sensitivity/fig_sens_agreement.png (600 dpi);
-#         results/fig_sens_agreement/fig_sens_agreement_values.csv (every cell)
+# Output: results/fig_sens_agreement/fig_sens_agreement_values.csv (every cell)
 # Seed  : none
 
 source("analysis/scripts/setup.R")
-suppressPackageStartupMessages(library(ggplot2))
 OUT <- "fig_sens_agreement"
 
-# ---- style (fig_scarcount.R, fig_sensitivity_summary.R) ---------------------------
-FONT <- "Arial"; FS_HEAD <- 6.5; FS_ROW <- 7; FS_GROUP <- 7.5; FS_MAIN <- 7.5; FS_SUB <- 5.5
-# light fills, not in R/palette.R: soft enough for dark text (COL_DARK) on top
-CELL_FILL <- c(agree = "#DDEFD6",     # >= 95% or tick
-               partial = "#FAF0C8",   # 50-95%
-               disagree = "#F5D3CE",  # < 50% or cross
-               na = "#FFFFFF")        # dash
-GRID_COL <- "white"; RULE_COL <- "grey60"; LW_RULE <- 0.4
-FIG_W <- 190
-LABEL_W <- 44                         # row-label column, mm
-COL_W <- (FIG_W - LABEL_W) / 5        # data columns, mm
-HEAD_H <- 13; ROW_H <- 7.2; GROUP_H <- 5.6; GAP_H <- 1.2   # mm
-TILE_PAD <- 0.5                       # white gap around each cell, mm
-
 COLS <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD", "SDG")
-COL_HEAD <- c("CPI mean:\nno difference\n(Levallois vs Discoid)", "CPI GMD:\nno difference",
-              "PRA mean:\nno difference", "PRA GMD:\nLevallois higher",
-              "Sandinggai: every core\ncentripetal\n(CPI mean > 90°)")
 SDG_CPI_MIN <- 90
 
 rd_csv <- function(...) readr::read_csv(here::here("results", ...), show_col_types = FALSE)
@@ -196,42 +177,3 @@ GROUPS <- c("Scar length threshold", "Direction recording error", "Truncated sta
 stopifnot(nrow(vals) == 5L * 19L, identical(unique(vals$group), GROUPS),
           all(table(vals$group)[GROUPS] == 5L * c(3, 4, 4, 8)))
 save_result(vals, "fig_sens_agreement_values.csv", OUT)
-
-# ---- layout (data units = mm, y downwards from the top) ---------------------------
-rows <- unique(vals[, c("group", "row")])
-y <- HEAD_H; yr <- numeric(nrow(rows)); grp_y <- c(); rule_y <- c()
-for (g in GROUPS) {
-  if (g != GROUPS[1]) { rule_y <- c(rule_y, y + GAP_H / 2); y <- y + GAP_H }
-  grp_y[g] <- y + GROUP_H / 2; y <- y + GROUP_H
-  for (i in which(rows$group == g)) { yr[i] <- y + ROW_H / 2; y <- y + ROW_H }
-}
-FIG_H <- ceiling(y + 1)
-rows$y <- yr
-vals$y <- rows$y[match(paste(vals$group, vals$row), paste(rows$group, rows$row))]
-vals$x <- LABEL_W + COL_W * (match(vals$column, COLS) - 0.5)
-two <- vals$sub != ""
-vals$y_main <- ifelse(two, vals$y - 1.3, vals$y)
-vals$y_sub <- vals$y + 1.9
-head_df <- data.frame(x = LABEL_W + COL_W * (seq_along(COLS) - 0.5), y = HEAD_H / 2, label = COL_HEAD)
-
-fig <- ggplot() +
-  geom_tile(data = vals, aes(x, y, fill = fill), width = COL_W - 2 * TILE_PAD, height = ROW_H - 2 * TILE_PAD,
-            colour = NA) +
-  geom_text(data = vals, aes(x, y_main, label = main), family = FONT, size = fs(FS_MAIN), colour = COL_DARK) +
-  geom_text(data = vals[two, ], aes(x, y_sub, label = sub), family = FONT, size = fs(FS_SUB), colour = COL_DARK) +
-  geom_text(data = head_df, aes(x, y, label = label), family = FONT, size = fs(FS_HEAD), lineheight = 0.95,
-            colour = "black") +
-  geom_segment(aes(x = 0, xend = FIG_W, y = HEAD_H, yend = HEAD_H), colour = RULE_COL, linewidth = pt(LW_RULE)) +
-  geom_segment(data = data.frame(y = rule_y), aes(x = 0, xend = FIG_W, y = y, yend = y),
-               colour = RULE_COL, linewidth = pt(LW_RULE * 0.6)) +
-  annotate("text", x = 1, y = grp_y, label = names(grp_y), family = FONT, fontface = "bold",
-           size = fs(FS_GROUP), hjust = 0, colour = "black") +
-  geom_text(data = rows, aes(x = 4, y = y, label = row), family = FONT, size = fs(FS_ROW), hjust = 0,
-            colour = "black") +
-  scale_fill_manual(values = CELL_FILL, guide = "none") +
-  scale_x_continuous(limits = c(0, FIG_W), expand = c(0, 0)) +
-  scale_y_reverse(limits = c(FIG_H, 0), expand = c(0, 0)) +
-  theme_void() +
-  theme(plot.margin = margin(0, 0, 0, 0), plot.background = element_rect(fill = "white", colour = NA))
-save_figure(fig, "fig_sens_agreement.png", sub = "sensitivity", width = FIG_W, height = FIG_H, units = "mm")
-cat(sprintf("  figure height %d mm\n", FIG_H))
