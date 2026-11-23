@@ -74,9 +74,9 @@ indicate if changes were made. The full licence is at
 <https://creativecommons.org/licenses/by/4.0/legalcode>. Credit is given by
 citing the paper:
 
-> Xiao, P.-Y., Li, H., & Marwick, B. (2026). Counting what counts: Measuring
-> centripetality and controlling for scar count in core scar pattern
-> analysis. Manuscript submitted to *Journal of Archaeological Science*.
+> Xiao, P.-Y., Li, H., & Marwick, B. (submitted). Counting what counts:
+> Measuring centripetality and controlling for scar count in core scar
+> pattern analysis.
 
 ------------------------------------------------------------------------
 
