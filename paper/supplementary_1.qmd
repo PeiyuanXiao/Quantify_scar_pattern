@@ -144,6 +144,16 @@ if (length(si_wd)) {
   if (length(si_yr))
     si_lines[si_yr] <- sprintf("  year = {%s},", WDSTAR_YEAR)
 }
+
+# write_bib() has no DOI field: add the Zenodo DOI of the installed
+# spharmlithic release, only when the installed version is one listed here.
+SPHARMLITHIC_DOI <- c("0.2.0" = "10.5281/zenodo.24452386")
+si_sp     <- grep("^@Manual\\{R-spharmlithic", si_lines)
+si_sp_ver <- si_pkg_tbl$Version[si_pkg_tbl$Package == "spharmlithic"]
+if (length(si_sp) && si_sp_ver %in% names(SPHARMLITHIC_DOI))
+  si_lines <- append(si_lines,
+                     sprintf("  doi = {%s},", SPHARMLITHIC_DOI[[si_sp_ver]]),
+                     after = si_sp[1])
 writeLines(si_lines, si_bib)
 
 n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -463,7 +473,7 @@ knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_descripto
 
 # Code and computational environment {#sec-si-code}
 
-All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [[TODO: link to the package documentation]].
+All analyses were run in `r R.version.string` [@R-base] with the packages listed in @tbl-software. Every random step uses the default Mersenne-Twister generator of R with a fixed seed derived from `r SEED` (`R/settings.R`), so every result can be reproduced exactly. Permutation tests used `r n_fmt(N_PERM_ALL)` permutations. Data, code and the `targets` pipeline that regenerates every result are available at [[TODO: Zenodo DOI]]. Functions for applying the measures to other assemblages are in the R package spharmlithic [@R-spharmlithic], documented at <https://peiyuanxiao.github.io/spharmlithic/>.
 
 ```{r}
 #| label: tbl-software
