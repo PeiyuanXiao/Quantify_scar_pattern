@@ -32,6 +32,7 @@ UNITS <- c(
   "fig_sh_lda.R",           # Figure: LDA of the 58 EXP cores, SP-SPHARM features (22)
   "sandinggai_summary.R",   # the 49 Sandinggai cores, core by core and by type
   "sandinggai_groups.R",    # the four structural groups; peripheral cores against EXP
+  "cpi_reference.R",        # random inward reference for mean CPI; start-point concentration against rarefied SPI
   "sdg_jamt_check.R",       # Sandinggai: the factor tests of JAMT, published form against pair means (PERMANOVA, W*d)
   "liangbua_vectors.R",     # read the Liang Bua vector files
   "liangbua_replication.R", # reproduce Lin et al. (2024)

@@ -281,6 +281,18 @@ list(
     description = "Stage 6/9: four structural groups and peripheral vs EXP comparisons"
   ),
   tar_target(
+    cpi_reference,
+    unit_cpi_reference(
+      scar_angles,
+      sandinggai_summary,
+      raw_scar_xlsx,
+      raw_outlines_csv,
+      raw_sdg_metric
+    ),
+    format = "file",
+    description = "Stage 6/9: random inward reference for mean CPI and start-point concentration"
+  ),
+  tar_target(
     sdg_jamt_check,
     unit_sdg_jamt_check(sandinggai_summary, raw_scar_xlsx, raw_sdg_metric, pm_check),
     format = "file",
@@ -496,6 +508,7 @@ list(
       fig_sh_lda,
       sandinggai_summary,
       sandinggai_groups,
+      cpi_reference,
       sdg_jamt_check,
       liangbua_vectors,
       liangbua_replication,

@@ -187,6 +187,12 @@ unit_sandinggai_groups <- .make_unit_fn(
     "results/sandinggai_groups/sdg_peripheral_vs_exp.csv"),
   .S6, "four structural groups and peripheral vs EXP comparisons")
 
+unit_cpi_reference <- .make_unit_fn(
+  "analysis/scripts/cpi_reference.R",
+  c("results/cpi_reference/cpi_reference.csv",
+    "results/cpi_reference/cpi_reference_summary.csv"),
+  .S6, "random inward reference for mean CPI and start-point concentration (EXP and Sandinggai peripheral cores)")
+
 unit_sdg_jamt_check <- .make_unit_fn(
   "analysis/scripts/sdg_jamt_check.R",
   c("results/sdg_jamt/sdg_jamt_tests.csv",

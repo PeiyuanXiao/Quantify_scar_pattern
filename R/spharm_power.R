@@ -134,6 +134,13 @@ wd_stack <- function(E, g1, p) {
 
 # Freedman-Lane: residualise X on the design, permute the residual rows,
 # re-residualise, recompute. perms: N x K, one permutation per column.
+#
+# A permutation that reproduces the observed partition gives a statistic equal
+# to the observed one in exact arithmetic, but the two can differ by ~1e-16
+# after floating-point summation in a different order, so a strict `>=` counts
+# such ties on some platforms and not on others. They are counted as ties by
+# a relative tolerance of FL_TIE_TOL.
+FL_TIE_TOL <- 1e-9
 fl_p <- function(X, Dsg, g1, perms) {
   Q <- qr.Q(qr(Dsg))
   E0 <- X - Q %*% crossprod(Q, X)
@@ -143,7 +150,7 @@ fl_p <- function(X, Dsg, g1, perms) {
   Eb <- matrix(aperm(array(Eb, c(N, K, ncol(X))), c(1, 3, 2)), N, ncol(X) * K)
   Eb <- Eb - Q %*% crossprod(Q, Eb)
   pb <- wd_stack(Eb, g1, ncol(X))
-  c(stat = obs, p = (1 + sum(pb >= obs)) / (K + 1))
+  c(stat = obs, p = (1 + sum(pb >= obs - FL_TIE_TOL * abs(obs))) / (K + 1))
 }
 
 # Haar-uniform rotation in SO(3)

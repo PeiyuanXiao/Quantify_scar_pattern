@@ -1529,3 +1529,115 @@ stopifnot(nrow(si_tbl_sdg_jamt) == 9L, !anyNA(as.matrix(si_tbl_sdg_jamt)),
 # the text (main text, Discussion; SI, Sandinggai comparisons): core types do not differ in scar
 # count, and the power spectrum and the pair means give almost the same R2 for core type
 stopifnot(sdg_jamt_kw_p_type > 0.05, abs(sdg_jamt_r2_np - sdg_jamt_r2_pmdir) < 0.01)
+
+# ---------------------------------------------------------------------------
+# 12. Values added in response to the story review (2026-11-22)
+# ---------------------------------------------------------------------------
+
+# Liang Bua ER: Holm adjustment over the four subset sizes k = 3-6 (Discussion 5.2)
+lb_rer_p_all    <- c(lb_rer_p, lb_rer_p_k4, lb_rer_p_k5, lb_rer_p_k6)   # results/liangbua_groups, liangbua_subsets
+lb_rer_holm_min <- min(p.adjust(lb_rer_p_all, method = "holm"))
+stopifnot(length(lb_rer_p_all) == 4L, !anyNA(lb_rer_p_all))
+
+# Liang Bua at the highest scar-length threshold (S8.1; Discussion 5.1 and 5.2)
+lb_T_high <- max(si8_T)                                               # results/sens_scar_length/counts.csv
+.lbT <- function(v, col) {
+  r <- .si_sll[.si_sll$T == lb_T_high & .si_sll$variable == v, ]
+  stopifnot(nrow(r) == 1L)
+  r[[col]]
+}
+lb_er_d_Thi   <- .lbT("ER", "d")                                      # results/sens_scar_length/lb.csv
+lb_er_p_Thi   <- .lbT("ER", "p_welch")                                # results/sens_scar_length/lb.csv
+lb_rer_d_Thi  <- .lbT("rarefied_ER_k3", "d")                          # results/sens_scar_length/lb.csv
+lb_rer_p_Thi  <- .lbT("rarefied_ER_k3", "p_welch")                    # results/sens_scar_length/lb.csv
+lb_ir_d_Thi   <- .lbT("IR", "d")                                      # results/sens_scar_length/lb.csv
+lb_ir_p_Thi   <- .lbT("IR", "p_welch")                                # results/sens_scar_length/lb.csv
+lb_rir_p_Thi  <- .lbT("rarefied_IR_k3", "p_welch")                    # results/sens_scar_length/lb.csv
+stopifnot(lb_T_high == 10, all(c(lb_er_p_Thi, lb_rer_p_Thi, lb_ir_p_Thi, lb_rir_p_Thi) > 0.05))
+
+# SP-SPHARM, the 10 pairs of EXP core types: largest Holm-adjusted p; LDA leave-one-out by type
+pm_holm_max <- max(pm_pw_tab$p_holm)                                  # results/sh_type_test/pm_type_pairwise.csv
+.lda_t <- .lda_acc[.lda_acc$set == "pm" & .lda_acc$type != "all", ]
+lda_loo_lev_pct   <- pc(.lda_t$leave_one_out[.lda_t$type == "Levallois"], 0)          # results/fig_sh_lda/fig_sh_lda_accuracy.csv
+lda_loo_other_rng <- rg(100 * .lda_t$leave_one_out[.lda_t$type != "Levallois"], 0)    # results/fig_sh_lda/fig_sh_lda_accuracy.csv
+stopifnot(nrow(.lda_t) == 5L, sum(.lda_t$type == "Levallois") == 1L)
+
+# Random inward reference for mean CPI, and start-point concentration (analysis/scripts/cpi_reference.R)
+cr     <- .rd("cpi_reference", "cpi_reference.csv")                   # results/cpi_reference/cpi_reference.csv
+cr_sum <- .rd("cpi_reference", "cpi_reference_summary.csv")           # results/cpi_reference/cpi_reference_summary.csv
+.crs <- function(s, col) { v <- cr_sum[[col]][cr_sum$sample == s]; stopifnot(length(v) == 1L); v }
+cr_step     <- unique(cr_sum$inward_step)                             # results/cpi_reference/cpi_reference_summary.csv
+cr_step_lo  <- unique(cr_sum$step_lo); cr_step_hi <- unique(cr_sum$step_hi)
+cr_n_dir    <- unique(cr_sum$n_dir);   cr_n_rep   <- unique(cr_sum$n_rep)
+cr_grid_deg <- 360 / cr_n_dir
+cr_disc_beyond <- .crs("EXP Discoid", "beyond");   cr_disc_n <- .crs("EXP Discoid", "cores")
+cr_lev_beyond  <- .crs("EXP Levallois", "beyond"); cr_lev_n  <- .crs("EXP Levallois", "cores")
+cr_sdg_beyond  <- .crs("SDG peripheral", "beyond"); cr_sdg_n <- .crs("SDG peripheral", "cores")
+cr_sdgc_beyond <- .crs("SDG centripetal", "beyond"); cr_sdgc_n <- .crs("SDG centripetal", "cores")
+cr_sdgf_beyond <- .crs("SDG core-on-flake", "beyond"); cr_sdgf_n <- .crs("SDG core-on-flake", "cores")
+# the count of Sandinggai cores beyond the reference at the other two steps, and of all EXP cores
+cr_sdg_beyond_sens <- range(c(.crs("SDG peripheral", "beyond_step05"), .crs("SDG peripheral", "beyond_step25"),
+                              cr_sdg_beyond))
+cr_exp_beyond_min  <- min(vapply(c("beyond", "beyond_step05", "beyond_step25"), function(b)
+  .crs("EXP Discoid", b) + .crs("EXP Levallois", b), numeric(1)))
+cr_exp_n <- cr_disc_n + cr_lev_n
+.cr_sdg <- cr[cr$assemblage == "SDG", ]
+cr_sdg_ref_rng   <- rg(.cr_sdg$ref_mean, 0)                           # results/cpi_reference/cpi_reference.csv
+cr_sdg_above_ref <- sum(.cr_sdg$CPI_mean > .cr_sdg$ref_mean)          # results/cpi_reference/cpi_reference.csv
+cr_sdg_sign_p    <- binom.test(cr_sdg_above_ref, nrow(.cr_sdg), 0.5)$p.value
+cr_n_open        <- sum(cr$n_open)
+# start-point concentration against rarefied SPI, Sandinggai peripheral cores (Spearman)
+cr_conc_rho_sdg <- .crs("SDG peripheral", "rho_conc_spi")             # results/cpi_reference/cpi_reference_summary.csv
+cr_conc_p_sdg   <- .crs("SDG peripheral", "p_conc_spi")
+cr_conc_rng_sdg <- paste(fm(min(.cr_sdg$start_conc), 2), "to", fm(max(.cr_sdg$start_conc), 2))
+cr_half_arc     <- (2 / pi)^2          # expected concentration for starts spread evenly over half the outline
+# the stricter variant: centre-facing directions only (CPI >= 90 deg)
+cr_sdg_beyond_cf  <- .crs("SDG peripheral", "beyond_cf")
+cr_exp_beyond_cf  <- .crs("EXP Discoid", "beyond_cf") + .crs("EXP Levallois", "beyond_cf")
+cr_sdg_above_ref_cf <- .crs("SDG peripheral", "above_ref_cf")
+cr_sdg_sign_p_cf  <- binom.test(cr_sdg_above_ref_cf, cr_sdg_n, 0.5)$p.value
+cr_sdg_beyond_all <- range(c(cr_sdg_beyond_sens, cr_sdg_beyond_cf))   # every reference variant
+cr_exp_beyond_all_min <- min(cr_exp_beyond_min, cr_exp_beyond_cf)
+# start-point concentration against rarefied SPI on the experimental cores
+cr_conc_rho_lev <- .crs("EXP Levallois", "rho_conc_spi"); cr_conc_p_lev <- .crs("EXP Levallois", "p_conc_spi")
+cr_conc_rho_disc <- .crs("EXP Discoid", "rho_conc_spi");  cr_conc_p_disc <- .crs("EXP Discoid", "p_conc_spi")
+# the prose depends on these
+stopifnot(cr_disc_beyond == cr_disc_n, cr_lev_beyond == cr_lev_n, cr_sdg_above_ref == cr_sdg_n,
+          .crs("SDG peripheral", "above_ref") == cr_sdg_above_ref,
+          cr_sdg_sign_p < 0.001, cr_sdg_sign_p_cf < 0.05,
+          lb_rer_holm_min > 0.05, cr_conc_rho_sdg > 0, cr_conc_p_sdg < 0.05,
+          cr_conc_p_lev > 0.05, cr_conc_p_disc > 0.05, pm_holm_max < 0.05)
+stopifnot(cr_sdg_n == sdgg_n_pe, cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_open == 0L,
+          cr_sdgc_n + cr_sdgf_n == cr_sdg_n,
+          isTRUE(all.equal(sort(.cr_sdg$CPI_mean), sort(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"]))))
+
+# S: random inward reference for mean CPI, core by core (supplementary table tbl-cpiref)
+cr_sdg_beyond_s05 <- .crs("SDG peripheral", "beyond_step05")          # results/cpi_reference/cpi_reference_summary.csv
+cr_sdg_beyond_s25 <- .crs("SDG peripheral", "beyond_step25")
+cr_lev_beyond_cf  <- .crs("EXP Levallois", "beyond_cf")
+cr_disc_beyond_cf <- .crs("EXP Discoid", "beyond_cf")
+.cr_type <- ifelse(cr$assemblage == "SDG", SDG_ABBR[cr$class],
+                   cpi_desc$type[match(cr$ID, cpi_desc$ID)])
+.cr_sign <- function(b) ifelse(b, "^+^", "")
+si_tbl_cpiref <- data.frame(                                          # results/cpi_reference/cpi_reference.csv
+  Assemblage = ifelse(cr$assemblage == "SDG", "Sandinggai", "Experimental"),
+  Core       = ifelse(cr$assemblage == "SDG", cr$ID, short_id(cr$ID)),
+  Type       = unname(.cr_type),
+  n          = as.integer(cr$n_cpi),
+  CPI_mean   = paste0(f(cr$CPI_mean, 1), .cr_sign(cr$beyond)),
+  ref_mean   = f(cr$ref_mean, 1),
+  ref_int    = sprintf("%s–%s", f(cr$ref_lo, 1), f(cr$ref_hi, 1)),
+  p_upper    = .si_p(cr$p_upper),
+  ref_hi_cf  = paste0(f(cr$ref_hi_cf, 1), ifelse(cr$beyond_cf, "^\\*^", "")),
+  conc       = fm(cr$start_conc, 2),
+  rar_SPI    = f(cr$rarefied_SPI, 2),
+  stringsAsFactors = FALSE, row.names = NULL)
+si_tbl_cpiref <- si_tbl_cpiref[order(si_tbl_cpiref$Assemblage, si_tbl_cpiref$Type, si_tbl_cpiref$Core), ]
+rownames(si_tbl_cpiref) <- NULL
+si_cpiref_colnames <- c("Assemblage", "Core", "Type", "n", "CPI mean", "Reference mean",
+                        "Reference 95% interval", "*p*", "Centre-facing upper bound",
+                        "Start-point concentration", "Rarefied SPI")
+stopifnot(nrow(si_tbl_cpiref) == cr_exp_n + cr_sdg_n, !anyNA(as.matrix(si_tbl_cpiref)),
+          sum(grepl("^+^", si_tbl_cpiref$CPI_mean, fixed = TRUE)) == cr_disc_beyond + cr_lev_beyond + cr_sdg_beyond,
+          sum(grepl("^\\*^", si_tbl_cpiref$ref_hi_cf, fixed = TRUE)) == cr_disc_beyond_cf + cr_lev_beyond_cf + cr_sdg_beyond_cf,
+          length(si_cpiref_colnames) == ncol(si_tbl_cpiref))

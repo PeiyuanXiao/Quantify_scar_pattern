@@ -386,6 +386,18 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
                            "PRA mean", "PRA GMD"))
 ```
 
+## Random inward reference for CPI {#sec-si-cpiref}
+
+Mean CPI of each peripherally exploited core was compared with a random inward reference built on the core's own outline and scar starting points (main text, `r mt("sec-random-refs")`). The main reference redraws each removal's plan-view direction from the directions that enter the core, judged at a step of `r cr_step` times the mean outline radius. The stricter variant admits only those entering directions that also face the centre (CPI ≥ 90°). With steps of `r cr_step_lo` and `r cr_step_hi`, `r cr_sdg_beyond_s05` and `r cr_sdg_beyond_s25` of the `r cr_sdg_n` Sandinggai cores exceeded the upper bound, against `r cr_sdg_beyond` with the main step and `r cr_sdg_beyond_cf` with the centre-facing variant. Start-point concentration and rarefied SPI were computed on the same scars.
+
+```{r}
+#| label: tbl-cpiref
+#| tbl-cap: !expr |
+#|   paste0("Mean CPI of the experimental discoidal and Levallois cores and the Sandinggai peripherally exploited cores against a random inward reference. n, scars with a defined CPI; reference mean and 95% interval, from ", cr_n_rep, " random draws per core that keep the observed starting points; ^+^, mean CPI above the upper bound; *p*, share of draws at or above the observed mean; centre-facing upper bound, the 97.5% quantile when only centre-facing directions are admitted, with ^\\*^ where mean CPI exceeds it; start-point concentration, mean cosine of the angular difference between the azimuths of all pairs of starting points (0, starts evenly round the outline; 1, starts at one point). Sandinggai types: UC, unifacial centripetal; BC, bifacial centripetal; CF, core-on-flake.")
+
+knitr::kable(si_tbl_cpiref, row.names = FALSE, col.names = si_cpiref_colnames)
+```
+
 ## Liang Bua {#sec-si-liangbua}
 
 ```{r}
