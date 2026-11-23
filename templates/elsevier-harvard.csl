@@ -196,6 +196,12 @@
           </group>
         </group>
       </else-if>
+      <else-if type="dataset">
+        <group delimiter=", " prefix=". ">
+          <text variable="publisher"/>
+          <text variable="version" prefix="v"/>
+        </group>
+      </else-if>
       <else-if type="patent">
         <text variable="number" prefix=". "/>
       </else-if>
@@ -224,6 +230,11 @@
     </sort>
     <layout>
       <group suffix=".">
+        <choose>
+          <if type="dataset">
+            <text value="[dataset]" suffix=" "/>
+          </if>
+        </choose>
         <text macro="author" suffix=","/>
         <text macro="issued" prefix=" "/>
         <group prefix=". ">
