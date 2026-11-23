@@ -214,7 +214,7 @@ knitr::kable(idx_tbl, align = c("l", "l", "l", "l", "l", "l"))
 ```{r}
 #| label: fig-indices
 #| fig-cap: "Scar pattern indices used in this paper. (a) Directional indices, calculated from the scar vectors alone. SPI is the length of the resultant of the unit scar vectors, placed head to tail, divided by the number of scars; ER and IR are calculated from the eigenvalues of the orientation tensor of the unit scar vectors. (b) Spatial-directional indices, calculated from each scar vector and its starting point relative to a plane fitted to the peripheral outline of the core. PRA is the angle between a scar vector and this plane; CPI is the plan-view angle between a scar vector and the direction from the centre of the outline to the scar's starting point. The bars give the range of each index and the scar patterns at its two ends."
-knitr::include_graphics(here::here("figures", "FIG1_画板 1.png"))
+knitr::include_graphics(here::here("figures", "fig_scar_pattern_indices.png"))
 ```
 
 ### Clarkson's SPI and Lin's fabric metrics
@@ -256,7 +256,7 @@ To make features comparable across degrees, we scaled each feature by the magnit
 ```{r}
 #| label: fig-spharm
 #| fig-cap: "Spatiodirectional SP-SPHARM. Each scar is represented by two unit vectors on one sphere: its removal direction and the direction from the centroid of all starting points to its starting point. The pairs of these vectors fall into four types: direction–direction, start–start, within-scar start–direction and between-scar direction–start. The angle between the two vectors of each pair is scored by the Legendre polynomials of degrees 1–6 (curves; points, the pairs of this core coloured by type; triangles, the mean score of each type). Each feature is the mean score of one pair type at one degree, multiplied by a weight that depends only on the degree, giving the 22 features of the core. Hatched cells mark the two features that are not used."
-knitr::include_graphics(here::here("figures", "SPHARM_画板 1.png"))
+knitr::include_graphics(here::here("figures", "fig_spharm_workflow.png"))
 ```
 
 ## Validation simulations
@@ -440,7 +440,7 @@ On the basis of these results, we set out a workflow for quantifying scar patter
 ```{r}
 #| label: fig-workflow
 #| fig-cap: "Workflow for quantifying the scar patterns of cores. After the starting point and removal direction of each scar have been recorded, rarefied SPI, ER and IR describe the directional relationships among scars on all cores, the core-level means and Gini's mean differences of CPI and PRA describe the spatial relationships on cores with a plane of intersection, and spatiodirectional SP-SPHARM compares the overall scar patterns of groups of cores. Function names refer to the R package spharmlithic."
-knitr::include_graphics(here::here("figures", "workflow_画板 1.png"))
+knitr::include_graphics(here::here("figures", "fig_practical_workflow.png"))
 ```
 
 The workflow is based on three checks made here with data whose generating process is known: whether a measure responds to the feature it is meant to capture and to no other, whether its expected value changes with the number of scars, and whether a difference of the observed size could arise in a simulation matched to the study design. These checks are not specific to scar patterns. Many archaeological measures summarise a variable number of observations, and what they appear to show can depend on that number: palynological richness is comparable only when pollen counts are standardised to the same number of grains [@birks1992use], measures of taxonomic abundance in faunal assemblages are influenced by sample size [@lyman2008quantitative], and summed probability distributions of radiocarbon dates can show misleading features when the dates are few [@williams2012use; @shennan2013regional]. The same three questions can be asked of such measures before they are used to compare units, as a practical form of the attention to uncertainty and bias called for in recent assessments of archaeological science [@crema2025statistical; @vaiglova2025can; @cortellnicolau2025assessing].

@@ -695,7 +695,7 @@ stopifnot(nrow(si_tbl_fp_lb) == 6L, !anyNA(si_tbl_fp_lb),
           setequal(c(pc(fp_lb_rar_ir_min), pc(fp_lb_rar_ir_max)), si_tbl_fp_lb$rarefied_welch[.ir_rows]))
 
 # every new value is a single, non-missing value (a failed lookup would give numeric(0))
-.new_2026_10 <- grep("^(pm_|np_|sdgg_|sdgpe_|lb_|sdg12_)", ls(), value = TRUE)
+.new_2026_10 <- grep("^(pm_|np_|sdgg_|sdgpe_|lb_)", ls(), value = TRUE)
 .new_2026_10 <- setdiff(.new_2026_10, c("pm_fp_tab", "pm_type_tab", "pm_pw_tab", "pm_pw_mat", "pm_lb_tab", "pm_s1_tab",
                                         "sdgg_sum", "sdgg_rule", "sdgg_w", "sdgg_mf", "lb_gt", "lb_rep"))
 stopifnot(all(vapply(mget(.new_2026_10), function(x) length(x) == 1L && !is.na(x), TRUE)))
@@ -1108,10 +1108,8 @@ stopifnot(nrow(si_tbl_s7_lb) == 11L,
 si_lb_n_boot <- unique(.si_lbd$B)                                # results/liangbua_groups/lb_d_ci.csv
 
 # ---- S8 sensitivity analyses ---------------------------------------------------
-# Round 1 of the SI (2026-11-13, evening): S8 shows its results as figures
-# (fig_sensitivity_summary.R, fig_sens_length.R, fig_sens_frame.R,
-# fig_sens_descriptor.R, and the figure of sens_spi_weighting.R); the full
-# tables stay in results/sens_*/. Kept here: the settings that the text names,
+# The SI shows two S8 figures (fig_sens_descriptor.R and fig_sens_spi.R); the
+# full tables stay in results/sens_*/. Kept here: the settings that the text names,
 # the values that the captions and the text quote, and the list of scars with
 # CPI < 90 deg.
 # Round 3 (2026-11-13, late) regrouped S8 by measure; the S8.x labels in the
@@ -1122,7 +1120,7 @@ si_lb_n_boot <- unique(.si_lbd$B)                                # results/liang
 # S8.3; S8.7 cap -> S8.2. The overview table (si_tbl_s8_overview) was dropped,
 # and the agreement matrix is shown as tbl-s8-robust (end of this file).
 
-# S8.1 scar length threshold (sens_scar_length.R; figure fig_sens_length.R)
+# S8.1 scar length threshold (sens_scar_length.R)
 .si_lc <- .si_read("sens_scar_length", "counts.csv")              # results/sens_scar_length/counts.csv
 .si_lv <- .si_read("sens_scar_length", "verdicts.csv")            # results/sens_scar_length/verdicts.csv
 .si_lo <- .si_read("sens_scar_length", "spharm_overall.csv")      # results/sens_scar_length/spharm_overall.csv
@@ -1137,8 +1135,8 @@ si8_len_cores         <- unique(.si_lo$cores)                     # results/sens
 si8_len_wd_p_max      <- max(.si_lo$wd_p)                         # results/sens_scar_length/spharm_overall.csv
 si8_len_pairs_sig_min <- min(.si_lo$pairs_holm_sig)               # results/sens_scar_length/spharm_overall.csv
 si8_len_pairs         <- unique(.si_lo$pairs)                     # results/sens_scar_length/spharm_overall.csv
-# the caption of fig-sens-length says: Discoid beyond the random interval in
-# none of its cores, and the type test and every pair significant, at every T
+# checked: Discoid beyond the random interval in none of its cores, and the
+# type test and every pair significant, at every T
 stopifnot(identical(si8_T, c(0, 5, 10)), nrow(.si_ld) == length(si8_T), nrow(.si_lo) == length(si8_T),
           length(si8_len_disc_beyond) == 1L, length(si8_len_disc_cores) == 1L, si8_len_disc_beyond == 0,
           length(si8_len_cores) == 1L, length(si8_len_pairs) == 1L,
@@ -1146,7 +1144,7 @@ stopifnot(identical(si8_T, c(0, 5, 10)), nrow(.si_ld) == length(si8_T), nrow(.si
           setequal(names(si8_lb_kmax), as.character(si8_T)),
           length(si8_lb_T_k46) + length(si8_lb_T_k3) == length(si8_T), all(si8_lb_kmax >= 3))
 
-# S8.2 direction recording error (sens_angle_jitter.R; figure fig_sensitivity_summary.R a)
+# S8.2 direction recording error (sens_angle_jitter.R)
 .si_jl <- .si_read("sens_angle_jitter", "jitter_levdisc.csv")     # results/sens_angle_jitter/jitter_levdisc.csv
 .si_jr <- .si_read("sens_angle_jitter", "jitter_realized.csv")    # results/sens_angle_jitter/jitter_realized.csv
 si8_sigma   <- sort(unique(.si_jl$sigma[.si_jl$sigma > 0]))
@@ -1157,7 +1155,7 @@ si8_defl_q90 <- .si_jr$deflection_q90                             # results/sens
 stopifnot(identical(si8_sigma, c(5, 10, 15, 20)), length(si8_jit_rep) == 1L, !anyNA(.si_jr$sigma))
 
 # S8.3 truncated starting points (sens_start_truncation.R, sens_sh_start_truncation.R;
-# figures fig_sensitivity_summary.R b and fig_sens_descriptor.R a)
+# figure fig_sens_descriptor.R a)
 .si_tl <- .si_read("sens_start_truncation", "trunc_levdisc.csv")        # results/sens_start_truncation/trunc_levdisc.csv
 .si_ts <- .si_read("sens_start_truncation", "trunc_class_shift.csv")    # results/sens_start_truncation/trunc_class_shift.csv
 .si_eo <- .si_read("sens_sh_start_truncation", "sh_trunc_overall.csv")  # results/sens_sh_start_truncation/sh_trunc_overall.csv
@@ -1177,8 +1175,7 @@ stopifnot(identical(si8_f, c(0.1, 0.2, 0.3, 0.5)), length(si8_trunc_rep) == 1L, 
           all(.si_ts$mean_shift_avg[startsWith(.si_ts$measure, "PRA")] == 0),
           all(.si_eo$pct_wd_p_lt_05 == 100), si8_shtrunc_wd_p_max < 0.05)
 
-# S8.4 reference frame of CPI and PRA (sens_reference_frame.R, sens_cpi_below90.R;
-# figures fig_sens_frame.R and fig_sensitivity_summary.R c, d)
+# S8.4 reference frame of CPI and PRA (sens_reference_frame.R, sens_cpi_below90.R)
 .si_hl <- .si_read("sens_reference_frame", "frame_levdisc.csv")         # results/sens_reference_frame/frame_levdisc.csv
 .si_hd <- .si_read("sens_reference_frame", "frame_core_detail.csv")     # results/sens_reference_frame/frame_core_detail.csv
 si8_shift     <- sort(as.numeric(sub("shift_", "", unique(.si_hl$setting[grepl("^shift_", .si_hl$setting)]))))

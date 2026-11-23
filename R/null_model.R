@@ -1,8 +1,9 @@
 # null_model.R -- the random core of the SPI / ER / IR baseline and the fabric
 # evaluator every unit shares. A random core is n unit directions uniform on
-# the sphere; SPI, ER and IR are computed as spharmlithic computes them for the
-# real specimens (SPI by spharmlithic itself, ER and IR by the arithmetic of its
-# compute_ei(); fabric.R checks the two agree to the bit).
+# the sphere; SPI, ER and IR are computed with the arithmetic of compute_spi()
+# and compute_ei() of spharmlithic 0.1.0 (4103282), with which the formal
+# results were made, for the random cores and the real specimens alike;
+# fabric.R checks them against spharmlithic 0.2.0.
 
 N_REP <- 5000L                          # random cores per scar count
 
@@ -26,13 +27,17 @@ RING_NORMAL <- c(0, 0, 1)
 
 # SPI, ER, IR of the unit directions V (n x 3)
 par_fabric <- function(V) {
-  # the arithmetic of spharmlithic::compute_ei() without its one-row data
-  # frame (three quarters of its time): T = t(U) %*% U / n, eigenvalues sorted
-  # descending and clamped at 0. fabric.R checks the two agree to the bit.
+  # the arithmetic of compute_spi() and compute_ei() of spharmlithic 0.1.0,
+  # without calling the package (whose 0.2.0 functions return a one-row tibble
+  # and compute rarefied values by default): SPI = |sum of the vectors| / sum
+  # of their lengths (as .spi_raw() of 0.2.0); T = t(U) %*% U / n, eigenvalues
+  # sorted descending and clamped at 0. fabric.R checks these against
+  # compute_spi() and compute_ei() of spharmlithic 0.2.0 (raw values).
   lam <- pmax(sort(eigen((t(V) %*% V) / nrow(V), symmetric = TRUE)$values,
                    decreasing = TRUE), 0)
   ok <- lam[1] > 1e-10
-  c(SPI = spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3]),
+  c(SPI = sqrt(sum(V[, 1])^2 + sum(V[, 2])^2 + sum(V[, 3])^2) /
+          sum(sqrt(V[, 1]^2 + V[, 2]^2 + V[, 3]^2)),
     ER = if (ok) 1 - lam[2] / lam[1] else NA_real_,
     IR = if (ok) lam[3] / lam[1] else NA_real_)
 }

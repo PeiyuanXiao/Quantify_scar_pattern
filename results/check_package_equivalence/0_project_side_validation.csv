@@ -1,5 +1,5 @@
 block,max_abs_diff,ok
-old compute_spi/compute_ei vs results/fabric/fabric.csv,1.1102230246251565e-16,TRUE
+par_fabric() + tensor eigenvalues (project code) vs results/fabric/fabric.csv,1.1102230246251565e-16,TRUE
 rarefied (project code) vs results/sandinggai_summary/sdg_cores.csv,1.1102230246251565e-16,TRUE
 rarefied (project code) vs results/ideal_models/ideal_models_rarefied.csv,1.1102230246251565e-16,TRUE
 "LB raw IR, ER (project code) vs results/fig_archaeo/fig_archaeo_values.csv",5.551115123125783e-17,TRUE

@@ -11,15 +11,8 @@ local/
 # evidence lives here; promote a script into R/ before it becomes load-bearing.
 scratch/
 
-# --- figures the documents do not use: drafts, and pipeline outputs that
-# neither the manuscript nor the supplementary material includes (tar_make()
-# writes them again) ---
+# --- figure drafts, not used by the documents ---
 figures/drafts/
-figures/sens_spi_weighting/
-figures/sensitivity/fig_sens_agreement.png
-figures/sensitivity/fig_sens_frame.png
-figures/sensitivity/fig_sens_length.png
-figures/sensitivity/fig_sensitivity_summary.png
 
 # --- rendered manuscript output ---
 # templates/template.docx is the reference doc and stays tracked; these are
@@ -32,7 +25,7 @@ paper/supplementary_2.docx
 
 # --- R / RStudio / targets ---
 _targets/
-.Rproj.user/
+.Rproj.user
 .Rhistory
 .RData
 .Ruserdata
@@ -51,15 +44,3 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user

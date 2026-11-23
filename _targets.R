@@ -431,24 +431,6 @@ list(
     description = "Supplementary S8: scars with CPI < 90 deg, listed for checking"
   ),
   tar_target(
-    fig_sensitivity_summary,
-    unit_fig_sensitivity_summary(sens_angle_jitter, sens_start_truncation, sens_reference_frame),
-    format = "file",
-    description = "Supplementary S8: figure -- share of significant Levallois - Discoid comparisons"
-  ),
-  tar_target(
-    fig_sens_length,
-    unit_fig_sens_length(sens_scar_length),
-    format = "file",
-    description = "Supplementary S8: figure -- scar-length thresholds (Levallois - Discoid, Liang Bua d)"
-  ),
-  tar_target(
-    fig_sens_frame,
-    unit_fig_sens_frame(sens_reference_frame),
-    format = "file",
-    description = "Supplementary S8: figure -- CPI mean under perturbed reference frames"
-  ),
-  tar_target(
     fig_sens_descriptor,
     unit_fig_sens_descriptor(sens_sh_start_truncation, sens_sh_degree),
     format = "file",
@@ -458,7 +440,7 @@ list(
     fig_sens_agreement,
     unit_fig_sens_agreement(sens_scar_length, sens_angle_jitter, sens_start_truncation, sens_reference_frame),
     format = "file",
-    description = "Supplementary S8: figure -- agreement matrix of the perturbations with the main-text claims"
+    description = "Supplementary S8: agreement matrix of the perturbations with the main-text claims (values)"
   ),
   tar_target(
     fig_sens_spi,
@@ -514,9 +496,6 @@ list(
       sens_rarefied_cap,
       sens_reference_frame,
       sens_cpi_below90,
-      fig_sensitivity_summary,
-      fig_sens_length,
-      fig_sens_frame,
       fig_sens_descriptor,
       fig_sens_agreement,
       fig_sens_spi

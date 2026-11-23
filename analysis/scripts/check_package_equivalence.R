@@ -1,37 +1,47 @@
 # check_package_equivalence.R -- consistency check (plan A): can the results of
-# the paper be reproduced with the exported functions of spharmlithic 12ffd30?
+# the paper be reproduced with the exported functions of spharmlithic 0.2.0
+# (b420411)?
 #
-# Not a pipeline unit: not registered in _targets.R, R/tar_pipeline.R or
-# analysis/scripts/pipeline.R, and nothing reads its output. Run from the
-# project root:
+# Not a pipeline unit: not registered in _targets.R or R/tar_pipeline.R.
+# paper/_analysis.R reads its si_repro_table.csv for the reproduction table of
+# the supplementary material (tbl-repro). Run from the project root:
 #
 #   Rscript analysis/scripts/check_package_equivalence.R
 #
-# Two package versions are involved and kept apart:
-#   * the NEW spharmlithic (12ffd30), installed only in F:/R/lib_spharm_check,
-#     is attached in this session; every package value below comes from it;
-#   * the project side is never computed with the new package. Its values are
-#     read from results/ and from the analysis_values target. Where results/
-#     holds no such value (per-core rarefied indices of the experimental
-#     cores, rarefied indices at a full enumeration, the 22 SP-SPHARM features,
-#     the outline loops and their planes, the raw SPI of the Liang Bua cores),
-#     it is computed by the project's own code in a separate R process that
-#     sees only the main library (the old spharmlithic, 4103282), and each such
-#     block is checked against a saved formal output before it is used.
+# The baseline and the package under test:
+#   * the baseline is the formal output in results/ (BASE below): every
+#     project value is read from it, or from the stored analysis_values
+#     target. On 2026-11-22 these outputs were checked to be byte-identical
+#     under spharmlithic 4103282 (0.1.0) and 0.2.0; that comparison used
+#     results_before_v020/, a copy of results/ made before the switch;
+#   * the package under test is spharmlithic 0.2.0 (b420411) in the main
+#     library, attached in this session; every package value below comes from
+#     it. Its R/ code is that of 12ffd30, which an earlier run checked;
+#   * where the baseline holds no such value (per-core rarefied indices of the
+#     experimental cores, rarefied indices at a full enumeration, the 22
+#     SP-SPHARM features, the outline loops and their planes, the raw SPI of
+#     the Liang Bua cores), it is computed by the project's own code in a
+#     separate R process. That code calls no spharmlithic function
+#     (par_fabric() in R/null_model.R carries the arithmetic of compute_spi()
+#     and compute_ei() of 0.1.0), and each such block is checked against a
+#     file of the baseline before it is used.
 #
-# Input : data/raw/ (the scar workbook and outlines.csv), results/ (fabric,
-#         sandinggai_summary, ideal_models, liangbua_vectors, liangbua_groups,
-#         liangbua_subsets, liangbua_sh_test, fig_archaeo, baseline, verdicts,
-#         scar_angles, angle_summary, sh_type_test), _targets/ (analysis_values)
+# Input : data/raw/ (the scar workbook and outlines.csv), results/
+#         (fabric, sandinggai_summary, ideal_models, liangbua_vectors,
+#         liangbua_groups, liangbua_subsets, liangbua_sh_test, fig_archaeo,
+#         baseline, verdicts, scar_angles, angle_summary, sh_type_test),
+#         _targets/ (analysis_values)
 # Output: results/check_package_equivalence/*.csv, among them si_repro_table.csv,
 #         read by paper/_analysis.R for tbl-repro of supplementary_1.qmd
 # Seed  : the seed arguments of the package functions: 2226 (their default)
 #         or the seed of the formal unit being repeated, named at each call
 
-NEW_LIB  <- "F:/R/lib_spharm_check"
 MAIN_LIB <- "F:/R/R-4.6.1/library"
-NEW_SHA  <- "12ffd30"
-OLD_SHA  <- "4103282"
+NEW_LIB  <- MAIN_LIB                  # one library: the package under test is the installed one
+NEW_VERSION <- "0.2.0"
+NEW_SHA  <- "b420411"
+OLD_SHA  <- NEW_SHA                   # the project process sees the same library; its code calls no spharmlithic function
+BASE     <- "results"                 # the baseline: the formal outputs (byte-identical under 4103282 and 0.2.0, checked 2026-11-22)
 NEED_FUN <- c("spi_ei_batch", "random_interval", "fit_intersection_plane",
               "cpi_pra_batch", "cpi_pra_per_scar", "spharm_spatiodirection",
               "compare_groups", "compare_indices")
@@ -41,7 +51,7 @@ suppressPackageStartupMessages(library(spharmlithic, lib.loc = NEW_LIB))
 pd_new <- utils::packageDescription("spharmlithic", lib.loc = NEW_LIB)
 pd_old <- utils::packageDescription("spharmlithic", lib.loc = MAIN_LIB)
 stopifnot(
-  startsWith(pd_new$RemoteSha, NEW_SHA),
+  pd_new$Version == NEW_VERSION, startsWith(pd_new$RemoteSha, NEW_SHA),
   normalizePath(find.package("spharmlithic"), winslash = "/") ==
     normalizePath(file.path(NEW_LIB, "spharmlithic"), winslash = "/"),
   normalizePath(getNamespaceInfo("spharmlithic", "path"), winslash = "/") ==
@@ -51,6 +61,7 @@ stopifnot(
 
 source("analysis/scripts/setup.R")      # project readers, filters, constants, f/fp/pc
 OUT <- "check_package_equivalence"
+stopifnot(dir.exists(here::here(BASE)))
 TOL <- 1e-8
 ROOT <- normalizePath(here::here(), winslash = "/")
 
@@ -87,20 +98,21 @@ add_summary <- function(section, item, n, maxdiff, mc_possible, decision_change,
 }
 
 env <- data.frame(
-  quantity = c("spharmlithic (new, checked) version", "spharmlithic (new) RemoteSha",
-               "spharmlithic (new) library", "spharmlithic (new) built",
-               "spharmlithic (old, formal pipeline) version", "spharmlithic (old) RemoteSha",
-               "spharmlithic (old) library", "spharmlithic (old) built", "R version", "platform"),
+  quantity = c("spharmlithic (checked) version", "spharmlithic (checked) RemoteSha",
+               "spharmlithic (checked) library", "spharmlithic (checked) built",
+               "spharmlithic (project process library) version", "spharmlithic (project process) RemoteSha",
+               "spharmlithic (project process) library", "spharmlithic (project process) built",
+               "R version", "platform", "baseline (project values)"),
   value = c(pd_new$Version, pd_new$RemoteSha, NEW_LIB, pd_new$Built,
             pd_old$Version, pd_old$RemoteSha, MAIN_LIB, pd_old$Built,
-            R.version.string, R.version$platform), stringsAsFactors = FALSE)
+            R.version.string, R.version$platform, BASE), stringsAsFactors = FALSE)
 cat("=== Package equivalence check ===\n")
 print(env, row.names = FALSE, right = FALSE)
 save_out(env, "env.csv")
 
 # ---- 1. inputs ---------------------------------------------------------------------
 raw  <- read_scar_orientation()                      # the scar coordinates of the workbook
-fabric <- readr::read_csv(here::here("results", "fabric", "fabric.csv"), show_col_types = FALSE)
+fabric <- readr::read_csv(here::here(BASE, "fabric", "fabric.csv"), show_col_types = FALSE)
 fabric_s <- filter_sdg(fabric)                       # EXP, IM, the 49 SDG cores
 exp58 <- filter_exp(fabric)$ID
 sdg49 <- sdg_sample()$ID
@@ -119,8 +131,8 @@ grp_of <- function(id) ifelse(id %in% exp58, "EXP (58)",
                        ifelse(block_of(id) == "SDG", "SDG (49)", "IM")))
 
 # Liang Bua: the formal reader output and liangbua_select() (lines >= LB_CUTOFF_MM)
-lb_scars <- readr::read_csv(here::here("results", "liangbua_vectors", "lb_scars.csv"), show_col_types = FALSE)
-lb_cores <- readr::read_csv(here::here("results", "liangbua_vectors", "lb_cores.csv"), show_col_types = FALSE)
+lb_scars <- readr::read_csv(here::here(BASE, "liangbua_vectors", "lb_scars.csv"), show_col_types = FALSE)
+lb_cores <- readr::read_csv(here::here(BASE, "liangbua_vectors", "lb_cores.csv"), show_col_types = FALSE)
 lb_sel <- liangbua_select(lb_scars, LB_CUTOFF_MM, FALSE)
 lb_tab <- data.frame(ID = lb_sel$core, lb_sel[, COORD_COLS], stringsAsFactors = FALSE)
 lb_tab <- lb_tab[order(match(lb_tab$ID, lb_cores$core)), ]
@@ -144,23 +156,25 @@ save_out(len_check, "1_lb_min_length_counts.csv")
 add_summary("1", "Liang Bua scars kept: liangbua_select() vs min_length = 5",
             nrow(len_check), maxabs(len_check$diff), FALSE, any(len_check$diff != 0))
 
-# ---- the project side computed with the old package, in its own process -------------
-project_side <- function(root, old_sha, per_ids) {
+# ---- the project side computed by the project code, in its own process --------------
+project_side <- function(root, old_sha, per_ids, base) {
   setwd(root)
   pd <- utils::packageDescription("spharmlithic")
   if (!startsWith(pd$RemoteSha, old_sha))
-    stop("the project process did not load the old spharmlithic: ", pd$RemoteSha)
+    stop("the project process did not load spharmlithic ", old_sha, ": ", pd$RemoteSha)
   source("analysis/scripts/setup.R")
   raw <- read_scar_orientation()
   specs <- specimen_vectors(raw)
 
-  # old compute_spi / compute_ei, as fabric.R
+  # SPI, ER, IR and the eigenvalues as fabric.R: par_fabric() (the arithmetic of
+  # compute_spi() / compute_ei() of spharmlithic 0.1.0) and the tensor eigenvalues
   old <- do.call(rbind, lapply(names(specs), function(id) {
     V <- specs[[id]]$v_hat
     if (nrow(V) < 1L) return(NULL)
-    ei <- spharmlithic::compute_ei(V[, 1], V[, 2], V[, 3])
-    data.frame(ID = id, n = nrow(V), SPI = spharmlithic::compute_spi(V[, 1], V[, 2], V[, 3]),
-               ER = ei$E, IR = ei$I, lam1 = ei$lambda1, lam2 = ei$lambda2, lam3 = ei$lambda3)
+    fb <- par_fabric(V)
+    lam <- pmax(sort(eigen((t(V) %*% V) / nrow(V), symmetric = TRUE)$values, decreasing = TRUE), 0)
+    data.frame(ID = id, n = nrow(V), SPI = fb[["SPI"]], ER = fb[["ER"]], IR = fb[["IR"]],
+               lam1 = lam[1], lam2 = lam[2], lam3 = lam[3])
   }))
 
   # rarefied indices: the formal rule (max_comb 2000, seed 2226) and every combination
@@ -177,8 +191,8 @@ project_side <- function(root, old_sha, per_ids) {
 
   # Liang Bua: raw indices as liangbua_groups.R (par_fabric: SPI by the old
   # compute_spi), rarefied at k = 3..6 with every combination
-  scars <- readr::read_csv("results/liangbua_vectors/lb_scars.csv", show_col_types = FALSE)
-  cores <- readr::read_csv("results/liangbua_vectors/lb_cores.csv", show_col_types = FALSE)
+  scars <- readr::read_csv(file.path(base, "liangbua_vectors", "lb_scars.csv"), show_col_types = FALSE)
+  cores <- readr::read_csv(file.path(base, "liangbua_vectors", "lb_cores.csv"), show_col_types = FALSE)
   sel <- liangbua_select(scars, LB_CUTOFF_MM, FALSE)
   lb <- do.call(rbind, lapply(cores$core, function(cc) {
     U <- liangbua_vhat(sel[sel$core == cc, ])
@@ -227,15 +241,15 @@ project_side <- function(root, old_sha, per_ids) {
        bases = bases, frames = frames)
 }
 
-cpi_desc <- readr::read_csv(here::here("results", "angle_summary", "cpi_pra_descriptive.csv"),
+cpi_desc <- readr::read_csv(here::here(BASE, "angle_summary", "cpi_pra_descriptive.csv"),
                             show_col_types = FALSE)
 per_exp <- cpi_desc$ID[cpi_desc$assemblage == "EXP"]
 per_sdg <- cpi_desc$ID[cpi_desc$assemblage == "SDG"]
 stopifnot(length(per_exp) == 26L, length(per_sdg) == 18L)
 
-cat("\n  project side: running the project code with the old package in a separate process ...\n")
+cat("\n  project side: running the project code in a separate process ...\n")
 proj <- callr::r(project_side, args = list(root = ROOT, old_sha = OLD_SHA,
-                                            per_ids = c(per_exp, per_sdg)),
+                                            per_ids = c(per_exp, per_sdg), base = BASE),
                  libpath = MAIN_LIB, show = FALSE)
 stopifnot(startsWith(proj$sha, OLD_SHA))
 cat("  project process used spharmlithic", proj$sha, "from", proj$lib, "\n")
@@ -243,10 +257,10 @@ cat("  project process used spharmlithic", proj$sha, "from", proj$lib, "\n")
 # validate the recomputed project blocks against saved formal outputs
 v_old <- merge(fabric[, c("ID", "SPI", "ER", "IR", "lam1", "lam2", "lam3")], proj$old, by = "ID",
                suffixes = c("", ".re"))
-sdg_cores <- readr::read_csv(here::here("results", "sandinggai_summary", "sdg_cores.csv"), show_col_types = FALSE)
-im_rar <- readr::read_csv(here::here("results", "ideal_models", "ideal_models_rarefied.csv"), show_col_types = FALSE)
-lb_k <- readr::read_csv(here::here("results", "liangbua_subsets", "lb_subset_cores.csv"), show_col_types = FALSE)
-lb_fig <- readr::read_csv(here::here("results", "fig_archaeo", "fig_archaeo_values.csv"), show_col_types = FALSE)
+sdg_cores <- readr::read_csv(here::here(BASE, "sandinggai_summary", "sdg_cores.csv"), show_col_types = FALSE)
+im_rar <- readr::read_csv(here::here(BASE, "ideal_models", "ideal_models_rarefied.csv"), show_col_types = FALSE)
+lb_k <- readr::read_csv(here::here(BASE, "liangbua_subsets", "lb_subset_cores.csv"), show_col_types = FALSE)
+lb_fig <- readr::read_csv(here::here(BASE, "fig_archaeo", "fig_archaeo_values.csv"), show_col_types = FALSE)
 # fig_archaeo_values.csv is one long table (kind = point, slope, box, box_point,
 # d); the raw IR and ER of each core are its points with k = "Raw". One row per
 # core: core, n, raw_IR, raw_ER
@@ -258,14 +272,14 @@ lb_fig <- local({
             !anyNA(j), all(ir$n == er$n[j]), setequal(ir$core, lb_cores$core))
   data.frame(core = ir$core, n = ir$n, raw_IR = ir$value, raw_ER = er$value[j])
 })
-pm_type <- readr::read_csv(here::here("results", "sh_type_test", "pm_type_test.csv"), show_col_types = FALSE)
-pm_pw <- readr::read_csv(here::here("results", "sh_type_test", "pm_type_pairwise.csv"), show_col_types = FALSE)
-pm_lb <- readr::read_csv(here::here("results", "liangbua_sh_test", "pm_lb_tests.csv"), show_col_types = FALSE)
+pm_type <- readr::read_csv(here::here(BASE, "sh_type_test", "pm_type_test.csv"), show_col_types = FALSE)
+pm_pw <- readr::read_csv(here::here(BASE, "sh_type_test", "pm_type_pairwise.csv"), show_col_types = FALSE)
+pm_lb <- readr::read_csv(here::here(BASE, "liangbua_sh_test", "pm_lb_tests.csv"), show_col_types = FALSE)
 r_sdg <- proj$rar[match(sdg_cores$ID, proj$rar$ID), ]
 r_im <- proj$rar[match(im_rar$ID, proj$rar$ID), ]
 lb3 <- lb_k[lb_k$k == 3, ]
 validation <- data.frame(
-  block = c("old compute_spi/compute_ei vs results/fabric/fabric.csv",
+  block = c("par_fabric() + tensor eigenvalues (project code) vs results/fabric/fabric.csv",
             "rarefied (project code) vs results/sandinggai_summary/sdg_cores.csv",
             "rarefied (project code) vs results/ideal_models/ideal_models_rarefied.csv",
             "LB raw IR, ER (project code) vs results/fig_archaeo/fig_archaeo_values.csv",
@@ -307,7 +321,7 @@ i <- match(im_rar$ID, proj_rar$ID)
 proj_rar[i, c("rSPI_formal", "rER_formal", "rIR_formal")] <- im_rar[, c("rarefied_SPI", "rarefied_ER", "rarefied_IR")]
 proj_rar$source <- ifelse(proj_rar$ID %in% sdg_cores$ID, "results/sandinggai_summary/sdg_cores.csv",
                    ifelse(proj_rar$ID %in% im_rar$ID, "results/ideal_models/ideal_models_rarefied.csv",
-                          "project rarefied_indices() (old-package process; not saved in results/)"))
+                          "project rarefied_indices() (project process; not saved in results/)"))
 
 long_idx <- function() {
   rows <- list()
@@ -341,7 +355,7 @@ l3 <- lb3[match(lb_cores$core, lb3$core), ]
 d21_lb <- rbind(
   data.frame(group = "LB", ID = lb_cores$core, n = pk_lb$n_scar, n_project = pl$n, index = "SPI",
              reading = "raw", enumerated = NA, project = pl$SPI, package = pk_lb$SPI_raw,
-             project_source = "project par_fabric() (old-package process; not saved in results/)"),
+             project_source = "project par_fabric() (project process; not saved in results/)"),
   data.frame(group = "LB", ID = lb_cores$core, n = pk_lb$n_scar, n_project = lf$n, index = "ER",
              reading = "raw", enumerated = NA, project = lf$raw_ER, package = pk_lb$ER_raw,
              project_source = "results/fig_archaeo/fig_archaeo_values.csv"),
@@ -450,9 +464,9 @@ add_summary("2.1", "old compute_spi/compute_ei (fabric.csv) vs new $SPI_raw, $ER
 # ---- 2.2 random intervals -------------------------------------------------------------
 cat("\n=== 2.2 random intervals ===\n")
 N_MAX <- max(c(pk$n_scar, pk_lb$n_scar))
-fine <- utils::read.csv(here::here("results", "baseline", "baseline_quantiles_fine.csv"), stringsAsFactors = FALSE)
+fine <- utils::read.csv(here::here(BASE, "baseline", "baseline_quantiles_fine.csv"), stringsAsFactors = FALSE)
 fine <- fine[fine$null == "isotropic", ]
-btab <- utils::read.csv(here::here("results", "baseline", "baseline_table.csv"), comment.char = "#",
+btab <- utils::read.csv(here::here(BASE, "baseline", "baseline_table.csv"), comment.char = "#",
                         stringsAsFactors = FALSE)
 q_of <- function(par, n, p) fine$q[fine$parameter == par & fine$n == n & abs(fine$prob - p) < 1e-9]
 ri <- spharmlithic::random_interval(c("SPI", "ER", "IR"), n = 3:200)
@@ -475,7 +489,7 @@ for (p in c("SPI", "ER", "IR")) {
 }
 
 # verdicts: the package's raw value and interval against results/verdicts/verdicts.csv
-verd <- readr::read_csv(here::here("results", "verdicts", "verdicts.csv"), show_col_types = FALSE)
+verd <- readr::read_csv(here::here(BASE, "verdicts", "verdicts.csv"), show_col_types = FALSE)
 side <- c(SPI = "above", ER = "above", IR = "below")
 d22 <- do.call(rbind, lapply(c("SPI", "ER", "IR"), function(p) {
   v <- pk[[paste0(p, "_raw")]]; lo <- pk[[paste0(p, "_lower")]]; hi <- pk[[paste0(p, "_upper")]]
@@ -565,8 +579,8 @@ add_summary("2.3a", "plane centre distance (mm), outlines.csv", nrow(d23_plane),
             maxabs(d23_plane$centre_dist_mm), FALSE, FALSE)
 
 # per scar
-ps_exp <- readr::read_csv(here::here("results", "scar_angles", "cpi_per_scar.csv"), show_col_types = FALSE)
-ps_sdg <- readr::read_csv(here::here("results", "scar_angles", "sdg_cpi_pra_per_scar.csv"), show_col_types = FALSE)
+ps_exp <- readr::read_csv(here::here(BASE, "scar_angles", "cpi_per_scar.csv"), show_col_types = FALSE)
+ps_sdg <- readr::read_csv(here::here(BASE, "scar_angles", "sdg_cpi_pra_per_scar.csv"), show_col_types = FALSE)
 ps_proj <- rbind(ps_exp[ps_exp$block == "EXP", c("ID", "scar", "CPI", "PRA")],
                  ps_sdg[, c("ID", "scar", "CPI", "PRA")])
 d23_scar <- do.call(rbind, lapply(per_ids, function(id) {
@@ -717,9 +731,9 @@ add_summary("2.5", "compare_groups pairwise W*d p and Holm p (per-pair seeds SEE
             sprintf("Holm p <= 0.05: package %d/10", sum(d25_pw$sig_package_pairseed)))
 
 # compare_indices, Liang Bua
-lb_gt <- readr::read_csv(here::here("results", "liangbua_groups", "lb_group_tests.csv"), show_col_types = FALSE)
-lb_dci <- readr::read_csv(here::here("results", "liangbua_groups", "lb_d_ci.csv"), show_col_types = FALSE)
-lb_kt <- readr::read_csv(here::here("results", "liangbua_subsets", "lb_subset_tests.csv"), show_col_types = FALSE)
+lb_gt <- readr::read_csv(here::here(BASE, "liangbua_groups", "lb_group_tests.csv"), show_col_types = FALSE)
+lb_dci <- readr::read_csv(here::here(BASE, "liangbua_groups", "lb_d_ci.csv"), show_col_types = FALSE)
+lb_kt <- readr::read_csv(here::here(BASE, "liangbua_subsets", "lb_subset_tests.csv"), show_col_types = FALSE)
 lb_dat <- data.frame(ID = pk_lb$ID, group = lb_group, IR_raw = pk_lb$IR_raw, ER_raw = pk_lb$ER_raw,
                      IR_rarefied = pk_lb$IR_rarefied, ER_rarefied = pk_lb$ER_rarefied)
 for (k in 4:6) {
@@ -758,6 +772,8 @@ d25_ci <- do.call(rbind, lapply(CI_COLS, function(cc) {
              ci_lo_project = pr[["lo"]], ci_lo_package_seed_formal = a$smd_lower, ci_lo_package_seed_2226 = b2$smd_lower,
              ci_hi_project = pr[["hi"]], ci_hi_package_seed_formal = a$smd_upper, ci_hi_package_seed_2226 = b2$smd_upper)
 }))
+# d signed on both sides: H. floresiensis minus H. sapiens (group1 minus group2)
+stopifnot(all(d25_ci$group1 == "H. floresiensis"), all(d25_ci$group2 == "H. sapiens"))
 d25_ci$diff_p <- d25_ci$p_package - d25_ci$p_project
 d25_ci$diff_smd <- d25_ci$smd_package - d25_ci$smd_project
 d25_ci$diff_ci_formal_seed <- pmax(abs(d25_ci$ci_lo_package_seed_formal - d25_ci$ci_lo_project),
