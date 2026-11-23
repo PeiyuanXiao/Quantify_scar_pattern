@@ -4,7 +4,9 @@
 # Every value they report is read or derived here from the tables the scripts
 # under R/ wrote to results/, and referenced inline as `r name`, so a claim and
 # the output behind it cannot drift apart and both documents report the same
-# numbers. Nothing is simulated here: run analysis/scripts/pipeline.R first.
+# numbers. Nothing is simulated here: the {targets} pipeline (_targets.R,
+# targets::tar_make()) runs every analysis unit first and then this file, as
+# the target analysis_values.
 #
 #   source(here::here("paper", "_analysis.R"))
 

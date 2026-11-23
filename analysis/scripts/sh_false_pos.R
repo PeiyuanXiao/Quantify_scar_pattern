@@ -41,7 +41,8 @@ D_SETS <- 1000L; B <- N_PERM; MS <- c(10L, 20L); RANGES <- list(c(3L, 30L), c(20
 # at most 14, and never more than the machine's cores less two: on a 2-core CI
 # runner the 14 forks of par_lapply() starved it. Each data set seeds itself
 # (one_dataset()), so the results do not depend on the number of workers.
-WORKERS <- max(1L, min(14L, parallel::detectCores() - 2L))
+# max_cores() (R/io.R) applies the cap QSP_MAX_CORES when it is set.
+WORKERS <- max_cores(min(14L, parallel::detectCores() - 2L))
 TESTS <- data.frame(
   key        = c("PM.none", "PM.n", "PM_dir.none", "PM_start1.none", "PM_diff1.none", "NP_dir.none", "NP_dir.n"),
   features   = c("PM", "PM", "PM_dir", "PM_start1", "PM_diff1", "NP_dir", "NP_dir"),

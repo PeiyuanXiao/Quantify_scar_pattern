@@ -74,8 +74,24 @@ fs_rel <- function(p) {
   if (startsWith(p, root)) sub("^/", "", substring(p, nchar(root) + 1L)) else p
 }
 
+# Cap a number of parallel workers by the environment variable QSP_MAX_CORES
+# (a positive whole number), so a container or a CI runner can limit the
+# pipeline to the cores it has. When QSP_MAX_CORES is unset or empty, `n` is
+# returned unchanged. Every task that runs in parallel sets its own seed, so
+# the number of workers does not change any result.
+max_cores <- function(n) {
+  n <- max(1L, as.integer(n))
+  cap <- Sys.getenv("QSP_MAX_CORES", unset = "")
+  if (!nzchar(cap)) return(n)
+  cap <- suppressWarnings(as.integer(cap))
+  if (is.na(cap) || cap < 1L)
+    stop("QSP_MAX_CORES is set to '", Sys.getenv("QSP_MAX_CORES"),
+         "'; it must be a positive whole number", call. = FALSE)
+  min(n, cap)
+}
+
 # Parallel map over independent tasks that set their own deterministic seeds.
-par_lapply <- function(X, FUN, cores = max(1L, min(12L, parallel::detectCores() - 2L))) {
+par_lapply <- function(X, FUN, cores = max_cores(min(12L, parallel::detectCores() - 2L))) {
   if (.Platform$OS.type == "unix" && cores > 1L && length(X) > 1L) {
     parallel::mclapply(X, FUN, mc.cores = cores, mc.set.seed = FALSE)
   } else {

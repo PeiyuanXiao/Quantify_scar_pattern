@@ -21,7 +21,7 @@ jobs <- unlist(lapply(gradient_families(), function(f)
   lapply(seq_along(gradient_steps(f)), function(s) list(family = f, step = s))),
   recursive = FALSE)
 
-n_core <- max(1L, min(12L, parallel::detectCores() - 2L))
+n_core <- max_cores(min(12L, parallel::detectCores() - 2L))   # QSP_MAX_CORES caps it (R/io.R)
 res <- par_lapply(jobs, function(j) run_gradient_job(j$family, j$step), cores = n_core)
 
 sim <- list(spec = SPEC,

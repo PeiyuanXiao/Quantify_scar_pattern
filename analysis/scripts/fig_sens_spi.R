@@ -1,10 +1,9 @@
 # fig_sens_spi.R -- supplementary figure (S8.5): length-weighted against
 # unit-vector SPI, one point per core, coloured by type, dashed 1:1 line;
 # experimental cores (left) and Sandinggai cores (right), two panels of the same
-# size, each with its legend underneath. Panel a of fig_sens_spi_weighting.png
-# (sens_spi_weighting.R, which still writes the two-panel version) drawn from
-# the saved per-core values, so the analysis is not rerun; colours, labels and
-# style as there.
+# size, each with its legend underneath. Drawn from the per-core values that
+# sens_spi_weighting.R saves, so the analysis is not rerun; type colours from
+# R/palette.R.
 #
 # Input : results/sens_spi_weighting/spi_cores.csv
 # Output: figures/sensitivity/fig_sens_spi.png (600 dpi);

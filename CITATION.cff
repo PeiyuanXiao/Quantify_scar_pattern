@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use the data, code or methods in this compendium, please cite the paper given under preferred-citation."
+type: software
+title: "Research compendium for 'Counting what counts: Measuring centripetality and controlling for scar count in core scar pattern analysis'"
+authors:
+  - family-names: Xiao
+    given-names: Pei-Yuan
+    orcid: "https://orcid.org/0009-0000-9733-5875"
+  - family-names: Li
+    given-names: Hao
+    orcid: "https://orcid.org/0009-0008-1504-9401"
+  - family-names: Marwick
+    given-names: Ben
+    orcid: "https://orcid.org/0000-0001-7879-4531"
+repository-code: "https://github.com/PeiyuanXiao/Quantify_scar_pattern"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - Computational archaeology
+  - Lithic technology
+  - Flake scar patterning
+  - Three-dimensional analysis
+  - Spherical harmonic
+  - Vector analysis
+  - research compendium
+  - reproducible research
+preferred-citation:
+  type: article
+  title: "Counting what counts: Measuring centripetality and controlling for scar count in core scar pattern analysis"
+  authors:
+    - family-names: Xiao
+      given-names: Pei-Yuan
+      orcid: "https://orcid.org/0009-0000-9733-5875"
+    - family-names: Li
+      given-names: Hao
+      orcid: "https://orcid.org/0009-0008-1504-9401"
+    - family-names: Marwick
+      given-names: Ben
+      orcid: "https://orcid.org/0000-0001-7879-4531"
+  journal: "Journal of Archaeological Science"
+  status: submitted
+  year: 2026

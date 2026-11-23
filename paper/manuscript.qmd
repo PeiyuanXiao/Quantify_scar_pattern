@@ -70,8 +70,8 @@ editor_options:
 
 ```{=html}
 <!-- ==========================================================================
-     JAS submission requirements this file is built around. The full checklist,
-     including what is uploaded as a separate file, is in JAS-checklist.md.
+     JAS submission requirements this file is built around (Journal of
+     Archaeological Science, Guide for Authors).
 
        * Abstract: 250 words maximum. Keywords: 6 maximum.
        * Highlights: 3-5 bullets, each 85 characters maximum including spaces.

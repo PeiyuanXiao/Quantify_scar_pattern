@@ -1,19 +1,41 @@
-# render-manuscript.yaml -- from a clean checkout, install the packages that
-# DESCRIPTION declares, run the {targets} pipeline (every analysis unit with
-# its built-in checks) and render paper/manuscript.docx.
+# render-manuscript.yaml -- from a clean checkout, run the {targets} pipeline
+# (every analysis unit with its built-in checks) and render
+# paper/manuscript.docx inside the compendium image: R 4.6.1, the package
+# versions of renv.lock and Quarto 1.9.38, the environment of the published
+# Docker image.
 #
-# It checks that the pipeline runs and the manuscript renders on each system.
-# It does not compare numbers with the committed results/ (the last digits
-# differ between systems) and it commits nothing back; the rendered docx is
-# kept as an artifact for 3 days.
+# The image is pulled from GHCR (ghcr.io/peiyuanxiao/quantify_scar_pattern,
+# tag latest). If it cannot be pulled (not yet published, or not readable by
+# this run), it is built on the runner from the Dockerfile with
+# RUN_PIPELINE=false, which installs the environment only. The pipeline then
+# runs in a container on the checked-out workspace, with QSP_MAX_CORES set to
+# the number of cores of the runner, and the files the container wrote are
+# handed back to the runner's user.
 #
-# Linux and Windows run on every push to main, and on pull requests to main,
-# that touch the analysis. macOS runs only when started by hand: Actions >
-# Render manuscript > Run workflow, choosing the systems to run on.
+# It checks that the pipeline runs and the manuscript renders. It does not
+# compare numbers with the committed results/ and it commits nothing back;
+# the rendered docx is kept as an artifact for 3 days.
 #
-# The {targets} store and its outputs are cached per system, so a run redoes
-# only the units whose code or inputs changed. A run started by hand ignores
-# the cache unless "fresh" is unticked.
+# The {targets} store and its outputs are cached, so a run redoes only the
+# units whose code or inputs changed (the file times are set to the time of
+# the last commit that changed each file, so that a fresh checkout does not
+# make unchanged targets rerun). The first run with an empty cache
+# runs every unit and is slow: about 4 to 6 hours on the 2-core runners of a
+# private repository, about 2 to 3 hours on the 4-core runners of a public
+# one. The pipeline step stops after 340 minutes so that the store is still
+# saved within the 6-hour limit of a job; the next run then continues from
+# where this one stopped. The cache key has its own prefix
+# (targets-container-), so a store written by the earlier native R job is
+# never restored into the container. A run started by hand ignores the cache
+# unless "fresh" is unticked.
+#
+# Pushes to main, and pull requests to main, that touch the analysis run the
+# container job only. A run started by hand (Actions > Render manuscript >
+# Run workflow) can also run on macOS and Windows: those jobs install R and
+# the packages that DESCRIPTION declares directly on the runner, as this
+# workflow did before the image existed. They check the analysis on other
+# systems with the current CRAN versions of the packages (the locked versions
+# apply to the container job only), and keep a cache of their own per system.
 
 name: Render manuscript
 
@@ -49,12 +71,13 @@ on:
   workflow_dispatch:
     inputs:
       systems:
-        description: 'Systems to run on'
+        description: 'Systems to run on: linux runs in the container; macos and windows install R on the runner'
         type: choice
         options:
           - all
+          - linux
           - macos
-          - linux-windows
+          - windows
         default: all
       fresh:
         description: 'Ignore the cached {targets} store and rerun every unit'
@@ -69,29 +92,144 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  render:
-    name: ${{ matrix.os }}
+  container:
+    name: ubuntu-latest (container)
+    if: github.event_name != 'workflow_dispatch' || inputs.systems == 'all' || inputs.systems == 'linux'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # tar_source() keeps source references, so the lists of functions in R/
+      # (GRADIENTS, M_MODELS) are hashed together with the modification time of
+      # their file. A fresh checkout gives every file the current time, and the
+      # targets that use those lists would then rerun on every run, cache or
+      # not. Each tracked file gets the time of the last commit that changed it.
+      - name: Set file times to their last commit
+        run: |
+          git ls-files -z | while IFS= read -r -d '' f; do
+            touch -m -d "@$(git log -1 --format=%ct -- "$f")" "$f"
+          done
+
+      - name: Lower-case the image name
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:latest" >> "$GITHUB_OUTPUT"
+
+      # A failed login only means the image cannot be pulled; the next step
+      # then builds it instead.
+      - name: Log in to GHCR
+        continue-on-error: true
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pull the published image if there is one, otherwise build the
+      # environment here. The token is passed as a build secret, for the GitHub
+      # API calls that download spharmlithic and WdStar; it is not stored in
+      # the image.
+      - name: Get the compendium image
+        env:
+          IMAGE: ${{ steps.img.outputs.name }}
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if docker pull "$IMAGE"; then
+            echo "Pulled $IMAGE"
+          else
+            echo "::notice::$IMAGE could not be pulled; building the environment on the runner."
+            docker build --build-arg RUN_PIPELINE=false \
+              --secret id=GITHUB_PAT,env=GITHUB_PAT -t "$IMAGE" .
+          fi
+          docker run --rm "$IMAGE" sh -c 'R --version | head -n 1; echo "Quarto $(quarto --version)"; fc-match Arial'
+
+      - name: Restore the {targets} store
+        if: github.event_name != 'workflow_dispatch' || !inputs.fresh
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            _targets
+            results
+            figures/*.png
+          key: targets-container-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: targets-container-${{ runner.os }}-
+
+      - name: Run the pipeline and render the manuscript
+        timeout-minutes: 340
+        env:
+          IMAGE: ${{ steps.img.outputs.name }}
+        run: |
+          echo "Cores: $(nproc)"
+          docker run --rm --name qsp-pipeline \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            -e QSP_MAX_CORES="$(nproc)" \
+            "$IMAGE" R --no-save --quiet -e "targets::tar_make()"
+
+      # The container runs as root, so the files it wrote belong to root. Stop
+      # it first in case the step above timed out and left it running.
+      - name: Hand the files the container wrote back to the runner
+        if: always()
+        run: |
+          docker rm -f qsp-pipeline > /dev/null 2>&1 || true
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+      # tar_quarto() renders with --quiet, which hides the error of a failed
+      # render; list the failed targets and, if the manuscript is one, render it
+      # again with the messages on
+      - name: Show what failed
+        if: failure() && hashFiles('_targets/meta/meta') != ''
+        env:
+          IMAGE: ${{ steps.img.outputs.name }}
+        run: |
+          docker run --rm -i -v "$GITHUB_WORKSPACE:/work" -w /work "$IMAGE" \
+            R --no-save --quiet <<'EOF'
+          failed <- targets::tar_meta(fields = error, complete_only = TRUE)
+          print(failed, width = 200)
+          if ("manuscript" %in% failed$name)
+            system2("quarto", c("render", "paper/manuscript.qmd", "--to", "docx"))
+          EOF
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+      - name: Save the {targets} store
+        if: always() && hashFiles('_targets/meta/meta') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            _targets
+            results
+            figures/*.png
+          key: targets-container-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload the manuscript
+        uses: actions/upload-artifact@v7
+        with:
+          name: manuscript-ubuntu-latest
+          path: paper/manuscript.docx
+          retention-days: 3
+          if-no-files-found: error
+
+  native:
+    name: ${{ matrix.os }} (native R)
+    if: github.event_name == 'workflow_dispatch' && inputs.systems != 'linux'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        # pushes and pull requests: Linux and Windows; by hand: the chosen set
-        os: ${{ fromJSON(github.event_name != 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || inputs.systems == 'macos' && '["macos-latest"]' || inputs.systems == 'linux-windows' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
+        os: ${{ fromJSON(inputs.systems == 'macos' && '["macos-latest"]' || inputs.systems == 'windows' && '["windows-latest"]' || '["macos-latest","windows-latest"]') }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - uses: actions/checkout@v7
-
-      # The figures are set in Arial, which Linux lacks. Liberation Sans has the
-      # same metrics, so the text-width checks of the figure scripts hold.
-      - name: Install an Arial-metric font (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-liberation
-          fc-match Arial
+        with:
+          fetch-depth: 0
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -102,8 +240,17 @@ jobs:
         with:
           install-quarto: true
 
+      # as in the container job above, in R so that it works on every system
+      - name: Set file times to their last commit
+        shell: Rscript {0}
+        run: |
+          for (f in system2("git", "ls-files", stdout = TRUE)) {
+            ct <- system2("git", c("log", "-1", "--format=%ct", "--", shQuote(f)), stdout = TRUE)
+            Sys.setFileTime(f, as.POSIXct(as.numeric(ct), origin = "1970-01-01"))
+          }
+
       - name: Restore the {targets} store
-        if: github.event_name != 'workflow_dispatch' || !inputs.fresh
+        if: ${{ !inputs.fresh }}
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -114,12 +261,10 @@ jobs:
           restore-keys: targets-${{ runner.os }}-
 
       - name: Run the pipeline and render the manuscript
+        timeout-minutes: 340
         shell: Rscript {0}
         run: targets::tar_make()
 
-      # tar_quarto() renders with --quiet, which hides the error of a failed
-      # render; list the failed targets and, if the manuscript is one, render it
-      # again with the messages on
       - name: Show what failed
         if: failure() && hashFiles('_targets/meta/meta') != ''
         shell: Rscript {0}

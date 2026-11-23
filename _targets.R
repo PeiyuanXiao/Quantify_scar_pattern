@@ -1,4 +1,6 @@
-# _targets.R -- {targets} pipeline for the core-reduction framework manuscript.
+# _targets.R -- {targets} pipeline of the Quantify_scar_pattern research
+# compendium (Counting what counts: Measuring centripetality and controlling
+# for scar count in core scar pattern analysis).
 # Run from the project root:
 #
 #   targets::tar_make()

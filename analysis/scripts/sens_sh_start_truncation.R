@@ -27,8 +27,9 @@
 #         scar, scars in the order of the 58 cores and, within a core, of the
 #         scar table. Then the permutation seeds of sh_type_test.R above.
 # Parallel: PSOCK cluster of N_WORKERS (at most 8: each worker holds a
-#         37 x 9999 x 22 permutation array per pair); every replicate sets its
-#         own seeds, so the results do not depend on the number of workers.
+#         37 x 9999 x 22 permutation array per pair; QSP_MAX_CORES lowers the
+#         cap, see max_cores() in R/io.R); every replicate sets its own seeds,
+#         so the results do not depend on the number of workers.
 
 source("analysis/scripts/setup.R")
 OUT <- "sens_sh_start_truncation"
@@ -40,7 +41,7 @@ N_PERM_S <- N_PERM                     # 9999, as sh_type_test.R
 SEED_TR  <- PROJECT_SEED + 1900000L
 SEED_WD  <- SEED + 3500L
 SEED_PW  <- SEED + 3600L
-N_WORKERS <- max(1L, min(8L, parallel::detectCores() - 1L))
+N_WORKERS <- max_cores(min(8L, parallel::detectCores() - 1L))   # QSP_MAX_CORES caps it (R/io.R)
 LD <- "Levallois - Discoid"
 
 specs <- specimen_vectors(read_scar_orientation())
