@@ -104,9 +104,10 @@ N_GRID <- 101             # points along the fitted line and its band
 # ---- geometry ------------------------------------------------------------------
 FIG_W <- 190              # mm; the height follows from square scatter panels
 TITLE_H <- 5              # line of a panel letter or a header, mm (row_letter())
+HEADER_H <- 6.8           # top header row (2-line group legend + Rarefied bracket), mm
 Y_PAD <- 0.06             # room beyond the data, share of their range (y of a-j, x of l, m)
 LEG_KEY_W <- 4; LEG_GAP <- 1.2  # legend, mm
-LEG_SEP <- 3              # between the two legend entries, mm (C_LEG_SEP of fig_scarcount.R)
+LEG_LINE_DY <- 1.65       # half-spacing between stacked legend rows, mm
 M_LEFT <- 1               # legend from the left edge, mm (as the panel letters)
 TITLE_MARGIN <- 1.5       # slope line to the frame, mm (column titles of fig_scarcount.R)
 INSET <- formals(corner_xy)$inset          # text inset from the frame, mm (corner_xy())
@@ -245,7 +246,9 @@ eff_xlim <- lapply(stats::setNames(PARS, PARS), function(p) {
 COL_TITLE <- c(list("Raw"), lapply(K_SET, function(k) bquote(italic(k) == .(k))))
 EFF_LABELS <- parse(text = c("Raw", paste0("italic(k) == ", K_SET)))
 D_TITLE <- expression(italic(d)*" ("*italic("H. floresiensis")*" \u2212 "*italic("H. sapiens")*")")
-leg_labels <- lapply(GROUPS, function(g) bquote(italic(.(g))))
+leg_labels <- Map(function(g, nc) bquote(italic(.(g)) ~ "(" * italic(n) == .(nc) * ")"),
+                  GROUPS, grp_n)
+RAREFIED_TITLE <- paste0("Rarefied (all ", sum(grp_n), " cores; min = ", min(vals$n), " scars)")
 
 # a column title: centred over the panel area, its foot 1 mm above the bottom
 # (the line of the panel letters)
@@ -268,16 +271,15 @@ header_bracket <- function(label) {
   wrap_elements(panel = g, clip = FALSE) + blank_cell
 }
 
-# group legend on the header line, from the left edge of the figure
+# group legend on the header line, stacked on two lines from the left edge
 legend_groups <- function() {
-  tw <- lapply(leg_labels, function(l) grobWidth(textGrob(l, gp = gp_txt)))
-  x0 <- unit.c(mm(M_LEFT), mm(M_LEFT + LEG_KEY_W + LEG_GAP + LEG_SEP) + tw[[1]])
-  y <- unit(0.5, "npc")
+  x0 <- mm(M_LEFT)
+  ys <- unit.c(unit(0.5, "npc") + mm(LEG_LINE_DY), unit(0.5, "npc") - mm(LEG_LINE_DY))
   g <- gTree(children = gList(
-    circleGrob(x0 + mm(LEG_KEY_W / 2), unit.c(y, y), mm(PT_CORE / 2),
+    circleGrob(rep(x0 + mm(LEG_KEY_W / 2), 2), ys, mm(PT_CORE / 2),
                gp = gpar(fill = grDevices::adjustcolor(GRP_COL, A_CORE), col = NA)),
     do.call(gList, lapply(1:2, function(i)
-      textGrob(leg_labels[[i]], x0[i] + mm(LEG_KEY_W + LEG_GAP), y, just = c("left", "centre"),
+      textGrob(leg_labels[[i]], x0 + mm(LEG_KEY_W + LEG_GAP), ys[i], just = c("left", "centre"),
                gp = gp_txt)))))
   wrap_elements(full = g, clip = FALSE) + blank_cell
 }
@@ -322,7 +324,9 @@ plot_scatter <- function(v) {
 # black dot; H. floresiensis above (y = 2), H. sapiens below (y = 1)
 box_means <- data.frame(n = grp_mean("n"), y = 3 - seq_along(GROUPS))
 P_LABEL <- bquote(italic(p) ~ .(fp(P_N)))
+N_LABELS <- lapply(grp_n, function(nc) bquote(italic(n) == .(nc)))
 plot_box <- function() {
+  y_npc <- function(y) unit((y - BOX_Y[1]) / diff(BOX_Y), "npc")
   ggplot(vals) +
     geom_point(aes(x = n, y = y_box, colour = factor(slot)), shape = 16,
                size = size16(PT_CORE), stroke = 0, alpha = A_CORE) +
@@ -334,8 +338,14 @@ plot_box <- function() {
     scale_colour_manual(values = stats::setNames(GRP_COL, 1:2)) +
     scale_x_continuous(limits = X_LIM, breaks = X_BREAKS, labels = num_lab,
                        expand = expansion(0)) +
-    annotation_custom(textGrob(P_LABEL, mm(INSET), unit((P_Y - BOX_Y[1]) / diff(BOX_Y), "npc"),
+    annotation_custom(textGrob(P_LABEL, mm(INSET), y_npc(P_Y),
                                just = c("left", "centre"), gp = gp_txt)) +
+    annotation_custom(textGrob(N_LABELS[[1]], mm(INSET), y_npc(2),
+                               just = c("left", "centre"),
+                               gp = gpar(fontfamily = FONT, fontsize = FS_LEG, col = GRP_COL[1]))) +
+    annotation_custom(textGrob(N_LABELS[[2]], unit(1, "npc") - mm(INSET), y_npc(1),
+                               just = c("right", "centre"),
+                               gp = gpar(fontfamily = FONT, fontsize = FS_LEG, col = GRP_COL[2]))) +
     scale_y_continuous(limits = BOX_Y, expand = expansion(0)) +
     labs(x = "Scar count", y = NULL) +
     theme_fig +
@@ -365,7 +375,7 @@ LET <- letters[seq_len(2 * NC + 3)]                   # a-e IR, f-j ER, k, l, m
 sc <- function(j) c(2 * j - 1, 2 * j)                 # grid columns of scatter column j
 sc_span <- function(js) unlist(lapply(js, sc))
 build <- function(w, S) {
-  cells <- c(list(legend_groups(), header_bracket("Rarefied")),
+  cells <- c(list(legend_groups(), header_bracket(RAREFIED_TITLE)),
              lapply(LET[1:NC], row_letter), lapply(COL_TITLE, header_cell),
              lapply(VARS[1:NC], plot_scatter),
              lapply(LET[NC + 1:NC], row_letter),
@@ -382,7 +392,7 @@ build <- function(w, S) {
                          lapply(bottom, function(cols) ar(6, cols)),
                          lapply(bottom, function(cols) ar(7, cols))))
   wrap_plots(cells, design = design, widths = unit(w, "mm"),
-             heights = unit(c(TITLE_H, TITLE_H, S, TITLE_H, S, TITLE_H, EFF_H_FRAC * S), "mm"))
+             heights = unit(c(HEADER_H, TITLE_H, S, TITLE_H, S, TITLE_H, EFF_H_FRAC * S), "mm"))
 }
 # cell indices of the plots in build(): scatter IR, scatter ER, k, l and m
 IX_IR  <- 2 + 2 * NC + 1:NC
