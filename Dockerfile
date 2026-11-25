@@ -2,13 +2,12 @@
 # ==========================================================================
 # Quantify_scar_pattern: research compendium image
 #
-# The computational environment of "Counting what counts: Measuring
-# centripetality and controlling for scar count in core scar pattern
-# analysis" (Xiao, Li and Marwick): R 4.6.1, the R package versions recorded
-# in renv.lock (spharmlithic 0.2.0 and WdStar from GitHub among them), Quarto
-# 1.9.38, and Liberation Sans, which has the same character widths as the
-# Arial the figures are set in. The project is in
-# /home/rstudio/Quantify_scar_pattern.
+# The computational environment of "Measuring what matters: Spatial geometry
+# and scar-count control in core scar pattern analysis" (Xiao, Li and
+# Marwick): R 4.6.1, the R package versions recorded in renv.lock
+# (spharmlithic 0.2.0 and WdStar from GitHub among them), Quarto 1.9.38, and
+# Liberation Sans, which has the same character widths as the Arial the
+# figures are set in. The project is in /home/rstudio/Quantify_scar_pattern.
 #
 # Run it with RStudio Server in the browser:
 #
@@ -61,7 +60,7 @@ FROM rocker/verse:4.6.1
 LABEL org.opencontainers.image.source="https://github.com/PeiyuanXiao/Quantify_scar_pattern" \
       org.opencontainers.image.url="https://github.com/PeiyuanXiao/Quantify_scar_pattern" \
       org.opencontainers.image.title="Quantify_scar_pattern research compendium" \
-      org.opencontainers.image.description="R 4.6.1, the packages of renv.lock, Quarto 1.9.38 and the targets pipeline of 'Counting what counts: Measuring centripetality and controlling for scar count in core scar pattern analysis'" \
+      org.opencontainers.image.description="R 4.6.1, the packages of renv.lock, Quarto 1.9.38 and the targets pipeline of 'Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis'" \
       org.opencontainers.image.authors="Pei-Yuan Xiao, Hao Li, Ben Marwick" \
       org.opencontainers.image.licenses="MIT AND CC-BY-4.0"
 

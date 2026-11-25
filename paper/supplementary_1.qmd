@@ -1,6 +1,6 @@
 ---
 title: "Supplementary material"
-subtitle: "Counting what counts: measuring centripetality and controlling for scar count in core scar pattern analysis"
+subtitle: "Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis"
 author:
   - Pei-Yuan Xiao:
       correspondence: "yes"
@@ -161,7 +161,7 @@ n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Introduction {.unnumbered}
 
-This supplement gives the details and full results behind the main text. `r si("sec-si-indices")` explains how the indices and rarefied SP-SPHARM are calculated. `r si("sec-si-simulations")` describes the simulations. `r si("sec-si-random-intervals")` gives the random reference intervals. `r si("sec-si-scar-count")` reports how scar count affects the indices and how well the correction works. `r si("sec-si-cores")` gives the values of the indices for the idealised virtual cores and the full results for the Sandinggai and Liang Bua cores. `r si("sec-si-sensitivity")` reports the sensitivity analyses, and `r si("sec-si-code")` describes the code and the computational environment.
+This supplement gives the details and full results behind the main text. `r si("sec-si-indices")` explains how the indices and rarefied SP-SPHARM are calculated. `r si("sec-si-simulations")` describes the simulations. `r si("sec-si-random-intervals")` gives the random reference intervals. `r si("sec-si-scar-count")` reports how scar count affects the indices and how well the correction works. `r si("sec-si-cores")` gives the values of the indices for the idealised virtual cores, the comparison of CPI and PRA between the experimental Levallois and discoidal cores, and the full results for the Sandinggai and Liang Bua cores. `r si("sec-si-sensitivity")` reports the sensitivity analyses, and `r si("sec-si-code")` describes the code and the computational environment.
 
 \newpage
 
@@ -344,14 +344,14 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
                            "Rarefied, rank", "Rarefied, Welch"))
 ```
 
-## False positives: spherical harmonic descriptor {#sec-si-fp-spharm}
+## False positives: spherical harmonic descriptors {#sec-si-fp-spharm}
 
-The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of @spharmlithic2027 with the direction-only and full versions of rarefied SP-SPHARM (`r si("sec-si-spharm")`).
+The same test for the spherical harmonic descriptors compares the SP-SPHARM power spectrum of @spharmlithic2027 with the direction-only and full versions of rarefied SP-SPHARM (`r si("sec-si-spharm")`).
 
 ```{r}
 #| label: tbl-s6-shfp
 #| tbl-cap: !expr |
-#|   paste0("False-positive rates (%) of the spherical harmonic descriptor when two groups with the same scar pattern differ only in scar count (3–30 and 20–40 scars). In parentheses, the Monte Carlo standard error. Rows give the features compared and whether scar count was included as a covariate. ", n_fmt(si_s6_fp_datasets), " data sets per setting; W*d test with ", n_fmt(si_s6_fp_perm), " permutations.")
+#|   paste0("False-positive rates (%) of the spherical harmonic descriptors when two groups with the same scar pattern differ only in scar count (3–30 and 20–40 scars). In parentheses, the Monte Carlo standard error. Rows give the features compared and whether scar count was included as a covariate. ", n_fmt(si_s6_fp_datasets), " data sets per setting; W*d test with ", n_fmt(si_s6_fp_perm), " permutations.")
 
 knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
              col.names = c("Features", paste(si_s6_fp_m, "cores per group")))
@@ -380,7 +380,7 @@ knitr::kable(si_tbl_pm_r2, row.names = FALSE, col.names = si_pm_r2_colnames)
 
 \newpage
 
-# Idealised virtual and archaeological cores {#sec-si-cores}
+# Idealised virtual, experimental and archaeological cores {#sec-si-cores}
 
 ## Idealised virtual cores {#sec-si-ideal}
 
@@ -391,6 +391,26 @@ knitr::kable(si_tbl_pm_r2, row.names = FALSE, col.names = si_pm_r2_colnames)
 knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
              col.names = c("Model", "n", "SPI", "ER", "IR", "rarefied SPI", "rarefied ER", "rarefied IR",
                            "CPI mean", "CPI GMD", "PRA mean", "PRA GMD"))
+```
+
+## Experimental Levallois and discoidal cores {#sec-si-exp-angles}
+
+@tbl-angles compares the core-level summaries of CPI and PRA between the experimental Levallois and discoidal cores shown in `r mt("fig-angles")`.
+
+```{r}
+#| label: tbl-angles
+#| tbl-cap: "Summaries of CPI and PRA on the experimental Levallois and discoidal cores. Group columns give means in degrees. Differences are Levallois minus discoidal, with 95% confidence intervals, *t* values and *p* values from Welch's *t* test."
+.ang_rows <- list(c("Mean CPI", "cpi_mean"), c("GMD of CPI", "cpi_gmd"),
+                  c("Mean PRA", "pra_mean"), c("GMD of PRA", "pra_gmd"))
+ang_tbl <- do.call(rbind, lapply(.ang_rows, function(r) {
+  g <- function(s) get(paste0(r[2], s))
+  c(r[1], f(g("_disc"), 1), f(g("_lev"), 1),
+    paste0(fm(g("_diff"), 1), " (", fm(g("_ci_lo"), 1), " to ", fm(g("_ci_hi"), 1), ")"),
+    paste0(fm(g("_t")), " (", f(g("_df"), 1), ")"),
+    sub("^= ", "", fp(g("_p"))))
+}))
+knitr::kable(ang_tbl, row.names = FALSE, align = c("l", "r", "r", "r", "r", "r"),
+             col.names = c("", "Discoidal cores", "Levallois cores", "Difference (95% CI)", "*t* (df)", "*p*"))
 ```
 
 ## Sandinggai {#sec-si-sandinggai}

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use the data, code or methods in this compendium, please cite the paper given under preferred-citation."
 type: software
-title: "Research compendium for 'Counting what counts: Measuring centripetality and controlling for scar count in core scar pattern analysis'"
+title: "Research compendium for 'Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis'"
 authors:
   - family-names: Xiao
     given-names: Pei-Yuan
@@ -27,7 +27,7 @@ keywords:
   - reproducible research
 preferred-citation:
   type: article
-  title: "Counting what counts: Measuring centripetality and controlling for scar count in core scar pattern analysis"
+  title: "Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis"
   authors:
     - family-names: Xiao
       given-names: Pei-Yuan
