@@ -1426,6 +1426,10 @@ stopifnot(identical(.si_rb_groups, c("Scar length threshold", "Direction recordi
           identical(setdiff(si_tbl_s8_robust$perturbation, paste0("**", .si_rb_groups, "**")), unique(.si_rb_ag$row)),
           !anyNA(as.matrix(si_tbl_s8_robust)),
           si_tbl_s8_robust$perturbation[2] == "T = 0 mm (main analysis)")
+# the group label of the results files, as worded in the text (2026-11-25)
+.si_rb_len <- si_tbl_s8_robust$perturbation == "**Scar length threshold**"
+stopifnot(sum(.si_rb_len) == 1L)
+si_tbl_s8_robust$perturbation[.si_rb_len] <- "**Scar-length cutoff**"
 
 # ---- S7.1 reproduction with spharmlithic (tbl-repro), added 2026-11-17 ---------
 # results/check_package_equivalence/si_repro_table.csv is written outside the
@@ -1675,7 +1679,7 @@ stopifnot(identical(.pm_r2$dataset, names(.pm_r2_ds)), !anyNA(.pm_r2),
 # supplementary table tbl-pm-r2
 si_tbl_pm_r2 <- data.frame(                                           # results/pm_feature_groups/pm_r2.csv
   dataset  = unname(.pm_r2_ds[.pm_r2$dataset]),
-  groups   = c(paste(.pm_r2$n_groups[1], "knapping types"), paste(.pm_r2$n_groups[2], "core types"),
+  groups   = c(paste(.pm_r2$n_groups[1], "core types"), paste(.pm_r2$n_groups[2], "core types"),
                "*H. floresiensis* vs *H. sapiens*"),
   cores    = as.integer(.pm_r2$n_cores),
   r2_dir   = f(.pm_r2$r2_dir, 3),
