@@ -161,7 +161,7 @@ n_fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Introduction {.unnumbered}
 
-This supplement gives the details and full results behind the main text. `r si("sec-si-indices")` explains how the indices and the SP-SPHARM descriptor are calculated. `r si("sec-si-simulations")` describes the simulations. `r si("sec-si-random-intervals")` gives the random reference intervals. `r si("sec-si-scar-count")` reports how scar count affects the indices and how well the correction works. `r si("sec-si-cores")` gives the values of the indices for the idealised virtual cores and the full results for the Sandinggai and Liang Bua cores. `r si("sec-si-sensitivity")` reports the sensitivity analyses, and `r si("sec-si-code")` describes the code and the computational environment.
+This supplement gives the details and full results behind the main text. `r si("sec-si-indices")` explains how the indices and rarefied SP-SPHARM are calculated. `r si("sec-si-simulations")` describes the simulations. `r si("sec-si-random-intervals")` gives the random reference intervals. `r si("sec-si-scar-count")` reports how scar count affects the indices and how well the correction works. `r si("sec-si-cores")` gives the values of the indices for the idealised virtual cores and the full results for the Sandinggai and Liang Bua cores. `r si("sec-si-sensitivity")` reports the sensitivity analyses, and `r si("sec-si-code")` describes the code and the computational environment.
 
 \newpage
 
@@ -185,9 +185,9 @@ ER is 1 when all scars lie along one axis, whether they run the same way or in o
 
 CPI and PRA are measured against the plane of intersection and the centre of the core. The plane was fitted by least squares to 64 evenly spaced points on the peripheral outline. The centre is the area centroid of the outline. We used the area centroid rather than the average position of the outline points, because that average shifts towards parts of the outline that happen to be traced with more points. CPI is measured in plan view: the removal direction and the direction from the centre to the starting point are both projected onto the plane before the angle between them is taken. Without this step, a removal aimed straight at the centre but steeply inclined would appear less centripetal than it is, so CPI would partly measure inclination, which PRA already measures.
 
-## Spatiodirectional SP-SPHARM {#sec-si-spharm}
+## Rarefied SP-SPHARM {#sec-si-spharm}
 
-Spatiodirectional SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. The descriptor uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (`r mt("fig-spharm")`).
+Rarefied SP-SPHARM describes a core through the angles between pairs of vectors. Each scar has two vectors: its removal direction and its start vector, which points from the centre of all starting points on the core to the starting point of that scar. It uses four types of pair: two removal directions, two start vectors, the removal direction and the start vector of the same scar, and the removal direction of one scar with the start vector of another (`r mt("fig-spharm")`). The direction-only version uses the first type only; the full version uses all four.
 
 For each pair, the angle $\theta$ between the two vectors is turned into a score by a Legendre polynomial of $x = \cos\theta$, and each feature is the average score over all pairs of one type. The polynomials of degrees 1–6 are [@olver2010nist]
 
@@ -210,6 +210,8 @@ $$
 Without the weight, the scores of higher degrees would have a smaller variance than those of lower degrees for randomly oriented vectors, and the degrees would contribute unequally to the distance between cores. The weight puts all degrees on the same scale [@mardia2000directional; @olver2010nist].
 
 The SP-SPHARM power spectrum of @spharmlithic2027 can also be written as an average over pairs of scars. By the addition theorem of spherical harmonics [@arfken2013mathematical], the degree-*l* power of a core is proportional to the average of $P_l(\cos\theta_{ij})$ over all pairs of scars *i* and *j*, with each scar also paired with itself. Because this average depends only on the angles between scars, the power spectrum does not change when the core is rotated. Each self-pair contributes $P_l(1)=1$ and self-pairs make up $1/n$ of all pairs, so the average over all pairs equals $1/n + (n-1)/n$ times the average over pairs of different scars, and its expected value changes with scar count. Including self-pairs is the convention for bond-orientational order parameters in physics, which describe a set of objects as observed [@steinhardt1983bond]; angular power spectra in cosmology leave them out as shot noise when the underlying distribution is estimated [@peebles1973statistical].
+
+Averaging the power over all subsets of *k* scars replaces *n* by *k* on every core, giving $1/k + (k-1)/k$ times the average over pairs of different scars. For any fixed *k*, this is the same linear function of the pair averages on every core, so the direction-only version gives the same comparisons as a power spectrum rarefied to any number of scars. This applies to the power before normalisation; @spharmlithic2027 normalised the spectrum and applied an isometric log-ratio transformation, which is not linear. In the full version, start vectors are measured from the centroid of all starts on the core, a fixed reference in the same way as the core centre for CPI.
 
 Two degree-1 features are left out: those for pairs of start vectors and for pairs of the removal direction of one scar with the start vector of another. Because start vectors all point away from their common centre, they largely cancel one another on every core. As a result, both features depend mainly on the number of scars and say little about how the scars are arranged.
 
@@ -344,7 +346,7 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
 
 ## False positives: spherical harmonic descriptor {#sec-si-fp-spharm}
 
-The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of @spharmlithic2027 with the features of spatiodirectional SP-SPHARM (`r si("sec-si-spharm")`).
+The same test for the spherical harmonic descriptor compares the SP-SPHARM power spectrum of @spharmlithic2027 with the direction-only and full versions of rarefied SP-SPHARM (`r si("sec-si-spharm")`).
 
 ```{r}
 #| label: tbl-s6-shfp
@@ -355,18 +357,16 @@ knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
              col.names = c("Features", paste(si_s6_fp_m, "cores per group")))
 ```
 
-## Sandinggai comparisons with the two forms of SP-SPHARM {#sec-si-sdg-jamt}
+## Comparisons with the two forms of SP-SPHARM {#sec-si-sdg-jamt}
 
-@spharmlithic2027 compared the Sandinggai cores by core type, raw material and layer with the SP-SPHARM power spectrum and PERMANOVA. @tbl-sdg-jamt repeats these comparisons on the same cores with pair means of scar directions and with the 22 features of spatiodirectional SP-SPHARM. Scar count did not differ among the core types (Kruskal–Wallis *p* = `r f(sdg_jamt_kw_p_type, 2)`), and core type explained almost the same share of variation with the power spectrum and with the pair means.
+@spharmlithic2027 compared the Sandinggai cores by core type, raw material and layer with the SP-SPHARM power spectrum and PERMANOVA. @tbl-sdg-jamt repeats these comparisons on the same cores with the direction-only and full versions of rarefied SP-SPHARM. Scar count did not differ among the core types (Kruskal–Wallis *p* = `r f(sdg_jamt_kw_p_type, 2)`), and core type explained almost the same share of variation with the power spectrum and with the direction-only version.
 
 ```{r}
 #| label: tbl-sdg-jamt
 #| tbl-cap: !expr |
 #|   paste0("Comparisons of the Sandinggai cores of Layers 3 and 4 with three sets of features. Core types with fewer than three cores are left out, as in @spharmlithic2027, who also included two Layer 2 cores (*R*^2^ = 0.168 for core type). *R*^2^ and pseudo-*F*, PERMANOVA; *p* values from ", n_fmt(N_PERM_ALL), " permutations.")
 
-knitr::kable(si_tbl_sdg_jamt, row.names = FALSE, col.names = si_sdg_jamt_colnames)
-```
-
+\1\r\n@tbl-pm-r2 compares the two versions on the three data sets. Because squared Euclidean distances add over features, the *R*^2^ of the full version is a weighted average of the *R*^2^ of the direction-only version and that of the other 16 features, with weights equal to their shares of the variance. When the full version explains less than the direction-only version, the other 16 features differ less between groups.\r\n\r\n```{r}\r\n#| label: tbl-pm-r2\r\n#| tbl-cap: \"Share of variation among cores explained by group (*R*^2^) with the two versions of rarefied SP-SPHARM, and the share of the total variance carried by the 16 features that the full version adds. Groups are the five types of the experimental cores, the core types at Sandinggai and the two hominin groups at Liang Bua.\"\r\n\r\nknitr::kable(si_tbl_pm_r2, row.names = FALSE, col.names = si_pm_r2_colnames)\r\n```\r\n
 \newpage
 
 # Idealised virtual and archaeological cores {#sec-si-cores}
@@ -469,14 +469,14 @@ knitr::kable(si_tbl_s8_len_lb, row.names = FALSE,
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_spi.png"))
 ```
 
-## Spherical harmonic descriptor {#sec-si-sens-spharm}
+## Rarefied SP-SPHARM {#sec-si-sens-spharm}
 
 At all three scar length thresholds, the five experimental core types still differed (*p* ≤ `r .si_p(si8_len_wd_p_max)`), and all `r si8_len_pairs` pairs of types remained different after adjustment for multiple comparisons. @fig-sens-descriptor shows how truncated starting points and the highest degree *L* affect the comparisons. In the truncation analysis, start vectors were recalculated from the truncated starting points and the removal directions were left unchanged.
 
 ```{r}
 #| label: fig-sens-descriptor
 #| fig-cap: !expr |
-#|   paste0("Robustness of the comparisons between the five types of the ", si8_len_cores, " experimental cores with the descriptor. (a) Share of replicates in which each pair of types differed significantly after Holm adjustment for multiple comparisons, as more starting points were truncated (f, share of scars affected; ", si8_sh_rep, " replicates per setting, ", n_fmt(si8_sh_perm), " permutations). (b) Adjusted p value of each pair as the highest degree L changes (log scale); dashed line, 0.05; L = ", PM_LMAX, " is the main analysis. Grey lines, the other eight pairs. The overall difference among the five types was significant in every setting (p ≤ ", .si_p(si8_shtrunc_wd_p_max), " under truncation and p ≤ ", .si_p(si8_deg_wd_p_max), " across L). The lowest adjusted p value that can be obtained in (b), ", f(si8_p_floor_holm, 3), ", is set by the number of permutations.")
+#|   paste0("Robustness of the comparisons between the five types of the ", si8_len_cores, " experimental cores with rarefied SP-SPHARM (full version). (a) Share of replicates in which each pair of types differed significantly after Holm adjustment for multiple comparisons, as more starting points were truncated (f, share of scars affected; ", si8_sh_rep, " replicates per setting, ", n_fmt(si8_sh_perm), " permutations). (b) Adjusted p value of each pair as the highest degree L changes (log scale); dashed line, 0.05; L = ", PM_LMAX, " is the main analysis. Grey lines, the other eight pairs. The overall difference among the five types was significant in every setting (p ≤ ", .si_p(si8_shtrunc_wd_p_max), " under truncation and p ≤ ", .si_p(si8_deg_wd_p_max), " across L). The lowest adjusted p value that can be obtained in (b), ", f(si8_p_floor_holm, 3), ", is set by the number of permutations.")
 
 knitr::include_graphics(here::here("figures", "sensitivity", "fig_sens_descriptor.png"))
 ```
