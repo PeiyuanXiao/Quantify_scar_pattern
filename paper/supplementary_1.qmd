@@ -366,7 +366,18 @@ knitr::kable(si_tbl_s6_sh_fp, row.names = FALSE,
 #| tbl-cap: !expr |
 #|   paste0("Comparisons of the Sandinggai cores of Layers 3 and 4 with three sets of features. Core types with fewer than three cores are left out, as in @spharmlithic2027, who also included two Layer 2 cores (*R*^2^ = 0.168 for core type). *R*^2^ and pseudo-*F*, PERMANOVA; *p* values from ", n_fmt(N_PERM_ALL), " permutations.")
 
-\1\r\n@tbl-pm-r2 compares the two versions on the three data sets. Because squared Euclidean distances add over features, the *R*^2^ of the full version is a weighted average of the *R*^2^ of the direction-only version and that of the other 16 features, with weights equal to their shares of the variance. When the full version explains less than the direction-only version, the other 16 features differ less between groups.\r\n\r\n```{r}\r\n#| label: tbl-pm-r2\r\n#| tbl-cap: \"Share of variation among cores explained by group (*R*^2^) with the two versions of rarefied SP-SPHARM, and the share of the total variance carried by the 16 features that the full version adds. Groups are the five types of the experimental cores, the core types at Sandinggai and the two hominin groups at Liang Bua.\"\r\n\r\nknitr::kable(si_tbl_pm_r2, row.names = FALSE, col.names = si_pm_r2_colnames)\r\n```\r\n
+knitr::kable(si_tbl_sdg_jamt, row.names = FALSE, col.names = si_sdg_jamt_colnames)
+```
+
+@tbl-pm-r2 compares the two versions on the three data sets. Because squared Euclidean distances add over features, the *R*^2^ of the full version is a weighted average of the *R*^2^ of the direction-only version and that of the other 16 features, with weights equal to their shares of the variance. When the full version explains less than the direction-only version, the other 16 features differ less between groups.
+
+```{r}
+#| label: tbl-pm-r2
+#| tbl-cap: "Share of variation among cores explained by group (*R*^2^) with the two versions of rarefied SP-SPHARM, and the share of the total variance in the 16 features that the full version adds. Groups are the five types of the experimental cores, the core types at Sandinggai and the two hominin groups at Liang Bua."
+
+knitr::kable(si_tbl_pm_r2, row.names = FALSE, col.names = si_pm_r2_colnames)
+```
+
 \newpage
 
 # Idealised virtual and archaeological cores {#sec-si-cores}

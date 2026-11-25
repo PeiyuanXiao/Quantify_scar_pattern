@@ -54,7 +54,7 @@ ANG_GREY  <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")
 WELCH_TESTS <- c("Welch t", "Welch ANOVA")      # c: the only tests drawn
 # c, lower block, top to bottom: row name in the panel, features in
 # pm_null_rates.csv (no covariate), name of its y position in cy
-SH_ROWS <- data.frame(row = c("Normalised power spectrum", "Spatiodirectional SP-SPHARM"),
+SH_ROWS <- data.frame(row = c("Power spectrum", "Rarefied SP-SPHARM"),
                       features = c("NP_dir", "PM"), key = c("np", "pm"))
 SH_M     <- c(10, 20)
 SH_SHAPE <- c("10" = 16, "20" = 17)   # c: filled circle, filled triangle (cores per group)

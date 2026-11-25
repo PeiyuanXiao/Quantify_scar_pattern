@@ -232,6 +232,13 @@ unit_liangbua_sh_test <- .make_unit_fn(
   "analysis/scripts/liangbua_sh_test.R", "results/liangbua_sh_test/pm_lb_tests.csv",
   .S7, "H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)")
 
+unit_pm_feature_groups <- .make_unit_fn(
+  "analysis/scripts/pm_feature_groups.R",
+  c("results/pm_feature_groups/pm_pairwise_dir.csv",
+    "results/pm_feature_groups/pm_lb_dir.csv",
+    "results/pm_feature_groups/pm_r2.csv"),
+  .S5, "rarefied SP-SPHARM, direction-only and full versions (EXP pairs, Liang Bua W*d; R2 on the three data sets)")
+
 # ---- supplementary material (added 2026-11) -----------------------------------------
 unit_ideal_models <- .make_unit_fn(
   "analysis/scripts/ideal_models.R", "results/ideal_models/ideal_models_rarefied.csv",

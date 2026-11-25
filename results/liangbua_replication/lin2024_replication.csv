@@ -3,28 +3,28 @@ quantity,paper,reproduced,decimals,match
 "isotropy, Mann-Whitney p",0.006,0.006191950464396284,3,TRUE
 "elongation, Mann-Whitney W",82,82,0,TRUE
 "elongation, Mann-Whitney p",0.06,0.06100091858605791,2,TRUE
-"isotropy, highest value",0.63,0.6355971028259527,2,TRUE
-"isotropy, second highest value",0.56,0.5616605734590624,2,TRUE
+"isotropy, highest value",0.63,0.6355971028259529,2,TRUE
+"isotropy, second highest value",0.56,0.5616605734590628,2,TRUE
 "isotropy without those two, W",17,17,0,TRUE
 "isotropy without those two, p",0.03,0.02593210023550581,2,TRUE
 "scar pattern angle, Mann-Whitney W",53,53,0,TRUE
 "scar pattern angle, Mann-Whitney p",0.92,0.9176901529842705,2,TRUE
-"elongation ~ n + log(volume), F(2,18)",0.16,0.15836451754709677,2,TRUE
+"elongation ~ n + log(volume), F(2,18)",0.16,0.15836451754709682,2,TRUE
 "elongation ~ n + log(volume), p",0.85,0.8547148678126558,2,TRUE
-"isotropy ~ n + log(volume), F(2,18)",2.88,2.879663126566136,2,TRUE
-"isotropy ~ n + log(volume), p",0.08,0.08221393887401784,2,TRUE
-"isotropy ~ n, F(1,19)",5.49,5.4911645080937905,2,TRUE
-"isotropy ~ n, p",0.03,0.030144200709245048,2,TRUE
-"isotropy ~ log(SDI), F(1,19)",3.04,3.0378194122766673,2,TRUE
-"isotropy ~ log(SDI), p",0.1,0.09750690471185627,1,TRUE
-"elongation ~ log(SDI), F(1,19)",0.35,0.3485422167512601,2,TRUE
-"elongation ~ log(SDI), p",0.56,0.5618964679032874,2,TRUE
-"isotropy ~ rotations (20 cores), F(1,18)",5.71,5.710155316035201,2,TRUE
-"isotropy ~ rotations (20 cores), p",0.03,0.028018593114984072,2,TRUE
+"isotropy ~ n + log(volume), F(2,18)",2.88,2.8796631265661343,2,TRUE
+"isotropy ~ n + log(volume), p",0.08,0.08221393887401797,2,TRUE
+"isotropy ~ n, F(1,19)",5.49,5.491164508093788,2,TRUE
+"isotropy ~ n, p",0.03,0.030144200709245065,2,TRUE
+"isotropy ~ log(SDI), F(1,19)",3.04,3.037819412276679,2,TRUE
+"isotropy ~ log(SDI), p",0.1,0.0975069047118557,1,TRUE
+"elongation ~ log(SDI), F(1,19)",0.35,0.34854221675125985,2,TRUE
+"elongation ~ log(SDI), p",0.56,0.5618964679032876,2,TRUE
+"isotropy ~ rotations (20 cores), F(1,18)",5.71,5.710155316035194,2,TRUE
+"isotropy ~ rotations (20 cores), p",0.03,0.028018593114984183,2,TRUE
 "isotropy ~ rotations (20 cores), coefficient",0.04,0.04283204671260593,2,TRUE
-"isotropy ~ rotations (20 cores), coefficient SE",0.02,0.017924409898816766,2,TRUE
-"isotropy ~ rotations (20 cores), intercept",-0.09,-0.09217961019905124,2,TRUE
-"isotropy ~ rotations (20 cores), intercept SE",0.15,0.15288376371794107,2,TRUE
-"isotropy ~ rotations (20 cores), adjusted R2",0.2,0.19865560782934721,1,TRUE
+"isotropy ~ rotations (20 cores), coefficient SE",0.02,0.017924409898816777,2,TRUE
+"isotropy ~ rotations (20 cores), intercept",-0.09,-0.09217961019905126,2,TRUE
+"isotropy ~ rotations (20 cores), intercept SE",0.15,0.15288376371794116,2,TRUE
+"isotropy ~ rotations (20 cores), adjusted R2",0.2,0.198655607829347,1,TRUE
 "rotations, median, H. floresiensis",9,9,0,TRUE
 "rotations, median, H. sapiens",7.5,7.5,1,TRUE

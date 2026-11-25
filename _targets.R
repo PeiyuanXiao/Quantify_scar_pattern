@@ -345,6 +345,22 @@ list(
     description = "Stage 7/9: H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)"
   ),
 
+  # ---- 5b. Rarefied SP-SPHARM, direction-only and full versions (added 2026-11-25)
+  # (uses the experimental, Sandinggai and Liang Bua samples, so it follows Stage 7)
+  tar_target(
+    pm_feature_groups,
+    unit_pm_feature_groups(
+      raw_scar_xlsx,
+      raw_sdg_metric,
+      sandinggai_summary,
+      liangbua_vectors,
+      pm_check,
+      sdg_jamt_check
+    ),
+    format = "file",
+    description = "Stage 5/9: rarefied SP-SPHARM, direction-only vs full (EXP pairs and Liang Bua W*d, direction-only; R2 and variance shares on the three data sets)"
+  ),
+
   # ---- S4. Ideal models, rarefied indices (supplementary S4.3, added 2026-11)
   tar_target(
     ideal_models,
@@ -500,6 +516,7 @@ list(
       liangbua_subsets,
       false_pos_lb,
       liangbua_sh_test,
+      pm_feature_groups,
       raw_sdg_metric,
       ideal_models,
       sens_spi_weighting,
