@@ -84,7 +84,7 @@ A full run from an empty store takes about 70 minutes with eight parallel worker
 
 ### 📦 spharmlithic
 
-All methods are implemented in the open-source R package [spharmlithic](https://github.com/PeiyuanXiao/spharmlithic) 0.2.0 (<https://doi.org/10.5281/zenodo.24452386>).
+All methods are implemented in the open-source R package [spharmlithic](https://github.com/PeiyuanXiao/spharmlithic) 0.2.1 (<https://doi.org/10.5281/zenodo.24550843>).
 
 ------------------------------------------------------------------------
 

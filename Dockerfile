@@ -5,7 +5,7 @@
 # The computational environment of "Measuring what matters: Spatial geometry
 # and scar-count control in core scar pattern analysis" (Xiao, Li and
 # Marwick): R 4.6.1, the R package versions recorded in renv.lock
-# (spharmlithic 0.2.0 and WdStar from GitHub among them), Quarto 1.9.38, and
+# (spharmlithic 0.2.1 and WdStar from GitHub among them), Quarto 1.9.38, and
 # Liberation Sans, which has the same character widths as the Arial the
 # figures are set in. The project is in /home/rstudio/Quantify_scar_pattern.
 #

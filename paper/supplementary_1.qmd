@@ -147,7 +147,7 @@ if (length(si_wd)) {
 
 # write_bib() has no DOI field: add the Zenodo DOI of the installed
 # spharmlithic release, only when the installed version is one listed here.
-SPHARMLITHIC_DOI <- c("0.2.0" = "10.5281/zenodo.24452386")
+SPHARMLITHIC_DOI <- c("0.2.0" = "10.5281/zenodo.24452386", "0.2.1" = "10.5281/zenodo.24550843")
 si_sp     <- grep("^@Manual\\{R-spharmlithic", si_lines)
 si_sp_ver <- si_pkg_tbl$Version[si_pkg_tbl$Package == "spharmlithic"]
 if (length(si_sp) && si_sp_ver %in% names(SPHARMLITHIC_DOI))

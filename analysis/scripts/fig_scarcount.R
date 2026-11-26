@@ -20,10 +20,10 @@
 #      settings (3 parameters x 2 organisations x 2 designs) and a dot at the
 #      median. Lower block: two spherical harmonic descriptors, no covariate:
 #      the normalised power spectrum of the directions (the published form) and
-#      the 22 spatiodirectional SP-SPHARM features (directions, starts and cross
-#      spectrum). Each row joins a filled circle (10 cores per group) and a
-#      filled triangle (20 cores per group); the legend of the two shapes sits
-#      top right.
+#      the 22 features of rarefied SP-SPHARM (full version) (directions, starts
+#      and cross spectrum). Each row joins a filled circle (10 cores per group)
+#      and a filled triangle (20 cores per group); the legend of the two shapes
+#      sits top right.
 #
 # Input : results/baseline/baseline_quantiles_fine.csv (95% band, median; the
 #         bounds verdicts.csv uses), results/baseline/null_quantiles.csv (50% band),

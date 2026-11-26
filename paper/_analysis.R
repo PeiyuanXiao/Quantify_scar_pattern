@@ -1481,7 +1481,7 @@ si_tbl_repro <- data.frame(
                     mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ",
                     mt("fig-liangbua"), "; Tables ", si_n("tbl-angles"), " and ", si_n("tbl-s7-lb"), ")")),
   fun = c("`spi_ei_batch()`", "`spi_ei_batch()`", "`random_interval()`, `spi_ei_batch()`",
-          "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_spatiodirection()`", "`compare_groups()`",
+          "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_rarefied()`", "`compare_groups()`",
           "`compare_indices()`"),
   cores = .si_rp$n_cores_text,
   agreement = vapply(seq_len(nrow(.si_rp)), .si_rp_agree, ""),
