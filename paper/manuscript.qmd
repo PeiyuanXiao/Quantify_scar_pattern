@@ -116,7 +116,7 @@ list2env(targets::tar_read(analysis_values, store = here::here("_targets")), env
 
 highlights <- c(
   "Directional indices miss centripetal geometry and react to inclination",
-  "Centripetality Index and Plane-Relative Angle quantify peripheral core geometry",
+  "New indices quantify the centripetality and inclination of each removal",
   "Raw scar pattern measurements shift with scar count and create spurious differences",
   "Fixed-size scar subset averages make cores with unequal scar counts comparable",
   "Scar-count control cuts the Liang Bua isotropy difference by a third to a half"
