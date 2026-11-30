@@ -1138,6 +1138,11 @@ si_lb_n_boot <- unique(.si_lbd$B)                                # results/liang
 
 # S8.1 scar length threshold (sens_scar_length.R)
 .si_lc <- .si_read("sens_scar_length", "counts.csv")              # results/sens_scar_length/counts.csv
+# mean scars per experimental Levallois and discoidal core, no length cutoff (main text, Section 5.3)
+.si_lc0 <- .si_lc[.si_lc$T == 0, ]
+exp_scars_mean_lev  <- with(.si_lc0[.si_lc0$group == "EXP Levallois", ], scars_total / cores_total)  # results/sens_scar_length/counts.csv
+exp_scars_mean_disc <- with(.si_lc0[.si_lc0$group == "EXP Discoid", ], scars_total / cores_total)    # results/sens_scar_length/counts.csv
+stopifnot(length(exp_scars_mean_lev) == 1, length(exp_scars_mean_disc) == 1)
 .si_lv <- .si_read("sens_scar_length", "verdicts.csv")            # results/sens_scar_length/verdicts.csv
 .si_lo <- .si_read("sens_scar_length", "spharm_overall.csv")      # results/sens_scar_length/spharm_overall.csv
 si8_T <- sort(unique(.si_lc$T))
