@@ -430,7 +430,7 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
 
 ## Random inward reference for CPI {#sec-si-cpiref}
 
-Mean CPI of each peripherally exploited core was compared with a random inward reference built on the core's own outline and scar starting points (main text, `r mt("sec-random-refs")`). The main reference redraws each removal's plan-view direction from the directions that enter the core, judged at a step of `r cr_step` times the mean outline radius. The stricter variant admits only those entering directions that also face the centre (CPI ≥ 90°). With steps of `r cr_step_lo` and `r cr_step_hi`, `r cr_sdg_beyond_s05` and `r cr_sdg_beyond_s25` of the `r cr_sdg_n` Sandinggai cores exceeded the upper bound, against `r cr_sdg_beyond` with the main step and `r cr_sdg_beyond_cf` with the centre-facing variant. Start-point concentration and rarefied SPI were computed on the same scars.
+Mean CPI of each peripherally exploited core was compared with a random inward reference built on the core's own outline and scar starting points (main text, `r mt("sec-cpi-ref")`). The main reference redraws each removal's plan-view direction from the directions that enter the core, judged at a step of `r cr_step` times the mean outline radius. The stricter variant admits only those entering directions that also face the centre (CPI ≥ 90°). With steps of `r cr_step_lo` and `r cr_step_hi`, `r cr_sdg_beyond_s05` and `r cr_sdg_beyond_s25` of the `r cr_sdg_n` Sandinggai cores exceeded the upper bound, against `r cr_sdg_beyond` with the main step and `r cr_sdg_beyond_cf` with the centre-facing variant. Start-point concentration and rarefied SPI were computed on the same scars.
 
 ```{r}
 #| label: tbl-cpiref

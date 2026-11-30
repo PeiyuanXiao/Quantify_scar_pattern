@@ -1,0 +1,495 @@
+---
+title: "Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis"
+author:
+  - Pei-Yuan Xiao:
+      correspondence: "no"
+      email: xiaopeiyuan@itpcas.ac.cn
+      orcid: 0009-0000-9733-5875
+      institute:
+        - ALPHA
+        - UCAS
+        - UW
+  - Hao Li:
+      correspondence: "yes"
+      email: lihao@itpcas.ac.cn
+      orcid: 0009-0008-1504-9401
+      institute:
+        - ALPHA
+        - MOE
+  - Ben Marwick:
+      correspondence: "yes"
+      email: bmarwick@uw.edu
+      orcid: 0000-0001-7879-4531
+      institute:
+        - UW
+institute:
+  - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
+  - UCAS: University of Chinese Academy of Sciences, Beijing, China
+  - UW: Department of Anthropology, University of Washington, Seattle, WA, USA
+  - MOE: MOE Key Laboratory of Western China's Environmental System, Center for Excellence in Archaeological Science and Cultural Heritage, Lanzhou University, Lanzhou, China
+title-block-published: "Last updated"
+date: now
+date-format: long
+format:
+  docx:
+    reference-doc: "../templates/template.docx"
+crossref:
+  fig-title: "Fig."
+  fig-prefix: "Fig."
+  tbl-title: "Table"
+  tbl-prefix: "Table"
+number-sections: true
+execute:
+  echo: false
+  warning: false
+  message: false
+  comment: "#>"
+  fig-dpi: 600
+filters:
+  - ../templates/scholarly-metadata.lua
+  - ../templates/author-info-blocks.lua
+  - ../templates/pagebreak.lua
+bibliography:
+  - references.bib
+  - packages.bib
+csl: "../templates/elsevier-harvard.csl"
+keywords:
+  - Computational archaeology
+  - Lithic technology
+  - Flake scar patterning
+  - Three-dimensional analysis
+  - Spherical harmonics
+  - Vector analysis
+abstract: |
+   Quantitative measures of three-dimensional flake scar patterns, including the Scar Pattern Index (SPI), fabric indices (ER and IR), and spherical harmonic descriptors, are increasingly used to infer Palaeolithic knapping behaviour. We show that these measures suffer from two problems: (1) they omit scar starting positions, leaving them blind to spatial arrangements such as centripetal flaking while sensitive to scar inclination, and (2) their raw values shift systematically with scar count, creating false group differences. To address both problems within one framework, we introduce the Centripetality Index (CPI) and Plane-Relative Angle (PRA), anchored to a core's plane of intersection and centroid, and extend spherical harmonic descriptors to scar starting positions. We remove scar-count bias by averaging SPI, ER, IR and spherical harmonic descriptors over fixed-size subsets of scars, and CPI and PRA over single scars or pairs of different scars. Across controlled gradients, virtual and experimental cores, and Monte Carlo simulations, directional indices failed to register centripetal flaking, whereas CPI and PRA tracked centripetality and inclination; under unequal scar counts, raw directional indices gave false-positive rates well above the nominal 5%, whereas averages over scar subsets or pairs of different scars stayed close to it. At Sandinggai, CPI detected group-level centripetal aiming masked by SPI. At Liang Bua, controlling for scar count cut the *Homo floresiensis* versus *Homo sapiens* isotropy contrast by 35%–52%. The same checks apply to other archaeological measures that summarise a variable number of observations; all methods are implemented in the R package spharmlithic.
+editor_options:
+  chunk_output_type: console
+---
+
+<!-- This is the format for text comments that will be ignored during rendering. Do not put R code in these comments because it will not be ignored. -->
+
+```{=html}
+<!-- ==========================================================================
+     JAS submission requirements this file is built around (Journal of
+     Archaeological Science, Guide for Authors).
+
+       * Abstract: 250 words maximum. Keywords: 6 maximum.
+       * Highlights: 3-5 bullets, each 85 characters maximum including spaces.
+         Drafted below and checked automatically; uploaded as a separate Word
+         file at submission.
+       * References: any consistent style, with author names, journal or book
+         title, article or chapter title, year, volume, and article number or
+         pages. DOIs recommended. Elsevier Harvard is applied here by the CSL.
+       * Sections numbered consecutively from the Introduction (1, 1.1, 1.1.1);
+         the back matter is unnumbered.
+       * Figures: 300 dpi minimum for halftones, 500 dpi for combination
+         line/halftone, 1000 dpi for line art. figures/ in this project is
+         written at 600 dpi PNG, which clears all three.
+       * Tables: editable text, not images; no vertical rules; no cell shading.
+       * Declarations of competing interest, generative AI use, funding, CRediT
+         roles and data availability are all required; see the back matter.
+     ========================================================================== -->
+```
+
+Keywords: `r rmarkdown::metadata$keywords`
+
+```{r}
+#| label: setup
+#| include: false
+
+source(here::here("paper", "_packages.R"))
+list2env(targets::tar_read(analysis_values, store = here::here("_targets")), envir = environment())
+```
+
+```{=html}
+<!-- Highlights: JAS requires 3-5 bullet points, each no more than 85
+     characters including spaces. They are submitted as a separate Word file,
+     selected as "Highlights" from the file-type list at submission; they are
+     kept here so they are drafted and length-checked alongside the text. -->
+```
+
+# Highlights {.unnumbered}
+
+```{r}
+#| label: highlights
+#| results: asis
+
+highlights <- c(
+  "Directional indices miss centripetal geometry and react to inclination",
+  "New indices quantify the centripetality and inclination of each removal",
+  "Raw scar pattern measurements shift with scar count and create spurious differences",
+  "Fixed-size scar subset averages make cores with unequal scar counts comparable",
+  "Scar-count control cuts the Liang Bua isotropy difference by a third to a half"
+)
+
+# The JAS rule, enforced rather than trusted: 3-5 bullets, 85 characters each.
+stopifnot(length(highlights) >= 3, length(highlights) <= 5)
+over <- nchar(highlights) > 85
+if (any(over)) {
+  stop("Highlight(s) over the 85-character limit: ",
+       paste(sprintf("#%d (%d chars)", which(over), nchar(highlights)[over]),
+             collapse = ", "))
+}
+
+cat(paste0("- ", highlights, "\n\n"), sep = "")
+```
+
+# Introduction
+
+Core scar patterns record where and in which direction flakes were detached, helping reconstruct the *chaîne opératoire* and infer social learning and cultural transmission among past hominins [@cattabriga2024criteria; @pargeter2023testing; @valletta2021identifying; @valletta2026flexible]. In Palaeolithic archaeology, quantitative methods are well established for reduction intensity [@dibble1984interpreting; @dibble1995middle; @kuhnGeometricIndexReduction1990; @hiscock2007; @hiscock2008construction; @marwick2008attributes; @brumm2011scraper; @clarkson2013measuring; @douglass2018core; @lombao2023establishing], cutting-edge efficiency [@braun2005examining; @mackay2008method; @muller2016identifying; @kadowaki2024delayed; @johnson2026increase] and artefact shape [@archer2021quantifying; @falcucci2022contribution; @rossini2023application; @muller2023limestone; @falcucci2024pre; @hallinan2026nubian; @ye2026spherical]. Scar patterning has received less methodological scrutiny. Most studies still rely on typological categories that obscure within-type variation, limit replication across regions and fuel entrenched disagreements over lithic attributions [@carmignani2025initial; @huLateMiddlePleistocene2019; @hu2023evidence; @li2019refutation; @yang2024initial; @yang2025reply]. Although quantitative scar-pattern indices are increasingly used to interpret hominin behaviour in site studies [@bretzke2012evaluating; @lombao2023establishing; @lombao2023technological; @cao2025lithic; @cao2026beyond; @ye2026spherical], what each index actually measures and whether values can be compared across cores remain poorly evaluated. Addressing these questions meets recent calls for explicit assessment of measurement bias and uncertainty in archaeological science [@crema2025statistical; @vaiglova2025can; @nikita2026next].
+
+A flake scar pattern comprises both directional and spatial relationships. Directional relationships are the angles between removal directions. Spatial relationships are where scars begin on the core and how each removal is oriented relative to the core's geometry. Most existing indices treat scar directions as an unanchored set. The Scar Pattern Index [SPI, @clarkson2006] measures directional consistency from the resultant vector length, and @lin2024 adapted the elongation ratio (ER) and isotropy ratio (IR) from sedimentary fabric eigenvalues [@benn1994; @mcpherronAdditionalStatisticalGraphical2018]. Scar Pattern Spherical Harmonics [SP-SPHARM, @spharmlithic2027] summarises scar directions as a spherical harmonic power spectrum, in the same framework as core morphology, and @valletta2026flexible summarised scar yaw, pitch and roll relative to the main flaking axis.
+
+Centripetal flaking is one such spatial relationship. A removal is centripetal when its striking axis passes through the centre of the core and chordal when it does not [@boedaDebitageDiscoideDebitage1993]. Centripetal removals occur in several technologies that are widespread in time and space, including Discoid and Levallois flaking [@boedaDebitageDiscoideDebitage1993; @lenoir1995]. Discoidal cores, as a type, have been reported from the Early Pleistocene to the Holocene and from Africa and Europe to the Levant, South Asia and East Asia [@vaquero2003; @rosenbergyefet2022; @pandey2025; @zhao2026earliest]. Levallois and other prepared cores have been reported sporadically from the Early Pleistocene and more often after MIS 9 [@delatorre2003; @white2024]. Randomly directed flaking also produces radial cores [@moore2016], so the presence of centripetal removals says little on its own. What varies within and between technologies is how centripetal removals are organised, for example how consistently they aim at the centre and how they relate to the plane of intersection. Qualitative frameworks already use these properties to define technologies [@boedaDebitageDiscoideDebitage1993; @carmignani2017]. The properties also vary with factors such as reduction stage and raw material [@peresani1998; @delpiano2018].
+
+The type labels that result from these frameworks record the properties unevenly. Levallois cores are classed by the scheme of their main production removals, as preferential, unipolar, bipolar or centripetal, which often leaves centripetal preparation of the flaking surface out of the description. Discoidal cores, by contrast, are taken to be centripetal and are classed as unifacial or bifacial centripetal, although unidirectional patterns can outnumber centripetal ones even in Discoid assemblages [@zhang2026]. In both cases the label does not record how centripetal the flaking on a core is, and counting cores by type masks this variation [@vaquero2003; @zhao2026earliest]. Recording it requires a continuous measure.
+
+What existing indices register has seldom been tested property by property. They have been evaluated mainly by whether they separate known core types. SPI and the fabric indices separate broad groups such as unidirectional, bidirectional and radial cores, and SP-SPHARM also separates Levallois from discoidal cores [@clarkson2006; @lin2024; @spharmlithic2027]. Because core types differ in several properties at once, such separations do not show which property an index registers or which it misses. The same reading has accordingly been interpreted in different ways. Low SPI has been taken to indicate opposed, centripetal, orthogonal or multidirectional flaking [@bretzke2012evaluating; @lombao2023technological; @cao2025lithic], and @valletta2026flexible grouped cores flaked centripetally with cores flaked from opposed platforms because both showed high yaw dispersion. None of these indices refers a removal to its starting position on the core, so whether any of them registers how centripetal removals are organised remains to be shown.
+
+A second problem is that raw SPI, ER and IR shift systematically with the number of scars on a core. For a single core, an index value cannot show directional concentration without a scar-count-specific random reference [@gotelli2012statistical]. Across assemblages, sample-size dependence is a classic confounder in quantitative archaeology [@grayson1981effects; @grayson1984quantitative; @kintigh1984measuring; @meltzer1992relationship]. At Liang Bua, for example, @lin2024 suggested more frequent core rotation in *Homo floresiensis* than in *Homo sapiens* from higher raw IR, while noting that scar count might influence IR and asking whether cores with few scars can be compared reliably. Existing scar-count thresholds address other questions: three scars [@clarkson2006] is the algebraic minimum to compute an index, and the 50-measurement rule cited for fabric indices [@valletta2026flexible] follows practice in sedimentology.
+
+Existing measures of scar patterning thus omit information that matters, the spatial relationships among scars, and admit information that should not matter, the number of scars on a core. We address three questions. (1) What do existing scar-pattern indices measure, and what do they miss? (2) How can the spatial geometry of centripetal flaking be measured? (3) Do these measures depend on the number of scars a core retains, and how can that dependence be removed? We evaluate SPI, ER and IR and two new indices, the Centripetality Index (CPI) and the Plane-Relative Angle (PRA), which refer each removal to the centre and plane of intersection of the core, on controlled gradient models, idealised virtual cores, simulations and experimentally knapped cores. We then use peripherally exploited cores from Sandinggai to show what CPI and PRA add to directional indices, and multiplatform cores from Liang Bua to show how controlling for scar count changes a published comparison.
+
+# Materials and data collection
+
+## Controlled gradient models
+
+Five sets of controlled gradient models tested whether each index responds continuously to its target feature and whether it reacts to non-target features. Each model had 40 unit vectors, and we computed every index on random subsets of `r grad_n` of them so that scar count was the same throughout. Three gradients varied directional relationships: unidirectional to opposed removals (target: SPI); alignment along one axis to all directions within a plane (ER); and spread from one plane to all directions in three dimensions (IR). Two gradients varied spatial relationships for scars starting around a circular periphery: removal angle relative to the outward radius, from centripetal through chordal to centrifugal (CPI); and inclination of centripetal removals to the plane, from parallel to perpendicular (PRA). Including physically implausible extremes maps index behaviour across its full range (`r si("tbl-s3-gradients")`).
+
+## Idealised virtual cores
+
+We analysed `r n_im` idealised virtual core models published by @lin2024: unidirectional cylindrical, unidirectional conical, opposed-platform cylindrical, multiplatform, unifacial and bifacial discoidal, and preferential, convergent and laminar Levallois cores.
+
+## Experimentally knapped cores
+
+To test whether geometric meanings persist on real artefacts and compare core types, we analysed `r n_exp` experimental cores knapped by Chris Clarkson and scanned with a Polyga HDI Compact C210 structured-light scanner in FlexiScan3D [@lin2024]: unidirectional (`r n_exp_type[["Unidirectional"]]`), bidirectional (`r n_exp_type[["Bidirectional"]]`), Levallois (`r n_exp_type[["Levallois"]]`), discoidal (`r n_exp_type[["Discoid"]]`) and multiplatform (`r n_exp_type[["Multiplatform"]]`).
+
+## Archaeologically excavated cores
+
+We evaluated the framework on two excavated assemblages:
+
+(1) Sandinggai, Hunan Province, China: `r n_sdg` cores from Layers 3 and 4, matching Table 1 of @spharmlithic2027 and classified following @li2022continuous. CPI and PRA were computed for the `r sdgg_n_pe` peripherally exploited cores (unifacial centripetal, `r sdgg_pe_uc`; bifacial centripetal, `r sdgg_pe_bc`; cores-on-flakes, `r sdgg_pe_cf`) to test how spatial indices complement directional indices; all cores are reported in `r si("tbl-sdgcores")`.
+
+(2) Liang Bua, East Nusa Tenggara Province, Indonesia: 21 multiplatform cores (10 *H. floresiensis*, 11 *H. sapiens*) analysed using scars at least 5 mm long, matching @lin2024, to test how controlling for scar count affects the published comparison.
+
+## Data acquisition and attribute recording
+
+Scar vectors for the idealised and experimental cores were recorded by @lin2024 and those for Sandinggai by @spharmlithic2027. The three sets were taken from the research compendium [@xiao2026compendium] of @spharmlithic2027, and the Liang Bua vectors from the data set [@lin2024data] published with @lin2024. All vectors were digitised in Geomagic Wrap following @lin2024, @spharmlithic2027 and @ye2025workflow. For peripherally exploited cores, we additionally traced the peripheral outline with the Curves tool in Geomagic Wrap following @zhao2026earliest and exported the curve to R to fit the reference plane and centroid.
+
+# Methods
+
+## Measuring flake scar patterns
+
+We quantified scar patterns using five indices and one multivariate descriptor (@tbl-indices; @fig-indices). The directional indices (SPI, ER and IR) rely solely on unit scar directions and apply to all cores. The spatial indices (CPI and PRA) use the core's plane of intersection as a reference, apply to peripherally exploited cores with an identifiable plane, and are calculated per scar before being summarised per core. Rarefied SP-SPHARM compares core groups using directional relationships alone (direction-only version) or together with spatial relationships (full version).
+
+```{r}
+#| label: tbl-indices
+#| tbl-cap: "Scar pattern measures used in this paper. Spatial relationships capture scar starting positions and removal orientation relative to the core's plane of intersection and centre. Rarefied random-direction baselines shown for SPI, ER and IR are for subsets of three scars (*k* = 3). CPI and PRA apply only to cores whose plane of intersection can be identified."
+idx_tbl <- tibble::tribble(
+  ~`Measure`, ~`Relationships read`, ~`What it reads`, ~`Applies to`, ~`Form used for comparison`, ~`Source`,
+  "Scar Pattern Index (SPI)", "Directional", "Whether scars run in the same direction", "All cores",
+  paste0("Rarefied SPI (", f(RL_RAREFIED[["SPI"]]), " for random directions, 1 for a single direction)"),
+  "@clarkson2006",
+  "Elongation Ratio (ER)", "Directional", "Whether scars are aligned along the same axis", "All cores",
+  paste0("Rarefied ER (", f(RL_RAREFIED[["ER"]]), " for random directions, 1 for a single axis)"),
+  "@lin2024",
+  "Isotropy Ratio (IR)", "Directional", "Whether scar directions are concentrated in one plane", "All cores",
+  paste0("Rarefied IR (", f(RL_RAREFIED[["IR"]]), " for random directions, 0 for a single plane)"),
+  "@lin2024",
+  "Centripetality Index (CPI)", "Spatial", "Whether scars run towards the centre or along the edge",
+  "Cores with a plane of intersection",
+  "Core-level mean and Gini's mean difference (180° towards the centre, 90° along the edge)",
+  "This paper",
+  "Plane-Relative Angle (PRA)", "Spatial", "How steeply scars are inclined to the plane of intersection",
+  "Cores with a plane of intersection",
+  "Core-level mean and Gini's mean difference (0° parallel to the plane, 90° perpendicular to it)",
+  "This paper (relative to the plane of intersection)",
+  "Rarefied Scar Pattern Spherical Harmonics (rarefied SP-SPHARM)", "Directional (direction-only version); directional and spatial (full version)",
+  "Angular relationships among the directions of scars, and in the full version also their positions, for comparing the overall scar patterns of groups",
+  "All cores",
+  paste0("6 (direction-only version) or ", pm_n_feat, " (full version) features, each an average over single scars or pairs of different scars"),
+  "This paper, extended from @spharmlithic2027"
+)
+knitr::kable(idx_tbl, align = c("l", "l", "l", "l", "l", "l"))
+```
+
+```{r}
+#| label: fig-indices
+#| fig-cap: "Scar pattern indices used in this paper. (a) Directional indices, calculated from the scar vectors alone. SPI is the length of the resultant of the unit scar vectors, placed head to tail, divided by the number of scars; ER and IR are calculated from the eigenvalues of the orientation tensor of the unit scar vectors. (b) Spatial indices, calculated from each scar vector and its starting point relative to a plane fitted to the peripheral outline of the core. PRA is the angle between a scar vector and this plane; CPI is the plan-view angle between a scar vector and the direction from the centre of the outline to the scar's starting point. The bars give the range of each index and the scar patterns at its two ends."
+knitr::include_graphics(here::here("figures", "fig_scar_pattern_indices.png"))
+```
+
+### Clarkson's SPI and Lin's fabric metrics
+
+SPI is the resultant length of the unit scar directions divided by scar count (0 to 1) and reads concentration around a single direction [@clarkson2006]. Following @bretzke2012evaluating, we computed whole-core unit-vector SPI rather than length-weighted half-core values (`r si("fig-s8-spi")`). ER and IR are derived from the eigenvalues of the orientation tensor of unit scar directions [@mcpherronAdditionalStatisticalGraphical2018; @lin2024]: ER measures alignment along a single axis (same or opposite directions), whereas IR measures three-dimensional spread away from a single plane (`r si("sec-si-fabric-plane")`).
+
+### Centripetality Index and Plane-Relative Angle
+
+We fitted a plane of intersection by least squares to 64 evenly spaced points along the core's peripheral outline (`r si("sec-si-fabric-plane")`), defining the centre as the outline's area centroid [@muller2026getting]. In plan view (projected onto the fitted plane), CPI is the angle between the removal direction and the vector from the centre to the scar's starting point: 180° towards the centre, 90° along the edge and 0° away from the centre. In side view, PRA is the unsigned angle between the removal direction and the plane of intersection (0° parallel, 90° perpendicular, without distinguishing core faces; [@fig-indices]b). CPI and PRA thus express the distinctions of Boëda [-@boedaDebitageDiscoideDebitage1993; -@boeda1995levallois] between centripetal and chordal removals, and parallel- and secant-plane flaking, as continuous angles. Because CPI scores each scar individually, whether removals cover all or part of the periphery remains a directional property read by SPI.
+
+At the core level, we summarised CPI and PRA using the arithmetic mean and Gini's mean difference [GMD, @gini1912variabilita; @yitzhaki2003gini], which equals the average absolute angular difference across all pairs of scars. Both are unbiased U-statistics whose expected values remain invariant to scar count, unlike the median, interquartile range or sample standard deviation. Neither CPI (0–180°) nor PRA (0–90°) wraps circularly at 360°, so linear arithmetic summaries apply directly.
+
+## Scar count correction and random references {#sec-random-refs}
+
+Because finite random vectors rarely cancel completely, raw SPI, ER and IR shift systematically with scar count. We separate single-core interpretation from between-core comparison.
+
+For single cores, we simulated `r N_REP_NULL` cores with uniformly random directions on the sphere at each scar count (`r N_BASE[1]`–`r N_BASE[2]`) and extracted central 95% reference intervals (`r si("tbl-baseline")`). Values beyond the concentrated bound (above the upper bound for SPI or ER; below the lower bound for IR) indicate stronger concentration than random directions produce at that scar count. Values inside the interval indicate only that the index fails to detect concentration, because non-target patterns such as opposed or centripetal flaking also fall within it.
+
+For comparisons across cores with different scar counts, we computed every directional index as an average over fixed-size scar subsets, following ecological rarefaction [@hurlbert1971nonconcept] and U-statistic theory [@hoeffding1948class]. When scars on a core behave as draws from one flaking pattern, the expected value of a fixed-size subset average is independent of scar count while still using every scar. For SPI, ER and IR, the default subset size is three scars (the minimum needed to define all three indices; e.g., `r choose(5, 3)` combinations on a 5-scar core), approximated by `r MAX_COMB` random combinations on cores with more combinations than that (`r si("sec-si-sens-directional")`). Because each subset size defines its own scale, comparisons must share one subset size. As in ecological rarefaction [@gotelli2001quantifying], we recommend the largest subset size permitted by every core in a comparison; we use three scars as the general default and report subsets of three to six scars for Liang Bua, where every core has at least six scars.
+
+Mean CPI has no fixed random value, because a scar that starts on the rim can only travel into the core and the directions open to it depend on where its start lies. For each peripherally exploited core we therefore built a random inward reference that keeps every observed starting point and redraws each removal's plan-view direction uniformly from the directions that enter the core. A direction enters the core when the point a step of `r cr_step` times the mean outline radius away lies inside the outline projected onto its fitted plane (directions read at `r cr_grid_deg`° intervals; `r cr_n_rep` draws per core; steps of `r cr_step_lo` and `r cr_step_hi` as a check). Starts that lie inboard of the rim admit directions pointing away from the centre, yet such starts are often rim starts displaced inward where the initiation point is covered by later scars. We therefore also computed a stricter reference that admits only centre-facing directions (CPI ≥ 90°). A mean CPI above the upper 97.5% quantile of these draws indicates more consistent aiming towards the centre than random inward removal from the same starts. To measure how much of the periphery the scars were struck from, we computed the azimuth of each starting point about the outline centroid in the fitted plane. Start-point concentration is the cosine of the angular difference between two azimuths, averaged over all pairs of scars. Like GMD, it is a U-statistic whose expectation does not depend on scar count: it is close to 0 for starts spread evenly round the whole outline, `r f(cr_half_arc, 2)` for starts spread evenly over one half and 1 for starts at a single point.
+
+## Rarefied SP-SPHARM
+
+SP-SPHARM was introduced to describe scar patterns in the same spherical harmonic framework as core morphology [@spharmlithic2027]. For comparing groups of cores, we developed rarefied SP-SPHARM. It leaves out the pairing of each scar direction with itself, so that groups with different scar counts can be compared, and its full version adds scar starting positions. Each scar is represented by two unit vectors (@fig-spharm): its removal direction $\hat{\mathbf v}_i$ and the start vector $\hat{\mathbf u}_i$ from the centroid of all starting points to scar *i*. For pairs of different scar directions, the degree-*l* feature is
+
+$$\bar P_l=\frac{2}{n(n-1)}\sum_{i<j}P_l(\cos\theta_{ij}),$$
+
+where *n* is scar count, $\theta_{ij}$ is the angle between scars *i* and *j*, and $P_l$ is the degree-*l* Legendre polynomial (`r si("sec-si-spharm")`). Up to a constant, the power spectrum is the same average taken over all pairs of scars, including each scar paired with itself. A self-pair has an angle of zero, which gives $P_l$ its largest value, and self-pairs make up $1/n$ of all pairs, so the expected power spectrum changes with scar count. Averaging over pairs of different scars ($i<j$) removes this dependence. Angular power spectra in cosmology leave out the same self-pairs as shot noise [@peebles1973statistical]. Averaging over all pairs of different scars is rarefaction to subsets of two scars, the principle used for the rarefied indices. For scar directions, it gives the same comparisons as averaging the power spectrum over subsets of any fixed number of scars (`r si("sec-si-spharm")`).
+
+We computed these rotation-invariant averages across four pair types: direction–direction, start–start, within-scar start–direction, and between-scar direction–start (@fig-spharm). Each feature was weighted so that all degrees (1–6) vary equally when directions are random (`r si("sec-si-spharm")`). Excluding the two degree-1 start-dependent features (start–start and between-scar direction–start), which remain sensitive to scar count, leaves `r pm_n_feat` features compared via Euclidean distance. The six direction–direction features form the direction-only version of rarefied SP-SPHARM, and the full version uses all `r pm_n_feat` features. Unless stated otherwise, rarefied SP-SPHARM refers to the full version.
+
+```{r}
+#| label: fig-spharm
+#| fig-cap: "Rarefied SP-SPHARM. Each scar is represented by two unit vectors on one sphere: its removal direction and the direction from the centroid of all starting points to its starting point. The pairs of these vectors fall into four types: direction–direction, start–start, within-scar start–direction and between-scar direction–start. The angle between the two vectors of each pair is scored by the Legendre polynomials of degrees 1–6 (curves; points, the pairs of this core coloured by type; triangles, the mean score of each type). Each feature is the mean score of one pair type at one degree, multiplied by a weight that depends only on the degree, giving the 22 features of the full version; the six direction–direction features alone form the direction-only version. Hatched cells mark the two features that are not used."
+knitr::include_graphics(here::here("figures", "fig_spharm_workflow.png"))
+```
+
+## Validation simulations
+
+Four Monte Carlo simulation suites [@manly2007randomization] tested gradient sensitivity, within-core scar-count drift, spurious group differences under equal patterns with unequal scar counts, and signal preservation under rarefaction (@tbl-simulations; `r si("sec-si-simulations")`).
+
+```{r}
+#| label: tbl-simulations
+#| tbl-cap: "Design of the validation simulations."
+.rng2 <- gsub("-", "–", sub(" vs ", " vs ", unique(fpg$ranges[fpg$design == "two"])))
+.r4   <- gsub("-", "–", strsplit(unique(fpg$ranges[fpg$design == "four"]), " vs ")[[1]])
+.rng4 <- paste0(paste(head(.r4, -1), collapse = ", "), " and ", utils::tail(.r4, 1))
+stopifnot(length(.rng2) == 1, length(.r4) == 4,
+          length(unique(fpg$n_group)) == 1, length(unique(fpg$n_rep)) == 1)
+sim_tbl <- tibble::tribble(
+  ~`Simulation`, ~`Question`, ~`Data and what was varied`, ~`Outcome measure`,
+  "Gradient response",
+  "Does each index change with its target feature, and does it respond to non-target features?",
+  paste0("Five sets of controlled gradient models; ", grad_steps, " positions per set and ", grad_real,
+         " models per position, each computed with ", grad_n, " scars"),
+  "GRR for SPI, ER and IR; for CPI and PRA, the change in the mean along the gradient (°)",
+  "Within-core subsampling",
+  "Does retaining fewer scars shift readings systematically?",
+  paste0("Random draws without replacement from the scars of each experimental core; SPI, ER and IR on ",
+         sum(demo_cores), " cores with at least ", max(demo$k), " scars, retaining ", min(demo$k), "–", max(demo$k),
+         " scars; CPI and PRA on ", ang_n_cores, " peripherally exploited cores, retaining ",
+         min(abias$m), "–", max(abias$m), " scars"),
+  paste0("Mean shift from the reference value (for SPI, ER and IR, the reading with ", max(demo$k),
+         " scars retained; for CPI and PRA, the reading from all scars)"),
+  "Spurious group differences: directional indices",
+  "Do different scar counts produce group differences when the scar pattern is the same?",
+  paste0("All groups generated from the same model in each setting; two groups with ", .rng2,
+         " scars or four groups with ", .rng4, " scars; ", unique(fpg$n_group), " cores per group, ",
+         unique(fpg$n_rep), " replicates"),
+  "Proportion of replicates with *p* < 0.05 (false-positive rate)",
+  "Spurious group differences: spherical harmonic descriptors",
+  "Do different scar counts produce group differences when the scar pattern is the same?",
+  paste0("A randomly chosen experimental core as template, its scars drawn with replacement, with direction perturbation and random rotation; scar count ranges as in the two-group design above; ",
+         paste(sort(unique(pm_fp_tab$m)), collapse = " or "), " cores per group, ", pm_fp_datasets, " replicates"),
+  "Proportion of replicates with *p* < 0.05 (false-positive rate)",
+  "Signal preservation",
+  "Does rarefaction weaken real differences?",
+  paste0("A pair of adjacent settings on the target gradient of each of SPI, ER and IR; ",
+         paste(sort(unique(eff$n_scar)), collapse = " or "), " scars per core in both groups, ", eff_cores,
+         " cores per group"),
+  "Ratio of Cohen's *d* for rarefied to raw indices; direction of effect"
+)
+knitr::kable(sim_tbl)
+```
+
+For directional indices, gradient response was measured by the gradient response ratio (GRR): the range of median readings along a gradient divided by the width of the 95% random interval at the same scar count (GRR > 1 exceeds random fluctuation). One spurious-difference setting replicated the exact Liang Bua sample design (`r fp_lb_n_hf` and `r fp_lb_n_hs` cores with their observed scar counts).
+
+## Statistical analysis {#sec-stats}
+
+Univariate group-mean comparisons used two-sided Welch's *t* tests ($\alpha = 0.05$), because unequal scar counts create unequal group variances and rank-based tests inflated false positives in our simulations (`r si("sec-si-fp-directional")`). Mann–Whitney *U* tests were run only to reproduce @lin2024 on Liang Bua. Effect sizes are reported as Cohen's *d* (*H. floresiensis* minus *H. sapiens*) with 95% stratified percentile bootstrap intervals (`r unique(.lb_dci$B)` resamples). Multivariate comparisons used the permutation-based *W*~d~\* test [@hamidi2019], which accommodates unequal dispersions and sample sizes, with `r N_PERM_ALL` permutations and Holm-adjusted pairwise *p* values [@holm1979simple]. Sensitivity analyses testing scar-length cutoffs, direction error, truncated starting points, reference-frame perturbations and descriptor settings appear in `r si("sec-si-sensitivity")`.
+
+## Implementation, open materials and reproducibility {#sec-implementation}
+
+All new measures (rarefied indices, random reference intervals, CPI, PRA and rarefied SP-SPHARM) are implemented in the open-source R package `spharmlithic` [@R-spharmlithic], extending @spharmlithic2027. Analyses ran in R 4.6.1 [@R-base] with fixed seeds, an `renv` lockfile and a Docker image [@marwickComputationalReproducibilityArchaeological2017; @marwick2017openscience; @marwick2018packaging; @marwick2025archaeology]. All data, code and package versions are archived on Zenodo ([[TODO: Zenodo DOI]]) and detailed in `r si("sec-si-code")`.
+
+# Results
+
+## What do directional indices measure, and what do they miss? {#sec-results-indices}
+
+The gradient models show that SPI, ER and IR change continuously with their target features but differ in how they respond to non-target features (@fig-gradients). On the unidirectional-to-opposed, in-plane spread and out-of-plane spread gradients, all three had GRRs greater than 1 ([@fig-gradients]b).
+
+```{r}
+#| label: fig-gradients
+#| fig-cap: !expr paste0("Responses of each index to five controlled gradients. (a) Gradient schematics and index responses. Curves show median responses, dark grey bands indicate interquartile ranges, and light grey bands show 95% random intervals. Dots mark the three states illustrated in the schematics. (b) Gradient response ratios for SPI, ER and IR, and changes in mean CPI and PRA for the two peripheral radial gradients. White cells indicate GRR < 1, and dark outlines identify the target index for each gradient. Rows correspond to the five gradients. GRR values are not comparable between indices.")
+knitr::include_graphics(here::here(targets::tar_read(fig_gradients, store = here::here("_targets"))[1]))
+```
+
+The directional indices cannot reflect whether removals run towards the core centre, and they react to scar inclination. Across the centripetal–centrifugal gradient, GRRs for SPI, ER and IR were at most `r f(rstar_radial_max, 1)`: turning every removal by the same angle around an evenly distributed periphery leaves the set of directions unchanged, so directional indices read centripetal and chordal removals alike. Along the inclination gradient, by contrast, all three indices shifted because steeper vectors become more parallel in three-dimensional space. On peripherally exploited cores, a high SPI or ER therefore cannot show plan-view unidirectional flaking on its own; characterising centripetal flaking requires CPI and PRA.
+
+The idealised virtual cores and the experimental discoidal cores confirmed this pattern: none of the peripherally exploited models (`r si("tbl-s4-ideal")`) and none of the experimental discoidal cores (`r si("tbl-s5-exp")`) exceeded the concentrated bound of the directional indices.
+
+## How can the spatial geometry of centripetal flaking be measured? {#sec-results-cpipra}
+
+As scars changed from centripetal to centrifugal, mean CPI fell from `r f(cpi_grad_hi, 0)`° to `r f(cpi_grad_lo, 0)`°; as inclination increased from 0° to 90°, mean PRA rose from `r f(pra_grad_lo, 0)`° to `r f(pra_grad_hi, 0)`°. By construction, both changed little on their non-target gradients: CPI changed by `r f(chg("CPI", "plunge"), 1)`° on the inclination gradient and PRA by `r f(chg("PRA", "radial"), 1)`° on the centripetal–centrifugal gradient (@fig-gradients). On the idealised virtual cores, the peripherally exploited models had mean CPI values of `r rg(im_cpimean[!is.na(im_cpimean)], 0)`° (`r si("tbl-s4-ideal")`). On the experimental discoidal cores, mean CPI spanned `r rg(cpi_desc$CPI_mean[cpi_desc$assemblage == "EXP" & cpi_desc$class == "Discoid"], 0)`° (deviating by `r f(180 - cpi_mean_disc, 0)`° on average from the radial line to the centre).
+
+Levallois and discoidal cores did not differ detectably in mean CPI, CPI GMD or mean PRA, whereas Levallois PRA GMD was higher by `r fm(pra_gmd_diff, 1)`° (95% CI `r fm(pra_gmd_ci_lo, 1)`° to `r fm(pra_gmd_ci_hi, 1)`°; @fig-angles; `r si("tbl-angles")`), consistent with the expectation that preparation removals on Levallois cores are secant to the plane of intersection and production removals parallel to it [@boedaDebitageDiscoideDebitage1993].
+
+```{r}
+#| label: fig-angles
+#| fig-cap: !expr paste0("Core-level means and Gini's mean differences (GMD) of CPI and PRA on the experimental discoidal (*n* = ", n_disc, ") and Levallois (*n* = ", n_lev, ") cores. (a) Mean CPI; (b) GMD of CPI; (c) mean PRA; (d) GMD of PRA. Each point is one core, slightly jittered horizontally. The box plots show the distribution of each summary in the two types, with whiskers at 1.5 times the interquartile range and black dots marking means; *p* values are from Welch's *t* test.")
+knitr::include_graphics(here::here(targets::tar_read(fig_angles, store = here::here("_targets"))[1]))
+```
+
+All `r cr_disc_n` experimental discoidal and `r cr_lev_n` Levallois cores exceeded the upper bound of the main random inward reference (`r mt("sec-random-refs")`), and at least `r cr_exp_beyond_all_min` of `r cr_exp_n` exceeded every variant (`r si("tbl-cpiref")`).
+
+## What do CPI and PRA reveal at Sandinggai? {#sec-results-sandinggai}
+
+The peripherally exploited cores (*n* = `r sdgg_n_pe`) from Sandinggai showed the same contrast as the experimental discoidal cores (`r si("tbl-sdgcores")`). Rarefied SPI (`r mt("sec-results-scarcount")`) was `r rg(sdg_cores$rarefied_SPI[sdg_cores$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")], 2)`, from below the random baseline (`r f(RL_RAREFIED[["SPI"]])`) to nearly unidirectional, masking their shared radial layout. Mean CPI, however, fell within `r rg(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"], 0)`°, while CPI GMD (`r rg(cpi_desc$CPI_GMD[cpi_desc$assemblage == "SDG"], 0)`°), mean PRA (`r rg(cpi_desc$PRA_mean[cpi_desc$assemblage == "SDG"], 0)`°) and PRA GMD (`r rg(cpi_desc$PRA_GMD[cpi_desc$assemblage == "SDG"], 0)`°) captured wide inter-core variation in aiming consistency and scar inclination.
+
+Mean CPI exceeded the mean of its random inward reference (`r cr_sdg_ref_rng`°) on all `r cr_sdg_above_ref` Sandinggai cores (sign test *p* `r fp(cr_sdg_sign_p)`), and on `r cr_sdg_above_ref_cf` of them under the stricter centre-facing reference (*p* `r fp(cr_sdg_sign_p_cf)`). Core by core, the outcome depended on the reference: across its four versions, `r cr_sdg_beyond_all[1]`–`r cr_sdg_beyond_all[2]` of the `r cr_sdg_n` cores exceeded its upper bound (`r si("tbl-cpiref")`). Under the main reference `r cr_sdg_beyond` did so (`r cr_sdgc_beyond` of `r cr_sdgc_n` centripetal cores and `r cr_sdgf_beyond` of `r cr_sdgf_n` cores-on-flakes), and under the centre-facing reference `r cr_sdg_beyond_cf`. At the group level, CPI thus supported the classification of the `r cr_sdgc_n` unifacial and bifacial cores as centripetal [@li2022continuous], which SPI did not register. For many single cores, however, aiming could not be separated from random inward removal at their scar counts.
+
+## How can the effect of scar count be controlled? {#sec-results-scarcount}
+
+Raw SPI, ER and IR all shift with scar count. Under random directions, fewer scars raise SPI and ER while lowering IR ([@fig-scarcount]a; `r si("tbl-baseline")`): at 3 scars, random SPI averaged `r f(spi_mean3)` (upper 95% bound `r f(spi_up3)`), dropping to `r f(spi_mean20)` (upper bound `r f(spi_up20)`) at 20 scars. An SPI of 0.55 thus exceeds chance on a 20-scar core (upper bound `r f(spi_up20)`) yet lies inside the random interval on a 6-scar core (upper bound `r f(spi_up6)`).
+
+```{r}
+#| label: fig-scarcount
+#| fig-cap: !expr paste0("Effect of scar count on SPI, ER and IR, and approaches to reducing its influence on the experimentally knapped cores. (a) Raw index values for the experimental cores across scar counts, with random intervals. (b) Changes in raw and rarefied indices relative to 15 retained scars, with CPI and PRA summaries for peripherally exploited cores. (c) False-positive rates when groups share the same scar pattern but differ in scar count, for raw and rarefied SPI, ER and IR (Welch's *t* test). Segments show the range across simulation settings, dots indicate medians, and the red dashed line marks the nominal 5% level.")
+knitr::include_graphics(here::here(targets::tar_read(fig_scarcount, store = here::here("_targets"))[1]))
+```
+
+On the experimental cores, the size of this effect varied with the flaking pattern. When subsampling within cores retained only 5 scars, SPI rose by only `r f(demo_k5_raw["Unidirectional", "SPI"])` on unidirectional cores and ER barely changed. On discoidal cores, SPI and ER rose by `r f(demo_k5_raw["Discoid", "SPI"])` and `r f(demo_k5_raw["Discoid", "ER"])`, respectively, and IR fell by `r f(-demo_k5_raw["Discoid", "IR"])`. On bidirectional cores, SPI rose by `r f(demo_k5_raw["Bidirectional", "SPI"])`, mainly because with fewer scars the two opposed sets are more likely to become unequal in number ([@fig-scarcount]b). In the group simulations, comparing raw indices directly gave false-positive rates well above the nominal 5% level ([@fig-scarcount]c; `r si("tbl-falsepos")`). In the setting that matched the Liang Bua comparison, the false-positive rate was `r pc(fp_lb_raw_min)`%–`r pc(fp_lb_raw_max)`% (`r si("tbl-falsepos-lb")`).
+
+The rarefied indices can remove this dependence on scar count. Under the same subsampling, the shifts of all three rarefied indices were no more than `r f(demo_rarefied_bound, 3)`, within the range of ordinary sampling fluctuation ([@fig-scarcount]b). In the group simulations with rarefied indices, the false-positive rate of the Welch tests was `r pc(min(fp_rarefied_welch))`%–`r pc(max(fp_rarefied_welch))`%, comparable to the 5% significance level ([@fig-scarcount]c), and `r pc(fp_lb_rar_min)`%–`r pc(fp_lb_rar_max)`% in the setting that matched the Liang Bua comparison. In these simulations, rarefaction also did not weaken real differences: when the scar patterns of two groups differed slightly, the group effect size for the rarefied indices was `r rg(eff_ratio, 2)` times that for the raw indices (`r si("tbl-effect")`).
+
+The core-level means and GMDs of CPI and PRA did not shift with scar count. When subsampling within the experimental peripherally exploited cores, their mean shifts were no more than `r f(ang_u_shift_max, 2)`°, whereas the interquartile range of PRA narrowed when scars were very few ([@fig-scarcount]b; `r si("tbl-s6-drift")`).
+
+##  What changes at Liang Bua when scar count is controlled? {#sec-results-liangbua}
+
+@lin2024 found higher IR on *H. floresiensis* than on *H. sapiens* multiplatform cores at Liang Bua and, alongside more core rotations (median 9 vs 7.5), suggested more frequent core rotation by *H. floresiensis*, while noting that scar count might influence IR. Because *H. floresiensis* cores preserve more scars (mean `r f(lb_n_hf, 1)` vs `r f(lb_n_hs, 1)`; [@fig-liangbua]k), raw index differences can reflect scar count, flaking arrangement, or both. Thanks to the authors making the data openly available, we exactly reproduced the original IR contrast (mean `r f(lb_ir_hf)` vs `r f(lb_ir_hs)`; Mann–Whitney *U* = `r f(lb_ir_u_mw, 0)`, *p* `r fp(lb_ir_p_mw)`). A Welch test of the same contrast gave *p* `r fp(lb_ir_p_welch)` and *d* = `r f(lb_d_ir_raw, 2)`. We then applied rarefaction to isolate scar-count effects (@fig-liangbua; `r si("tbl-s7-lb")`).
+
+Scar count accounts for a substantial share of the IR contrast. Raw IR rose with scar count, whereas rarefied IR showed no slope across *k* = 3–6 scars ([@fig-liangbua]a–e). Mean rarefied IR stayed higher for *H. floresiensis* (`r f(lb_rir_hf, 3)` vs `r f(lb_rir_hs, 3)` at *k* = 3), yet *d* dropped to `r f(lb_d_ir_rar, 2)`–`r f(lb_d_ir_k6, 2)` (`r pc(lb_d_ir_rar / lb_d_ir_raw, 0)`%–`r pc(lb_d_ir_k6 / lb_d_ir_raw, 0)`% of the raw value), with Welch *p* = `r f(lb_rir_p_k6, 3)`–`r f(lb_rir_p, 3)` and 95% bootstrap intervals crossing zero at *k* = 3–5 ([@fig-liangbua]l). By contrast, ER showed no scar-count trend before or after rarefaction ([@fig-liangbua]f–j). The original Mann–Whitney test on raw ER was not significant (*U* = `r f(lb_er_u_mw, 0)`, *p* `r fp(lb_er_p_mw)`). Welch's *t* test, which we use for all univariate group comparisons (`r mt("sec-stats")`), indicated lower raw ER in *H. floresiensis* (*d* = `r fm(lb_d_er_raw, 2)`, *p* `r fp(lb_er_p_welch)`), and differences of similar size remained after rarefaction (*k* = 3: *d* = `r fm(lb_d_er_rar, 2)`, *p* `r fp(lb_rer_p)`; *k* = 4–6: *d* = `r fm(lb_d_er_k4, 2)` to `r fm(lb_d_er_k6, 2)`, *p* = `r f(lb_rer_p_k4, 3)` to `r f(lb_rer_p_k6, 3)`; [@fig-liangbua]m).
+
+```{r}
+#| label: fig-liangbua
+#| fig-cap: "IR and ER of the 21 multiplatform cores from Liang Bua (10 *H. floresiensis*, 11 *H. sapiens*) [@lin2024], using scars at least 5 mm long. (a–e) IR and (f–j) ER against scar count, raw and rarefied over subsets of *k* = 3–6 scars (all 21 cores retained in every subset; minimum 6 scars). Each point is one core; solid lines are least-squares fits over all 21 cores, grey bands their 95% confidence intervals, and the text above each panel gives the slope and its *p* value. The y axes differ between panels, so the slopes are not comparable between them. (k) Scar count of each core, by group: boxes show the median and interquartile range, whiskers extend to 1.5 times the interquartile range, black dots are group means, and *p* is from Welch's *t* test. (l, m) Cohen's *d* (*H. floresiensis* minus *H. sapiens*) of IR and ER, with 95% bootstrap confidence intervals; the dashed line marks *d* = 0."
+knitr::include_graphics(here::here(targets::tar_read(fig_archaeo, store = here::here("_targets"))[1]))
+```
+
+# Discussion
+
+Both archaeological cases show how omitting spatial geometry or ignoring scar count alters behavioural inference. At Sandinggai, directional indices alone portrayed peripherally exploited cores as widely variable, whereas CPI supported centripetal aiming at the group level, although many single cores could not be distinguished from random inward flaking. At Liang Bua, controlling for scar count reduced the IR difference by a third to a half, and lower ER in *H. floresiensis* appeared only at larger subset sizes and depended on the scar-length cutoff (`r si("sec-si-sensitivity")`).
+
+##  What can core scar pattern indices distinguish, and where are their limits?
+
+Because SPI, ER and IR evaluate removal directions alone, different knapping strategies can produce similar values. Applied studies have interpreted low SPI as random [@clarkson2006], opposed [@bretzke2012evaluating], centripetal, orthogonal or multipolar [@lombao2023technological], and multidirectional flaking [@cao2025lithic], yet both opposed and centripetal removals yield low SPI (@fig-gradients).
+
+For centripetal flaking, directional indices and CPI measure complementary components. SPI responds to directional cancellation, which depends on perimeter coverage and scar steepness (on unifacial cores, steeper scars align more closely in three-dimensional space). CPI directly measures whether each scar aims towards the centre. At Sandinggai, rarefied SPI varied widely across cores whose mean CPI exceeded the average of a random inward reference, and it rose with the concentration of starting points around the outline (ρ = `r f(cr_conc_rho_sdg, 2)`; `r mt("sec-results-cpipra")`). Read jointly, high CPI with low SPI indicates centripetal flaking from much of the perimeter, high CPI with high SPI indicates centripetal flaking from a restricted arc, and a high share of scars with CPI near 90° indicates chordal edge removals. Because the correlation rests on `r cr_sdg_n` cores and was not significant on the experimental cores, start-point concentration should be reported beside SPI when this reading is applied.
+
+By anchoring removals to the core's plane of intersection, CPI and PRA quantify the criteria of Boëda [-@boedaDebitageDiscoideDebitage1993; -@boeda1995levallois] as continuous variables. In discoidal systems, the balance between centripetal and chordal detachments underpins the distinction between Discoid debitage *sensu stricto* and *sensu lato* [@mourre2003; @deschamps2010; @thiebaut2013], and @slimak2003 defines pseudo-Levallois points by striking axes intermediate between the two. Mean CPI and its GMD place this continuum on a measurable scale. Testing whether they separate Discoid *sensu stricto* from *sensu lato* requires a reference collection dominated by chordal removals, which our experimental sample lacks.
+
+Four limits apply to CPI and PRA. First, both require an identifiable plane of intersection and peripheral starting points. Second, the experimental sample includes only `r n_disc` discoidal cores by a single knapper, so the separation of centripetal from chordal removals is shown only on the synthetic gradients. Third, the summaries changed little when up to half of the starting points were truncated, but direction errors above 5° and a plane tilt of 10° weakened detection of the PRA GMD difference and increased false CPI differences (`r si("tbl-s8-robust")`). A scar-length cutoff of `r lb_T_high` mm changed the Levallois–discoidal result and left neither raw difference at Liang Bua significant (`r si("tbl-s8-len-lb")`). Fourth, @ranhorn2019evaluating and @zhao2026earliest measured inclination from planes fitted to whole scar surfaces, and the two approaches have not yet been compared.
+
+## When can cores with unequal scar counts be validly compared?
+
+Raw SPI, ER, IR and the SP-SPHARM power spectrum shift systematically with scar count, and both the direction and magnitude of bias vary by flaking pattern. This confirms the caution of @lin2024 regarding IR and extends it to the other three measures. Fixed-size subset averaging (U-statistics) separates scar arrangement from scar count without dividing by scar count or entering it as a covariate. Covariate adjustment fails here for two reasons: no single slope corrects pattern-dependent bias, and scar count itself reflects reduction strategy and intensity because overlapping removals erase earlier scars unevenly [@lombao2019effects]; experimental Levallois cores, for example, preserve more preparation scars than discoidal cores. Subset averaging standardises each estimate's sample size while preserving scar count as an independent variable. It assumes that scars on a core behave as draws from one flaking pattern; where multi-stage reduction alters scar proportions across stages, reporting scar count alongside rarefied metrics remains essential.
+
+At Liang Bua, separating these two variables refines the behavioural comparison of @lin2024. Part of the higher raw IR on *H. floresiensis* cores reflected their `r pc(lb_n_hf / lb_n_hs - 1, 0)`% higher scar count, which may itself indicate more rotations or longer reduction. Once scar count is controlled, the IR contrast diminishes and loses conventional significance, although a modest residual difference remains plausible given the small sample (*n* = 10 vs 11). Conversely, lower ER on *H. floresiensis* cores is unaffected by scar count and reaches significance at larger subset sizes (*k* = 4–6), suggesting less axial alignment of removals in *H. floresiensis*. This difference was not significant in the original Mann–Whitney test or at *k* = 3. It did not survive Holm adjustment across *k* = 3–6 (smallest adjusted *p* `r fp(lb_rer_holm_min)`), although the adjustment is conservative for these overlapping subsets, and it disappeared when the scar-length cutoff was raised to `r lb_T_high` mm (`r si("tbl-s8-len-lb")`). We therefore treat it as a hypothesis to test with larger samples.
+
+Subset averaging also answers the main sample-size question raised by @lin2024: once estimator expectations are invariant to scar count, cores with few scars can be compared without bias, although with less precision. Rarefied SPI, ER and IR require at least the chosen subset size [minimum three scars, as in @clarkson2006], while the summaries of CPI and PRA and rarefied SP-SPHARM require three scars. Because estimation variance still declines with scar count, group comparisons require heteroscedasticity-robust Welch-type tests.
+
+The two forms of SP-SPHARM serve different purposes. The power spectrum describes the scars recorded on each core in the same framework as core morphology [@spharmlithic2027]. Because its expected value changes with scar count, it suits comparisons of groups with similar scar counts, such as the Sandinggai core types, where it and the direction-only version of rarefied SP-SPHARM explained almost the same share of variation (`r mt("sec-results-scarcount")`). Rarefied SP-SPHARM can compare groups whose scar counts differ. Its direction-only version describes the directional relationships among scars, and its full version adds their spatial relationships, which were needed to separate multiplatform from Levallois and bidirectional cores (@tbl-pairwise). The added features can also dilute a difference in directions: at Sandinggai and Liang Bua they accounted for most of the variation among cores but differed less between groups, so the full version explained less variation than the direction-only version (`r si("sec-si-sdg-jamt")`). The version should therefore be chosen from the research question before the analysis, and the rarefied indices and the summaries of CPI and PRA then show where groups differ.
+
+## How do these findings guide lithic workflows and archaeological measurement more broadly?
+
+@fig-workflow summarises an analytical sequence we recommend for linking technological questions to methods to answer them. After recording scar starting and end points [@ye2025workflow], analysts can choose metrics well-matched to their technological questions: rarefied SPI for unidirectional consistency, rarefied ER for axial alignment, and rarefied IR for three-dimensional spread. For cores with a plane of intersection, add the mean and GMD of CPI (centripetal versus chordal aiming) and PRA (inclination and its variability). Use rarefied SP-SPHARM to test overall differences, the direction-only version for questions about directional relationships and the full version for questions that also involve spatial relationships, followed by univariate indices to identify the differing geometry [@spharmlithic2027]. We recommend against comparing raw indices across assemblages with unequal scar counts. Instead, report scar count separately alongside subset size and scar-length cutoff, and use Welch-type tests when group variances differ.
+
+```{r}
+#| label: fig-workflow
+#| fig-cap: "Workflow for quantifying the scar patterns of cores. After the starting point and removal direction of each scar have been recorded, use rarefied SPI, ER and IR to describe the directional relationships among scars on all cores, use the core-level means and Gini's mean differences of CPI and PRA to describe the spatial relationships on cores with a plane of intersection, and use rarefied SP-SPHARM to compare the overall scar patterns of groups of cores. Function names refer to the R package spharmlithic."
+knitr::include_graphics(here::here("figures", "fig_practical_workflow.png"))
+```
+
+Our workflow is based on three questions that we have addressed with data generated by a known process: 
+
+(1) Does a measure respond to the feature it is meant to capture and to no other? 
+
+(2) Does its expected value change with the number of scars? 
+
+(3) Could the difference of the observed magnitude arise in a simulation matched to the study design? 
+
+These questions are not specific to scar patterns. Many archaeological measures summarise a variable number of observations, and what they appear to show can depend on that number: palynological richness is comparable only when pollen counts are standardised to the same number of grains [@birks1992use], measures of taxonomic abundance in faunal assemblages are influenced by sample size [@lyman2008quantitative], and summed probability distributions of radiocarbon dates can show misleading features when the dates are few [@williams2012use; @shennan2013regional]. The same three questions can be asked of such measures before they are used to compare units, as a practical form of the attention to uncertainty and bias called for in recent assessments of archaeological science [@crema2025statistical; @vaiglova2025can; @cortellnicolau2025assessing].
+
+# Conclusions
+
+Building on @clarkson2006, @lin2024 and @spharmlithic2027, we evaluated what three-dimensional core scar pattern measures indicate and when cores can be compared validly. Directional indices (SPI, ER and IR) capture directional concentration but cannot register centripetal flaking and react to scar inclination. Our new indices, CPI and PRA, quantify centripetality and inclination relative to the core's plane of intersection, while rarefied SP-SPHARM compares overall directional and spatial organisation. Averaging directional indices and SP-SPHARM over fixed-size subsets of scars, and summarising CPI and PRA over single scars or pairs of different scars, removes systematic scar-count bias while retaining real group differences. At Sandinggai, CPI registered centripetal aiming that directional indices miss and, at the group level, agreed with the typological classification of the cores. At Liang Bua, controlling for scar count reduced the standardised IR difference by `r pc(1 - lb_d_ir_k6 / lb_d_ir_raw, 0)`%–`r pc(1 - lb_d_ir_rar / lb_d_ir_raw, 0)`%, whereas lower ER in *H. floresiensis* appeared only at larger subset sizes and depended on the scar-length cutoff. More broadly, measures that summarise a variable number of observations, in lithic analysis and beyond, can be tested in the same way before they are used to compare archaeological units. Such tests compare a measure with patterns known by construction and with simulations matched to the study design. All methods are available in the open-source R package `spharmlithic` for direct use on existing scar-vector data sets [@R-spharmlithic]. Future work should quantify inter-observer error in scar vector recording and automate scar extraction for large-scale assemblage comparisons.
+
+# CRediT authorship contribution statement {.unnumbered}
+
+Pei-Yuan Xiao: conceptualization, data curation, formal analysis, investigation, methodology, software, validation, visualization, funding acquisition, and writing—original draft; Hao Li: funding acquisition, resources, supervision, and writing—review and editing; Ben Marwick: conceptualization, methodology, software, formal analysis, supervision, validation, and writing—review and editing.
+
+# Funding {.unnumbered}
+
+This work was financially supported by the Archaeological Talent Promotion Program of China (No. 2025–198, to H.L.), the National Natural Science Foundation of China (Nos. U2574202 and 42471180, to H.L.), and the China Scholarship Council Program for International Students (CSC No. 202504910326, to P.-Y.X.).
+
+# Declaration of competing interest {.unnumbered}
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+# Data availability {.unnumbered}
+
+All data, code and package versions are archived on Zenodo ([[TODO: Zenodo DOI]]); the computational environment is described in `r mt("sec-implementation")` and `r si("sec-si-code")`.
+
+# Acknowledgements {.unnumbered}
+
+We sincerely thank Chris Clarkson (Griffith University) and Sam Lin (University of Wollongong) for their generous sharing of data and their commitment to high-quality, reproducible research, both of which were essential to this study. We also thank Junyi Song (Nanjing University) for valuable discussions during the preparation of this manuscript, and Yiyuan Li (Hunan Provincial Institute of Cultural Relics and Archaeology) for providing access to the Sandinggai specimens examined in this study.
+
+# Declaration of generative AI and AI-assisted technologies in the manuscript preparation process {.unnumbered}
+
+During the preparation of this work, the authors used Claude (Anthropic) and ChatGPT (OpenAI) to improve grammar, clarity, and English fluency, and to assist with editing R code. All AI-generated suggestions were reviewed by the authors, and all final code was independently checked and executed by the authors. These AI tools were not used to generate data, conduct analyses, interpret results, or formulate the research design.
+
+\newpage
+
+# References {.unnumbered}
+
+<!-- The reference list is inserted here for Word output rather than at the very end. -->
+
+::: {#refs}
+:::
+
+\newpage
+
+## Word count
+
+```{r}
+#| label: wordcount
+#| results: asis
+
+src   <- readLines(knitr::current_input(dir = TRUE), warn = FALSE)
+yaml  <- which(grepl("^---\\s*$", src))
+if (length(yaml) >= 2) src <- src[-seq(yaml[1], yaml[2])]
+src   <- paste(src, collapse = "\n")
+src   <- sub("(?s)\n#+ CRediT authorship contribution statement.*$", "", src, perl = TRUE)
+src   <- gsub("(?s)```\\{r\\}.*?```", "", src, perl = TRUE)  
+src   <- gsub("(?s)```\\{=html\\}.*?```", "", src, perl = TRUE)
+src   <- gsub("(?s)<!--.*?-->", "", src, perl = TRUE)        
+src   <- gsub("`r [^`]*`", "0", src)                          
+src   <- gsub("[][#*_()>|]", " ", src, perl = TRUE)          
+words <- length(strsplit(trimws(src), "\\s+")[[1]])
+
+cat(sprintf("Body text, excluding tables, captions and references: **%s words**.\n\n",
+            format(words, big.mark = ",")))
+```
+
+## Colophon
+
+This report was generated on `r Sys.time()` using the following computational environment and dependencies:
+
+```{r}
+#| label: colophon
+#| cache: false
+
+if ("devtools" %in% installed.packages()) devtools::session_info()
+```
+
