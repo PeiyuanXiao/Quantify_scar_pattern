@@ -1637,6 +1637,27 @@ stopifnot(cr_sdg_n == sdgg_n_pe, cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_op
           cr_sdgc_n + cr_sdgf_n == cr_sdg_n,
           isTRUE(all.equal(sort(.cr_sdg$CPI_mean), sort(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"]))))
 
+# Sandinggai, Section 4.2: CPI and PRA of the peripherally exploited cores, read across cores
+.sdg_pe <- merge(cpi_desc[cpi_desc$assemblage == "SDG", ],
+                 sdg_cores[, c("ID", "core_type", "rarefied_SPI")], by = "ID")   # angle_summary + sandinggai_summary
+.sdg_cent <- .sdg_pe$ID[.sdg_pe$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal")]
+sdg_n_med       <- median(.sdg_pe$n_scar)
+sdg_cpi_gmd_med <- median(.sdg_pe$CPI_GMD)
+.sdg_scar <- .rd("scar_angles", "sdg_cpi_pra_per_scar.csv")                     # results/scar_angles/sdg_cpi_pra_per_scar.csv
+.sdg_scar <- .sdg_scar[.sdg_scar$ID %in% .sdg_pe$ID, ]
+.mix <- function(x, lo, hi) any(x <= lo, na.rm = TRUE) && any(x >= hi, na.rm = TRUE)
+.sdg_mix     <- tapply(.sdg_scar$CPI, .sdg_scar$ID, .mix, lo = 120, hi = 165)   # near-edge and near-centre removals on one core
+.sdg_mix_pra <- tapply(.sdg_scar$PRA, .sdg_scar$ID, .mix, lo = 15, hi = 45)     # near-parallel and steep removals on one core
+sdg_n_mixed      <- sum(.sdg_mix)
+sdg_n_mixed_c    <- sum(.sdg_mix[names(.sdg_mix) %in% .sdg_cent])
+sdg_n_mixed_pra  <- sum(.sdg_mix_pra)
+sdg_share135_med <- median(tapply(.sdg_scar$CPI, .sdg_scar$ID, function(x) mean(x > 135, na.rm = TRUE)))
+.sdg_ct          <- cor.test(.sdg_pe$rarefied_SPI, .sdg_pe$CPI_mean, method = "spearman", exact = FALSE)
+sdg_rho_spi_cpi  <- unname(.sdg_ct$estimate)
+sdg_p_spi_cpi    <- .sdg_ct$p.value
+stopifnot(nrow(.sdg_pe) == sdgg_n_pe, length(.sdg_cent) == cr_sdgc_n,
+          length(unique(.sdg_scar$ID)) == sdgg_n_pe)
+
 # S: random inward reference for mean CPI, core by core (supplementary table tbl-cpiref)
 cr_sdg_beyond_s05 <- .crs("SDG peripheral", "beyond_step05")          # results/cpi_reference/cpi_reference_summary.csv
 cr_sdg_beyond_s25 <- .crs("SDG peripheral", "beyond_step25")
