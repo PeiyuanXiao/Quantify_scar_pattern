@@ -91,7 +91,7 @@ list(
     fig_assets_dir,
     "figures/figure_assets",
     format = "file",
-    description = "Input: schematic PNG assets for Fig. 1"
+    description = "Input: schematic assets (gradient sketches; plan views of Figs 3 and 4 from analysis/scripts/fig_cpi_specimens.py)"
   ),
 
   # ---- 1. Core parameters: fabric, CPI and PRA -------------------------------
@@ -136,9 +136,9 @@ list(
   ),
   tar_target(
     fig_angles,
-    unit_fig_angles(scar_angles, angle_summary),
+    unit_fig_angles(scar_angles, angle_summary, fig_assets_dir),
     format = "file",
-    description = "Stage 1/9: Figure -- CPI and PRA of the EXP peripheral cores (Levallois vs Discoid)"
+    description = "Stage 1/9: Figure -- CPI and PRA of the EXP peripheral cores (Levallois vs Discoid), with four plan views"
   ),
 
   # ---- 2. Isotropic null baseline and specimen verdicts ----------------------
@@ -299,6 +299,12 @@ list(
     unit_sdg_jamt_check(sandinggai_summary, raw_scar_xlsx, raw_sdg_metric, pm_check),
     format = "file",
     description = "Stage 6/9: factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA, W*d)"
+  ),
+  tar_target(
+    fig_sandinggai,
+    unit_fig_sandinggai(scar_angles, angle_summary, fig_assets_dir),
+    format = "file",
+    description = "Stage 6/9: Figure -- CPI and PRA of the Sandinggai peripheral cores, with four plan views"
   ),
 
   # ---- 7. Liang Bua case study (Fig. 3) --------------------------------------
@@ -510,6 +516,7 @@ list(
       sandinggai_groups,
       cpi_reference,
       sdg_jamt_check,
+      fig_sandinggai,
       liangbua_vectors,
       liangbua_replication,
       liangbua_groups,

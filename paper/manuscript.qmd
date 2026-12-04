@@ -312,7 +312,7 @@ Levallois and discoidal cores did not differ detectably in mean CPI (difference 
 ```{r}
 #| label: fig-angles
 #| fig-cap: !expr paste0("CPI and PRA of the experimental discoidal (*n* = ", n_disc, ") and Levallois (*n* = ", n_lev, ") cores. (a) Mean CPI against the Gini's mean difference (GMD) of CPI; (b) mean PRA against PRA GMD. Each point is one core. The box plots beside each axis show that summary for the two types, with whiskers at 1.5 times the interquartile range, open circles beyond them and black dots marking means; *p* values are from Welch's *t* test. Cores with a higher mean CPI have a lower CPI GMD, because CPI cannot exceed 180°. Below, four of the ringed cores in plan view, projected onto the plane fitted to the outline: arrows run from the start to the end of each scar, solid on one side of the plane and dashed on the other, and are coloured by the PRA of the scar. The black dot is the centre of the outline, and the values under each core are mean / GMD.")
-knitr::include_graphics(here::here("figures", "fig_cpi_experimental.png"))
+knitr::include_graphics(here::here("figures", "fig_angles.png"))
 ```
 
 At Sandinggai, CPI and PRA showed that cores were flaked towards the centre, but that the removals on most cores varied widely in aim and inclination. On the median core, `r pc(sdg_share135_med, 0)`% of removals aimed closer to the centre than along the edge (CPI above 135°). Yet on `r sdg_n_mixed` of the `r sdgg_n_pe` peripherally exploited cores, including `r sdg_n_mixed_c` of the `r cr_sdgc_n` classified as centripetal [@li2022continuous], removals that ran close to the edge (CPI of 120° or less) occurred alongside removals aimed almost at the centre (CPI of 165° or more; median CPI GMD `r f(sdg_cpi_gmd_med, 0)`°; @fig-sandinggai; `r si("tbl-sdgcores")`). On `r sdg_n_mixed_pra` cores, removals nearly parallel to the plane of intersection (PRA of 15° or less) occurred alongside steep ones (PRA of 45° or more). With a median of `r f(sdg_n_med, 0)` scars per core, the mean and GMD of a single core are imprecise, so we summarise them across cores. Rarefied SPI on the same cores was not correlated with mean CPI (Spearman's ρ = `r f(sdg_rho_spi_cpi, 2)`; *p* `r fp(sdg_p_spi_cpi)`).
@@ -320,7 +320,7 @@ At Sandinggai, CPI and PRA showed that cores were flaked towards the centre, but
 ```{r}
 #| label: fig-sandinggai
 #| fig-cap: !expr paste0("CPI and PRA of the ", sdgg_n_pe, " peripherally exploited cores from Sandinggai, by the type recorded by @li2022continuous. (a) Mean CPI against CPI GMD; the dashed line marks 30°, the GMD of removals spread evenly between aiming at the centre and running along the edge on a circular outline (@sec-cpi-ref). (b) Mean PRA against PRA GMD; cores with a low mean PRA also have a low PRA GMD, because PRA cannot fall below 0°. Each point is one core, and no groups are compared. Below, four cores classified as centripetal in plan view, ordered by mean CPI and drawn as in @fig-angles.")
-knitr::include_graphics(here::here("figures", "fig_cpi_sandinggai.png"))
+knitr::include_graphics(here::here("figures", "fig_sandinggai.png"))
 ```
 
 Outline shape alone did not explain why removals aimed towards the centre. Mean CPI exceeded the mean of the outline-specific random inward reference on every experimental and Sandinggai core. It also exceeded the upper bound of that reference on all `r cr_disc_n + cr_lev_n` experimental cores (`r si("tbl-cpiref")`).

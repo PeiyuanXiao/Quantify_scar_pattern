@@ -1365,8 +1365,8 @@ si_tbl_worked2$reading <- unname(.si_rd[si_tbl_worked$reading])
 # (fp(), f()) and checked against the text of the figure. Cells below 95% or with a
 # cross are bold. Shares are whole percentages except where 200 replicates give a
 # half (99.5%), as in the figure.
-.si_rb_cols <- c(CPI_mean = "CPI mean: no difference", CPI_GMD = "CPI GMD: no difference",
-                 PRA_mean = "PRA mean: no difference", PRA_GMD = "PRA GMD: Levallois higher",
+.si_rb_cols <- c(CPI_mean = "CPI mean: no detectable difference", CPI_GMD = "CPI GMD: no detectable difference",
+                 PRA_mean = "PRA mean: no detectable difference", PRA_GMD = "PRA GMD: Levallois higher",
                  SDG = "Sandinggai: all cores CPI mean > 90°")
 .si_rb_al <- .si_read("sens_scar_length", "angles_levdisc.csv")     # results/sens_scar_length/angles_levdisc.csv
 .si_rb_as <- .si_read("sens_scar_length", "angles_sdg_ranges.csv")  # results/sens_scar_length/angles_sdg_ranges.csv
@@ -1482,8 +1482,8 @@ si_tbl_repro <- data.frame(
                     ", ", mt_n("sec-results-scarcount"), "; Figs ", mt_n("fig-angles"), " and ",
                     mt_n("fig-scarcount"), "b; Tables ", si_n("tbl-s6-drift"), ", ", si_n("tbl-sdgcores"), " and ",
                     si_n("tbl-s8-robust"), ")"),
-             paste0("Rarefied SP-SPHARM, direction-only and full versions (", si("sec-si-sens-spharm"), "; ", si("fig-sens-descriptor"), ")"),
-             paste0("*W*~d~\\* tests among core types (", si("sec-si-sens-spharm"), "; ", si("fig-sens-descriptor"), ")"),
+             "Rarefied SP-SPHARM, direction-only and full versions",
+             "*W*~d~\\* tests among core types",
              paste0("Welch tests and standardised mean differences with bootstrap intervals (Sections ",
                     mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ",
                     mt("fig-liangbua"), "; Tables ", si_n("tbl-angles"), " and ", si_n("tbl-s7-lb"), ")")),
@@ -1494,6 +1494,9 @@ si_tbl_repro <- data.frame(
   agreement = vapply(seq_len(nrow(.si_rp)), .si_rp_agree, ""),
   stringsAsFactors = FALSE)
 si_repro_colnames <- c("Result (where reported)", "spharmlithic function", "Cores", "Agreement")
+# 2026-12-03: SP-SPHARM moved to a separate paper; its two rows leave the table
+si_tbl_repro <- si_tbl_repro[!si_tbl_repro$fun %in% c("`spharm_rarefied()`", "`compare_groups()`"), ]
+stopifnot(nrow(si_tbl_repro) == 5L)
 
 # ---- Sandinggai, the factor tests of JAMT (sdg_jamt_check.R), added 2026-11-20 ------
 # Core type (Core_type_Li_merged with the levels of fewer than 3 cores dropped,
