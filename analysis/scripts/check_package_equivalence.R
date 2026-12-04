@@ -246,7 +246,7 @@ cpi_desc <- readr::read_csv(here::here(BASE, "angle_summary", "cpi_pra_descripti
                             show_col_types = FALSE)
 per_exp <- cpi_desc$ID[cpi_desc$assemblage == "EXP"]
 per_sdg <- cpi_desc$ID[cpi_desc$assemblage == "SDG"]
-stopifnot(length(per_exp) == 26L, length(per_sdg) == 18L)
+stopifnot(length(per_exp) == 26L, length(per_sdg) == 13L)
 
 cat("\n  project side: running the project code in a separate process ...\n")
 proj <- callr::r(project_side, args = list(root = ROOT, old_sha = OLD_SHA,

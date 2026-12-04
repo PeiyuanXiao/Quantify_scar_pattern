@@ -245,8 +245,7 @@ list(
       verdicts,
       rarefaction_demo,
       angle_bias,
-      false_pos_tests,
-      sh_false_pos
+      false_pos_tests
     ),
     format = "file",
     description = "Stage 5/9: Fig. 2 -- random intervals, rarefaction and false positives"

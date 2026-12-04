@@ -3,8 +3,8 @@
 # the first-round analysis of 2026-10-11, with the comparisons cut to EXP
 # Levallois vs EXP Discoid and the Sandinggai peripheral cores read as ranges.
 #
-# Sample: the 26 EXP peripheral cores (Levallois 21, Discoid 5) and the 18
-# Sandinggai peripheral cores, reference of scar_angles.R (centre = area
+# Sample: the 26 EXP peripheral cores (Levallois 21, Discoid 5) and the 13
+# Sandinggai cores classified as centripetal (class "SDG peripheral"), reference of scar_angles.R (centre = area
 # centroid of the outline, plane = its best-fit plane; outline_basis(, 64)).
 # Perturbation of each scar, independently (as the first round): deflection
 # theta = |z| sigma (z ~ N(0, 1)), azimuth psi ~ U(0, 2 pi) in the tangent plane
@@ -13,7 +13,7 @@
 # replicates each.
 # Per replicate: per-scar CPI, PRA (ring_angles()), core mean and GMD
 # (ring_angle_summary()); Welch t, Levallois minus Discoid, for the 4 measures;
-# min and max over the 18 SDG peripheral cores of each measure; the realised
+# min and max over the 13 SDG cores of each measure; the realised
 # deflection of every scar.
 # sigma = 0 must reproduce cpi_pra_descriptive.csv, the per-scar angles and the
 # Levallois - Discoid Welch tests (tbl-angles).
@@ -40,8 +40,8 @@ specs <- specimen_vectors(read_scar_orientation())
 cp_desc <- sens_read("angle_summary", "cpi_pra_descriptive.csv")
 cores <- data.frame(ID = cp_desc$ID,
                     class = ifelse(cp_desc$assemblage == "EXP", paste("EXP", cp_desc$class), "SDG peripheral"))
-stopifnot(nrow(cores) == 44L, sum(cores$class == "EXP Levallois") == 21L,
-          sum(cores$class == "EXP Discoid") == 5L, sum(cores$class == "SDG peripheral") == 18L)
+stopifnot(nrow(cores) == 39L, sum(cores$class == "EXP Levallois") == 21L,
+          sum(cores$class == "EXP Discoid") == 5L, sum(cores$class == "SDG peripheral") == 13L)
 geo <- lapply(cores$ID, function(id) {
   sp <- specs[[id]]
   ob <- outline_basis(id, 64L)
@@ -74,7 +74,7 @@ class_means <- function(cv) do.call(rbind, lapply(CLASSES, function(cl)
 # ---- sigma = 0 -------------------------------------------------------------------------
 cv0 <- core_values(lapply(geo, `[[`, "V"))
 sens_check(all(vapply(SENS_MEAS, function(m) sens_near(cv0[[m]], cp_desc[[m]]), TRUE)),
-      "sigma = 0: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (44 cores)")
+      "sigma = 0: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (39 cores)")
 ps <- rbind(sens_read("scar_angles", "cpi_per_scar.csv")[, c("ID", "CPI", "PRA")],
             filter_sdg(sens_read("scar_angles", "sdg_cpi_pra_per_scar.csv"))[, c("ID", "CPI", "PRA")])
 sens_check(all(vapply(seq_along(geo), function(k) {

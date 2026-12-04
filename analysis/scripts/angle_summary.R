@@ -4,8 +4,8 @@
 # readings per EXP class and per Sandinggai type. Mean and GMD of the ideal
 # models of the two peripheral classes, model by model.
 #
-# Samples: the 26 EXP peripheral cores and the 18 Sandinggai cores with an
-# outline (13 centripetal, 5 core-on-flake), types from SDG_core_metric.xlsx.
+# Samples: the 26 EXP peripheral cores and the 13 Sandinggai cores classified as
+# centripetal with an outline (12 unifacial, 1 bifacial), types from SDG_core_metric.xlsx.
 #
 # Input : results/scar_angles/cpi_per_scar.csv, sdg_cpi_pra_per_scar.csv;
 #         data/raw/SDG_core_metric.xlsx
@@ -43,7 +43,7 @@ core <- scar %>%
             CPI_mean = mean(CPI, na.rm = TRUE), CPI_GMD = gini_md(CPI),
             PRA_mean = mean(PRA), PRA_GMD = gini_md(PRA), .groups = "drop") %>%
   arrange(assemblage, class, type, ID)
-stopifnot(sum(core$assemblage == "EXP") == 26L, sum(core$assemblage == "SDG") == 18L,
+stopifnot(sum(core$assemblage == "EXP") == 26L, sum(core$assemblage == "SDG") == 13L,
           !anyNA(core$type))
 save_result(core, "cpi_pra_descriptive.csv", OUT)
 

@@ -67,10 +67,10 @@ ids_pe_exp <- cp_desc$ID[cp_desc$assemblage == "EXP"]
 ids_lev  <- cp_desc$ID[cp_desc$assemblage == "EXP" & cp_desc$class == "Levallois"]
 ids_disc <- cp_desc$ID[cp_desc$assemblage == "EXP" & cp_desc$class == "Discoid"]
 ids_pe_sdg <- cp_desc$ID[cp_desc$assemblage == "SDG"]
-SDG_PE_TYPES <- c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")
+SDG_PE_TYPES <- c("Unifacial_centripetal", "Bifacial_centripetal")   # classified as centripetal
 ids_pe_sdg_rar <- sdg$ID[sdg$core_type %in% SDG_PE_TYPES]   # the set of the text's rarefied SPI range
 stopifnot(length(ids_exp) == 58L, length(ids_sdg) == 49L, length(ids_lev) == 21L, length(ids_disc) == 5L,
-          length(ids_pe_sdg) == 18L, setequal(ids_pe_sdg, ids_pe_sdg_rar))
+          length(ids_pe_sdg) == 13L, setequal(ids_pe_sdg, ids_pe_sdg_rar))
 
 SPECS <- lapply(T_SET, function(T) specimen_vectors(raw[raw$L > T & raw$ID %in% c(ids_exp, ids_sdg), , drop = FALSE]))
 names(SPECS) <- T_SET
@@ -162,7 +162,7 @@ ang_scar <- rbind(data.frame(ID = cps$ID, class = paste("EXP", cps$cls), CPI = c
                   data.frame(ID = sps$ID, class = "SDG peripheral", CPI = sps$CPI, PRA = sps$PRA, L = sps$L))
 sens_check(setequal(unique(cps$ID), ids_pe_exp) && setequal(unique(sps$ID), ids_pe_sdg) &&
         all(vapply(unique(ang_scar$ID), function(i) sens_near(ang_scar$L[ang_scar$ID == i], specs0[[i]]$L), TRUE)),
-      "per-scar CPI/PRA tables: 26 EXP + 18 SDG cores, lengths = scar table")
+      "per-scar CPI/PRA tables: 26 EXP + 13 SDG cores, lengths = scar table")
 ang_cores <- function(T) {
   s <- ang_scar[ang_scar$L > T, ]
   do.call(rbind, lapply(unique(s$ID), function(i) {
@@ -186,11 +186,11 @@ for (T in T_SET) {
   rr <- rar_sdg_pe(T)
   if (T == 0) {
     ref <- cp_desc[match(cores$ID, cp_desc$ID), ]
-    sens_check(nrow(cores) == 44L && all(vapply(SENS_MEAS, function(m) sens_near(cores[[m]], ref[[m]]), TRUE)) &&
+    sens_check(nrow(cores) == 39L && all(vapply(SENS_MEAS, function(m) sens_near(cores[[m]], ref[[m]]), TRUE)) &&
             identical(cores$n_scar, as.integer(ref$n_scar)),
-          "T = 0: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (44 cores)")
-    sens_check(sens_near(rr$rarefied_SPI, sdg_cores0$rarefied_SPI[match(rr$ID, sdg_cores0$ID)]) && nrow(rr) == 18L,
-          "T = 0: rarefied SPI of the 18 SDG peripheral cores = sdg_cores.csv")
+          "T = 0: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (39 cores)")
+    sens_check(sens_near(rr$rarefied_SPI, sdg_cores0$rarefied_SPI[match(rr$ID, sdg_cores0$ID)]) && nrow(rr) == 13L,
+          "T = 0: rarefied SPI of the 13 SDG centripetal cores = sdg_cores.csv")
   }
   for (m in SENS_MEAS) {
     a <- cores[[m]][cores$class == "EXP Levallois"]; b <- cores[[m]][cores$class == "EXP Discoid"]

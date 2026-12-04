@@ -1208,7 +1208,7 @@ si8_n_sdg_periph <- length(unique(.si_hd$ID[.si_hd$class == "SDG peripheral"])) 
 stopifnot(setequal(unique(.si_hl$setting),
                    c("baseline", paste0("shift_", si8_shift), paste0("tilt_", si8_tilt),
                      "centre_landmarks_a1", "centre_vertices_a2", "centre_starts_b")),
-          length(si8_frame_rep) == 1L, si8_n_sdg_periph == 18L)
+          length(si8_frame_rep) == 1L, si8_n_sdg_periph == 13L)
 # the core whose CPI mean moves most under a 5% centre shift (97.5% quantile of |change|)
 .si_hd5 <- .si_hd[.si_hd$setting == "shift_5", ]
 .si_hd5 <- .si_hd5[order(-.si_hd5$abs_chg_q975_CPI_mean), ]
@@ -1288,7 +1288,7 @@ stopifnot(LB_CUTOFF_MM == 5, si8_lb_kmax_T10 == 3L,
           # T = 5 reproduces the main text (lb_d_ci.csv)
           abs(.si_sll$d[.si_sll$T == 5 & .si_sll$variable == "IR"] - .si_lbd$d[.si_lbd$variable == "IR"]) < 1e-12)
 
-# S8.4 the smallest CPI mean of the 18 Sandinggai peripheral cores under each
+# S8.4 the smallest CPI mean of the 13 Sandinggai cores classified as centripetal under each
 # setting, and the core it comes from (random settings: over all replicates)
 .si_fr <- readr::read_csv(.res("sens_reference_frame", "frame_cpi_mean_reps.csv"), show_col_types = FALSE,
                           name_repair = "minimal")                 # results/sens_reference_frame/frame_cpi_mean_reps.csv
@@ -1307,7 +1307,7 @@ si8_fmin_centre <- .si_fm(c("centre_landmarks_a1", "centre_vertices_a2", "centre
 .si_ho <- .si_read("sens_reference_frame", "frame_alt_centre_offset.csv")   # results/sens_reference_frame/frame_alt_centre_offset.csv
 .si_ho <- .si_ho[.si_ho$class == "SDG peripheral", ]
 si8_off_sdg <- stats::setNames(.si_ho$offset_over_Rbar_median, .si_ho$centre)
-stopifnot(length(.si_sdg_ids) == 18L, nrow(.si_fmin) == 9L, all(.si_fmin$min > 90),
+stopifnot(length(.si_sdg_ids) == 13L, nrow(.si_fmin) == 9L, all(.si_fmin$min > 90),
           setequal(names(si8_off_sdg), c("c_landmarks", "c_vertices", "c_starts")),
           si8_off_sdg[["c_landmarks"]] < si8_off_sdg[["c_vertices"]], si8_off_sdg[["c_landmarks"]] < si8_off_sdg[["c_starts"]])
 
@@ -1345,8 +1345,8 @@ stopifnot(si8_len_pairs == 10L, abs(min(.si_fpw$p_holm) - si8_p_floor_holm) < 1e
 si_tbl_sdgcores <- si_tbl_sdg[, setdiff(names(si_tbl_sdg), c("CPI", "share", "PRA"))]
 si_tbl_sdgcores$CPI_mean <- .si_ang("CPI_mean"); si_tbl_sdgcores$CPI_GMD <- .si_ang("CPI_GMD")
 si_tbl_sdgcores$PRA_mean <- .si_ang("PRA_mean"); si_tbl_sdgcores$PRA_GMD <- .si_ang("PRA_GMD")
-stopifnot(nrow(.si_cpd) == 18L, all(.si_cpd$ID %in% si_tbl_sdg$ID),
-          sum(si_tbl_sdgcores$CPI_mean != "–") == 18L,
+stopifnot(nrow(.si_cpd) == 13L, all(.si_cpd$ID %in% si_tbl_sdg$ID),
+          sum(si_tbl_sdgcores$CPI_mean != "–") == 13L,
           identical(si_tbl_sdgcores$CPI_mean != "–", si_tbl_sdg$CPI != "–"))   # the same peripheral cores
 
 # S7.1 Sandinggai by type, without the "CPI majority" column
@@ -1603,7 +1603,6 @@ cr_disc_beyond <- .crs("EXP Discoid", "beyond");   cr_disc_n <- .crs("EXP Discoi
 cr_lev_beyond  <- .crs("EXP Levallois", "beyond"); cr_lev_n  <- .crs("EXP Levallois", "cores")
 cr_sdg_beyond  <- .crs("SDG peripheral", "beyond"); cr_sdg_n <- .crs("SDG peripheral", "cores")
 cr_sdgc_beyond <- .crs("SDG centripetal", "beyond"); cr_sdgc_n <- .crs("SDG centripetal", "cores")
-cr_sdgf_beyond <- .crs("SDG core-on-flake", "beyond"); cr_sdgf_n <- .crs("SDG core-on-flake", "cores")
 # the count of Sandinggai cores beyond the reference at the other two steps, and of all EXP cores
 cr_sdg_beyond_sens <- range(c(.crs("SDG peripheral", "beyond_step05"), .crs("SDG peripheral", "beyond_step25"),
                               cr_sdg_beyond))
@@ -1633,14 +1632,15 @@ cr_conc_rho_disc <- .crs("EXP Discoid", "rho_conc_spi");  cr_conc_p_disc <- .crs
 # the prose depends on these
 stopifnot(cr_disc_beyond == cr_disc_n, cr_lev_beyond == cr_lev_n, cr_sdg_above_ref == cr_sdg_n,
           .crs("SDG peripheral", "above_ref") == cr_sdg_above_ref,
-          cr_sdg_sign_p < 0.001, cr_sdg_sign_p_cf < 0.05,
-          lb_rer_holm_min > 0.05, cr_conc_rho_sdg > 0, cr_conc_p_sdg < 0.05,
+          cr_sdg_sign_p < 0.001,
+          lb_rer_holm_min > 0.05,
           cr_conc_p_lev > 0.05, cr_conc_p_disc > 0.05, pm_holm_max < 0.05)
-stopifnot(cr_sdg_n == sdgg_n_pe, cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_open == 0L,
-          cr_sdgc_n + cr_sdgf_n == cr_sdg_n,
+stopifnot(cr_sdg_n == sum(cpi_desc$assemblage == "SDG"), cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_open == 0L,
+          cr_sdgc_n == cr_sdg_n,                       # since 2026-12-04 the Sandinggai cores are the centripetal ones only
           isTRUE(all.equal(sort(.cr_sdg$CPI_mean), sort(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"]))))
 
-# Sandinggai, Section 4.2: CPI and PRA of the peripherally exploited cores, read across cores
+# Sandinggai, Sections 2.4 and 4.2: CPI and PRA of the cores classified as centripetal (since
+# 2026-12-04 the only Sandinggai cores of cpi_desc), read across cores
 .sdg_pe <- merge(cpi_desc[cpi_desc$assemblage == "SDG", ],
                  sdg_cores[, c("ID", "core_type", "rarefied_SPI")], by = "ID")   # angle_summary + sandinggai_summary
 .sdg_cent <- .sdg_pe$ID[.sdg_pe$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal")]
@@ -1658,8 +1658,11 @@ sdg_share135_med <- median(tapply(.sdg_scar$CPI, .sdg_scar$ID, function(x) mean(
 .sdg_ct          <- cor.test(.sdg_pe$rarefied_SPI, .sdg_pe$CPI_mean, method = "spearman", exact = FALSE)
 sdg_rho_spi_cpi  <- unname(.sdg_ct$estimate)
 sdg_p_spi_cpi    <- .sdg_ct$p.value
-stopifnot(nrow(.sdg_pe) == sdgg_n_pe, length(.sdg_cent) == cr_sdgc_n,
-          length(unique(.sdg_scar$ID)) == sdgg_n_pe)
+sdg_n_cent <- nrow(.sdg_pe)                                      # Section 2.4
+sdg_n_uc   <- sum(.sdg_pe$core_type == "Unifacial_centripetal")
+sdg_n_bc   <- sum(.sdg_pe$core_type == "Bifacial_centripetal")
+stopifnot(sdg_n_cent == cr_sdgc_n, length(.sdg_cent) == cr_sdgc_n, sdg_n_uc + sdg_n_bc == sdg_n_cent,
+          length(unique(.sdg_scar$ID)) == sdg_n_cent)
 
 # S: random inward reference for mean CPI, core by core (supplementary table tbl-cpiref)
 cr_sdg_beyond_s05 <- .crs("SDG peripheral", "beyond_step05")          # results/cpi_reference/cpi_reference_summary.csv

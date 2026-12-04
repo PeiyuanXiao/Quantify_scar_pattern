@@ -29,8 +29,9 @@
 #    1 for starts at one point. It is compared with rarefied SPI (computed here
 #    on the same scars) by Spearman's rank correlation.
 #
-# Samples: the 26 EXP peripheral cores (Discoid and Levallois) and the 18
-# Sandinggai peripheral cores, read in the frames of scar_angles.R.
+# Samples: the 26 EXP peripheral cores (Discoid and Levallois) and the 13
+# Sandinggai cores classified as centripetal, read in the frames of scar_angles.R.
+# ("SDG peripheral" and "SDG centripetal" hold the same 13 cores since 2026-12-04.)
 #
 # Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv,
 #         data/raw/SDG_core_metric.xlsx; results/scar_angles/cpi_per_scar.csv,
@@ -62,7 +63,7 @@ cores <- bind_rows(
   cpi_sdg %>% distinct(ID) %>%
     mutate(class = sdg_types$core_type[match(ID, sdg_types$ID)], assemblage = "SDG")
 ) %>% select(assemblage, ID, class)
-stopifnot(sum(cores$assemblage == "EXP") == 26L, sum(cores$assemblage == "SDG") == 18L)
+stopifnot(sum(cores$assemblage == "EXP") == 26L, sum(cores$assemblage == "SDG") == 13L)
 obs_cpi <- bind_rows(cpi_exp %>% select(ID, scar, CPI), cpi_sdg %>% select(ID, scar, CPI))
 
 # ---- geometry in the plane of the outline -------------------------------------
@@ -186,8 +187,7 @@ summ <- bind_rows(
   grp(ref %>% filter(assemblage == "EXP", class == "Discoid"), "EXP Discoid"),
   grp(ref %>% filter(assemblage == "EXP", class == "Levallois"), "EXP Levallois"),
   grp(ref %>% filter(assemblage == "SDG"), "SDG peripheral"),
-  grp(ref %>% filter(assemblage == "SDG", class != "Core_on_flake"), "SDG centripetal"),
-  grp(ref %>% filter(assemblage == "SDG", class == "Core_on_flake"), "SDG core-on-flake"))
+  grp(ref %>% filter(assemblage == "SDG", class != "Core_on_flake"), "SDG centripetal"))
 save_result(summ, "cpi_reference_summary.csv", OUT)
 
 print(summ, width = Inf)

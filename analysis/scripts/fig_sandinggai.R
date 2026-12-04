@@ -1,32 +1,34 @@
-# fig_sandinggai.R -- Figure 4: CPI and PRA of the peripherally exploited cores
-# from Sandinggai (fig-sandinggai of the manuscript).
+# fig_sandinggai.R -- Figure 4: CPI and PRA of the Sandinggai cores classified as
+# centripetal (fig-sandinggai of the manuscript).
 #
-#   Double column, 190 mm wide like every figure of the paper, with the shared
-#   theme and helpers of R/palette.R. Laid out as fig_angles.R, without box
-#   plots or tests: no groups are compared.
-#   Top: a key of the core types recorded by Li et al. (2022), then two scatter
-#   panels, one point per core:
-#     a  CPI mean against CPI GMD, with a dashed line at 30 deg: the GMD of
-#        removals spread evenly between aiming at the centre and running along the
-#        edge on a circular outline (CPI uniform on 90-180 deg; manuscript
-#        Section 3.1.3),
+#   Double column, with the shared theme and helpers of R/palette.R. The cores classified as centripetal by
+#   Li et al. (2022) (unifacial and bifacial centripetal); no groups are compared.
+#   Left column, one point per core (COL_SDG, shape 16, opacity 0.8):
+#     a  CPI mean against CPI GMD,
 #     b  PRA mean against PRA GMD,
-#   each core value computed from its scars (GMD = gini_md()). Points in COL_SDG,
-#   one shape per type (square, diamond, circle), opacity 0.8; the four specimens
-#   drawn below are ringed in black and numbered.
-#   Axes: the range of the core values, 6% of it added on x and 9% on y (y of a
-#   widened to take the 30 deg line if needed).
-#   Bottom: four cores classified as centripetal in plan view (R/plan_views.R),
-#   numbered as in the panels, with their type, number of scars, and mean / GMD
-#   of CPI and PRA; then the PRA colour bar and the line key of the plan views.
+#     each core value computed from its scars (GMD = gini_md()).
+#   Right column, c: four of the cores, one row each, for display (not marked in
+#   a and b). In each row: a photograph of the core (MODEL_FILE, supplied by the
+#   authors; an empty frame until then) in a box as large as the plan view with
+#   its strip; the PRA colour strip (0 deg at the foot, 90 deg at the top, the
+#   ramp of the arrows), labelled in every row; the plan view (R/plan_views.R
+#   assets, viewed from the face with more scars); at the right, the mean and GMD
+#   of CPI and of PRA, each name on a line above its two values.
+#   The frames of a and b are square and flush with the rows of c: the top of a
+#   with the top of the first row; the rows of c are spread so that the foot of
+#   the last row is level with the foot of the axis title of b.
+#   The width of the figure follows from these (wider than the 190 mm of the
+#   other figures).
+#   Axes of a and b: the range of the core values, 6% of it added on x and 9% on y.
 #
 # Input : results/scar_angles/sdg_cpi_pra_per_scar.csv; the core values are
 #         checked against results/angle_summary/cpi_pra_descriptive.csv (block
 #         SDG); figures/figure_assets/cpi_specimens.csv and cpi_<specimen>.png
-#         (the plan views, drawn by analysis/scripts/fig_cpi_specimens.py)
+#         (the plan views, drawn by analysis/scripts/fig_cpi_specimens.py);
+#         figures/figure_assets/model_<specimen>.png if present (photographs)
 # Output: figures/fig_sandinggai.png (600 dpi);
 #         results/fig_sandinggai/fig_sandinggai_values.csv (the core values drawn,
-#         with the number of each specimen shown)
+#         with the row of c of each core shown there)
 # Seed  : none
 
 source("analysis/scripts/setup.R")
@@ -37,181 +39,196 @@ suppressPackageStartupMessages({
 })
 
 FIGURE <- "fig_sandinggai"                                         # rows of cpi_specimens.csv
-TYPES  <- c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")
-LABELS <- c(Unifacial_centripetal = "Unifacial centripetal",
-            Bifacial_centripetal = "Bifacial centripetal", Core_on_flake = "Core-on-flake")
-SHAPE  <- c(Unifacial_centripetal = 15, Bifacial_centripetal = 18, Core_on_flake = 16)
+TYPES  <- c("Unifacial_centripetal", "Bifacial_centripetal")      # cores classified as centripetal
+N_CORES <- 13L
 MEAS   <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")
 AX_TITLE <- c(CPI_mean = "CPI mean (°)", CPI_GMD = "CPI GMD (°)",
               PRA_mean = "PRA mean (°)", PRA_GMD = "PRA GMD (°)")
 PANELS <- list(a = c(x = "CPI_mean", y = "CPI_GMD"), b = c(x = "PRA_mean", y = "PRA_GMD"))
-GMD_EVEN <- 30            # CPI GMD of CPI uniform on 90-180 deg: (180 - 90) / 3
+MODEL_FILE <- function(specimen) here::here("figures", "figure_assets", paste0("model_", specimen, ".png"))
 TOL <- 1e-9
 
 # ---- style: R/palette.R (make_theme_fig, row_letter) as every figure ---------------
-FONT    <- "Arial"
-FS_KEY  <- 7.5            # key of the types
-FS_NOTE <- 6.5            # note on the 30 deg line, specimen numbers
-COL_REF <- "#9E9E9E"; COL_NOTE <- "#6E6E6E"; LW_REF <- 0.5     # the 30 deg line
-# points: the diameter each shape is drawn at, mm (a square and a diamond look as
-# large as a circle at a smaller and a larger size)
-PT_CORE <- c(Unifacial_centripetal = 1.6, Bifacial_centripetal = 2.2, Core_on_flake = 1.8)
-A_CORE  <- 0.8
-PT_RING <- 3.0; LW_RING <- 0.7            # ring round a specimen (diameter mm, line pt)
+FONT     <- "Arial"
+FS_SMALL <- 6.5           # labels of the strips
+FS_VAL   <- 9             # CPI and PRA values of c
+VAL_STEP <- 4.0           # name line to value line, mm
+VAL_SEP  <- 5.5           # CPI value line to the PRA name line, mm
+PT_CORE <- 1.8; A_CORE <- 0.8
 X_PAD <- 0.06; Y_PAD <- 0.09               # shares of the range of the core values
-NUM_DX <- 1.6; NUM_DY <- 1.1               # specimen number from its point, mm
+COL_MODEL <- "grey70"                      # frame of an empty photograph box
 
-# ---- geometry, mm (as fig_angles.R) -------------------------------------------------
-FIG_W   <- 190
-KEY_H   <- 4              # line of the type key
-KEY_X0  <- 9              # left end of the type key
+# ---- geometry, mm ------------------------------------------------------------------
 TITLE_H <- 5              # line of a panel letter
-PANEL_H <- 56             # height of the scatter frames
-GAP_AB  <- 6              # between frame a and the axis of b
-SPEC_L  <- 3              # left edge of the first plan view
-SPEC_R  <- 1.5            # right margin after the last plan view
-SPEC_TOP_GAP <- 4         # from the bottom of the panels to the specimen titles
-KEY_GAP <- 2              # from the scale bars to the PRA key
+GAP_LC  <- 4              # left column (a, b) to c
+MARGIN_R <- 1.5           # after the longest value
+GAP_MP  <- 6              # photograph box to the PRA strip (room for the strip labels)
+STRIP_W <- 2.0            # PRA strip
+GAP_SP  <- 1.5            # strip to the plan view
+GAP_PV  <- 5              # plan view to the values
+ROW_GAP_MIN <- 4          # gap between rows of c used to size a and b; the rows are then spread
 
 # ---- helpers (shared definitions in R/palette.R and R/plan_views.R) ---------------
 theme_fig <- make_theme_fig()
 rel <- function(...) here::here("results", ...)
+mm <- function(x) unit(x, "mm")
 
 # ---- data ----------------------------------------------------------------------
 scar <- utils::read.csv(rel("scar_angles", "sdg_cpi_pra_per_scar.csv"))
-stopifnot(all(scar$block == "SDG"), !anyNA(scar[c("CPI", "PRA")]),
+stopifnot(all(scar$block == "SDG"), all(scar$core_type %in% TYPES), !anyNA(scar[c("CPI", "PRA")]),
           !anyDuplicated(scar[c("ID", "scar")]))
 desc <- utils::read.csv(rel("angle_summary", "cpi_pra_descriptive.csv"))
 desc <- desc[desc$assemblage == "SDG", ]
 stopifnot(!anyDuplicated(desc$ID), setequal(desc$ID, scar$ID), all(desc$type %in% TYPES))
 
-# core values; must equal those of angle_summary.R
 core <- do.call(rbind, lapply(split(scar, scar$ID), function(x) data.frame(
   ID = x$ID[1], type = x$core_type[1], n_scar = nrow(x), n_cpi = nrow(x),
   CPI_mean = mean(x$CPI), CPI_GMD = gini_md(x$CPI),
   PRA_mean = mean(x$PRA), PRA_GMD = gini_md(x$PRA))))
 chk <- desc[match(core$ID, desc$ID), ]
 d_chk <- abs(unname(as.matrix(chk[MEAS])) - unname(as.matrix(core[MEAS])))
-stopifnot(!anyNA(chk$ID), all(chk$type == core$type), all(chk$n_scar == core$n_scar),
-          all(chk$n_cpi == core$n_cpi), !anyNA(d_chk), max(d_chk) < TOL)
+stopifnot(nrow(core) == N_CORES, !anyNA(chk$ID), all(chk$type == core$type),
+          all(chk$n_scar == core$n_scar), all(chk$n_cpi == core$n_cpi), !anyNA(d_chk), max(d_chk) < TOL)
 cat(sprintf("\nCore values (CPI/PRA mean and GMD) of %d cores equal cpi_pra_descriptive.csv: max |difference| %.2e deg\n",
             nrow(core), max(d_chk)))
-core$type <- factor(core$type, TYPES)
-n_type <- as.integer(table(core$type))
-cat("\nCores per type\n"); print(stats::setNames(n_type, LABELS[TYPES]))
 
-# the specimens of the plan views, numbered in their order
 views <- read_plan_views(FIGURE, core)
-core$spec <- match(core$ID, views$ID)                              # NA: not shown below
+core$row_c <- match(core$ID, views$ID)                             # NA: not shown in c
 views <- cbind(views[c("order", "ID", "specimen", "file", "width_mm", "height_mm", "dpi", "mm_per_mm", "img")],
                core[match(views$ID, core$ID), c("type", "n_scar", MEAS)])
-stopifnot(all(grepl("centripetal", views$type)))                   # cores classified as centripetal
-cat("\nSpecimens drawn in plan view\n")
-print(views[c("order", "specimen", "type", "n_scar", MEAS, "mm_per_mm")], row.names = FALSE, digits = 4)
+stopifnot(length(unique(views$width_mm)) == 1, length(unique(views$height_mm)) == 1)
+cat("\nCores of c\n")
+print(views[c("order", "specimen", "type", "n_scar", MEAS)], row.names = FALSE, digits = 4)
 
 core <- core[order(core$type, core$ID), ]
-save_result(transform(core[c("ID", "type", "n_scar", "spec", MEAS)], type = as.character(type)),
-            "fig_sandinggai_values.csv", "fig_sandinggai")
+save_result(core[c("ID", "type", "n_scar", "row_c", MEAS)], "fig_sandinggai_values.csv", "fig_sandinggai")
 
-# ---- axis ranges -------------------------------------------------------------------
+# ---- a and b -------------------------------------------------------------------------
 pad_range <- function(v, s) { r <- range(v); r + c(-1, 1) * s * diff(r) }
 LIM <- c(lapply(stats::setNames(MEAS[c(1, 3)], MEAS[c(1, 3)]), function(m) pad_range(core[[m]], X_PAD)),
          lapply(stats::setNames(MEAS[c(2, 4)], MEAS[c(2, 4)]), function(m) pad_range(core[[m]], Y_PAD)))
-LIM$CPI_GMD <- range(LIM$CPI_GMD, GMD_EVEN - 2, GMD_EVEN + 4)
 brk <- scales::breaks_pretty(n = 5)
-cat("\nAxes (deg)\n")
-print(data.frame(measure = MEAS, lo = vapply(LIM[MEAS], `[`, 1, 1), hi = vapply(LIM[MEAS], `[`, 1, 2),
-                 breaks = vapply(MEAS, function(m) { b <- brk(LIM[[m]])
-                   paste(b[b >= LIM[[m]][1] & b <= LIM[[m]][2]], collapse = ", ") }, "")),
-      row.names = FALSE, digits = 5)
-cat(sprintf("\nCores with CPI GMD above %d deg: %d of %d\n", GMD_EVEN, sum(core$CPI_GMD > GMD_EVEN), nrow(core)))
 
-# ---- panels ------------------------------------------------------------------------
-scatter_panel <- function(xm, ym, W, ref = FALSE) {
-  sp <- core[!is.na(core$spec), ]
-  dx <- NUM_DX * diff(LIM[[xm]]) / W
-  dy <- NUM_DY * diff(LIM[[ym]]) / PANEL_H
-  g <- ggplot(core, aes(.data[[xm]], .data[[ym]]))
-  if (ref) g <- g +
-    geom_hline(yintercept = GMD_EVEN, colour = COL_REF, linewidth = pt(LW_REF), linetype = "32") +
-    annotate("text", x = LIM[[xm]][2] - 0.02 * diff(LIM[[xm]]), y = GMD_EVEN + 0.012 * diff(LIM[[ym]]),
-             label = "even spread from edge to centre", hjust = 1, vjust = 0, family = FONT,
-             size = fs(FS_NOTE), colour = COL_NOTE)
-  g +
-    geom_point(aes(shape = type, size = type), colour = COL_SDG, stroke = 0, alpha = A_CORE) +
-    geom_point(data = sp, shape = 21, fill = NA, colour = "black",
-               size = size21(PT_RING, stroke_of(LW_RING)), stroke = stroke_of(LW_RING)) +
-    geom_text(data = sp, aes(x = .data[[xm]] + dx, y = .data[[ym]] + dy, label = spec),
-              hjust = 0, vjust = 0, family = FONT, fontface = "bold", size = fs(FS_NOTE)) +
-    scale_shape_manual(values = SHAPE) +
-    scale_size_manual(values = size16(PT_CORE)) +
+scatter_panel <- function(xm, ym) {
+  ggplot(core, aes(.data[[xm]], .data[[ym]])) +
+    geom_point(shape = 16, size = size16(PT_CORE), colour = COL_SDG, stroke = 0, alpha = A_CORE) +
     scale_x_continuous(limits = LIM[[xm]], breaks = brk, labels = num_lab, expand = expansion(0)) +
     scale_y_continuous(limits = LIM[[ym]], breaks = brk, labels = num_lab, expand = expansion(0)) +
     labs(x = AX_TITLE[[xm]], y = AX_TITLE[[ym]]) +
     theme_fig
 }
-
-# ---- assemble the top: key, letters and scatter panels ---------------------------
-build_top <- function(W) {
-  cells <- list(
-    plot_spacer(),                             # the key of the types, drawn by draw_figure()
-    row_letter("a"), row_letter("b"),
-    scatter_panel(PANELS$a[["x"]], PANELS$a[["y"]], W, ref = TRUE),
-    scatter_panel(PANELS$b[["x"]], PANELS$b[["y"]], W))
-  design <- c(area(1, 1, 1, 3), area(2, 1), area(2, 3), area(3, 1), area(3, 3))
-  wrap_plots(cells, design = design, widths = unit(c(W, GAP_AB, W), "mm"),
-             heights = unit(c(KEY_H, TITLE_H, PANEL_H), "mm"))
+build_left <- function(W, H) {
+  wrap_plots(list(row_letter("a"), scatter_panel(PANELS$a[["x"]], PANELS$a[["y"]]),
+                  row_letter("b"), scatter_panel(PANELS$b[["x"]], PANELS$b[["y"]])),
+             ncol = 1, widths = unit(W, "mm"), heights = unit(c(TITLE_H, H, TITLE_H, H), "mm"))
 }
-W0 <- 70
-d0 <- fig_size(build_top(W0), FIG_W)
-W <- W0 + (FIG_W - d0[["w"]]) / 2
-top <- build_top(W)
-d1 <- fig_size(top, FIG_W)
-stopifnot(abs(d1[["w"]] - FIG_W) < 0.01)
-TOP_H <- d1[["h"]]
-
-# ---- the specimen row and the key: positions, mm (as fig_angles.R) ---------------
-SPEC_W <- views$width_mm[1]
-stopifnot(all(views$width_mm == SPEC_W))
-n_spec <- nrow(views)
-spec_gap <- (FIG_W - SPEC_L - SPEC_R - n_spec * SPEC_W) / (n_spec - 1)
-spec_x0 <- SPEC_L + (seq_len(n_spec) - 1) * (SPEC_W + spec_gap)
-spec_title <- sprintf("%d  %s", views$order, gsub("_", "-", sub("^SDG_", "", views$specimen)))
-spec_detail <- lapply(seq_len(n_spec), function(k) c(
-  sprintf("%s, %d scars", LABELS[[as.character(views$type[k])]], views$n_scar[k]),
-  sprintf("CPI %.0f° / %.0f°   PRA %.0f° / %.0f°",
-          views$CPI_mean[k], views$CPI_GMD[k], views$PRA_mean[k], views$PRA_GMD[k])))
-probe <- function(y_top) {
+# heights (mm) of the rows of an assembled left column, measured with ragg; attribute
+# "xlab_b": the row of the lowest x-axis title (that of b)
+row_heights <- function(fig) {
   f <- tempfile(fileext = ".png")
-  ragg::agg_png(f, width = FIG_W, height = 200, units = "mm", res = 72)
+  ragg::agg_png(f, width = 300, height = 300, units = "mm", res = 72)
   on.exit({ grDevices::dev.off(); unlink(f) })
-  pushViewport(viewport(x = 0, y = 0, width = unit(FIG_W, "mm"), height = unit(200, "mm"),
-                        just = c("left", "bottom")))
-  y_spec <- draw_plan_views(views, spec_x0, y_top, spec_title, spec_detail, font = FONT)
-  y_key <- draw_plan_key(y_spec - KEY_GAP, x_bar = KEY_BAR_X, x_lines = KEY_LINES_X, font = FONT)
-  c(spec = y_spec, key = y_key)
+  g <- patchworkGrob(fig)
+  structure(convertHeight(g$heights, "mm", valueOnly = TRUE),
+            xlab_b = max(g$layout$t[grepl("^xlab-b", g$layout$name)]))
 }
-KEY_BAR_X <- spec_x0[1] + 24; KEY_LINES_X <- spec_x0[3] + 8
-pr <- probe(200)
-BOT_H <- SPEC_TOP_GAP + (200 - pr[["key"]])
-FIG_H <- TOP_H + BOT_H
-cat(sprintf("\nFigure %.0f x %.1f mm: top %.1f mm (scatter frames %.1f x %.0f mm), specimens and key %.1f mm;\n  plan views %.0f x %.0f mm, %.1f mm apart\n",
-            FIG_W, FIG_H, TOP_H, W, PANEL_H, BOT_H, SPEC_W, views$height_mm[1], spec_gap))
+
+# ---- c: sizes --------------------------------------------------------------------------
+PLAN_W <- views$width_mm[1]; PLAN_H <- views$height_mm[1]
+MODEL_W <- STRIP_W + GAP_SP + PLAN_W       # photograph box: as large as the plan view with its strip
+MODEL_H <- PLAN_H
+n_spec  <- nrow(views)
+SPAN_C  <- n_spec * PLAN_H + (n_spec - 1) * ROW_GAP_MIN      # rows of c, top of the first to foot of the last
+
+# ---- a and b: square frames flush with the rows of c --------------------------------
+# the column holds: letter, frame a, axis of a, letter, frame b, axis of b; the frames
+# span SPAN_C from the top of a to the foot of b, so H = (SPAN_C - middle) / 2, and W = H
+H0 <- 55
+rh <- row_heights(build_left(H0, H0))
+ia <- which(abs(rh - H0) < 1e-6)                                  # the two frame rows
+stopifnot(length(ia) == 2)
+middle <- sum(rh[(ia[1] + 1):(ia[2] - 1)])                       # axis of a and letter of b
+H <- (SPAN_C - middle) / 2; W <- H
+left <- build_left(W, H)
+rh <- row_heights(left)
+ia <- which(abs(rh - H) < 1e-6); stopifnot(length(ia) == 2)
+TOP_OFF <- sum(rh[seq_len(ia[1] - 1)])                           # figure top to the top of frame a
+LEFT_H  <- sum(rh)
+LEFT_W  <- fig_size(left, 300)[["w"]]
+stopifnot(abs(sum(rh[ia[1]:ia[2]]) - SPAN_C) < 1e-6)
+FIG_H <- LEFT_H
+Y_C_TOP <- FIG_H - TOP_OFF                                      # top of the first row of c
+Y_C_FOOT <- sum(rh[(attr(rh, "xlab_b") + 1):length(rh)])         # foot of the axis title of b
+ROW_GAP <- (Y_C_TOP - Y_C_FOOT - n_spec * PLAN_H) / (n_spec - 1)
+stopifnot(ROW_GAP >= ROW_GAP_MIN)
+
+# ---- c: positions, and the width of the figure ---------------------------------------
+RX0     <- LEFT_W + GAP_LC
+X_MODEL <- RX0
+X_STRIP <- X_MODEL + MODEL_W + GAP_MP
+X_PLAN  <- X_STRIP + STRIP_W + GAP_SP
+X_VAL   <- X_PLAN + PLAN_W + GAP_PV
+val_line <- function(m, g) sprintf("Mean = %.0f\u00b0; GMD = %.0f\u00b0", m, g)
+VAL_TXT <- c("CPI:", "PRA:", val_line(views$CPI_mean, views$CPI_GMD), val_line(views$PRA_mean, views$PRA_GMD))
+VAL_W <- local({
+  f <- tempfile(fileext = ".png")
+  ragg::agg_png(f, width = 100, height = 20, units = "mm", res = 72)
+  on.exit({ grDevices::dev.off(); unlink(f) })
+  max(vapply(VAL_TXT, function(s) convertWidth(grobWidth(textGrob(s, gp = gpar(fontfamily = FONT,
+    fontsize = FS_VAL))), "mm", valueOnly = TRUE), 1))
+})
+FIG_W <- X_VAL + VAL_W + MARGIN_R
+cat(sprintf("\nFigure %.1f x %.1f mm; frames of a and b %.1f x %.1f mm; c: plan views %.0f x %.0f mm, photograph boxes %.1f x %.1f mm, rows %.1f mm apart; values %.1f mm wide\n",
+            FIG_W, FIG_H, W, H, PLAN_W, PLAN_H, MODEL_W, MODEL_H, ROW_GAP, VAL_W))
+
+# ---- c: drawing ----------------------------------------------------------------------
+strip_pra <- function(x0, y0) {                       # 0 deg at the foot, 90 deg at the top
+  grid.raster(matrix(rev(grDevices::colorRampPalette(RAMP_PRA)(256)), ncol = 1), mm(x0), mm(y0),
+              width = mm(STRIP_W), height = mm(PLAN_H), just = c("left", "bottom"), interpolate = TRUE)
+  gp <- gpar(fontfamily = FONT, fontsize = FS_SMALL)
+  xl <- x0 - 0.6
+  grid.text("90°", mm(xl), mm(y0 + PLAN_H), just = c("right", "top"), gp = gp)
+  grid.text("0°", mm(xl), mm(y0), just = c("right", "bottom"), gp = gp)
+  grid.text("PRA", mm(xl - 1.2), mm(y0 + PLAN_H / 2), just = c("centre", "centre"), rot = 90, gp = gp)
+}
+draw_c <- function() {
+  gp_v <- gpar(fontfamily = FONT, fontsize = FS_VAL)
+  grid.text("c", mm(RX0 - 3), mm(Y_C_TOP + 1), just = c("left", "bottom"),
+            gp = gpar(fontfamily = FONT, fontsize = 10, fontface = "bold"))
+  for (k in seq_len(n_spec)) {
+    yt <- Y_C_TOP - (k - 1) * (PLAN_H + ROW_GAP)             # top of the row
+    y0 <- yt - PLAN_H                                        # foot of the row
+    f <- MODEL_FILE(views$specimen[k])
+    if (file.exists(f)) {
+      img <- png::readPNG(f)
+      asp <- ncol(img) / nrow(img)
+      w <- min(MODEL_W, MODEL_H * asp); h <- w / asp
+      grid.raster(img, mm(X_MODEL + MODEL_W / 2), mm(yt - MODEL_H / 2), width = mm(w), height = mm(h))
+    } else {
+      grid.rect(mm(X_MODEL), mm(yt), mm(MODEL_W), mm(MODEL_H), just = c("left", "top"),
+                gp = gpar(fill = NA, col = COL_MODEL, lwd = 0.5 / 0.75, lty = "22"))
+      grid.text("Photograph", mm(X_MODEL + MODEL_W / 2), mm(yt - MODEL_H / 2),
+                gp = gpar(fontfamily = FONT, fontsize = FS_SMALL, col = COL_MODEL))
+    }
+    strip_pra(X_STRIP, y0)
+    grid.raster(views$img[[k]], mm(X_PLAN), mm(yt), width = mm(PLAN_W), height = mm(PLAN_H),
+                just = c("left", "top"), interpolate = TRUE)
+    # four lines centred on the row: CPI:, its values, PRA:, its values
+    span <- 2 * VAL_STEP + VAL_SEP
+    yv <- yt - PLAN_H / 2 + span / 2 - c(0, VAL_STEP, VAL_STEP + VAL_SEP, span)
+    lab <- c("CPI:", val_line(views$CPI_mean[k], views$CPI_GMD[k]),
+             "PRA:", val_line(views$PRA_mean[k], views$PRA_GMD[k]))
+    for (j in 1:4) grid.text(lab[j], mm(X_VAL), mm(yv[j]), just = c("left", "centre"), gp = gp_v)
+  }
+}
 
 draw_figure <- function() {
   grid.newpage()
-  pushViewport(viewport(x = 0, y = 0, width = unit(FIG_W, "mm"), height = unit(FIG_H, "mm"),
-                        just = c("left", "bottom")))
-  pushViewport(viewport(x = 0, y = unit(FIG_H, "mm"), width = unit(FIG_W, "mm"),
-                        height = unit(TOP_H, "mm"), just = c("left", "top")))
-  grid.draw(patchworkGrob(top))
+  pushViewport(viewport(x = 0, y = 0, width = mm(FIG_W), height = mm(FIG_H), just = c("left", "bottom")))
+  pushViewport(viewport(x = 0, y = mm(FIG_H), width = mm(LEFT_W), height = mm(LEFT_H), just = c("left", "top")))
+  grid.draw(patchworkGrob(left))
   popViewport()
-  draw_point_key(x0 = KEY_X0, y = FIG_H - KEY_H / 2,
-                 labels = sprintf("%s (n = %d)", LABELS[TYPES], n_type),
-                 col = COL_SDG, pch = SHAPE[TYPES], d = PT_CORE[TYPES], alpha = A_CORE,
-                 font = FONT, fs = FS_KEY)
-  y_spec <- draw_plan_views(views, spec_x0, BOT_H - SPEC_TOP_GAP, spec_title, spec_detail, font = FONT)
-  draw_plan_key(y_spec - KEY_GAP, x_bar = KEY_BAR_X, x_lines = KEY_LINES_X, font = FONT)
+  draw_c()
   popViewport()
 }
 save_figure(draw_figure, "fig_sandinggai.png", width = FIG_W, height = FIG_H, units = "mm")

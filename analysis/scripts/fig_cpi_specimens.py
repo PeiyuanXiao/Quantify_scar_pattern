@@ -6,7 +6,7 @@ R figure scripts.
         outline in the plane of intersection, each scar as an arrow from its start
         to its end coloured by its PRA, start points, and the centre of the
         outline. Transparent background, no text and no scale bar, drawn at its
-        print size (SPEC_W x SPEC_H mm, 600 dpi) so that its line widths are
+        print size (set per figure in SPECIMENS; 600 dpi) so that its line widths are
         those of the printed figure.
     figures/figure_assets/cpi_specimens.csv    one row per asset: the figure and
         position it belongs to, its print size, the print scale (mm on the page
@@ -41,18 +41,26 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize
 ROOT = Path(os.environ.get("QSP_ROOT", Path(__file__).resolve().parents[2]))
 OUT_DIR = Path(os.environ.get("QSP_ASSET_DIR", ROOT / "figures" / "figure_assets"))
 
-# ---- specimens: figure, order (the numbers 1-4 of the figure), id -----------------
-# Fig. 3 (fig-angles): experimental cores, ordered by PRA GMD.
+# ---- specimens: figure, ids in order, print size (mm), face viewed ------------------
+# The face viewed: "more" (the face that carries more scars), "fewer" (the face that
+# carries fewer), or None (the side of the fitted normal); one value for the
+# figure, or one per specimen.
+# Fig. 3 (fig-angles): experimental cores, two discoidal then two Levallois, each
+# type ordered by mean PRA (about 40 deg, then about 34 deg). A discoidal core is
+# viewed from the face with more scars; a Levallois core from the face with fewer,
+# its main flaking surface (the other face carries the preparation of the
+# striking platforms).
 # Fig. 4 (fig-sandinggai): Sandinggai cores classified as centripetal, ordered by
-# mean CPI. Chosen so that every start lies inside the outline and is not covered
-# by a later scar.
+# mean CPI (from the most regular to the most varied), each viewed from the face
+# that carries more scars (the flaked face of a unifacial core). Chosen so that
+# every start lies inside the outline and is not covered by a later scar.
 SPECIMENS = [
-    ("fig_angles", ["EXP12", "EXP07", "EXP25", "EXP15"]),
-    ("fig_sandinggai", ["SDG_L4_1951", "SDG_L4_2004", "SDG_L4_4604", "SDG_L4_4583"]),
+    ("fig_angles", ["EXP16", "EXP17", "EXP05", "EXP14"], (35.0, 28.0),
+     {"EXP16": "more", "EXP17": "more", "EXP05": "fewer", "EXP14": "fewer"}),
+    ("fig_sandinggai", ["SDG_L4_1951", "SDG_L4_2004", "SDG_L3_1416", "SDG_L4_4604"], (38.0, 31.0), "more"),
 ]
 
 # ---- drawing constants (the colours of R/palette.R) --------------------------------
-SPEC_W, SPEC_H = 42.0, 32.0             # print size of each plan view, mm
 PAD = 0.8                               # free margin round the drawing, mm
 DPI = 600
 MM = 1 / 25.4
@@ -128,16 +136,25 @@ def scars(ol, raw, id_):
 
 
 # ---- one plan view --------------------------------------------------------------
-def plan_view(ol, raw, row):
-    """Draw one specimen at its print size; returns the figure, the print scale
-    (mm on the page per mm of the core) and the values to check."""
+def plan_view(ol, raw, row, SPEC_W, SPEC_H, face=None):
+    """Draw one specimen at its print size, viewed from `face` ("more", "fewer" or
+    None); returns the figure, the print scale (mm on the page per mm of the core)
+    and the values to check."""
     b, S, E, cpi, pra = scars(ol, raw, row.ID)
     assert len(cpi) == row.n_cpi, row.ID
     assert abs(cpi.mean() - row.CPI_mean) < TOL and abs(pra.mean() - row.PRA_mean) < TOL, row.ID
-    B, c = b["B"], b["c"]
+    B, c = b["B"].copy(), b["c"]
+    side = np.sign(((S + E) / 2 - c) @ B[2])            # which side of the plane each scar lies on
+    # face: view the core from the face that carries more scars (the flaked face of
+    # a unifacial core) or fewer (the main flaking surface of a Levallois core):
+    # flip the normal and one in-plane axis (a mirror image of the other view);
+    # CPI and PRA do not depend on this choice
+    assert face in (None, "more", "fewer"), face
+    n_near, n_far = (side > 0).sum(), (side < 0).sum()
+    if (face == "more" and n_near < n_far) or (face == "fewer" and n_near > n_far):
+        B[1], B[2], side = -B[1], -B[2], -side
     to2 = lambda P: (P - c) @ B[:2].T
     loop, s2, e2 = to2(b["loop"]), to2(S), to2(E)
-    side = np.sign(((S + E) / 2 - c) @ b["n"])          # which side of the plane each scar lies on
 
     # print scale: the drawing (outline, starts and ends) fills the canvas less PAD
     pts = np.vstack([loop, s2, e2])
@@ -171,17 +188,18 @@ def main():
     ol, raw, desc = load()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rows = []
-    for figure, ids in SPECIMENS:
+    for figure, ids, (w, h), face in SPECIMENS:
         for k, sid in enumerate(ids, start=1):
             r = desc[desc.sid == sid]
             assert len(r) == 1, sid
             r = r.iloc[0]
-            fig, scale, n, cpi_m, pra_m = plan_view(ol, raw, r)
+            f = face[sid] if isinstance(face, dict) else face
+            fig, scale, n, cpi_m, pra_m = plan_view(ol, raw, r, w, h, f)
             name = f"cpi_{sid}.png"
             fig.savefig(OUT_DIR / name, dpi=DPI, transparent=True)
             plt.close(fig)
             rows.append(dict(figure=figure, order=k, ID=r.ID, specimen=sid, file=name,
-                             width_mm=SPEC_W, height_mm=SPEC_H, dpi=DPI, mm_per_mm=scale,
+                             width_mm=w, height_mm=h, dpi=DPI, mm_per_mm=scale,
                              n_cpi=n, CPI_mean=cpi_m, PRA_mean=pra_m))
             print(f"{figure:15s} {k}  {sid:12s} n = {n:2d}  CPI mean {cpi_m:7.3f}  "
                   f"PRA mean {pra_m:6.3f}  scale {scale:.3f}  -> {name}")

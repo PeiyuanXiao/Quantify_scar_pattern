@@ -1,8 +1,8 @@
 # sens_reference_frame.R -- sensitivity (supplementary S8.4): how far CPI and
 # PRA depend on their reference frame, the centre and the plane of the core.
 #
-# Sample: the 26 EXP peripheral cores (Levallois 21, Discoid 5) and the 18
-# Sandinggai peripheral cores, in the order of cpi_pra_descriptive.csv. Scar
+# Sample: the 26 EXP peripheral cores (Levallois 21, Discoid 5) and the 13
+# Sandinggai cores classified as centripetal (class "SDG peripheral"), in the order of cpi_pra_descriptive.csv. Scar
 # directions and starts never change; only the reference moves. Baseline =
 # scar_angles.R: centre = area centroid of the outline (centroid_area), plane =
 # best-fit plane of the 64 equal-arc-length landmarks (outline_basis(, 64)).
@@ -24,8 +24,8 @@
 #   centre_starts    centre = centroid of all the core's scar starts (b)
 # Per replicate: per-scar CPI and PRA (ring_angles()), core mean and GMD
 # (ring_angle_summary()), the change of every core value from the baseline,
-# Welch t Levallois minus Discoid for the 4 measures, min and max over the 18
-# SDG cores, and the number of scars (of all 768) with CPI < 90 deg.
+# Welch t Levallois minus Discoid for the 4 measures, min and max over the 13
+# SDG cores, and the number of scars (of all 734) with CPI < 90 deg.
 # The baseline must reproduce cpi_pra_descriptive.csv and the per-scar CPI/PRA.
 #
 # Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv;
@@ -37,9 +37,9 @@
 #         2026-11-13: the CPI mean of every core under every setting and
 #         replicate, read by fig_sens_agreement.R and paper/_analysis.R)
 # Seed  : centre shift, setting i (5, 10, 20% for i = 1, 2, 3), replicate r:
-#         PROJECT_SEED + 2000000 + 1000 i + r, then phi for the 44 cores in
+#         PROJECT_SEED + 2000000 + 1000 i + r, then phi for the 39 cores in
 #         table order. Tilt, setting i (5, 10 deg for i = 1, 2):
-#         PROJECT_SEED + 2100000 + 1000 i + r, then phi for the 44 cores. The
+#         PROJECT_SEED + 2100000 + 1000 i + r, then phi for the 39 cores. The
 #         alternative centres have no random step.
 
 source("analysis/scripts/setup.R")
@@ -56,7 +56,7 @@ specs <- specimen_vectors(read_scar_orientation())
 cp_desc <- sens_read("angle_summary", "cpi_pra_descriptive.csv")
 cores <- data.frame(ID = cp_desc$ID,
                     class = ifelse(cp_desc$assemblage == "EXP", paste("EXP", cp_desc$class), "SDG peripheral"))
-stopifnot(nrow(cores) == 44L)
+stopifnot(nrow(cores) == 39L)
 geo <- lapply(cores$ID, function(id) {
   sp <- specs[[id]]
   ob <- outline_basis(id, 64L)
@@ -92,7 +92,7 @@ C0 <- lapply(geo, `[[`, "centre"); N0 <- lapply(geo, `[[`, "normal")
 base <- evaluate(C0, N0)
 
 sens_check(all(vapply(SENS_MEAS, function(m) sens_near(base$cv[, m], cp_desc[[m]]), TRUE)),
-      "baseline: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (44 cores)")
+      "baseline: core CPI/PRA mean and GMD = cpi_pra_descriptive.csv (39 cores)")
 ps <- rbind(sens_read("scar_angles", "cpi_per_scar.csv")[, c("ID", "CPI", "PRA")],
             filter_sdg(sens_read("scar_angles", "sdg_cpi_pra_per_scar.csv"))[, c("ID", "CPI", "PRA")])
 ps <- ps[ps$ID %in% cores$ID, ]
