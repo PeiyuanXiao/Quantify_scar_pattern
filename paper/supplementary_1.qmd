@@ -376,10 +376,10 @@ knitr::kable(si_tbl_cpiref[, .cr_keep], row.names = FALSE, col.names = si_cpiref
 ```{r}
 #| label: tbl-s7-lb
 #| tbl-cap: !expr |
-#|   paste0("Liang Bua: full comparison of the *H. floresiensis* (", fp_lb_n_hf, ") and *H. sapiens* (", fp_lb_n_hs, ") cores, using scars at least 5 mm long. *k*, number of scars in each subset for the rarefied indices; *d*, standardised mean difference (*H. floresiensis* minus *H. sapiens*) with a 95% bootstrap interval (", n_fmt(si_lb_n_boot), " resamples, stratified by group); *t* (df) and Welch *p*, Welch's *t* test; MW *p*, Mann–Whitney *U* test.")
+#|   paste0("Liang Bua: full comparison of the *H. floresiensis* (", fp_lb_n_hf, ") and *H. sapiens* (", fp_lb_n_hs, ") cores, using scars at least 5 mm long. *k*, number of scars in each subset for the rarefied indices; *d*, standardised mean difference (*H. floresiensis* minus *H. sapiens*) with a 95% bootstrap interval (", n_fmt(si_lb_n_boot), " resamples, stratified by group); *t* (df) and Welch *p*, Welch's *t* test; Holm *p*, Welch *p* adjusted by Holm's method across the four subset sizes of each index; MW *p*, Mann–Whitney *U* test.")
 
 knitr::kable(si_tbl_s7_lb, row.names = FALSE,
-             col.names = c("Variable", "*k*", "*H. floresiensis*", "*H. sapiens*", "*d* [95% CI]", "*t* (df)", "Welch *p*", "MW *p*"))
+             col.names = c("Variable", "*k*", "*H. floresiensis*", "*H. sapiens*", "*d* [95% CI]", "*t* (df)", "Welch *p*", "Holm *p*", "MW *p*"))
 ```
 
 \newpage

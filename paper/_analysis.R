@@ -1110,20 +1110,26 @@ stopifnot(abs(.si_mw(3, "rarefied_IR") - .si_t("rarefied_IR", "p_mw")) < 1e-12,
   variable = label, k = "–", mean_Hf = f(.si_t(v, "mean_Hf"), if (v == "n") 1 else 3),
   mean_Hs = f(.si_t(v, "mean_Hs"), if (v == "n") 1 else 3),
   d = .si_ci(dd$d, dd$lo, dd$hi), t_df = sprintf("%s (%s)", fm(.si_t(v, "t")), f(.si_t(v, "df"), 1)),
-  p_welch = .si_p(.si_t(v, "p_welch")), p_mw = .si_p(.si_t(v, "p_mw")))
+  p_welch = .si_p(.si_t(v, "p_welch")), p_holm = "–", p_mw = .si_p(.si_t(v, "p_mw")))
 .si_dd <- function(v) { r <- .si_lbd[.si_lbd$variable == v, ]; list(d = r$d, lo = r$ci_lo, hi = r$ci_hi) }
 si_tbl_s7_lb <- rbind(
   .si_lb_raw("n", "Scar count", list(d = .si_n5$d, lo = .si_n5$d_ci_lo, hi = .si_n5$d_ci_hi)),
   .si_lb_raw("IR", "Raw IR", .si_dd("IR")),
   .si_lb_raw("ER", "Raw ER", .si_dd("ER")),
-  do.call(rbind, lapply(c("rarefied_IR", "rarefied_ER"), function(v) do.call(rbind, lapply(3:6, function(k) {
+  do.call(rbind, lapply(c("rarefied_IR", "rarefied_ER"), function(v) {
+    # Welch p adjusted by Holm's method over the four subset sizes of this index (added 2026-12-04)
+    rk <- .si_lbs[.si_lbs$variable == v & .si_lbs$k %in% 3:6, ]
+    stopifnot(nrow(rk) == 4L, setequal(rk$k, 3:6))
+    p_holm <- stats::setNames(stats::p.adjust(rk$p_welch, method = "holm"), rk$k)
+    do.call(rbind, lapply(3:6, function(k) {
     r <- .si_lbs[.si_lbs$variable == v & .si_lbs$k == k, ]
     stopifnot(nrow(r) == 1L)
     data.frame(variable = if (v == "rarefied_IR") "Rarefied IR" else "Rarefied ER", k = as.character(k),
                mean_Hf = f(r$mean_Hf, 3), mean_Hs = f(r$mean_Hs, 3), d = .si_ci(r$d_signed, r$ci_lo, r$ci_hi),
                t_df = sprintf("%s (%s)", fm(r$t), f(r$df, 1)),
-               p_welch = .si_p(r$p_welch), p_mw = .si_p(.si_mw(k, v)))
-  })))))
+               p_welch = .si_p(r$p_welch), p_holm = .si_p(p_holm[[as.character(k)]]), p_mw = .si_p(.si_mw(k, v)))
+  }))
+  })))
 # k = 3 of liangbua_subsets.R is the rarefied row of liangbua_groups.R
 stopifnot(nrow(si_tbl_s7_lb) == 11L,
           abs(.si_lbs$d_signed[.si_lbs$variable == "rarefied_IR" & .si_lbs$k == 3] -
@@ -1568,6 +1574,21 @@ lb_rer_p_all    <- c(lb_rer_p, lb_rer_p_k4, lb_rer_p_k5, lb_rer_p_k6)   # result
 lb_rer_holm_min <- min(p.adjust(lb_rer_p_all, method = "holm"))
 stopifnot(length(lb_rer_p_all) == 4L, !anyNA(lb_rer_p_all))
 
+# Liang Bua IR and ER: ranges of the unadjusted and Holm-adjusted Welch p over
+# k = 3-6, and |d| at k = 3 and k = 6 (Results 4.4; Discussion 5.3), added 2026-12-04
+lb_rir_p_all    <- c(lb_rir_p, lb_rir_p_k4, lb_rir_p_k5, lb_rir_p_k6)   # results/liangbua_groups, liangbua_subsets
+lb_rir_holm     <- p.adjust(lb_rir_p_all, method = "holm")
+lb_rer_holm     <- p.adjust(lb_rer_p_all, method = "holm")
+lb_rir_p_min    <- min(lb_rir_p_all);  lb_rir_p_max    <- max(lb_rir_p_all)
+lb_rir_holm_min <- min(lb_rir_holm);   lb_rir_holm_max <- max(lb_rir_holm)
+lb_rer_p_min    <- min(lb_rer_p_all);  lb_rer_p_max    <- max(lb_rer_p_all)
+lb_rer_holm_max <- max(lb_rer_holm)
+stopifnot(length(lb_rir_p_all) == 4L, !anyNA(lb_rir_p_all),
+          lb_rir_p_min > 0.05,                                  # IR "not detected ... at any subset size"
+          lb_rer_holm_min == min(lb_rer_holm),
+          abs(lb_d_ir_k6) > abs(lb_d_ir_rar),                   # "|d| rose from k = 3 to k = 6"
+          abs(lb_d_er_k6) > abs(lb_d_er_rar))
+
 # Liang Bua at the highest scar-length threshold (S8.1; Discussion 5.1 and 5.2)
 lb_T_high <- max(si8_T)                                               # results/sens_scar_length/counts.csv
 .lbT <- function(v, col) {
@@ -1613,6 +1634,11 @@ cr_exp_n <- cr_disc_n + cr_lev_n
 cr_sdg_ref_rng   <- rg(.cr_sdg$ref_mean, 0)                           # results/cpi_reference/cpi_reference.csv
 cr_sdg_above_ref <- sum(.cr_sdg$CPI_mean > .cr_sdg$ref_mean)          # results/cpi_reference/cpi_reference.csv
 cr_sdg_sign_p    <- binom.test(cr_sdg_above_ref, nrow(.cr_sdg), 0.5)$p.value
+# Sandinggai cores, with fewer scars, have wider reference intervals than the
+# experimental cores (Results 4.2), added 2026-12-04
+cr_halfwidth_med_sdg <- median(.cr_sdg$ref_hi - .cr_sdg$ref_mean)    # results/cpi_reference/cpi_reference.csv
+cr_halfwidth_med_exp <- median(cr$ref_hi[cr$assemblage == "EXP"] - cr$ref_mean[cr$assemblage == "EXP"])
+stopifnot(cr_halfwidth_med_sdg > cr_halfwidth_med_exp, cr_sdg_beyond < cr_sdg_n)
 cr_n_open        <- sum(cr$n_open)
 # start-point concentration against rarefied SPI, Sandinggai peripheral cores (Spearman)
 cr_conc_rho_sdg <- .crs("SDG peripheral", "rho_conc_spi")             # results/cpi_reference/cpi_reference_summary.csv
