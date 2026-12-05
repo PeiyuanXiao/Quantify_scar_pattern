@@ -9,7 +9,7 @@
 # Perturbation of each scar, independently (as the first round): deflection
 # theta = |z| sigma (z ~ N(0, 1)), azimuth psi ~ U(0, 2 pi) in the tangent plane
 # of v_hat; v' = cos(theta) v_hat + sin(theta) (cos(psi) e1 + sin(psi) e2).
-# Starts fixed, polarity never flipped. sigma = 5, 10, 15, 20 deg, 100
+# Starts fixed, polarity never flipped. sigma = 5, 10, 15, 20 deg, 1000
 # replicates each.
 # Per replicate: per-scar CPI, PRA (ring_angles()), core mean and GMD
 # (ring_angle_summary()); Welch t, Levallois minus Discoid, for the 4 measures;
@@ -32,7 +32,7 @@ source("analysis/scripts/setup.R")
 OUT <- "sens_angle_jitter"
 
 SIGMA   <- c(5, 10, 15, 20)
-N_REP_J <- 100L
+N_REP_J <- 1000L
 SEED_J  <- PROJECT_SEED + 1700000L
 CLASSES <- c("EXP Levallois", "EXP Discoid", "SDG peripheral")
 

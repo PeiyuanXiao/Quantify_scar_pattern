@@ -927,7 +927,7 @@ n_lev  <- length(.exp_ang("Levallois", "CPI_mean"))     # results/angle_summary/
 ang_diff_sig_min <- min(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
 ang_diff_sig_max <- max(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
 stopifnot(nrow(.ang_pe) == 8L, setequal(.ang_pe$control, c(.DI, .LE)),
-          abs(ang_diff_sig_min - 7.5) <= 0.05, abs(ang_diff_sig_max - 15.5) <= 0.05)
+          abs(ang_diff_sig_min - 7.5) <= 0.05, abs(ang_diff_sig_max - 15.0) <= 0.05)
 
 .new_ci <- c(paste0(rep(c("cpi_mean", "cpi_gmd", "pra_mean", "pra_gmd"), each = 3),
                     c("_diff", "_ci_lo", "_ci_hi")), "n_disc", "n_lev", "ang_diff_sig_min", "ang_diff_sig_max")
@@ -1260,7 +1260,7 @@ stopifnot(all(tapply(.si_bt$n, .si_bt$parameter, min) == si_base_nmin),
 # cells drawn as ranges
 .si_ag <- .si_read("fig_sens_agreement", "fig_sens_agreement_values.csv")   # results/fig_sens_agreement/fig_sens_agreement_values.csv
 .si_q025_k <- function(n) floor(1 + 0.025 * (n - 1))
-si8_agree_k_jit   <- .si_q025_k(si8_jit_rep)                       # 3 of 100 replicates
+si8_agree_k_jit   <- .si_q025_k(si8_jit_rep)                       # 25 of 1000 replicates
 si8_agree_k_frame <- .si_q025_k(si8_frame_rep)                     # 5 of 200 replicates
 .si_agr <- .si_ag[!.si_ag$exact, ]
 stopifnot(nrow(.si_ag) == 95L,

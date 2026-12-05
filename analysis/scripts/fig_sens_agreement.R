@@ -31,8 +31,9 @@
 #   column 5 under sigma: only quantiles of the per-replicate minimum are
 #     stored; its 2.5% quantile is > 90, so the share lies in
 #     [100 - 100 floor(h) / n, 100].
-#   These cells are given as ranges; the script stops if a range spans two
-#   classes.
+#   These cells are given as ranges; the script stops if a range spans 95%,
+#   the only boundary the table marks (bold below 95%). A range across 50%
+#   takes the class of its lower end (bold either way).
 # PRA does not depend on the scar starts or the centre: under truncation and
 # under a moved centre the PRA columns are those of the main analysis (checked).
 # Classes (column fill): >= 95% or tick, agree; 50-95%, partial; < 50% or
@@ -73,7 +74,7 @@ pct_txt <- function(x) ifelse(abs(x - round(x)) < 1e-9, sprintf("%d%%", as.integ
 p_txt <- function(p) paste0("p ", fp(p))            # "p = 0.096", "p < 0.001"
 
 cell_random <- function(lo, hi = lo) {
-  stopifnot(lo <= hi, lo >= 0, hi <= 100, cls_of(lo) == cls_of(hi))
+  stopifnot(lo <= hi, lo >= 0, hi <= 100, (lo >= 95) == (hi >= 95))
   data.frame(kind = "random", agree_lo = lo, agree_hi = hi, exact = lo == hi,
              main = if (lo == hi) pct_txt(lo) else paste0(sub("%$", "", pct_txt(lo)), "–", pct_txt(hi)),
              sub = "", fill = cls_of(lo))

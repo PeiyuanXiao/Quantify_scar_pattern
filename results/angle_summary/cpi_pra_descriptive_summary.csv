@@ -18,5 +18,4 @@ EXP All: median of the core medians of CPI,All,NA,26,162.0167218085459
 EXP All: median of the core medians of PRA,All,NA,26,40.43528868118052
 EXP All: median of the core IQRs of PRA,All,NA,26,24.274752753945066
 SDG Bifacial_centripetal: cores with more than half their scars at CPI > 135,Bifacial_centripetal,1,1,1
-SDG Core_on_flake: cores with more than half their scars at CPI > 135,Core_on_flake,4,5,0.8
 SDG Unifacial_centripetal: cores with more than half their scars at CPI > 135,Unifacial_centripetal,10,12,0.8333333333333334

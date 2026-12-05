@@ -3,37 +3,37 @@ Scar length threshold,T = 0 mm (main analysis),CPI_mean,fixed,100,100,TRUE,✓,p
 Scar length threshold,T = 0 mm (main analysis),CPI_GMD,fixed,100,100,TRUE,✓,p = 0.295,agree
 Scar length threshold,T = 0 mm (main analysis),PRA_mean,fixed,100,100,TRUE,✓,p = 0.525,agree
 Scar length threshold,T = 0 mm (main analysis),PRA_GMD,fixed,100,100,TRUE,✓,p = 0.016,agree
-Scar length threshold,T = 0 mm (main analysis),SDG,fixed,100,100,TRUE,✓,min 131.0°,agree
+Scar length threshold,T = 0 mm (main analysis),SDG,fixed,100,100,TRUE,✓,min 132.5°,agree
 Scar length threshold,T = 5 mm,CPI_mean,fixed,100,100,TRUE,✓,p = 0.128,agree
 Scar length threshold,T = 5 mm,CPI_GMD,fixed,100,100,TRUE,✓,p = 0.338,agree
 Scar length threshold,T = 5 mm,PRA_mean,fixed,100,100,TRUE,✓,p = 0.579,agree
 Scar length threshold,T = 5 mm,PRA_GMD,fixed,100,100,TRUE,✓,p = 0.014,agree
-Scar length threshold,T = 5 mm,SDG,fixed,100,100,TRUE,✓,min 124.8°,agree
+Scar length threshold,T = 5 mm,SDG,fixed,100,100,TRUE,✓,min 132.5°,agree
 Scar length threshold,T = 10 mm,CPI_mean,fixed,0,0,TRUE,✗,p < 0.001,disagree
 Scar length threshold,T = 10 mm,CPI_GMD,fixed,0,0,TRUE,✗,p = 0.006,disagree
 Scar length threshold,T = 10 mm,PRA_mean,fixed,100,100,TRUE,✓,p = 0.384,agree
 Scar length threshold,T = 10 mm,PRA_GMD,fixed,100,100,TRUE,✓,p = 0.004,agree
-Scar length threshold,T = 10 mm,SDG,fixed,100,100,TRUE,✓,min 126.8°,agree
-Direction recording error,σ = 5°,CPI_mean,random,83,83,TRUE,83%,,partial
+Scar length threshold,T = 10 mm,SDG,fixed,100,100,TRUE,✓,min 135.9°,agree
+Direction recording error,σ = 5°,CPI_mean,random,87.1,87.1,TRUE,87.1%,,partial
 Direction recording error,σ = 5°,CPI_GMD,random,100,100,TRUE,100%,,agree
 Direction recording error,σ = 5°,PRA_mean,random,100,100,TRUE,100%,,agree
-Direction recording error,σ = 5°,PRA_GMD,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 5°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 10°,CPI_mean,random,59,59,TRUE,59%,,partial
-Direction recording error,σ = 10°,CPI_GMD,random,99,99,TRUE,99%,,agree
+Direction recording error,σ = 5°,PRA_GMD,random,96.6,99.1,FALSE,96.6–99.1%,,agree
+Direction recording error,σ = 5°,SDG,random,97.5,100,FALSE,97.5–100%,,agree
+Direction recording error,σ = 10°,CPI_mean,random,69.1,69.1,TRUE,69.1%,,partial
+Direction recording error,σ = 10°,CPI_GMD,random,98.8,98.8,TRUE,98.8%,,agree
 Direction recording error,σ = 10°,PRA_mean,random,100,100,TRUE,100%,,agree
-Direction recording error,σ = 10°,PRA_GMD,random,81,84,FALSE,81–84%,,partial
-Direction recording error,σ = 10°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 15°,CPI_mean,random,53,53,TRUE,53%,,partial
-Direction recording error,σ = 15°,CPI_GMD,random,92,92,TRUE,92%,,partial
-Direction recording error,σ = 15°,PRA_mean,random,99,99,TRUE,99%,,agree
-Direction recording error,σ = 15°,PRA_GMD,random,54.99999999999999,57.99999999999999,FALSE,55–58%,,partial
-Direction recording error,σ = 15°,SDG,random,97,100,FALSE,97–100%,,agree
-Direction recording error,σ = 20°,CPI_mean,random,61,61,TRUE,61%,,partial
-Direction recording error,σ = 20°,CPI_GMD,random,88,88,TRUE,88%,,partial
-Direction recording error,σ = 20°,PRA_mean,random,99,99,TRUE,99%,,agree
-Direction recording error,σ = 20°,PRA_GMD,random,33,36,FALSE,33–36%,,disagree
-Direction recording error,σ = 20°,SDG,random,97,100,FALSE,97–100%,,agree
+Direction recording error,σ = 10°,PRA_GMD,random,81.1,83.6,FALSE,81.1–83.6%,,partial
+Direction recording error,σ = 10°,SDG,random,97.5,100,FALSE,97.5–100%,,agree
+Direction recording error,σ = 15°,CPI_mean,random,60.5,60.5,TRUE,60.5%,,partial
+Direction recording error,σ = 15°,CPI_GMD,random,93.4,93.4,TRUE,93.4%,,partial
+Direction recording error,σ = 15°,PRA_mean,random,99.7,99.7,TRUE,99.7%,,agree
+Direction recording error,σ = 15°,PRA_GMD,random,60.4,62.9,FALSE,60.4–62.9%,,partial
+Direction recording error,σ = 15°,SDG,random,97.5,100,FALSE,97.5–100%,,agree
+Direction recording error,σ = 20°,CPI_mean,random,62.8,62.8,TRUE,62.8%,,partial
+Direction recording error,σ = 20°,CPI_GMD,random,89.3,89.3,TRUE,89.3%,,partial
+Direction recording error,σ = 20°,PRA_mean,random,98.6,98.6,TRUE,98.6%,,agree
+Direction recording error,σ = 20°,PRA_GMD,random,40.3,42.8,FALSE,40.3–42.8%,,disagree
+Direction recording error,σ = 20°,SDG,random,97.5,100,FALSE,97.5–100%,,agree
 Truncated starting points,f = 0.1,CPI_mean,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.1,CPI_GMD,random,100,100,TRUE,100%,,agree
 Truncated starting points,f = 0.1,PRA_mean,random,100,100,TRUE,100%,,agree
@@ -88,7 +88,7 @@ Reference frame,Centre = outline vertex mean,CPI_mean,fixed,0,0,TRUE,✗,p = 0.0
 Reference frame,Centre = outline vertex mean,CPI_GMD,fixed,100,100,TRUE,✓,p = 0.088,agree
 Reference frame,Centre = outline vertex mean,PRA_mean,fixed,100,100,TRUE,✓,p = 0.525,agree
 Reference frame,Centre = outline vertex mean,PRA_GMD,fixed,100,100,TRUE,✓,p = 0.016,agree
-Reference frame,Centre = outline vertex mean,SDG,fixed,100,100,TRUE,✓,min 113.6°,agree
+Reference frame,Centre = outline vertex mean,SDG,fixed,100,100,TRUE,✓,min 114.7°,agree
 Reference frame,Centre = scar-start centroid,CPI_mean,fixed,0,0,TRUE,✗,p = 0.041,disagree
 Reference frame,Centre = scar-start centroid,CPI_GMD,fixed,100,100,TRUE,✓,p = 0.215,agree
 Reference frame,Centre = scar-start centroid,PRA_mean,fixed,100,100,TRUE,✓,p = 0.525,agree
