@@ -195,6 +195,11 @@ stopifnot(sum(demo_cores) == 45,
           f(demo_k5_raw["Discoid", "ER"]) == "0.21", f(demo_k5_raw["Discoid", "IR"]) == "-0.28",
           f(demo_k5_raw["Bidirectional", "SPI"]) == "0.16",
           abs(demo_k5_raw["Unidirectional", "ER"]) < 0.02)               # "ER 几乎不变"
+# Results 4.3 since 2026-12-05: "SPI and ER changed least on unidirectional cores,
+# and all three indices changed most on discoidal cores"
+stopifnot(names(which.min(abs(demo_k5_raw[, "SPI"]))) == "Unidirectional",
+          names(which.min(abs(demo_k5_raw[, "ER"]))) == "Unidirectional",
+          all(apply(abs(demo_k5_raw[, c("SPI", "ER", "IR")]), 2, function(v) names(which.max(v))) == "Discoid"))
 # the text's upper bound on the rarefied drift: demo_rarefied_max rounded up to 3 decimals,
 # so that "均不超过" holds (rounding to nearest would print 0.012 < 0.0125)
 demo_rarefied_bound <- ceiling(demo_rarefied_max * 1000) / 1000

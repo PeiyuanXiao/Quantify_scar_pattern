@@ -358,6 +358,8 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
 
 ## Outline shape and mean CPI {#sec-si-cpiref}
 
+A scar that starts on the rim can only travel into the core. On a circular outline, removals spread evenly over the directions that enter the core give CPI values spread evenly between 90° and 180°, with a mean of 135° and a GMD of 30°; an even mix of removals aimed at the centre (180°) and along the edge (90°) gives the same mean but a larger GMD (45°). On other outlines, and where starts lie inboard of the rim, the same random removals give a lower mean, because at most points the direction at right angles to the edge no longer points at the centre and directions away from the centre become possible.
+
 To check how much outline shape contributes to mean CPI (main text, `r mt("sec-cpi-ref")`), the mean CPI of each peripherally exploited core was compared with a random inward reference built on the core's own outline and scar starting points. The main reference redraws each removal's plan-view direction from the directions that enter the core, judged at a step of `r cr_step` times the mean outline radius, with directions read at `r cr_grid_deg`° intervals. The stricter variant admits only those entering directions that also face the centre (CPI ≥ 90°). With steps of `r cr_step_lo` and `r cr_step_hi`, `r cr_sdg_beyond_s05` and `r cr_sdg_beyond_s25` of the `r cr_sdg_n` Sandinggai cores exceeded the upper bound, against `r cr_sdg_beyond` with the main step and `r cr_sdg_beyond_cf` with the centre-facing variant.
 
 ```{r}
