@@ -5,8 +5,9 @@
 # Multifacial -> Multifacial; Unifacial_centripetal, Bifacial_centripetal,
 # Core_on_flake -> Peripheral. Welch ANOVA among the three non-peripheral groups
 # for rarefied SPI, ER, IR and n, pairwise Welch t with Holm correction; the
-# multifacial cores read against the random interval; the 18 peripheral cores
-# against EXP Discoid and EXP Levallois, core by core (Welch t): share of scars
+# multifacial cores read against the random interval; the 13 peripheral cores
+# classified as centripetal against EXP Discoid and EXP Levallois, core by core
+# (Welch t): share of scars
 # with CPI > 135, CPI and PRA medians, PRA IQR, and mean and Gini mean
 # difference of CPI and PRA.
 #
@@ -93,11 +94,11 @@ mfc <- data.frame(quantity = c(
             sum(mf$raw_material == "chert"), sum(out1 & mf$raw_material == "chert")))
 utils::write.csv(mfc, OUT("sdg_groups_multifacial.csv"), row.names = FALSE)
 
-# ---- the 18 peripheral cores against EXP Discoid and EXP Levallois ------------------
+# ---- the 13 peripheral cores classified as centripetal against EXP Discoid and EXP Levallois
 cp <- utils::read.csv(here::here("results", "angle_summary", "cpi_pra_descriptive.csv"), stringsAsFactors = FALSE)
-pe_ids <- d$ID[d$structural_group == "Peripheral"]
+pe_ids <- d$ID[d$structural_group == "Peripheral" & d$original_type != "Core_on_flake"]
 sdg_pe <- cp[cp$assemblage == "SDG", ]
-stopifnot(length(pe_ids) == 18L, setequal(sdg_pe$ID, pe_ids))
+stopifnot(length(pe_ids) == 13L, setequal(sdg_pe$ID, pe_ids))
 MEAS <- c(share_cpi_gt135 = "share of scars with CPI > 135", CPI_median = "CPI median (deg)",
           PRA_median = "PRA median (deg)", PRA_IQR = "PRA interquartile range (deg)",
           CPI_mean = "CPI mean (deg)", CPI_GMD = "CPI Gini mean difference (deg)",

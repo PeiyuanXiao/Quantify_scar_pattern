@@ -17,7 +17,7 @@
 #
 # A cell agrees with the main text when: columns 1-3, Welch p >= 0.05;
 # column 4, p < 0.05 and Levallois minus Discoid > 0; column 5, the smallest
-# CPI mean of the 18 Sandinggai peripheral cores > 90 deg.
+# CPI mean of the 13 Sandinggai cores classified as centripetal > 90 deg.
 #   random settings (sigma, f, shift, tilt): the share of replicates that agree
 #   fixed settings (T, a1, a2, b): a tick or a cross, with p below (column 5:
 #     the smallest CPI mean)
@@ -31,8 +31,9 @@
 #   column 5 under sigma: only quantiles of the per-replicate minimum are
 #     stored; its 2.5% quantile is > 90, so the share lies in
 #     [100 - 100 floor(h) / n, 100].
-#   These cells are given as ranges; the script stops if a range spans two
-#   classes.
+#   These cells are given as ranges; the script stops if a range spans 95%,
+#   the only boundary the table marks (bold below 95%). A range across 50%
+#   takes the class of its lower end (bold either way).
 # PRA does not depend on the scar starts or the centre: under truncation and
 # under a moved centre the PRA columns are those of the main analysis (checked).
 # Classes (column fill): >= 95% or tick, agree; 50-95%, partial; < 50% or
@@ -63,7 +64,7 @@ reps <- readr::read_csv(here::here("results", "sens_reference_frame", "frame_cpi
                         show_col_types = FALSE, name_repair = "minimal")
 det  <- rd_csv("sens_reference_frame", "frame_core_detail.csv")
 sdg_ids <- unique(det$ID[det$class == "SDG peripheral"])
-stopifnot(length(sdg_ids) == 18L, all(sdg_ids %in% names(reps)))
+stopifnot(length(sdg_ids) == 13L, all(sdg_ids %in% names(reps)))
 
 # ---- cell builders -------------------------------------------------------------------
 # k: the replicates that can lie below a type-7 2.5% quantile of n values
@@ -73,7 +74,7 @@ pct_txt <- function(x) ifelse(abs(x - round(x)) < 1e-9, sprintf("%d%%", as.integ
 p_txt <- function(p) paste0("p ", fp(p))            # "p = 0.096", "p < 0.001"
 
 cell_random <- function(lo, hi = lo) {
-  stopifnot(lo <= hi, lo >= 0, hi <= 100, cls_of(lo) == cls_of(hi))
+  stopifnot(lo <= hi, lo >= 0, hi <= 100, (lo >= 95) == (hi >= 95))
   data.frame(kind = "random", agree_lo = lo, agree_hi = hi, exact = lo == hi,
              main = if (lo == hi) pct_txt(lo) else paste0(sub("%$", "", pct_txt(lo)), "–", pct_txt(hi)),
              sub = "", fill = cls_of(lo))
@@ -147,7 +148,7 @@ for (fv in sort(unique(trc$f[trc$f > 0]))) {
 }
 
 # ---- reference frame ----------------------------------------------------------------
-sdg_min <- function(s) {                       # per replicate: smallest CPI mean of the 18 cores
+sdg_min <- function(s) {                       # per replicate: smallest CPI mean of the 13 cores
   m <- as.matrix(reps[reps$setting == s, sdg_ids])
   apply(m, 1, min)
 }

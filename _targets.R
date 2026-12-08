@@ -1,6 +1,6 @@
 # _targets.R -- {targets} pipeline of the Quantify_scar_pattern research
-# compendium (Counting what counts: Measuring centripetality and controlling
-# for scar count in core scar pattern analysis).
+# compendium (Measuring what matters: Spatial geometry and scar-count
+# control in core scar pattern analysis).
 # Run from the project root:
 #
 #   targets::tar_make()
@@ -91,7 +91,7 @@ list(
     fig_assets_dir,
     "figures/figure_assets",
     format = "file",
-    description = "Input: schematic PNG assets for Fig. 1"
+    description = "Input: schematic assets (gradient sketches; plan views of Figs 3 and 4 from analysis/scripts/fig_cpi_specimens.py)"
   ),
 
   # ---- 1. Core parameters: fabric, CPI and PRA -------------------------------
@@ -136,9 +136,9 @@ list(
   ),
   tar_target(
     fig_angles,
-    unit_fig_angles(scar_angles, angle_summary),
+    unit_fig_angles(scar_angles, angle_summary, fig_assets_dir),
     format = "file",
-    description = "Stage 1/9: Figure -- CPI and PRA of the EXP peripheral cores (Levallois vs Discoid)"
+    description = "Stage 1/9: Figure -- CPI and PRA of the EXP peripheral cores (Levallois vs Discoid), with four plan views"
   ),
 
   # ---- 2. Isotropic null baseline and specimen verdicts ----------------------
@@ -245,8 +245,7 @@ list(
       verdicts,
       rarefaction_demo,
       angle_bias,
-      false_pos_tests,
-      sh_false_pos
+      false_pos_tests
     ),
     format = "file",
     description = "Stage 5/9: Fig. 2 -- random intervals, rarefaction and false positives"
@@ -300,6 +299,12 @@ list(
     format = "file",
     description = "Stage 6/9: factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA, W*d)"
   ),
+  tar_target(
+    fig_sandinggai,
+    unit_fig_sandinggai(scar_angles, angle_summary, fig_assets_dir),
+    format = "file",
+    description = "Stage 6/9: Figure -- CPI and PRA of the Sandinggai peripheral cores, with four plan views"
+  ),
 
   # ---- 7. Liang Bua case study (Fig. 3) --------------------------------------
   tar_target(
@@ -343,6 +348,22 @@ list(
     unit_liangbua_sh_test(liangbua_vectors, pm_check),
     format = "file",
     description = "Stage 7/9: H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)"
+  ),
+
+  # ---- 5b. Rarefied SP-SPHARM, direction-only and full versions (added 2026-11-25)
+  # (uses the experimental, Sandinggai and Liang Bua samples, so it follows Stage 7)
+  tar_target(
+    pm_feature_groups,
+    unit_pm_feature_groups(
+      raw_scar_xlsx,
+      raw_sdg_metric,
+      sandinggai_summary,
+      liangbua_vectors,
+      pm_check,
+      sdg_jamt_check
+    ),
+    format = "file",
+    description = "Stage 5/9: rarefied SP-SPHARM, direction-only vs full (EXP pairs and Liang Bua W*d, direction-only; R2 and variance shares on the three data sets)"
   ),
 
   # ---- S4. Ideal models, rarefied indices (supplementary S4.3, added 2026-11)
@@ -494,12 +515,14 @@ list(
       sandinggai_groups,
       cpi_reference,
       sdg_jamt_check,
+      fig_sandinggai,
       liangbua_vectors,
       liangbua_replication,
       liangbua_groups,
       liangbua_subsets,
       false_pos_lb,
       liangbua_sh_test,
+      pm_feature_groups,
       raw_sdg_metric,
       ideal_models,
       sens_spi_weighting,

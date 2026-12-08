@@ -1,6 +1,6 @@
 # sens_cpi_below90.R -- sensitivity (supplementary S8.4): every scar with
-# CPI < 90 deg on the 26 EXP peripheral cores and the 18 Sandinggai peripheral
-# cores, for checking by hand.
+# CPI < 90 deg on the 26 EXP peripheral cores and the 13 Sandinggai cores
+# classified as centripetal, for checking by hand.
 # A list only: nothing is judged or changed.
 #
 # CPI, PRA and the reference are those of scar_angles.R (centre = area centroid
@@ -79,6 +79,6 @@ tab <- do.call(rbind, rows)
 tab <- tab[order(tab$CPI), ]
 rownames(tab) <- NULL
 sens_check(nrow(tab) == sum(ps$CPI[ps$ID %in% cp_desc$ID] < 90, na.rm = TRUE),
-      sprintf("the list holds every scar with CPI < 90 of the 44 cores (%d)", nrow(tab)))
+      sprintf("the list holds every scar with CPI < 90 of the 39 cores (%d)", nrow(tab)))
 save_result(tab, "cpi_below90.csv", OUT)
 print(tab, row.names = FALSE, digits = 4)

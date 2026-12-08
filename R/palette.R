@@ -7,6 +7,9 @@ PAL_TYPE   <- c(Unidirectional = "#20265B", Bidirectional = "#226A68",
 PAL_GROUP  <- c(more = "#B49A58", fewer = "#226A68")   # two-group comparisons: more scars, fewer scars
 COL_ACCENT <- "#D62728"                                 # the nominal 5% line
 COL_DARK   <- "#333333"                                 # lines and marks without a category
+COL_SDG    <- "#226A68"                                 # Sandinggai cores (Fig. 4)
+RAMP_PRA   <- c("#8BA2B5", "#94838C", "#9D575F")       # scar PRA at 0, 45 and 90 deg: the bar of Fig. 1 and
+                                                       # the plan views of Figs 3 and 4 (linear in RGB)
 
 # colour ramps of the bubbles of Figure 2b (interpolated in Lab)
 # lo of GRR: 25% of the way from white to the green of PAL_TYPE,

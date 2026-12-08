@@ -3,7 +3,8 @@
 # best-fit plane (outline_basis(), ring_angles()). Samples: the EXP Discoid and
 # Levallois cores and the ideal models of the same two classes (with the
 # start-cloud values CPI_start, PRA_start beside them), and the Sandinggai
-# cores of the peripheral types that carry an outline.
+# cores classified as centripetal (unifacial and bifacial) that carry an outline;
+# the cores-on-flakes are left out (2026-12-04).
 #
 # Input : data/raw/Scar_orientation_data.xlsx, data/raw/outlines.csv,
 #         data/raw/SDG_core_metric.xlsx
@@ -86,7 +87,7 @@ save_result(pra_tbl, "pra.csv", OUT)
 # surface, so the start-to-outline distance is large. Centre and plane come
 # from the outline alone, so both cores are included and read as they are.
 FRAME_ADMITTED   <- c("SDG_L3_1066", "SDG_L3_804")
-PERIPHERAL_TYPES <- c("Unifacial_centripetal", "Bifacial_centripetal", "Core_on_flake")
+PERIPHERAL_TYPES <- c("Unifacial_centripetal", "Bifacial_centripetal")   # classified as centripetal (Li et al. 2022)
 
 usable <- function(sid) isTRUE(frames$in_frame[match(sid, frames$ID)]) ||
                         sid %in% FRAME_ADMITTED

@@ -3,7 +3,7 @@
 # The values come from par_fabric() (R/null_model.R: the arithmetic of
 # compute_spi() and compute_ei() of spharmlithic 0.1.0, with which the formal
 # results were made); compute_spi() and compute_ei() of the installed
-# spharmlithic (0.2.0) only check them.
+# spharmlithic (0.2.1) only check them.
 #
 #   SPI = |mean(v_hat)|      ER = 1 - lam2 / lam1      IR = lam3 / lam1
 #

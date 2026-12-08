@@ -76,7 +76,7 @@ unit_fig_angles <- .make_unit_fn(
   c("figures/fig_angles.png",
     "results/fig_angles/fig_angles_values.csv",
     "results/fig_angles/fig_angles_tests.csv"),
-  .S1, "Figure -- CPI and PRA of the EXP peripheral cores, Levallois against Discoid")
+  .S1, "Figure -- CPI and PRA of the EXP peripheral cores, Levallois against Discoid, with four plan views")
 
 unit_null_anchors <- .make_unit_fn(
   "analysis/scripts/null_anchors.R", "results/null_anchors/analytic_check.csv",
@@ -200,6 +200,12 @@ unit_sdg_jamt_check <- .make_unit_fn(
     "results/sdg_jamt/sdg_jamt_scar_count_tests.csv"),
   .S6, "factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA and W*d)")
 
+unit_fig_sandinggai <- .make_unit_fn(
+  "analysis/scripts/fig_sandinggai.R",
+  c("figures/fig_sandinggai.png",
+    "results/fig_sandinggai/fig_sandinggai_values.csv"),
+  .S6, "Figure -- CPI and PRA of the Sandinggai peripheral cores, with four plan views")
+
 unit_liangbua_vectors <- .make_unit_fn(
   "analysis/scripts/liangbua_vectors.R",
   c("results/liangbua_vectors/lb_scars.csv", "results/liangbua_vectors/lb_cores.csv"),
@@ -231,6 +237,13 @@ unit_fig_archaeo <- .make_unit_fn(
 unit_liangbua_sh_test <- .make_unit_fn(
   "analysis/scripts/liangbua_sh_test.R", "results/liangbua_sh_test/pm_lb_tests.csv",
   .S7, "H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)")
+
+unit_pm_feature_groups <- .make_unit_fn(
+  "analysis/scripts/pm_feature_groups.R",
+  c("results/pm_feature_groups/pm_pairwise_dir.csv",
+    "results/pm_feature_groups/pm_lb_dir.csv",
+    "results/pm_feature_groups/pm_r2.csv"),
+  .S5, "rarefied SP-SPHARM, direction-only and full versions (EXP pairs, Liang Bua W*d; R2 on the three data sets)")
 
 # ---- supplementary material (added 2026-11) -----------------------------------------
 unit_ideal_models <- .make_unit_fn(

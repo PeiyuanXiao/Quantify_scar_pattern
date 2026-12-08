@@ -3,7 +3,7 @@
 # the sphere; SPI, ER and IR are computed with the arithmetic of compute_spi()
 # and compute_ei() of spharmlithic 0.1.0 (4103282), with which the formal
 # results were made, for the random cores and the real specimens alike;
-# fabric.R checks them against spharmlithic 0.2.0.
+# fabric.R checks them against spharmlithic 0.2.1.
 
 N_REP <- 5000L                          # random cores per scar count
 
@@ -32,7 +32,7 @@ par_fabric <- function(V) {
   # and compute rarefied values by default): SPI = |sum of the vectors| / sum
   # of their lengths (as .spi_raw() of 0.2.0); T = t(U) %*% U / n, eigenvalues
   # sorted descending and clamped at 0. fabric.R checks these against
-  # compute_spi() and compute_ei() of spharmlithic 0.2.0 (raw values).
+  # compute_spi() and compute_ei() of spharmlithic 0.2.1 (raw values).
   lam <- pmax(sort(eigen((t(V) %*% V) / nrow(V), symmetric = TRUE)$values,
                    decreasing = TRUE), 0)
   ok <- lam[1] > 1e-10

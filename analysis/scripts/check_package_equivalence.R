@@ -1,6 +1,6 @@
 # check_package_equivalence.R -- consistency check (plan A): can the results of
-# the paper be reproduced with the exported functions of spharmlithic 0.2.0
-# (b420411)?
+# the paper be reproduced with the exported functions of spharmlithic 0.2.1
+# (d6287ab)?
 #
 # Not a pipeline unit: not registered in _targets.R or R/tar_pipeline.R.
 # paper/_analysis.R reads its si_repro_table.csv for the reproduction table of
@@ -14,9 +14,10 @@
 #     target. On 2026-11-22 these outputs were checked to be byte-identical
 #     under spharmlithic 4103282 (0.1.0) and 0.2.0; that comparison used
 #     results_before_v020/, a copy of results/ made before the switch;
-#   * the package under test is spharmlithic 0.2.0 (b420411) in the main
+#   * the package under test is spharmlithic 0.2.1 (d6287ab) in the main
 #     library, attached in this session; every package value below comes from
-#     it. Its R/ code is that of 12ffd30, which an earlier run checked;
+#     it. Earlier runs checked 0.2.0 (b420411) and 12ffd30, whose R/ code 0.2.0
+#     shares;
 #   * where the baseline holds no such value (per-core rarefied indices of the
 #     experimental cores, rarefied indices at a full enumeration, the 22
 #     SP-SPHARM features, the outline loops and their planes, the raw SPI of
@@ -38,12 +39,12 @@
 
 MAIN_LIB <- "F:/R/R-4.6.1/library"
 NEW_LIB  <- MAIN_LIB                  # one library: the package under test is the installed one
-NEW_VERSION <- "0.2.0"
-NEW_SHA  <- "b420411"
+NEW_VERSION <- "0.2.1"
+NEW_SHA  <- "d6287ab"
 OLD_SHA  <- NEW_SHA                   # the project process sees the same library; its code calls no spharmlithic function
 BASE     <- "results"                 # the baseline: the formal outputs (byte-identical under 4103282 and 0.2.0, checked 2026-11-22)
 NEED_FUN <- c("spi_ei_batch", "random_interval", "fit_intersection_plane",
-              "cpi_pra_batch", "cpi_pra_per_scar", "spharm_spatiodirection",
+              "cpi_pra_batch", "cpi_pra_per_scar", "spharm_rarefied",
               "compare_groups", "compare_indices")
 
 # ---- 0. the package and the environment -------------------------------------------
@@ -245,7 +246,7 @@ cpi_desc <- readr::read_csv(here::here(BASE, "angle_summary", "cpi_pra_descripti
                             show_col_types = FALSE)
 per_exp <- cpi_desc$ID[cpi_desc$assemblage == "EXP"]
 per_sdg <- cpi_desc$ID[cpi_desc$assemblage == "SDG"]
-stopifnot(length(per_exp) == 26L, length(per_sdg) == 18L)
+stopifnot(length(per_exp) == 26L, length(per_sdg) == 13L)
 
 cat("\n  project side: running the project code in a separate process ...\n")
 proj <- callr::r(project_side, args = list(root = ROOT, old_sha = OLD_SHA,
@@ -640,11 +641,11 @@ add_summary("2.3a", "frame check: package start_dist vs project resid_frac", nro
 cat("\n=== 2.4 SP-SPHARM features ===\n")
 FEAT <- colnames(proj$X)
 blk <- function(f) sub("_[0-9]+$", "", f)
-pk_sd <- quietly("spharm_spatiodirection EXP", spharmlithic::spharm_spatiodirection(scar_tab(raw, exp58)))
+pk_sd <- quietly("spharm_rarefied EXP", spharmlithic::spharm_rarefied(scar_tab(raw, exp58)))
 pk_sd <- pk_sd[match(rownames(proj$X), pk_sd$ID), ]
 stopifnot(identical(as.character(pk_sd$ID), rownames(proj$X)), identical(attr(pk_sd, "features"), FEAT) ||
             identical(FEAT, setdiff(names(pk_sd), c("ID", "n_scar"))))
-pk_sd_lb <- quietly("spharm_spatiodirection LB", spharmlithic::spharm_spatiodirection(lb_tab))
+pk_sd_lb <- quietly("spharm_rarefied LB", spharmlithic::spharm_rarefied(lb_tab))
 pk_sd_lb <- pk_sd_lb[match(rownames(proj$X_lb), pk_sd_lb$ID), ]
 feat_long <- function(Xp, Xk, ids, sample) {
   do.call(rbind, lapply(FEAT, function(ft) data.frame(

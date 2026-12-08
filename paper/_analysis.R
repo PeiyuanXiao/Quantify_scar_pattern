@@ -195,6 +195,11 @@ stopifnot(sum(demo_cores) == 45,
           f(demo_k5_raw["Discoid", "ER"]) == "0.21", f(demo_k5_raw["Discoid", "IR"]) == "-0.28",
           f(demo_k5_raw["Bidirectional", "SPI"]) == "0.16",
           abs(demo_k5_raw["Unidirectional", "ER"]) < 0.02)               # "ER 几乎不变"
+# Results 4.3 since 2026-12-05: "SPI and ER changed least on unidirectional cores,
+# and all three indices changed most on discoidal cores"
+stopifnot(names(which.min(abs(demo_k5_raw[, "SPI"]))) == "Unidirectional",
+          names(which.min(abs(demo_k5_raw[, "ER"]))) == "Unidirectional",
+          all(apply(abs(demo_k5_raw[, c("SPI", "ER", "IR")]), 2, function(v) names(which.max(v))) == "Discoid"))
 # the text's upper bound on the rarefied drift: demo_rarefied_max rounded up to 3 decimals,
 # so that "均不超过" holds (rounding to nearest would print 0.012 < 0.0125)
 demo_rarefied_bound <- ceiling(demo_rarefied_max * 1000) / 1000
@@ -417,7 +422,16 @@ stopifnot(length(pm_p_lev_disc) == 1L, !is.na(pm_p_lev_disc))
 pm_pairs_ns_zh <- paste(vapply(.pm_ns, function(x) paste0(TYPE_ZH[[x[1]]], "与", TYPE_ZH[[x[2]]], "石核"), ""),
                         collapse = "、")                             # results/sh_type_test/pm_type_pairwise.csv
 
+# the same 10 pairs with the direction-only version of rarefied SP-SPHARM (dir_1-dir_6), with the
+# permutations of sh_type_test.R, Holm over the pairs (analysis/scripts/pm_feature_groups.R)
+.pm_pwd <- .rd("pm_feature_groups", "pm_pairwise_dir.csv")         # results/pm_feature_groups/pm_pairwise_dir.csv
+stopifnot(identical(.pm_pwd$pair, pm_pw_tab$pair), identical(.pm_pwd$n_a, pm_pw_tab$n_a),
+          identical(.pm_pwd$n_b, pm_pw_tab$n_b), !anyNA(.pm_pwd$p_holm))
+pm_pw_dir_sig <- sum(.pm_pwd$p_holm <= 0.05)                        # results/pm_feature_groups/pm_pairwise_dir.csv
+
 # the 10 pairs as a lower-triangle table of Holm-adjusted p (main-text table of the pairwise comparisons):
+# each cell "<full> (<direction-only>)", the Holm-adjusted p of the full version (22 features) and, in
+# parentheses, of the direction-only version (6 features), each adjusted over the 10 pairs of its version;
 # rows Bidirectional to Multiplatform, columns Unidirectional to Discoidal (written out, no sample sizes);
 # the pair "A - B" has A before B in TYPOLOGY_ORDER and goes in row B, column A; the other cells stay ""
 .pw_nm   <- function(x) sub("^Discoid$", "Discoidal", x)
@@ -429,7 +443,9 @@ for (.i in seq_len(nrow(pm_pw_tab))) {
   .ab <- strsplit(pm_pw_tab$pair[.i], " - ", fixed = TRUE)[[1]]
   stopifnot(length(.ab) == 2L, match(.ab[1], TYPOLOGY_ORDER) < match(.ab[2], TYPOLOGY_ORDER),
             pm_pw_mat[.pw_nm(.ab[2]), .pw_nm(.ab[1])] == "")               # each cell filled once
-  pm_pw_mat[.pw_nm(.ab[2]), .pw_nm(.ab[1])] <- formatC(pm_pw_tab$p_holm[.i], format = "f", digits = 3)   # results/sh_type_test/pm_type_pairwise.csv
+  pm_pw_mat[.pw_nm(.ab[2]), .pw_nm(.ab[1])] <- sprintf("%s (%s)",
+    formatC(pm_pw_tab$p_holm[.i], format = "f", digits = 3),   # results/sh_type_test/pm_type_pairwise.csv
+    formatC(.pm_pwd$p_holm[.i], format = "f", digits = 3))     # results/pm_feature_groups/pm_pairwise_dir.csv
 }
 # all 10 pairs in, and only in the cells where the column type comes before the row type
 stopifnot(sum(pm_pw_mat != "") == 10L, sum(pm_pw_mat != "") == nrow(pm_pw_tab),
@@ -446,6 +462,9 @@ stopifnot(abs(lda_loo_n / .lda_all$cores - .lda_all$leave_one_out) < 1e-9)
 # Liang Bua, the Lin et al. (2024) sample: two-group W*d, no covariate
 pm_lb_tab <- .rd("liangbua_sh_test", "pm_lb_tests.csv")            # results/liangbua_sh_test/pm_lb_tests.csv
 pm_lb_p   <- pm_lb_tab$p[pm_lb_tab$sample == "lin2024" & pm_lb_tab$test == "W*d, group"]  # results/liangbua_sh_test/pm_lb_tests.csv
+# the same test with the direction-only version of rarefied SP-SPHARM (analysis/scripts/pm_feature_groups.R)
+.pm_lbd     <- .rd("pm_feature_groups", "pm_lb_dir.csv")           # results/pm_feature_groups/pm_lb_dir.csv
+pm_lb_p_dir <- .pm_lbd$p[.pm_lbd$sample == "lin2024" & .pm_lbd$test == "W*d, group"]  # results/pm_feature_groups/pm_lb_dir.csv
 
 # start degree 1 of the EXP cores: the unweighted pair mean over -1 / (n - 1), median over the cores
 pm_s1_tab <- .rd("pm_check", "pm_start1.csv")                      # results/pm_check/pm_start1.csv
@@ -560,6 +579,13 @@ lb_er_p_mw    <- .lbg("ER", "p_mw")                                # results/lia
 # Mann-Whitney U (W of wilcox.test, H. floresiensis first), as reported by Lin et al. (2024)
 lb_ir_u_mw <- .lbg("IR", "W_mw")                                   # results/liangbua_groups/lb_group_tests.csv
 lb_er_u_mw <- .lbg("ER", "W_mw")                                   # results/liangbua_groups/lb_group_tests.csv
+# Welch t and degrees of freedom for the raw IR and ER comparisons (main text, Section 4.5)
+lb_ir_t_welch  <- .lbg("IR", "t")                                  # results/liangbua_groups/lb_group_tests.csv
+lb_ir_df_welch <- .lbg("IR", "df")                                 # results/liangbua_groups/lb_group_tests.csv
+lb_er_t_welch  <- .lbg("ER", "t")                                  # results/liangbua_groups/lb_group_tests.csv
+lb_er_df_welch <- .lbg("ER", "df")                                 # results/liangbua_groups/lb_group_tests.csv
+stopifnot(length(lb_ir_t_welch) == 1, length(lb_ir_df_welch) == 1,
+          length(lb_er_t_welch) == 1, length(lb_er_df_welch) == 1)
 stopifnot(lb_ir_u_mw == lb_rep$reproduced[lb_rep$quantity == "isotropy, Mann-Whitney W"],
           lb_er_u_mw == lb_rep$reproduced[lb_rep$quantity == "elongation, Mann-Whitney W"])
 lb_rir_p_mw   <- .lbg("rarefied_IR", "p_mw")                       # results/liangbua_groups/lb_group_tests.csv (m = 3)
@@ -906,7 +932,7 @@ n_lev  <- length(.exp_ang("Levallois", "CPI_mean"))     # results/angle_summary/
 ang_diff_sig_min <- min(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
 ang_diff_sig_max <- max(.ang_sig)    # results/angle_summary/cpi_pra_descriptive.csv, results/sandinggai_groups/sdg_peripheral_vs_exp.csv
 stopifnot(nrow(.ang_pe) == 8L, setequal(.ang_pe$control, c(.DI, .LE)),
-          abs(ang_diff_sig_min - 7.5) <= 0.05, abs(ang_diff_sig_max - 15.5) <= 0.05)
+          abs(ang_diff_sig_min - 7.5) <= 0.05, abs(ang_diff_sig_max - 15.0) <= 0.05)
 
 .new_ci <- c(paste0(rep(c("cpi_mean", "cpi_gmd", "pra_mean", "pra_gmd"), each = 3),
                     c("_diff", "_ci_lo", "_ci_hi")), "n_disc", "n_lev", "ang_diff_sig_min", "ang_diff_sig_max")
@@ -1043,10 +1069,10 @@ stopifnot(nrow(si_tbl_s6_angle_drift) == 2L * length(.si_ang_sum),
 .si_fp_rows <- data.frame(
   features = c("NP_dir", "NP_dir", "PM", "PM", "PM_dir", "PM_start1", "PM_diff1"),
   covariates = c("none", "n", "none", "n", "none", "none", "none"),
-  label = c("Normalised power spectrum of the directions (Xiao et al., 2027)",
+  label = c("Power spectrum (Xiao et al., 2027)",
             "  the same, scar count as covariate",
-            "Spatiodirectional SP-SPHARM, 22 features", "  the same, scar count as covariate",
-            "Pair mean of the directions only (dir_1–dir_6)",
+            "Rarefied SP-SPHARM, full version (22 features)", "  the same, scar count as covariate",
+            "Rarefied SP-SPHARM, direction-only version (6 features)",
             "22 features and start_1", "22 features and diff_1"))
 .si_fp_cell <- function(feat, cov, m) {
   r <- pm_fp_tab[pm_fp_tab$features == feat & pm_fp_tab$covariates == cov & pm_fp_tab$m == m, ]
@@ -1089,20 +1115,26 @@ stopifnot(abs(.si_mw(3, "rarefied_IR") - .si_t("rarefied_IR", "p_mw")) < 1e-12,
   variable = label, k = "–", mean_Hf = f(.si_t(v, "mean_Hf"), if (v == "n") 1 else 3),
   mean_Hs = f(.si_t(v, "mean_Hs"), if (v == "n") 1 else 3),
   d = .si_ci(dd$d, dd$lo, dd$hi), t_df = sprintf("%s (%s)", fm(.si_t(v, "t")), f(.si_t(v, "df"), 1)),
-  p_welch = .si_p(.si_t(v, "p_welch")), p_mw = .si_p(.si_t(v, "p_mw")))
+  p_welch = .si_p(.si_t(v, "p_welch")), p_holm = "–", p_mw = .si_p(.si_t(v, "p_mw")))
 .si_dd <- function(v) { r <- .si_lbd[.si_lbd$variable == v, ]; list(d = r$d, lo = r$ci_lo, hi = r$ci_hi) }
 si_tbl_s7_lb <- rbind(
   .si_lb_raw("n", "Scar count", list(d = .si_n5$d, lo = .si_n5$d_ci_lo, hi = .si_n5$d_ci_hi)),
   .si_lb_raw("IR", "Raw IR", .si_dd("IR")),
   .si_lb_raw("ER", "Raw ER", .si_dd("ER")),
-  do.call(rbind, lapply(c("rarefied_IR", "rarefied_ER"), function(v) do.call(rbind, lapply(3:6, function(k) {
+  do.call(rbind, lapply(c("rarefied_IR", "rarefied_ER"), function(v) {
+    # Welch p adjusted by Holm's method over the four subset sizes of this index (added 2026-12-04)
+    rk <- .si_lbs[.si_lbs$variable == v & .si_lbs$k %in% 3:6, ]
+    stopifnot(nrow(rk) == 4L, setequal(rk$k, 3:6))
+    p_holm <- stats::setNames(stats::p.adjust(rk$p_welch, method = "holm"), rk$k)
+    do.call(rbind, lapply(3:6, function(k) {
     r <- .si_lbs[.si_lbs$variable == v & .si_lbs$k == k, ]
     stopifnot(nrow(r) == 1L)
     data.frame(variable = if (v == "rarefied_IR") "Rarefied IR" else "Rarefied ER", k = as.character(k),
                mean_Hf = f(r$mean_Hf, 3), mean_Hs = f(r$mean_Hs, 3), d = .si_ci(r$d_signed, r$ci_lo, r$ci_hi),
                t_df = sprintf("%s (%s)", fm(r$t), f(r$df, 1)),
-               p_welch = .si_p(r$p_welch), p_mw = .si_p(.si_mw(k, v)))
-  })))))
+               p_welch = .si_p(r$p_welch), p_holm = .si_p(p_holm[[as.character(k)]]), p_mw = .si_p(.si_mw(k, v)))
+  }))
+  })))
 # k = 3 of liangbua_subsets.R is the rarefied row of liangbua_groups.R
 stopifnot(nrow(si_tbl_s7_lb) == 11L,
           abs(.si_lbs$d_signed[.si_lbs$variable == "rarefied_IR" & .si_lbs$k == 3] -
@@ -1187,7 +1219,7 @@ si8_n_sdg_periph <- length(unique(.si_hd$ID[.si_hd$class == "SDG peripheral"])) 
 stopifnot(setequal(unique(.si_hl$setting),
                    c("baseline", paste0("shift_", si8_shift), paste0("tilt_", si8_tilt),
                      "centre_landmarks_a1", "centre_vertices_a2", "centre_starts_b")),
-          length(si8_frame_rep) == 1L, si8_n_sdg_periph == 18L)
+          length(si8_frame_rep) == 1L, si8_n_sdg_periph == 13L)
 # the core whose CPI mean moves most under a 5% centre shift (97.5% quantile of |change|)
 .si_hd5 <- .si_hd[.si_hd$setting == "shift_5", ]
 .si_hd5 <- .si_hd5[order(-.si_hd5$abs_chg_q975_CPI_mean), ]
@@ -1239,7 +1271,7 @@ stopifnot(all(tapply(.si_bt$n, .si_bt$parameter, min) == si_base_nmin),
 # cells drawn as ranges
 .si_ag <- .si_read("fig_sens_agreement", "fig_sens_agreement_values.csv")   # results/fig_sens_agreement/fig_sens_agreement_values.csv
 .si_q025_k <- function(n) floor(1 + 0.025 * (n - 1))
-si8_agree_k_jit   <- .si_q025_k(si8_jit_rep)                       # 3 of 100 replicates
+si8_agree_k_jit   <- .si_q025_k(si8_jit_rep)                       # 25 of 1000 replicates
 si8_agree_k_frame <- .si_q025_k(si8_frame_rep)                     # 5 of 200 replicates
 .si_agr <- .si_ag[!.si_ag$exact, ]
 stopifnot(nrow(.si_ag) == 95L,
@@ -1267,7 +1299,7 @@ stopifnot(LB_CUTOFF_MM == 5, si8_lb_kmax_T10 == 3L,
           # T = 5 reproduces the main text (lb_d_ci.csv)
           abs(.si_sll$d[.si_sll$T == 5 & .si_sll$variable == "IR"] - .si_lbd$d[.si_lbd$variable == "IR"]) < 1e-12)
 
-# S8.4 the smallest CPI mean of the 18 Sandinggai peripheral cores under each
+# S8.4 the smallest CPI mean of the 13 Sandinggai cores classified as centripetal under each
 # setting, and the core it comes from (random settings: over all replicates)
 .si_fr <- readr::read_csv(.res("sens_reference_frame", "frame_cpi_mean_reps.csv"), show_col_types = FALSE,
                           name_repair = "minimal")                 # results/sens_reference_frame/frame_cpi_mean_reps.csv
@@ -1286,7 +1318,7 @@ si8_fmin_centre <- .si_fm(c("centre_landmarks_a1", "centre_vertices_a2", "centre
 .si_ho <- .si_read("sens_reference_frame", "frame_alt_centre_offset.csv")   # results/sens_reference_frame/frame_alt_centre_offset.csv
 .si_ho <- .si_ho[.si_ho$class == "SDG peripheral", ]
 si8_off_sdg <- stats::setNames(.si_ho$offset_over_Rbar_median, .si_ho$centre)
-stopifnot(length(.si_sdg_ids) == 18L, nrow(.si_fmin) == 9L, all(.si_fmin$min > 90),
+stopifnot(length(.si_sdg_ids) == 13L, nrow(.si_fmin) == 9L, all(.si_fmin$min > 90),
           setequal(names(si8_off_sdg), c("c_landmarks", "c_vertices", "c_starts")),
           si8_off_sdg[["c_landmarks"]] < si8_off_sdg[["c_vertices"]], si8_off_sdg[["c_landmarks"]] < si8_off_sdg[["c_starts"]])
 
@@ -1324,8 +1356,8 @@ stopifnot(si8_len_pairs == 10L, abs(min(.si_fpw$p_holm) - si8_p_floor_holm) < 1e
 si_tbl_sdgcores <- si_tbl_sdg[, setdiff(names(si_tbl_sdg), c("CPI", "share", "PRA"))]
 si_tbl_sdgcores$CPI_mean <- .si_ang("CPI_mean"); si_tbl_sdgcores$CPI_GMD <- .si_ang("CPI_GMD")
 si_tbl_sdgcores$PRA_mean <- .si_ang("PRA_mean"); si_tbl_sdgcores$PRA_GMD <- .si_ang("PRA_GMD")
-stopifnot(nrow(.si_cpd) == 18L, all(.si_cpd$ID %in% si_tbl_sdg$ID),
-          sum(si_tbl_sdgcores$CPI_mean != "–") == 18L,
+stopifnot(nrow(.si_cpd) == 13L, all(.si_cpd$ID %in% si_tbl_sdg$ID),
+          sum(si_tbl_sdgcores$CPI_mean != "–") == 13L,
           identical(si_tbl_sdgcores$CPI_mean != "–", si_tbl_sdg$CPI != "–"))   # the same peripheral cores
 
 # S7.1 Sandinggai by type, without the "CPI majority" column
@@ -1344,8 +1376,8 @@ si_tbl_worked2$reading <- unname(.si_rd[si_tbl_worked$reading])
 # (fp(), f()) and checked against the text of the figure. Cells below 95% or with a
 # cross are bold. Shares are whole percentages except where 200 replicates give a
 # half (99.5%), as in the figure.
-.si_rb_cols <- c(CPI_mean = "CPI mean: no difference", CPI_GMD = "CPI GMD: no difference",
-                 PRA_mean = "PRA mean: no difference", PRA_GMD = "PRA GMD: Levallois higher",
+.si_rb_cols <- c(CPI_mean = "CPI mean: no detectable difference", CPI_GMD = "CPI GMD: no detectable difference",
+                 PRA_mean = "PRA mean: no detectable difference", PRA_GMD = "PRA GMD: Levallois higher",
                  SDG = "Sandinggai: all cores CPI mean > 90°")
 .si_rb_al <- .si_read("sens_scar_length", "angles_levdisc.csv")     # results/sens_scar_length/angles_levdisc.csv
 .si_rb_as <- .si_read("sens_scar_length", "angles_sdg_ranges.csv")  # results/sens_scar_length/angles_sdg_ranges.csv
@@ -1412,6 +1444,10 @@ stopifnot(identical(.si_rb_groups, c("Scar length threshold", "Direction recordi
           identical(setdiff(si_tbl_s8_robust$perturbation, paste0("**", .si_rb_groups, "**")), unique(.si_rb_ag$row)),
           !anyNA(as.matrix(si_tbl_s8_robust)),
           si_tbl_s8_robust$perturbation[2] == "T = 0 mm (main analysis)")
+# the group label of the results files, as worded in the text (2026-11-25)
+.si_rb_len <- si_tbl_s8_robust$perturbation == "**Scar length threshold**"
+stopifnot(sum(.si_rb_len) == 1L)
+si_tbl_s8_robust$perturbation[.si_rb_len] <- "**Scar-length cutoff**"
 
 # ---- S7.1 reproduction with spharmlithic (tbl-repro), added 2026-11-17 ---------
 # results/check_package_equivalence/si_repro_table.csv is written outside the
@@ -1457,18 +1493,21 @@ si_tbl_repro <- data.frame(
                     ", ", mt_n("sec-results-scarcount"), "; Figs ", mt_n("fig-angles"), " and ",
                     mt_n("fig-scarcount"), "b; Tables ", si_n("tbl-s6-drift"), ", ", si_n("tbl-sdgcores"), " and ",
                     si_n("tbl-s8-robust"), ")"),
-             paste0("Features of spatiodirectional SP-SPHARM (", mt("sec-results-scarcount"), "; ", mt("fig-lda"), ")"),
-             paste0("*W*~d~\\* tests among core types (", mt("sec-results-scarcount"), "; ", mt("tbl-pairwise"), ")"),
+             "Rarefied SP-SPHARM, direction-only and full versions",
+             "*W*~d~\\* tests among core types",
              paste0("Welch tests and standardised mean differences with bootstrap intervals (Sections ",
-                    mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ", mt("tbl-angles"), ", ",
-                    mt("fig-liangbua"), " and ", si("tbl-s7-lb"), ")")),
+                    mt_n("sec-results-cpipra"), ", ", mt_n("sec-results-liangbua"), "; ",
+                    mt("fig-liangbua"), "; Tables ", si_n("tbl-angles"), " and ", si_n("tbl-s7-lb"), ")")),
   fun = c("`spi_ei_batch()`", "`spi_ei_batch()`", "`random_interval()`, `spi_ei_batch()`",
-          "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_spatiodirection()`", "`compare_groups()`",
+          "`cpi_pra_per_scar()`, `cpi_pra_batch()`", "`spharm_rarefied()`", "`compare_groups()`",
           "`compare_indices()`"),
   cores = .si_rp$n_cores_text,
   agreement = vapply(seq_len(nrow(.si_rp)), .si_rp_agree, ""),
   stringsAsFactors = FALSE)
 si_repro_colnames <- c("Result (where reported)", "spharmlithic function", "Cores", "Agreement")
+# 2026-12-03: SP-SPHARM moved to a separate paper; its two rows leave the table
+si_tbl_repro <- si_tbl_repro[!si_tbl_repro$fun %in% c("`spharm_rarefied()`", "`compare_groups()`"), ]
+stopifnot(nrow(si_tbl_repro) == 5L)
 
 # ---- Sandinggai, the factor tests of JAMT (sdg_jamt_check.R), added 2026-11-20 ------
 # Core type (Core_type_Li_merged with the levels of fewer than 3 cores dropped,
@@ -1490,6 +1529,8 @@ sdg_jamt_r2_pm     <- .sj_get("PM", "core_type", "permanova_R2")       # results
 sdg_jamt_p_np      <- .sj_get("NP_dir", "core_type", "permanova_p")    # results/sdg_jamt/sdg_jamt_tests.csv
 sdg_jamt_p_pmdir   <- .sj_get("PM_dir", "core_type", "permanova_p")    # results/sdg_jamt/sdg_jamt_tests.csv
 sdg_jamt_p_pm      <- .sj_get("PM", "core_type", "permanova_p")        # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_wdp_np    <- .sj_get("NP_dir", "core_type", "wd_p")           # results/sdg_jamt/sdg_jamt_tests.csv
+sdg_jamt_wdp_pmdir <- .sj_get("PM_dir", "core_type", "wd_p")           # results/sdg_jamt/sdg_jamt_tests.csv
 sdg_jamt_wdp_pm    <- .sj_get("PM", "core_type", "wd_p")               # results/sdg_jamt/sdg_jamt_tests.csv
 sdg_jamt_n_type    <- as.integer(.sj_get("NP_dir", "core_type", "n_cores"))  # results/sdg_jamt/sdg_jamt_tests.csv
 sdg_jamt_kw_p_type <- .sjt$kw_p[.sjt$factor == "core_type"]            # results/sdg_jamt/sdg_jamt_scar_count_tests.csv
@@ -1506,8 +1547,8 @@ stopifnot(nrow(.sj) == 9L, !anyNA(.sj), sdg_jamt_n_type == 48L,
           nrow(.sj_all) == 1L, .sj_all$n_cores == sdg_jamt_n_type, length(.sj_n48) == sdg_jamt_n_type,
           sdg_jamt_scar_min == min(.sj_n48), sdg_jamt_scar_max == max(.sj_n48),
           sdg_jamt_scar_med == stats::median(.sj_n48))
-.sj_feat <- c(NP_dir = "Power spectrum, all pairs", PM_dir = "Pair mean, pairs of different scars",
-              PM = "Spatiodirectional SP-SPHARM, 22 features")
+.sj_feat <- c(NP_dir = "Power spectrum", PM_dir = "Rarefied SP-SPHARM, direction-only",
+              PM = "Rarefied SP-SPHARM, full")
 .sj_fac  <- c(core_type = "Core type", raw_material = "Raw material", layer = "Layer")
 stopifnot(setequal(.sj$features, names(.sj_feat)), setequal(.sj$factor, names(.sj_fac)))
 .sj_o <- .sj[order(match(.sj$features, names(.sj_feat)), match(.sj$factor, names(.sj_fac))), ]
@@ -1537,6 +1578,21 @@ stopifnot(sdg_jamt_kw_p_type > 0.05, abs(sdg_jamt_r2_np - sdg_jamt_r2_pmdir) < 0
 lb_rer_p_all    <- c(lb_rer_p, lb_rer_p_k4, lb_rer_p_k5, lb_rer_p_k6)   # results/liangbua_groups, liangbua_subsets
 lb_rer_holm_min <- min(p.adjust(lb_rer_p_all, method = "holm"))
 stopifnot(length(lb_rer_p_all) == 4L, !anyNA(lb_rer_p_all))
+
+# Liang Bua IR and ER: ranges of the unadjusted and Holm-adjusted Welch p over
+# k = 3-6, and |d| at k = 3 and k = 6 (Results 4.4; Discussion 5.3), added 2026-12-04
+lb_rir_p_all    <- c(lb_rir_p, lb_rir_p_k4, lb_rir_p_k5, lb_rir_p_k6)   # results/liangbua_groups, liangbua_subsets
+lb_rir_holm     <- p.adjust(lb_rir_p_all, method = "holm")
+lb_rer_holm     <- p.adjust(lb_rer_p_all, method = "holm")
+lb_rir_p_min    <- min(lb_rir_p_all);  lb_rir_p_max    <- max(lb_rir_p_all)
+lb_rir_holm_min <- min(lb_rir_holm);   lb_rir_holm_max <- max(lb_rir_holm)
+lb_rer_p_min    <- min(lb_rer_p_all);  lb_rer_p_max    <- max(lb_rer_p_all)
+lb_rer_holm_max <- max(lb_rer_holm)
+stopifnot(length(lb_rir_p_all) == 4L, !anyNA(lb_rir_p_all),
+          lb_rir_p_min > 0.05,                                  # IR "not detected ... at any subset size"
+          lb_rer_holm_min == min(lb_rer_holm),
+          abs(lb_d_ir_k6) > abs(lb_d_ir_rar),                   # "|d| rose from k = 3 to k = 6"
+          abs(lb_d_er_k6) > abs(lb_d_er_rar))
 
 # Liang Bua at the highest scar-length threshold (S8.1; Discussion 5.1 and 5.2)
 lb_T_high <- max(si8_T)                                               # results/sens_scar_length/counts.csv
@@ -1573,7 +1629,6 @@ cr_disc_beyond <- .crs("EXP Discoid", "beyond");   cr_disc_n <- .crs("EXP Discoi
 cr_lev_beyond  <- .crs("EXP Levallois", "beyond"); cr_lev_n  <- .crs("EXP Levallois", "cores")
 cr_sdg_beyond  <- .crs("SDG peripheral", "beyond"); cr_sdg_n <- .crs("SDG peripheral", "cores")
 cr_sdgc_beyond <- .crs("SDG centripetal", "beyond"); cr_sdgc_n <- .crs("SDG centripetal", "cores")
-cr_sdgf_beyond <- .crs("SDG core-on-flake", "beyond"); cr_sdgf_n <- .crs("SDG core-on-flake", "cores")
 # the count of Sandinggai cores beyond the reference at the other two steps, and of all EXP cores
 cr_sdg_beyond_sens <- range(c(.crs("SDG peripheral", "beyond_step05"), .crs("SDG peripheral", "beyond_step25"),
                               cr_sdg_beyond))
@@ -1584,6 +1639,11 @@ cr_exp_n <- cr_disc_n + cr_lev_n
 cr_sdg_ref_rng   <- rg(.cr_sdg$ref_mean, 0)                           # results/cpi_reference/cpi_reference.csv
 cr_sdg_above_ref <- sum(.cr_sdg$CPI_mean > .cr_sdg$ref_mean)          # results/cpi_reference/cpi_reference.csv
 cr_sdg_sign_p    <- binom.test(cr_sdg_above_ref, nrow(.cr_sdg), 0.5)$p.value
+# Sandinggai cores, with fewer scars, have wider reference intervals than the
+# experimental cores (Results 4.2), added 2026-12-04
+cr_halfwidth_med_sdg <- median(.cr_sdg$ref_hi - .cr_sdg$ref_mean)    # results/cpi_reference/cpi_reference.csv
+cr_halfwidth_med_exp <- median(cr$ref_hi[cr$assemblage == "EXP"] - cr$ref_mean[cr$assemblage == "EXP"])
+stopifnot(cr_halfwidth_med_sdg > cr_halfwidth_med_exp, cr_sdg_beyond < cr_sdg_n)
 cr_n_open        <- sum(cr$n_open)
 # start-point concentration against rarefied SPI, Sandinggai peripheral cores (Spearman)
 cr_conc_rho_sdg <- .crs("SDG peripheral", "rho_conc_spi")             # results/cpi_reference/cpi_reference_summary.csv
@@ -1603,12 +1663,37 @@ cr_conc_rho_disc <- .crs("EXP Discoid", "rho_conc_spi");  cr_conc_p_disc <- .crs
 # the prose depends on these
 stopifnot(cr_disc_beyond == cr_disc_n, cr_lev_beyond == cr_lev_n, cr_sdg_above_ref == cr_sdg_n,
           .crs("SDG peripheral", "above_ref") == cr_sdg_above_ref,
-          cr_sdg_sign_p < 0.001, cr_sdg_sign_p_cf < 0.05,
-          lb_rer_holm_min > 0.05, cr_conc_rho_sdg > 0, cr_conc_p_sdg < 0.05,
+          cr_sdg_sign_p < 0.001,
+          lb_rer_holm_min > 0.05,
           cr_conc_p_lev > 0.05, cr_conc_p_disc > 0.05, pm_holm_max < 0.05)
-stopifnot(cr_sdg_n == sdgg_n_pe, cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_open == 0L,
-          cr_sdgc_n + cr_sdgf_n == cr_sdg_n,
+stopifnot(cr_sdg_n == sum(cpi_desc$assemblage == "SDG"), cr_disc_n == n_disc, cr_lev_n == n_lev, cr_n_open == 0L,
+          cr_sdgc_n == cr_sdg_n,                       # since 2026-12-04 the Sandinggai cores are the centripetal ones only
           isTRUE(all.equal(sort(.cr_sdg$CPI_mean), sort(cpi_desc$CPI_mean[cpi_desc$assemblage == "SDG"]))))
+
+# Sandinggai, Sections 2.4 and 4.2: CPI and PRA of the cores classified as centripetal (since
+# 2026-12-04 the only Sandinggai cores of cpi_desc), read across cores
+.sdg_pe <- merge(cpi_desc[cpi_desc$assemblage == "SDG", ],
+                 sdg_cores[, c("ID", "core_type", "rarefied_SPI")], by = "ID")   # angle_summary + sandinggai_summary
+.sdg_cent <- .sdg_pe$ID[.sdg_pe$core_type %in% c("Unifacial_centripetal", "Bifacial_centripetal")]
+sdg_n_med       <- median(.sdg_pe$n_scar)
+sdg_cpi_gmd_med <- median(.sdg_pe$CPI_GMD)
+.sdg_scar <- .rd("scar_angles", "sdg_cpi_pra_per_scar.csv")                     # results/scar_angles/sdg_cpi_pra_per_scar.csv
+.sdg_scar <- .sdg_scar[.sdg_scar$ID %in% .sdg_pe$ID, ]
+.mix <- function(x, lo, hi) any(x <= lo, na.rm = TRUE) && any(x >= hi, na.rm = TRUE)
+.sdg_mix     <- tapply(.sdg_scar$CPI, .sdg_scar$ID, .mix, lo = 120, hi = 165)   # near-edge and near-centre removals on one core
+.sdg_mix_pra <- tapply(.sdg_scar$PRA, .sdg_scar$ID, .mix, lo = 15, hi = 45)     # near-parallel and steep removals on one core
+sdg_n_mixed      <- sum(.sdg_mix)
+sdg_n_mixed_c    <- sum(.sdg_mix[names(.sdg_mix) %in% .sdg_cent])
+sdg_n_mixed_pra  <- sum(.sdg_mix_pra)
+sdg_share135_med <- median(tapply(.sdg_scar$CPI, .sdg_scar$ID, function(x) mean(x > 135, na.rm = TRUE)))
+.sdg_ct          <- cor.test(.sdg_pe$rarefied_SPI, .sdg_pe$CPI_mean, method = "spearman", exact = FALSE)
+sdg_rho_spi_cpi  <- unname(.sdg_ct$estimate)
+sdg_p_spi_cpi    <- .sdg_ct$p.value
+sdg_n_cent <- nrow(.sdg_pe)                                      # Section 2.4
+sdg_n_uc   <- sum(.sdg_pe$core_type == "Unifacial_centripetal")
+sdg_n_bc   <- sum(.sdg_pe$core_type == "Bifacial_centripetal")
+stopifnot(sdg_n_cent == cr_sdgc_n, length(.sdg_cent) == cr_sdgc_n, sdg_n_uc + sdg_n_bc == sdg_n_cent,
+          length(unique(.sdg_scar$ID)) == sdg_n_cent)
 
 # S: random inward reference for mean CPI, core by core (supplementary table tbl-cpiref)
 cr_sdg_beyond_s05 <- .crs("SDG peripheral", "beyond_step05")          # results/cpi_reference/cpi_reference_summary.csv
@@ -1640,3 +1725,53 @@ stopifnot(nrow(si_tbl_cpiref) == cr_exp_n + cr_sdg_n, !anyNA(as.matrix(si_tbl_cp
           sum(grepl("^+^", si_tbl_cpiref$CPI_mean, fixed = TRUE)) == cr_disc_beyond + cr_lev_beyond + cr_sdg_beyond,
           sum(grepl("^\\*^", si_tbl_cpiref$ref_hi_cf, fixed = TRUE)) == cr_disc_beyond_cf + cr_lev_beyond_cf + cr_sdg_beyond_cf,
           length(si_cpiref_colnames) == ncol(si_tbl_cpiref))
+
+# ---------------------------------------------------------------------------
+# 13. Rarefied SP-SPHARM, direction-only and full versions (2026-11-25)
+# ---------------------------------------------------------------------------
+
+# R2 by group (between-group / total sum of squares of the Euclidean distances, as adonis2) with the
+# direction-only version (dir_1-dir_6), the full version (22 features) and the 16 features the full
+# version adds, and the share of the total variance carried by those 16 (analysis/scripts/pm_feature_groups.R)
+.pm_r2 <- .rd("pm_feature_groups", "pm_r2.csv")                      # results/pm_feature_groups/pm_r2.csv
+.pm_r2_ds <- c(experimental = "Experimental cores", sandinggai = "Sandinggai", liangbua = "Liang Bua")
+stopifnot(identical(.pm_r2$dataset, names(.pm_r2_ds)), !anyNA(.pm_r2),
+          identical(as.integer(.pm_r2$n_groups), c(5L, 6L, 2L)),
+          identical(as.integer(.pm_r2$n_cores), as.integer(c(n_exp, sdg_jamt_n_type, pm_lb_tab$n_cores))),
+          grepl("^H\\. floresiensis [0-9]+, H\\. sapiens [0-9]+$", .pm_r2$groups[3]),
+          # the Sandinggai R2 of the main text (sdg_jamt_check.R) and of this table agree
+          abs(.pm_r2$r2_dir[2] - sdg_jamt_r2_pmdir) < 1e-10, abs(.pm_r2$r2_full[2] - sdg_jamt_r2_pm) < 1e-10)
+# supplementary table tbl-pm-r2
+si_tbl_pm_r2 <- data.frame(                                           # results/pm_feature_groups/pm_r2.csv
+  dataset  = unname(.pm_r2_ds[.pm_r2$dataset]),
+  groups   = c(paste(.pm_r2$n_groups[1], "core types"), paste(.pm_r2$n_groups[2], "core types"),
+               "*H. floresiensis* vs *H. sapiens*"),
+  cores    = as.integer(.pm_r2$n_cores),
+  r2_dir   = f(.pm_r2$r2_dir, 3),
+  r2_full  = f(.pm_r2$r2_full, 3),
+  share_16 = pc(.pm_r2$var_share_16, 0),
+  stringsAsFactors = FALSE, row.names = NULL)
+si_pm_r2_colnames <- c("Data set", "Groups", "Cores", "*R*^2^, direction-only",
+                       "*R*^2^, full", "Variance share of added features (%)")
+stopifnot(nrow(si_tbl_pm_r2) == 3L, !anyNA(as.matrix(si_tbl_pm_r2)),
+          length(si_pm_r2_colnames) == ncol(si_tbl_pm_r2))
+
+# statements of the text (main text, Section 3.3, the Liang Bua results and the Discussion; SI, the
+# comparisons with the two forms of SP-SPHARM)
+.pm_sig_full <- pm_pw_tab$pair[pm_pw_tab$p_holm <= 0.05]
+.pm_sig_dir  <- .pm_pwd$pair[.pm_pwd$p_holm <= 0.05]
+.pm_r2_arch  <- .pm_r2[.pm_r2$dataset %in% c("sandinggai", "liangbua"), ]
+stopifnot(
+  # all 10 pairs of experimental core types differ with the full version
+  pm_pairs_sig == pm_pairs_total,
+  # multiplatform cores are separated from Levallois and bidirectional cores only with the full version
+  setequal(setdiff(.pm_sig_full, .pm_sig_dir), c("Levallois - Multiplatform", "Bidirectional - Multiplatform")),
+  # at Sandinggai and at Liang Bua the full version explains less than the direction-only version, the
+  # 16 added features explain less than the directions, and they carry more than half of the variance
+  nrow(.pm_r2_arch) == 2L,
+  all(.pm_r2_arch$r2_full < .pm_r2_arch$r2_dir),
+  all(.pm_r2_arch$r2_other16 < .pm_r2_arch$r2_dir),
+  all(.pm_r2_arch$var_share_16 > 0.5),
+  # no W*d test across the Sandinggai core types is significant, nor either version at Liang Bua
+  all(c(sdg_jamt_wdp_np, sdg_jamt_wdp_pmdir, sdg_jamt_wdp_pm) >= 0.05),
+  pm_lb_p_dir > 0.05, pm_lb_p > 0.05)

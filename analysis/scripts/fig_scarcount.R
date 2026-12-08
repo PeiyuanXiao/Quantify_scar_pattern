@@ -14,24 +14,22 @@
 #      type colours, means and GMDs of CPI and PRA light grey. Each cell carries
 #      a two-entry legend in an empty corner (in the CPI and PRA cell the second
 #      label runs on two lines).
-#   c  false-positive rate of "no difference" comparisons, in one frame. Upper
-#      block: Welch tests only (the rank tests in false_positive_groups.csv are
-#      not drawn), per value a line from the minimum to the maximum over its 12
-#      settings (3 parameters x 2 organisations x 2 designs) and a dot at the
-#      median. Lower block: two spherical harmonic descriptors, no covariate:
-#      the normalised power spectrum of the directions (the published form) and
-#      the 22 spatiodirectional SP-SPHARM features (directions, starts and cross
-#      spectrum). Each row joins a filled circle (10 cores per group) and a
-#      filled triangle (20 cores per group); the legend of the two shapes sits
-#      top right.
+#   c  false-positive rate of "no difference" comparisons of SPI, ER and IR, in
+#      one frame: Welch tests only (the rank tests in false_positive_groups.csv
+#      are not drawn), one row per value (C_ROW_LABEL: raw, rarefied), each a
+#      line from the minimum to the maximum over its 12 settings (3 parameters x
+#      2 organisations x 2 designs) and a dot at the median; the nominal 5% as a
+#      red dashed line over the full height of the frame. The row names sit left
+#      of the frame, right-aligned, in a column as wide as the longer name. (The
+#      spherical harmonic descriptors, drawn here until 2026-12-04, belong to the
+#      second paper.)
 #
 # Input : results/baseline/baseline_quantiles_fine.csv (95% band, median; the
 #         bounds verdicts.csv uses), results/baseline/null_quantiles.csv (50% band),
 #         results/verdicts/verdicts.csv,
 #         results/rarefaction_demo/rarefaction_demo_by_type.csv,
 #         results/angle_bias/angle_bias_by_class.csv,
-#         results/false_pos_tests/false_positive_groups.csv,
-#         results/sh_false_pos/pm_null_rates.csv
+#         results/false_pos_tests/false_positive_groups.csv
 # Output: figures/fig_scarcount.png (600 dpi); results/fig_scarcount/
 #         fig_scarcount_values.csv (the values drawn in c)
 # Seed  : none
@@ -52,12 +50,6 @@ K_BREAKS <- c(3, 5, 10, 15)
 C_CLASSES <- c("Discoid", "Levallois")
 ANG_GREY  <- c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")
 WELCH_TESTS <- c("Welch t", "Welch ANOVA")      # c: the only tests drawn
-# c, lower block, top to bottom: row name in the panel, features in
-# pm_null_rates.csv (no covariate), name of its y position in cy
-SH_ROWS <- data.frame(row = c("Normalised power spectrum", "Spatiodirectional SP-SPHARM"),
-                      features = c("NP_dir", "PM"), key = c("np", "pm"))
-SH_M     <- c(10, 20)
-SH_SHAPE <- c("10" = 16, "20" = 17)   # c: filled circle, filled triangle (cores per group)
 
 # core types: PAL_TYPE of R/palette.R; TYPE_LABELS renames types in the legend
 # of a only (data values and PAL_TYPE names stay)
@@ -73,9 +65,9 @@ B_LEG_CORNER <- c(SPI = "tr", ER = "tr", IR = "br", angle = "br")
 
 # ---- style ---------------------------------------------------------------------
 FONT      <- "Arial"
-FS_TICK   <- 6.5          # tick labels, row names of c
+FS_TICK   <- 6.5          # tick labels
+FS_ROW    <- 6.5          # row names of c (as the tick labels)
 FS_TITLE  <- 7.5          # column titles, axis titles
-FS_BLOCK  <- 7            # block titles of c
 FS_LEG    <- 6.5          # legends of a, b and c
 FS_LETTER <- 10
 FRAME_COL  <- "grey30"
@@ -85,19 +77,17 @@ BAND50     <- "grey78"
 MEDIAN_COL <- "grey25"    # a: median of the random cores
 GREY_LINE  <- "grey72"    # rarefied index; means and GMDs
 KEY_PT_COL <- "grey30"    # legend of a: filled and open point
-SEP_COL    <- "grey80"    # c: line between the blocks
 # line widths, pt
 LW_FRAME <- 0.5; LW_ZERO <- 0.4; LW_MEDIAN <- 0.6; LW_RAW <- 0.7; LW_GREY <- 0.4
 LW_BL <- 0.4              # b legend: the threading line
-LW_FOREST <- 0.5; LW_DUMB <- 0.5; LW_RED <- 0.5; LT_RED <- "44"
-LW_SEP <- 0.4
+LW_FOREST <- 0.5; LW_RED <- 0.5; LT_RED <- "44"
 # points: diameter, mm
 PT_A <- 1.4; PT_A_STROKE <- 0.4; PT_ALPHA <- 0.85
 PT_B <- 1.0
-PT_C <- 2.0               # c: median dots and dumbbell ends
+PT_C <- 2.0               # c: median dots
 
 # ---- geometry, mm --------------------------------------------------------------
-FIG_W <- 190; FIG_H <- 175
+FIG_W <- 190
 TITLE_H <- 5; TITLE_BASE <- 1; M_LEFT <- 1   # line of a panel letter
 ROW_H <- c(a = 1, b = 1.1)                   # relative panel heights of rows a, b
 B_PAD <- 0.4              # b: x room either side of 3-15 (data units)
@@ -108,25 +98,29 @@ LEG_GROUP_GAP <- 1.8; LEG_DY <- 1.2
 BL_KEY_W <- 7; BL_GAP <- 1.2; BL_STEP <- 3.2; BL_INSET <- 1.5
 BL_LINE <- FS_LEG * 1.2 * 25.4 / 72   # line spacing inside one label, mm
 # c: y in mm from the bottom of its panel, x in %
-C_ROW_H <- 7; C_TITLE_H <- 3.6; C_GAP <- 3; C_PAD <- 1; C_TOP_PAD <- 0.8
-C_PANEL_H <- C_PAD + 4 * C_ROW_H + 2 * C_TITLE_H + C_GAP + C_TOP_PAD
+C_ROW_LABEL <- c(raw = "Raw SPI, fabric ER and IR", rar = "Rarefied SPI, fabric ER and IR")
+C_ROW_H <- 6.5; C_PAD <- 1.5   # row height; free space above the top row and below the bottom row
+C_PANEL_H <- 2 * C_PAD + 2 * C_ROW_H
+FIG_H <- 135 + C_PANEL_H  # rows a and b with their letter lines keep 135 mm, as before
 C_FRAME <- c(-2, 102)     # x range of the frame (%)
-C_LABEL_MM <- 35.5        # left of the frame: row names and block titles
 C_NAME_GAP <- 1.5         # row names to the frame
+C_NAME_L <- 1.5           # left of the longer row name
+# the column of the row names: as wide as the longer name at FS_ROW (measured with ragg)
+C_LABEL_MM <- local({
+  f <- tempfile(fileext = ".png")
+  ragg::agg_png(f, width = 100, height = 20, units = "mm", res = 72)
+  on.exit({ grDevices::dev.off(); unlink(f) })
+  w <- vapply(C_ROW_LABEL, function(s) grid::convertWidth(grid::grobWidth(grid::textGrob(
+    s, gp = grid::gpar(fontfamily = FONT, fontsize = FS_ROW))), "mm", valueOnly = TRUE), 1)
+  C_NAME_L + max(w) + C_NAME_GAP
+})
 C_W_MM <- FIG_W - 2.5     # width of the c panel (figure less plot margins)
 C_MM_PER_X <- (C_W_MM - C_LABEL_MM) / diff(C_FRAME)
 C_X <- c(C_FRAME[1] - C_LABEL_MM / C_MM_PER_X, C_FRAME[2])
 C_NAME_X <- C_FRAME[1] - C_NAME_GAP / C_MM_PER_X
 C_BREAKS <- c(0, 5, 25, 50, 75, 100)
-C_LEG_GAP <- 1; C_LEG_SEP <- 3
-cy <- c(pm  = C_PAD + C_ROW_H / 2,
-        np  = C_PAD + 1.5 * C_ROW_H,
-        t2  = C_PAD + 2 * C_ROW_H + C_TITLE_H / 2,
-        sep = C_PAD + 2 * C_ROW_H + C_TITLE_H + C_GAP / 2,
-        rar = C_PAD + 2.5 * C_ROW_H + C_TITLE_H + C_GAP,
-        raw = C_PAD + 3.5 * C_ROW_H + C_TITLE_H + C_GAP,
-        top = C_PAD + 4 * C_ROW_H + C_TITLE_H + C_GAP,
-        t1  = C_PAD + 4 * C_ROW_H + 1.5 * C_TITLE_H + C_GAP)
+cy <- c(rar = C_PAD + 0.5 * C_ROW_H,
+        raw = C_PAD + 1.5 * C_ROW_H)
 
 # ---- helpers (shared definitions in R/palette.R) ------------------------------
 theme_fig <- make_theme_fig(FONT, FS_TITLE, FS_TICK, FRAME_COL, LW_FRAME) +
@@ -188,28 +182,6 @@ b_legend <- function(dot_cols, labels, corner) {
                  gp = gpar(col = GREY_LINE, lwd = LW_GREY / 0.75, lineend = "butt")),
     textGrob(txt, x0 + mm(BL_KEY_W + BL_GAP), y_txt, just = c("left", "centre"),
              gp = gp_t)))
-}
-
-# c: the legend of the two dumbbell shapes, top right inside the frame, on the
-# line of the first block title: "Cores per group:", circle 10, triangle 20
-legend_c <- function() {
-  x_r <- unit((100 - C_X[1]) / diff(C_X), "npc")
-  y <- unit(cy[["t1"]] / C_PANEL_H, "npc")
-  gp_t <- gpar(fontfamily = FONT, fontsize = FS_LEG)
-  tw <- function(s) grobWidth(textGrob(s, gp = gp_t))
-  d <- mm(PT_C)
-  lab <- names(SH_SHAPE)
-  x_t2 <- x_r - tw(lab[2])                        # "20"
-  x_k2 <- x_t2 - mm(C_LEG_GAP) - d                # triangle
-  x_t1 <- x_k2 - mm(C_LEG_SEP) - tw(lab[1])       # "10"
-  x_k1 <- x_t1 - mm(C_LEG_GAP) - d                # circle
-  x_t0 <- x_k1 - mm(C_LEG_SEP) - tw("Cores per group:")
-  # as geom_point with size16(PT_C), stroke 0
-  gp_k <- gpar(col = COL_DARK, fill = COL_DARK, fontsize = size16(PT_C) * ggplot2::.pt, lwd = 0)
-  gTree(children = gList(
-    textGrob("Cores per group:", x_t0, y, just = c("left", "centre"), gp = gp_t),
-    pointsGrob(unit.c(x_k1, x_k2) + 0.5 * d, unit.c(y, y), pch = unname(SH_SHAPE), gp = gp_k),
-    textGrob(lab, unit.c(x_t1, x_t2), y, just = c("left", "centre"), gp = gp_t)))
 }
 
 # ---- a: random bands and the 58 EXP cores ---------------------------------------------
@@ -296,16 +268,6 @@ forest <- fp %>%
          y = ifelse(row == "Raw", cy[["raw"]], cy[["rar"]])) %>%
   as.data.frame()
 
-sh <- utils::read.csv(rel("sh_false_pos", "pm_null_rates.csv"))
-sh <- sh[sh$features %in% SH_ROWS$features & sh$covariates == "none", ]
-if (nrow(sh) != 2 * nrow(SH_ROWS) || !setequal(sh$m, SH_M) || anyDuplicated(paste(sh$m, sh$features)))
-  stop("pm_null_rates.csv: expected NP_dir and PM without covariates at 10 and 20 cores per group")
-stopifnot(identical(names(SH_SHAPE), as.character(SH_M)))
-ix_sh <- match(sh$features, SH_ROWS$features)
-dumb <- data.frame(row = SH_ROWS$row[ix_sh], m = sh$m, rate = 100 * sh$rate,
-                   y = unname(cy[SH_ROWS$key[ix_sh]]),
-                   shape = unname(SH_SHAPE[as.character(sh$m)]))
-
 # ---- panels --------------------------------------------------------------------
 plot_a <- function(p) {
   b <- band[band$parameter == p, ]
@@ -365,32 +327,20 @@ plot_b_angle <- function() {
 }
 
 plot_c <- function() {
-  names_c <- data.frame(label = c("Raw", "Rarefied", SH_ROWS$row),
-                        y = cy[c("raw", "rar", SH_ROWS$key)])
-  blocks <- data.frame(label = c("SPI, ER, IR", "Spherical harmonic descriptors"), y = cy[c("t1", "t2")])
+  names_c <- data.frame(label = unname(C_ROW_LABEL[c("raw", "rar")]), y = cy[c("raw", "rar")])
   x_lab <- ifelse(C_BREAKS == 5, sprintf('<span style="color:%s">5</span>', COL_ACCENT),
                   as.character(C_BREAKS))
   ggplot() +
-    annotate("segment", x = C_FRAME[1], xend = C_FRAME[2], y = cy[["sep"]], yend = cy[["sep"]],
-             colour = SEP_COL, linewidth = pt(LW_SEP)) +
-    annotate("segment", x = 5, xend = 5, y = 0, yend = cy[["top"]], colour = COL_ACCENT,
+    annotate("segment", x = 5, xend = 5, y = 0, yend = C_PANEL_H, colour = COL_ACCENT,
              linewidth = pt(LW_RED), linetype = LT_RED) +
     geom_segment(data = forest, aes(x = lo, xend = hi, y = y, yend = y), colour = COL_DARK,
                  linewidth = pt(LW_FOREST)) +
     geom_point(data = forest, aes(x = med, y = y), shape = 16,
                size = size16(PT_C), stroke = 0, colour = COL_DARK) +
-    geom_line(data = dumb, aes(x = rate, y = y, group = row), colour = COL_DARK,
-              linewidth = pt(LW_DUMB)) +
-    geom_point(data = dumb, aes(x = rate, y = y, shape = shape), size = size16(PT_C),
-               stroke = 0, colour = COL_DARK) +
     geom_text(data = names_c, aes(x = C_NAME_X, y = y, label = label), hjust = 1,
-              family = FONT, size = fs(FS_TICK)) +
-    geom_text(data = blocks, aes(x = C_X[1], y = y, label = label), hjust = 0,
-              family = FONT, size = fs(FS_BLOCK)) +
-    annotation_custom(legend_c()) +
+              family = FONT, size = fs(FS_ROW)) +
     annotate("rect", xmin = C_FRAME[1], xmax = C_FRAME[2], ymin = 0, ymax = C_PANEL_H,
              fill = NA, colour = FRAME_COL, linewidth = pt(LW_FRAME)) +
-    scale_shape_identity() +
     scale_x_continuous(limits = C_X, breaks = C_BREAKS, labels = x_lab, expand = expansion(0)) +
     scale_y_continuous(limits = c(0, C_PANEL_H), expand = expansion(0)) +
     coord_cartesian(clip = "off") +
@@ -403,13 +353,9 @@ plot_c <- function() {
 }
 
 # ---- the values drawn in c -----------------------------------------------------
-c_values <- rbind(
-  data.frame(block = "SPI, ER, IR", row = forest$row, series = "Welch test",
-             settings = forest$settings, min_pct = forest$lo, median_pct = forest$med,
-             max_pct = forest$hi),
-  data.frame(block = "Spherical harmonic descriptors", row = dumb$row,
-             series = paste(dumb$m, "cores per group"), settings = 1L,
-             min_pct = dumb$rate, median_pct = dumb$rate, max_pct = dumb$rate))
+c_values <- data.frame(block = "SPI, ER, IR", row = forest$row, series = "Welch test",
+                       settings = forest$settings, min_pct = forest$lo, median_pct = forest$med,
+                       max_pct = forest$hi)
 save_result(c_values, "fig_scarcount_values.csv", "fig_scarcount")
 
 # ---- assemble ------------------------------------------------------------------

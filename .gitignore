@@ -48,6 +48,7 @@ desktop.ini
 .Rproj.user
 .Rproj.user
 .Rproj.user
+<<<<<<< HEAD
 
 # Open ScholarPeer working files (may contain confidential paper content)
 .brain/
@@ -57,3 +58,31 @@ desktop.ini
 
 # API keys (never commit)
 .env
+=======
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+>>>>>>> bd542db9ff9b996e100ca8a0c3178c9c71dce152

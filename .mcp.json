@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "osp": {
+      "command": "/Users/bmarwick/Downloads/Research-work/Core_reduction_framework/.open-scholar-peer/mcp/.venv/bin/python",
+      "args": [
+        "/Users/bmarwick/Downloads/Research-work/Core_reduction_framework/.open-scholar-peer/mcp/osp_mcp.py"
+      ]
+    },
+    "markitdown": {
+      "command": "uvx",
+      "args": [
+        "markitdown-mcp"
+      ]
+    }
+  }
+}
