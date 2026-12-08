@@ -25,6 +25,8 @@ paper/supplementary_2.docx
 
 # --- R / RStudio / targets ---
 _targets/
+.Rprofile
+renv/
 .Rproj.user
 .Rhistory
 .RData
