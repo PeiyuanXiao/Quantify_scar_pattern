@@ -48,3 +48,12 @@ desktop.ini
 .Rproj.user
 .Rproj.user
 .Rproj.user
+
+# Open ScholarPeer working files (may contain confidential paper content)
+.brain/
+
+# Open ScholarPeer MCP runtime (venv + server, gitignored)
+.open-scholar-peer/
+
+# API keys (never commit)
+.env
