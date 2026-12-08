@@ -153,13 +153,13 @@ ref_pw <- data.frame(
   n_b = c(6L, 21L, 5L, 10L, 21L, 5L, 10L, 5L, 10L, 10L),
   p_holm = c(0.038, 0.001, 0.001, 0.0063, 0.001, 0.0115, 0.0946, 0.0108, 0.0946, 0.048299999999999996))
 stopifnot(identical(pw$pair, ref_pw$pair), identical(pw$n_a, ref_pw$n_a), identical(pw$n_b, ref_pw$n_b))
-if (!identical(pw$p_holm, ref_pw$p_holm))
+if (max(abs(pw$p_holm - ref_pw$p_holm)) > 1e-12)
   stop("pm_feature_groups.R: Holm p of the direction-only pairs differ from pm_block_check:\n",
        paste(capture.output(print(data.frame(pair = pw$pair, p_holm = pw$p_holm, ref = ref_pw$p_holm,
                                              diff = pw$p_holm - ref_pw$p_holm), digits = 17)),
              collapse = "\n"), call. = FALSE)
 # overall.csv of pm_block_check.R: liangbua_lin2024, dir, wd_p
-if (!identical(lb_dir$p, 0.1647))
+if (abs(lb_dir$p - 0.1647) > 1e-12)
   stop(sprintf("pm_feature_groups.R: Liang Bua W*d p (direction-only) %.17g, pm_block_check 0.1647", lb_dir$p),
        call. = FALSE)
 # overall.csv of pm_block_check.R: permanova_R2 of dir / all / spatial and var_share of spatial,
@@ -197,6 +197,7 @@ print(pw, digits = 4, row.names = FALSE)
 cat(sprintf("  pairs with Holm p <= 0.05 (direction-only): %d of %d\n", sum(pw$p_holm <= 0.05), nrow(pw)))
 print(lb_dir, digits = 4, row.names = FALSE)
 print(r2, digits = 6, row.names = FALSE)
-cat(sprintf(paste0("  checks passed: Holm p of the 10 pairs and Liang Bua p identical to pm_block_check; ",
-                   "R2 and shares within 1e-10 (max %.2g); Sandinggai R2 = sdg_jamt_tests.csv (max %.2g)\n"),
+cat(sprintf(paste0("  checks passed: Holm p of the 10 pairs and Liang Bua p match pm_block_check within 1e-12 ",
+                   "(max %.2g); R2 and shares within 1e-10 (max %.2g); Sandinggai R2 = sdg_jamt_tests.csv (max %.2g)\n"),
+            max(abs(pw$p_holm - ref_pw$p_holm), abs(lb_dir$p - 0.1647)),
             max(.dev), max(abs(.sdg$r2_dir - .sj_r2("PM_dir")), abs(.sdg$r2_full - .sj_r2("PM")))))

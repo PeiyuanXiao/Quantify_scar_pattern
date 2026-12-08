@@ -1,2 +1,2 @@
 sample,n_cores,groups,features,test,statistic,p,permutations
-lin2024,21,"H. floresiensis 10, H. sapiens 11","SP-SPHARM, 22 (directions, starts and cross spectrum)","W*d, group",0.9620316192776879,0.4405,9999
+lin2024,21,"H. floresiensis 10, H. sapiens 11","SP-SPHARM, 22 (directions, starts and cross spectrum)","W*d, group",0.9620316192776821,0.4405,9999

@@ -1,11 +1,11 @@
 pair,n_a,n_b,stat,p,p_holm
-Unidirectional - Bidirectional,16,6,7.8031691277692685,0.0095,0.038
-Unidirectional - Levallois,16,21,28.49187365234831,1e-4,0.001
+Unidirectional - Bidirectional,16,6,7.803169127769275,0.0095,0.038
+Unidirectional - Levallois,16,21,28.49187365234833,1e-4,0.001
 Unidirectional - Discoid,16,5,36.21747233173531,1e-4,0.001
-Unidirectional - Multiplatform,16,10,11.781145248145588,9e-4,0.0063
-Bidirectional - Levallois,6,21,9.063147443446402,1e-4,0.001
-Bidirectional - Discoid,6,5,11.16094475081484,0.0023,0.0115
-Bidirectional - Multiplatform,6,10,2.563107494340101,0.065,0.0946
-Levallois - Discoid,21,5,5.830897602170698,0.0018,0.0108
-Levallois - Multiplatform,21,10,2.826348354151668,0.0473,0.0946
-Discoid - Multiplatform,5,10,5.6657303240017916,0.0161,0.048299999999999996
+Unidirectional - Multiplatform,16,10,11.781145248145581,9e-4,0.0063
+Bidirectional - Levallois,6,21,9.06314744344641,1e-4,0.001
+Bidirectional - Discoid,6,5,11.160944750814842,0.0023,0.0115
+Bidirectional - Multiplatform,6,10,2.5631074943401013,0.065,0.0946
+Levallois - Discoid,21,5,5.830897602170708,0.0018,0.0108
+Levallois - Multiplatform,21,10,2.8263483541516683,0.0473,0.0946
+Discoid - Multiplatform,5,10,5.665730324001792,0.0161,0.048299999999999996

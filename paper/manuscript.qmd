@@ -119,7 +119,7 @@ highlights <- c(
   "New indices measure two properties of centripetal flaking on continuous scales",
   "Raw index values change with scar count and can create spurious group differences",
   "Averages over subsets of fixed size make cores with unequal scar counts comparable",
-  "Scar count control cuts the standardised Liang Bua isotropy ratio difference by a third to a half"
+  "Scar count control cuts Liang Bua isotropy ratio effect size by a third to a half"
 )
 
 # The JAS rule, enforced rather than trusted: 3-5 bullets, 85 characters each.
