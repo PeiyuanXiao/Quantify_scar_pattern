@@ -1,7 +1,6 @@
 # sens_scar_length.R -- sensitivity (supplementary S8.1): how far the results
 # depend on short scars. Rerun of the first-round analysis of 2026-10-11 on the
-# current code: 22 SP-SPHARM features, no Sandinggai group comparison, Liang
-# Bua rarefied at k = 3..6.
+# current code: no Sandinggai group comparison, Liang Bua rarefied at k = 3..6.
 #
 # Only scars longer than T are kept (L = |End - Start|, mm). EXP and SDG:
 # T = 0 (main analysis), 5, 10, scars with L > T. Liang Bua: T = 0, 5 (main
@@ -18,30 +17,24 @@
 #       (ring_angle_summary()), Welch t, Levallois minus Discoid (tbl-angles);
 #       SDG peripheral cores (18): range of CPI mean, CPI GMD, PRA mean, PRA GMD
 #       and of rarefied SPI (m = 3)
-#   (4) descriptor: the 58 EXP cores, pair_mean_features() (22), W*d of the
-#       five types and the 10 pairs (Freedman-Lane, intercept only, Holm), as
-#       sh_type_test.R, N_PERM permutations, no covariate
-#   (5) Liang Bua: scar count, raw IR and ER, rarefied IR and ER at k = 3..k_max
+#   (4) Liang Bua: scar count, raw IR and ER, rarefied IR and ER at k = 3..k_max
 #       (k_max = fewest scars among the retained cores, at most 6). Group means,
 #       signed Cohen d (H. floresiensis minus H. sapiens) with the stratified
 #       bootstrap 95% interval of liangbua_groups.R, Welch p; Mann-Whitney p for
 #       the raw values and the scar count
 # Reproduction: T = 0 (EXP, SDG) must reproduce fabric.csv / verdicts.csv,
-# cpi_pra_descriptive.csv and the Levallois - Discoid Welch tests,
-# sdg_cores.csv rarefied SPI, pm_type_test.csv and pm_type_pairwise.csv;
+# cpi_pra_descriptive.csv and the Levallois - Discoid Welch tests, and
+# sdg_cores.csv rarefied SPI;
 # Liang Bua T = 5 must reproduce lb_group_tests.csv, lb_d_ci.csv and
 # lb_subset_tests.csv. The script stops at the first failure.
 #
 # Input : data/raw/Scar_orientation_data.xlsx, SDG_core_metric.xlsx; results/fabric,
-#         verdicts, scar_angles, angle_summary, sandinggai_summary, sh_type_test,
+#         verdicts, scar_angles, angle_summary, sandinggai_summary,
 #         liangbua_vectors, liangbua_groups, liangbua_subsets
 # Output: results/sens_scar_length/counts.csv, verdicts.csv, angles_levdisc.csv,
-#         angles_sdg_ranges.csv, spharm_overall.csv, spharm_pairwise.csv, lb.csv
-# Seed  : as sh_type_test.R: SEED + 3500 before each overall W*d test, SEED +
-#         3600 + k before the permutations of pair k (the same permutations as
-#         the main analysis, so that T = 0 reproduces it); RAREFIED_SEED inside
-#         rarefied_indices(); Liang Bua bootstrap SEED_LB + 20 once per T, as
-#         liangbua_groups.R
+#         angles_sdg_ranges.csv, lb.csv
+# Seed  : RAREFIED_SEED inside rarefied_indices(); Liang Bua bootstrap
+#         SEED_LB + 20 once per T, as liangbua_groups.R
 
 source("analysis/scripts/setup.R")
 OUT <- "sens_scar_length"
@@ -50,7 +43,6 @@ T_SET <- c(0, 5, 10)                 # EXP and SDG; 0 = main analysis
 T_LB  <- c(0, 5, 10)                 # Liang Bua; LB_CUTOFF_MM = 5 = main analysis
 K_MAX_LB <- 6L
 N_BOOT <- 9999L                      # as liangbua_groups.R
-SEED_T <- SEED + 3500L
 
 # ---- data ------------------------------------------------------------------------------
 raw <- read_scar_orientation()
@@ -218,52 +210,7 @@ save_result(sdg_rng, "angles_sdg_ranges.csv", OUT)
 print(lev_disc, row.names = FALSE, digits = 4)
 print(sdg_rng, row.names = FALSE, digits = 4)
 
-# ---- (4) descriptor: the 58 EXP cores, as sh_type_test.R ------------------------------------
-type_tests <- function(X, typ) {
-  set.seed(SEED_T); wd <- WdStar::WdS.test(stats::dist(X), typ, nrep = N_PERM)
-  pairs <- utils::combn(levels(typ), 2)
-  pw <- do.call(rbind, lapply(seq_len(ncol(pairs)), function(k) {
-    a <- pairs[1, k]; b <- pairs[2, k]
-    sel <- typ %in% c(a, b); g1 <- typ[sel] == a
-    set.seed(SEED + 3600L + k); perms <- replicate(N_PERM, sample.int(sum(sel)))
-    r <- fl_p(X[sel, , drop = FALSE], matrix(1, sum(sel), 1), g1, perms)
-    data.frame(pair = paste(a, "-", b), n_a = sum(g1), n_b = sum(!g1), stat = r[["stat"]], p = r[["p"]])
-  }))
-  pw$p_holm <- stats::p.adjust(pw$p, "holm")
-  list(wd_stat = as.numeric(wd$statistic), wd_p = as.numeric(wd$p.value), pw = pw)
-}
-pm_main <- sens_read("sh_type_test", "pm_type_test.csv")
-pw_main <- sens_read("sh_type_test", "pm_type_pairwise.csv")
-sh_ov <- list(); sh_pw <- list()
-for (T in T_SET) {
-  sp <- SPECS[[as.character(T)]]
-  ok <- n_of(sp, ids_exp) >= 3L
-  ids <- ids_exp[ok]
-  X <- t(vapply(ids, function(i) pair_mean_features(sp[[i]][c("v_hat", "r_hat")]), numeric(length(PM_FEATURES))))
-  typ <- droplevels(type_exp[ok])
-  stopifnot(!anyNA(X))
-  r <- type_tests(X, typ)
-  if (T == 0) {
-    sens_check(sens_near(c(r$wd_stat, r$wd_p), c(pm_main$value[pm_main$quantity == "W*d Typology alone, statistic"],
-                                       pm_main$value[pm_main$quantity == "W*d Typology alone, p"])),
-          "T = 0: overall W*d statistic and p = pm_type_test.csv")
-    sens_check(identical(r$pw$pair, pw_main$pair) && sens_near(r$pw$stat, pw_main$stat) && sens_near(r$pw$p, pw_main$p) &&
-            sens_near(r$pw$p_holm, pw_main$p_holm),
-          "T = 0: 10 pairwise W*d, p and Holm p = pm_type_pairwise.csv")
-  }
-  ld <- r$pw[r$pw$pair == "Levallois - Discoid", ]
-  sh_ov[[length(sh_ov) + 1L]] <- data.frame(T = T, cores = nrow(X), features = ncol(X), wd_stat = r$wd_stat,
-                                            wd_p = r$wd_p, pairs_holm_sig = sum(r$pw$p_holm <= 0.05),
-                                            pairs = nrow(r$pw), levdisc_p = ld$p, levdisc_p_holm = ld$p_holm)
-  sh_pw[[length(sh_pw) + 1L]] <- cbind(T = T, r$pw)
-}
-sh_ov <- do.call(rbind, sh_ov); sh_pw <- do.call(rbind, sh_pw)
-save_result(sh_ov, "spharm_overall.csv", OUT)
-save_result(sh_pw, "spharm_pairwise.csv", OUT)
-print(sh_ov, row.names = FALSE, digits = 4)
-print(sh_pw, row.names = FALSE, digits = 4)
-
-# ---- (5) Liang Bua ----------------------------------------------------------------------
+# ---- (4) Liang Bua ----------------------------------------------------------------------
 lb_tab <- list()
 gt  <- sens_read("liangbua_groups", "lb_group_tests.csv")
 dci <- sens_read("liangbua_groups", "lb_d_ci.csv")

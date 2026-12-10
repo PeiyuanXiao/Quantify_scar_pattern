@@ -28,8 +28,7 @@ Covers every `.R` file (`R/`, `analysis/scripts/`, `paper/_analysis.R` and
 `.github/workflows/render-manuscript.yaml`, the package declarations
 `DESCRIPTION` and `renv.lock`, and the compendium's own files under
 `templates/`: `si-section-numbering.lua`, `supplement-numbering.lua` and
-`template.docx` [CHECK: confirm that `template.docx` was made for this
-project and is not a copy of a reference document from elsewhere].
+`template.docx`.
 
 Copyright (c) 2026 Pei-Yuan Xiao and Ben Marwick
 
@@ -62,12 +61,6 @@ rendered from them, such as `paper/manuscript.docx`), every figure in
 `figures/sources/`, `figures/sensitivity/`), `README.md` and
 `data/README.md`.
 
-[CHECK: confirm that the drawn figures `figures/fig_practical_workflow.png`,
-`figures/fig_scar_pattern_indices.png`, `figures/fig_spharm_workflow.png`,
-the schematic assets in `figures/figure_assets/` and the drawings in
-`figures/sources/` were all made for this project, and that none of them
-reproduces a published figure under another licence.]
-
 You are free to share and adapt this material for any purpose, including
 commercially, provided you give appropriate credit, link to the licence, and
 indicate if changes were made. The full licence is at
@@ -75,7 +68,8 @@ indicate if changes were made. The full licence is at
 citing the paper:
 
 > Xiao, P.-Y., Li, H., & Marwick, B. (submitted). Measuring what matters:
-> Spatial geometry and scar-count control in core scar pattern analysis.
+> Centripetal flaking geometry and scar-count control in core scar pattern
+> analysis.
 
 ------------------------------------------------------------------------
 
@@ -103,7 +97,7 @@ publications as well as the data sources when you reuse them.
 |---|---|---|---|
 | `data/raw/Scar_orientation_data.xlsx`, sheets `Ideal_model` (idealised virtual cores) and `Exp_model` (experimentally knapped cores) | Lin et al. (2024), *Journal of Archaeological Science* 167, 105998 | the research compendium of Xiao and Marwick (2026), OSF, <https://doi.org/10.17605/OSF.IO/D82C5> | CC BY 4.0, the licence of that compendium |
 | `data/raw/Scar_orientation_data.xlsx`, sheet `Archeaogical_model` (Sandinggai cores), and `data/raw/SDG_core_metric.xlsx` | Xiao et al. (2027), *Journal of Archaeological Method and Theory*; core types after Li et al. (2022) | the same compendium, <https://doi.org/10.17605/OSF.IO/D82C5> | CC BY 4.0, the licence of that compendium |
-| `data/raw/Liang Bua core vectors/` (scar vectors and core data of the Liang Bua cores) | Lin et al. (2024) | Lin (2024), Zenodo, <https://doi.org/10.5281/zenodo.10906321> | CC BY 4.0 [CHECK: the Zenodo record could not be reached to confirm this] |
+| `data/raw/Liang Bua core vectors/` (scar vectors and core data of the Liang Bua cores) | Lin et al. (2024) | Lin (2024), Zenodo, <https://doi.org/10.5281/zenodo.10906321> | CC BY 4.0 |
 
 `data/README.md` gives the full references and describes every file.
 

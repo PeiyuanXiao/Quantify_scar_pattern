@@ -1,7 +1,0 @@
-set,type,cores,resubstitution,leave_one_out
-pm,Unidirectional,16,0.9375,0.5
-pm,Bidirectional,6,1,0.5
-pm,Levallois,21,1,0.9047619047619048
-pm,Discoid,5,1,0.6
-pm,Multiplatform,10,0.9,0.5
-pm,all,58,0.9655172413793104,0.6551724137931034

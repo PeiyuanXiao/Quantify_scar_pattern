@@ -40,7 +40,7 @@ run_unit_script <- function(script, out, stage = NULL, desc = NULL,
 .S2 <- "Stage 2/9: Null baseline"
 .S3 <- "Stage 3/9: Synthetic gradients"
 .S4 <- "Stage 4/9: Scar-count bias & rarefaction"
-.S5 <- "Stage 5/9: Spherical harmonics"
+.S5 <- "Stage 5/9: Scar-count figure"
 .S6 <- "Stage 6/9: Sandinggai case study"
 .S7 <- "Stage 7/9: Liang Bua case study"
 
@@ -139,39 +139,10 @@ unit_rarefaction_demo <- .make_unit_fn(
   "analysis/scripts/rarefaction_demo.R", "results/rarefaction_demo/rarefaction_demo_by_type.csv",
   .S4, "EXP cores subsampled at successively smaller scar counts")
 
-unit_pm_check <- .make_unit_fn(
-  "analysis/scripts/pm_check.R",
-  c("results/pm_check/pm_identity.csv", "results/pm_check/pm_random.csv",
-    "results/pm_check/pm_start1.csv", "results/pm_check/pm_diff1.csv",
-    "results/pm_check/pm_cross_random.csv"),
-  .S5, "pair-mean spectrum identities and random directions")
-
-unit_sh_false_pos <- .make_unit_fn(
-  "analysis/scripts/sh_false_pos.R",
-  c("results/sh_false_pos/pm_null_rates.csv",
-    "results/sh_false_pos/pm_null_redraws.csv",
-    "results/sh_false_pos/pm_null_pvalues.csv"),
-  .S5, "false positives of SH group tests (22 SP-SPHARM features vs published form)")
-
 unit_fig_scarcount <- .make_unit_fn(
   "analysis/scripts/fig_scarcount.R",
   c("figures/fig_scarcount.png", "results/fig_scarcount/fig_scarcount_values.csv"),
   .S5, "Fig. 2 -- random intervals, rarefaction and false positives")
-
-unit_sh_type_test <- .make_unit_fn(
-  "analysis/scripts/sh_type_test.R",
-  c("results/sh_type_test/pm_type_test.csv", "results/sh_type_test/pm_type_pairwise.csv"),
-  .S5, "SP-SPHARM 22 features across EXP core types (overall and pairwise W*d)")
-
-unit_fig_sh_lda <- .make_unit_fn(
-  "analysis/scripts/fig_sh_lda.R",
-  c("figures/fig_sh_lda.png",
-    "results/fig_sh_lda/fig_sh_lda_values.csv",
-    "results/fig_sh_lda/fig_sh_lda_ellipses.csv",
-    "results/fig_sh_lda/fig_sh_lda_axes.csv",
-    "results/fig_sh_lda/fig_sh_lda_loadings.csv",
-    "results/fig_sh_lda/fig_sh_lda_accuracy.csv"),
-  .S5, "Figure -- LDA of 58 EXP cores (SP-SPHARM 22 features)")
 
 unit_sandinggai_summary <- .make_unit_fn(
   "analysis/scripts/sandinggai_summary.R",
@@ -192,13 +163,6 @@ unit_cpi_reference <- .make_unit_fn(
   c("results/cpi_reference/cpi_reference.csv",
     "results/cpi_reference/cpi_reference_summary.csv"),
   .S6, "random inward reference for mean CPI and start-point concentration (EXP and Sandinggai peripheral cores)")
-
-unit_sdg_jamt_check <- .make_unit_fn(
-  "analysis/scripts/sdg_jamt_check.R",
-  c("results/sdg_jamt/sdg_jamt_tests.csv",
-    "results/sdg_jamt/sdg_jamt_scar_counts.csv",
-    "results/sdg_jamt/sdg_jamt_scar_count_tests.csv"),
-  .S6, "factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA and W*d)")
 
 unit_fig_sandinggai <- .make_unit_fn(
   "analysis/scripts/fig_sandinggai.R",
@@ -234,17 +198,6 @@ unit_fig_archaeo <- .make_unit_fn(
   c("figures/fig_archaeo.png", "results/fig_archaeo/fig_archaeo_values.csv"),
   .S7, "Fig. 7 -- Liang Bua IR and ER against scar count (raw, rarefied k = 3-6) and d")
 
-unit_liangbua_sh_test <- .make_unit_fn(
-  "analysis/scripts/liangbua_sh_test.R", "results/liangbua_sh_test/pm_lb_tests.csv",
-  .S7, "H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)")
-
-unit_pm_feature_groups <- .make_unit_fn(
-  "analysis/scripts/pm_feature_groups.R",
-  c("results/pm_feature_groups/pm_pairwise_dir.csv",
-    "results/pm_feature_groups/pm_lb_dir.csv",
-    "results/pm_feature_groups/pm_r2.csv"),
-  .S5, "rarefied SP-SPHARM, direction-only and full versions (EXP pairs, Liang Bua W*d; R2 on the three data sets)")
-
 # ---- supplementary material (added 2026-11) -----------------------------------------
 unit_ideal_models <- .make_unit_fn(
   "analysis/scripts/ideal_models.R", "results/ideal_models/ideal_models_rarefied.csv",
@@ -267,7 +220,6 @@ unit_sens_scar_length <- .make_unit_fn(
   "analysis/scripts/sens_scar_length.R",
   c("results/sens_scar_length/counts.csv", "results/sens_scar_length/verdicts.csv",
     "results/sens_scar_length/angles_levdisc.csv", "results/sens_scar_length/angles_sdg_ranges.csv",
-    "results/sens_scar_length/spharm_overall.csv", "results/sens_scar_length/spharm_pairwise.csv",
     "results/sens_scar_length/lb.csv"),
   .SS, "scar-length thresholds T = 0, 5, 10 mm (EXP, Sandinggai, Liang Bua)")
 
@@ -282,20 +234,6 @@ unit_sens_start_truncation <- .make_unit_fn(
   c("results/sens_start_truncation/trunc_levdisc.csv",
     "results/sens_start_truncation/trunc_class_shift.csv"),
   .SS, "truncated scar starts and CPI / PRA")
-
-unit_sens_sh_start_truncation <- .make_unit_fn(
-  "analysis/scripts/sens_sh_start_truncation.R",
-  c("results/sens_sh_start_truncation/sh_trunc_f0.csv",
-    "results/sens_sh_start_truncation/sh_trunc_reps.csv",
-    "results/sens_sh_start_truncation/sh_trunc_overall.csv",
-    "results/sens_sh_start_truncation/sh_trunc_nsig.csv",
-    "results/sens_sh_start_truncation/sh_trunc_pairs.csv"),
-  .SS, "truncated scar starts and the SP-SPHARM type tests (800 replicates, parallel)")
-
-unit_sens_sh_degree <- .make_unit_fn(
-  "analysis/scripts/sens_sh_degree.R",
-  c("results/sens_sh_degree/sh_degree_overall.csv", "results/sens_sh_degree/sh_degree_pairwise.csv"),
-  .SS, "highest spherical harmonic degree L = 4-8 of the SP-SPHARM features")
 
 unit_sens_rarefied_cap <- .make_unit_fn(
   "analysis/scripts/sens_rarefied_cap.R",
@@ -317,12 +255,6 @@ unit_sens_reference_frame <- .make_unit_fn(
 unit_sens_cpi_below90 <- .make_unit_fn(
   "analysis/scripts/sens_cpi_below90.R", "results/sens_cpi_below90/cpi_below90.csv",
   .SS, "list of the scars with CPI < 90 deg (EXP and Sandinggai peripheral cores)")
-
-unit_fig_sens_descriptor <- .make_unit_fn(
-  "analysis/scripts/fig_sens_descriptor.R",
-  c("figures/sensitivity/fig_sens_descriptor.png",
-    "results/fig_sens_descriptor/fig_sens_descriptor_values.csv"),
-  .SS, "Supplementary figure -- SP-SPHARM pairwise tests under truncation and degree L")
 
 unit_fig_sens_agreement <- .make_unit_fn(
   "analysis/scripts/fig_sens_agreement.R",

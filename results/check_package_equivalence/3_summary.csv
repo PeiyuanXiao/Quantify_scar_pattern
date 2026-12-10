@@ -23,28 +23,16 @@ section,item,n_compared,max_abs_diff,mc_possible,decision_change,note,class
 2.2,"random interval IR, n = 3..37 (bounds)",70,6.106226635438361e-16,TRUE,FALSE,n = 3..200: max |diff| 1.3e-15; vs baseline_table.csv (n <= 60) 1.1e-15,consistent
 2.2,"verdict per specimen x index (EXP all, SDG 49, IM): changed calls",360,0,FALSE,FALSE,max |bound diff| 1.2e-15; signal changes 0,consistent
 2.2,tbl-s5-exp counts (incl. Discoid any = 0/5),30,0,FALSE,FALSE,"Discoid any: project 0, package 0",consistent
-2.3a,"plane normal angle (deg), outlines.csv",44,0,FALSE,FALSE,normal sign identical in 44 of 44,consistent
-2.3a,"plane centre distance (mm), outlines.csv",44,0,FALSE,FALSE,,consistent
-2.3a,"per-scar CPI (deg), outlines.csv",768,2.842170943040401e-14,FALSE,FALSE,,consistent
-2.3a,"per-scar PRA (deg), outlines.csv",768,7.105427357601002e-15,FALSE,FALSE,,consistent
-2.3a,"per-core CPI_mean, outlines.csv",44,2.842170943040401e-14,FALSE,FALSE,,consistent
-2.3a,"per-core CPI_GMD, outlines.csv",44,1.4210854715202004e-14,FALSE,FALSE,,consistent
-2.3a,"per-core PRA_mean, outlines.csv",44,7.105427357601002e-15,FALSE,FALSE,,consistent
-2.3a,"per-core PRA_GMD, outlines.csv",44,3.552713678800501e-15,FALSE,FALSE,,consistent
-2.3a,"per-core n_cpi, outlines.csv",44,0,FALSE,FALSE,,consistent
-2.3a,frame check: package start_dist vs project resid_frac,44,0,FALSE,FALSE,"package frame_ok FALSE: SDG_L3_804, SDG_L3_1066; project admitted: SDG_L3_1066, SDG_L3_804",consistent
-2.4,"EXP (58) features, block dir",348,0,FALSE,FALSE,,consistent
-2.4,"EXP (58) features, block start",290,0,FALSE,FALSE,,consistent
-2.4,"EXP (58) features, block same",348,0,FALSE,FALSE,,consistent
-2.4,"EXP (58) features, block diff",290,0,FALSE,FALSE,,consistent
-2.4,"LB (21) features, block dir",126,0,FALSE,FALSE,,consistent
-2.4,"LB (21) features, block start",105,0,FALSE,FALSE,,consistent
-2.4,"LB (21) features, block same",126,0,FALSE,FALSE,,consistent
-2.4,"LB (21) features, block diff",105,0,FALSE,FALSE,,consistent
-2.5,"compare_groups W*d statistic (EXP overall, 10 pairs, LB)",12,7.105427357601002e-15,FALSE,FALSE,,consistent
-2.5,"compare_groups W*d p (EXP overall, LB)",2,0,TRUE,FALSE,,consistent
-2.5,"compare_groups pairwise W*d p and Holm p (one call, seed SEED + 3500)",20,0.0037999999999999996,TRUE,FALSE,"Holm p <= 0.05: project 10/10, package 10/10",Monte Carlo difference
-2.5,compare_groups pairwise W*d p and Holm p (per-pair seeds SEED + 3600 + k),20,0.006600000000000001,TRUE,FALSE,Holm p <= 0.05: package 10/10,Monte Carlo difference
+2.3a,"plane normal angle (deg), outlines.csv",39,0,FALSE,FALSE,normal sign identical in 39 of 39,consistent
+2.3a,"plane centre distance (mm), outlines.csv",39,0,FALSE,FALSE,,consistent
+2.3a,"per-scar CPI (deg), outlines.csv",734,2.842170943040401e-14,FALSE,FALSE,,consistent
+2.3a,"per-scar PRA (deg), outlines.csv",734,7.105427357601002e-15,FALSE,FALSE,,consistent
+2.3a,"per-core CPI_mean, outlines.csv",39,2.842170943040401e-14,FALSE,FALSE,,consistent
+2.3a,"per-core CPI_GMD, outlines.csv",39,1.4210854715202004e-14,FALSE,FALSE,,consistent
+2.3a,"per-core PRA_mean, outlines.csv",39,7.105427357601002e-15,FALSE,FALSE,,consistent
+2.3a,"per-core PRA_GMD, outlines.csv",39,3.552713678800501e-15,FALSE,FALSE,,consistent
+2.3a,"per-core n_cpi, outlines.csv",39,0,FALSE,FALSE,,consistent
+2.3a,frame check: package start_dist vs project resid_frac,39,0,FALSE,FALSE,"package frame_ok FALSE: SDG_L3_1066; project admitted: SDG_L3_1066, SDG_L3_804",consistent
 2.5,"compare_indices LB: Welch p, means, SMD (raw, k = 3..6)",40,2.220446049250313e-16,FALSE,FALSE,,consistent
 2.5,"compare_indices LB: SMD 95% CI, seed = formal SEED_LB + 20",20,2.220446049250313e-16,FALSE,FALSE,,consistent
 2.5,"compare_indices LB: SMD 95% CI, package default seed 2226",20,0.0811290405482139,TRUE,TRUE,16 of 20 tbl-liangbua CI cells change at 2 dp; cause: seed only (identical with SEED_LB + 20),substantive difference

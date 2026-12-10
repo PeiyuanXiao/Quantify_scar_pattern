@@ -2,10 +2,10 @@
 # ==========================================================================
 # Quantify_scar_pattern: research compendium image
 #
-# The computational environment of "Measuring what matters: Spatial geometry
-# and scar-count control in core scar pattern analysis" (Xiao, Li and
-# Marwick): R 4.6.1, the R package versions recorded in renv.lock
-# (spharmlithic 0.2.1 and WdStar from GitHub among them), Quarto 1.9.38, and
+# The computational environment of "Measuring what matters: Centripetal
+# flaking geometry and scar-count control in core scar pattern analysis"
+# (Xiao, Li and Marwick): R 4.6.1, the R package versions recorded in
+# renv.lock (spharmlithic 0.2.1 from GitHub among them), Quarto 1.9.38, and
 # Liberation Sans, which has the same character widths as the Arial the
 # figures are set in. The project is in /home/rstudio/Quantify_scar_pattern.
 #
@@ -45,10 +45,8 @@
 # parallel workers of the pipeline, e.g. docker run -e QSP_MAX_CORES=2 ...
 # Given as a build argument (--build-arg QSP_MAX_CORES=8), it caps the run
 # of RUN_PIPELINE=true in the same way. It does not change any result: every
-# parallel task sets its own seed. Use it when Docker has less than about
-# 8 GB of memory: by default, the unit sh_false_pos starts up to 14 worker
-# processes, which ran out of memory in a 7.7 GB Docker VM, while 8 workers
-# peaked at about 7.3 GB.
+# parallel task sets its own seed. Use it when Docker has little memory: by
+# default, the units that run in parallel start up to 12 worker processes.
 #
 # The packages from GitHub are downloaded through the GitHub API, which
 # allows 60 anonymous requests an hour. CI passes its token as a build
@@ -60,7 +58,7 @@ FROM rocker/verse:4.6.1
 LABEL org.opencontainers.image.source="https://github.com/PeiyuanXiao/Quantify_scar_pattern" \
       org.opencontainers.image.url="https://github.com/PeiyuanXiao/Quantify_scar_pattern" \
       org.opencontainers.image.title="Quantify_scar_pattern research compendium" \
-      org.opencontainers.image.description="R 4.6.1, the packages of renv.lock, Quarto 1.9.38 and the targets pipeline of 'Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis'" \
+      org.opencontainers.image.description="R 4.6.1, the packages of renv.lock, Quarto 1.9.38 and the targets pipeline of 'Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis'" \
       org.opencontainers.image.authors="Pei-Yuan Xiao, Hao Li, Ben Marwick" \
       org.opencontainers.image.licenses="MIT AND CC-BY-4.0"
 
@@ -144,7 +142,7 @@ for (p in names(lock$Packages)) {
 }
 if (length(bad)) stop("installed packages differ from renv.lock:\n", paste(bad, collapse = "\n"))
 cat(sprintf("all %d packages of renv.lock installed at the locked versions\n", length(lock$Packages)))
-for (p in c("spharmlithic", "WdStar")) {
+for (p in "spharmlithic") {
   d <- packageDescription(p)
   cat(sprintf("%s %s, %s/%s@%s, in %s\n", p, d$Version, d$RemoteUsername, d$RemoteRepo,
               substr(d$RemoteSha, 1, 7), dirname(system.file(package = p))))

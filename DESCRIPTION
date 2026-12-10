@@ -1,23 +1,21 @@
 Package: QuantifyScarPattern
-Title: Research Compendium for 'Measuring What Matters: Spatial Geometry and Scar-Count Control in Core Scar Pattern Analysis'
+Title: Research Compendium for 'Measuring What Matters: Centripetal Flaking Geometry and Scar-Count Control in Core Scar Pattern Analysis'
 Version: 0.0.0.9000
 Description: Research compendium for Xiao, Li and Marwick, "Measuring What
-    Matters: Spatial Geometry and Scar-Count Control in Core Scar Pattern
-    Analysis": the data, analysis code and results behind the paper. This
-    file declares the R packages the analysis pipeline and the manuscript
-    need, so that one command installs them (remotes::install_deps()) and
-    the continuous integration installs the same set; it is a research
-    compendium, not an installable package.
+    Matters: Centripetal Flaking Geometry and Scar-Count Control in Core
+    Scar Pattern Analysis": the data, analysis code and results behind the
+    paper. This file declares the R packages the analysis pipeline and the
+    manuscript need, so that one command installs them
+    (remotes::install_deps()) and the continuous integration installs the
+    same set; it is a research compendium, not an installable package.
 Encoding: UTF-8
 Imports:
     codetools,
-    compositions,
     dplyr,
     ggplot2,
     ggtext,
     here,
     knitr (>= 1.52),
-    MASS,
     patchwork,
     png,
     quarto,
@@ -30,9 +28,6 @@ Imports:
     tarchetypes,
     targets,
     tibble,
-    tidyr,
-    vegan,
-    WdStar
+    tidyr
 Remotes:
-    PeiyuanXiao/spharmlithic@v0.2.1,
-    alekseyenko/WdStar@e7d747e
+    PeiyuanXiao/spharmlithic@v0.2.1

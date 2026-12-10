@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use the data, code or methods in this compendium, please cite the paper given under preferred-citation."
 type: software
-title: "Research compendium for 'Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis'"
+title: "Research compendium for 'Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis'"
 authors:
   - family-names: Xiao
     given-names: Pei-Yuan
@@ -20,14 +20,12 @@ keywords:
   - Computational archaeology
   - Lithic technology
   - Flake scar patterning
+  - Centripetal flaking
+  - Rarefaction
   - Three-dimensional analysis
-  - Spherical harmonic
-  - Vector analysis
-  - research compendium
-  - reproducible research
 preferred-citation:
   type: article
-  title: "Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis"
+  title: "Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis"
   authors:
     - family-names: Xiao
       given-names: Pei-Yuan

@@ -1,3 +1,0 @@
-test,stat_project,stat_package,p_project,p_package,seed,project_routine,stat_diff,p_diff
-"EXP five types, overall W*d",7.956942377513472,7.956942377513472,1e-4,1e-4,5726,WdStar::WdS.test,0,0
-"LB two groups, W*d",0.962031619277688,0.9620316192776879,0.4405,0.4405,502236,WdStar::WdS.test,-1.1102230246251565e-16,0

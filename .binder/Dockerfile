@@ -13,10 +13,10 @@
 #     pipeline never starts more workers than that);
 #   * nothing persists: files written in a session are lost when it closes
 #     or after a few minutes without activity.
-# A cold tar_make() takes hours even on several cores and does not fit in a
-# Binder session. Rerunning a single light target after an edit, with
-# targets::tar_make(names = ...), does; for anything heavier, use the image
-# itself (see the README).
+# A cold tar_make() takes about 20 minutes on one core; whether it fits in
+# the memory of a Binder session has not been tested. Rerunning a single
+# light target after an edit, with targets::tar_make(names = ...), does;
+# for anything heavier, use the image itself (see the README).
 #
 # The project in the session is the copy inside the base image, from the
 # commit that image was built from, which may be older than the commit

@@ -22,4 +22,4 @@ suppressPackageStartupMessages({
 })
 
 # Packages used by the analysis but not attached here, called with `::` where
-# needed: spharmlithic (SPI, ER, IR), WdStar (W*d test).
+# needed: spharmlithic (SPI, ER, IR).

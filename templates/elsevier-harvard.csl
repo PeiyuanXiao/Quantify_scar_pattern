@@ -210,7 +210,7 @@
   <citation et-al-min="3" et-al-use-first="1" disambiguate-add-givenname="true" disambiguate-add-year-suffix="true" collapse="year" cite-group-delimiter=", ">
     <sort>
       <key macro="author"/>
-      <key macro="issued" sort="descending"/>
+      <key macro="issued"/>
     </sort>
     <layout prefix="(" suffix=")" delimiter="; ">
       <group delimiter=", ">
@@ -226,7 +226,7 @@
   <bibliography hanging-indent="true" entry-spacing="0" line-spacing="1">
     <sort>
       <key macro="author"/>
-      <key macro="issued" sort="descending"/>
+      <key macro="issued"/>
     </sort>
     <layout>
       <group suffix=".">

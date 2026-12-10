@@ -32,7 +32,7 @@
 #   against the Lin et al. replication, d at k = 3 the same in lb_d_ci.csv and
 #   lb_subset_tests.csv.
 #   Style and constants as the earlier fig_archaeo.R (box plot included);
-#   dashed zero line of the interval panels as fig_sh_lda.R.
+#   dashed grey zero line of the interval panels (ZERO_COL, LW_ZERO, LT_ZERO).
 #
 # Input : results/liangbua_vectors/lb_scars.csv, lb_cores.csv,
 #         results/liangbua_subsets/lb_subset_cores.csv, lb_subset_tests.csv,
@@ -89,7 +89,7 @@ LW_FRAME <- 0.5; LW_FIT <- 0.6
 LW_BOX <- 0.5; LW_MEDIAN <- 1.1
 LW_RULE  <- 0.4; RULE_COL <- "black"    # bracket of "Rarefied" (the bracket of the earlier box plots)
 LW_CI    <- 0.6           # l, m: 95% intervals
-ZERO_COL <- "grey70"; LW_ZERO <- 0.4; LT_ZERO <- "44"   # d = 0 (dashed zero lines of fig_sh_lda.R)
+ZERO_COL <- "grey70"; LW_ZERO <- 0.4; LT_ZERO <- "44"   # d = 0 (dashed zero line of the interval panels)
 # points: diameter, mm
 PT_CORE <- 1.3; A_CORE <- 0.7           # cores: scatter panels and k
 PT_BOX_MEAN <- 1.8                      # group mean on the box plot

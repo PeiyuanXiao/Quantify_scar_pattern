@@ -1,6 +1,6 @@
 <samp>RESEARCH COMPENDIUM</samp>
 
-<h1><b><i>Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis</i></b></h1>
+<h1><b><i>Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis</i></b></h1>
 
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![Licences: MIT + CC BY 4.0](https://img.shields.io/badge/Licences-MIT%20%2B%20CC--BY--4.0-lightgrey.svg)](LICENSE.md) [![R 4.6.1](https://img.shields.io/badge/R-4.6.1-blue.svg)](https://www.r-project.org/) [![Render manuscript](https://github.com/PeiyuanXiao/Quantify_scar_pattern/actions/workflows/render-manuscript.yaml/badge.svg)](https://github.com/PeiyuanXiao/Quantify_scar_pattern/actions/workflows/render-manuscript.yaml) [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/PeiyuanXiao/Quantify_scar_pattern/main?urlpath=rstudio) <!-- Compendium DOI badge, to add after the Zenodo release:
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXXX)
@@ -12,7 +12,7 @@
 
 This repository contains the data and code for our paper:
 
-> **Xiao, P.-Y., Li, H., & Marwick, B. (submitted). Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis.**
+> **Xiao, P.-Y., Li, H., & Marwick, B. (submitted). Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis.**
 
 The manuscript and the supplementary material are written in Quarto and are in [`paper/`](paper). Every number they report is read from [`results/`](results) by [`paper/_analysis.R`](paper/_analysis.R).
 
@@ -78,7 +78,7 @@ targets::tar_make()
 
 The figures use Arial; on Linux, install Liberation Sans, which has the same character widths.
 
-A full run from an empty store takes about 70 minutes with eight parallel workers. The environment variable `QSP_MAX_CORES` sets the largest number of workers; every parallel task sets its own seed, so the results do not depend on it.
+A full run from an empty store took about 18 minutes on one core (on Windows, where the parallel steps run one after another). The environment variable `QSP_MAX_CORES` sets the largest number of workers; every parallel task sets its own seed, so the results do not depend on it.
 
 ------------------------------------------------------------------------
 

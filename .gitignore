@@ -15,10 +15,9 @@ scratch/
 figures/drafts/
 
 # --- rendered manuscript output ---
-# templates/template.docx is the reference doc and stays tracked; these are
-# build products of `quarto render` and are regenerated from the .qmd sources.
-paper/manuscript.docx
-paper/supplementary_1.docx
+# paper/manuscript.docx and paper/supplementary_1.docx are rendered from the
+# .qmd sources and are tracked, so that the archive holds the rendered
+# documents that match the code; Quarto's temporary files stay ignored.
 paper/supplementary_2.docx
 .quarto/
 *_files/
@@ -46,10 +45,6 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
 
 # Open ScholarPeer working files (may contain confidential paper content)
 .brain/
@@ -57,32 +52,10 @@ desktop.ini
 # Open ScholarPeer MCP runtime (venv + server, gitignored)
 .open-scholar-peer/
 
+.claude/
+.mcp.json
+
 # API keys (never commit)
 .env
 .Rproj.user
 .Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-

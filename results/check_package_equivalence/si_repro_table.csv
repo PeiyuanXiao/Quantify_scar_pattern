@@ -1,8 +1,6 @@
-row,n_cores_text,max_abs_diff,p_pair_max_diff,n_sig_project,n_sig_package,n_calls_changed
-1,"58 experimental, 49 Sandinggai, 12 idealised and 21 Liang Bua",1.1102230246251565e-16,NA,NA,NA,NA
-2,as above,1.1102230246251565e-16,NA,NA,NA,NA
-3,"58 experimental, 49 Sandinggai and 12 idealised",1.2212453270876722e-15,NA,NA,NA,0
-4,26 experimental and 18 Sandinggai peripherally exploited cores (768 scars),2.842170943040401e-14,NA,NA,NA,NA
-5,58 experimental and 21 Liang Bua,0,NA,NA,NA,NA
-6,58 experimental and 21 Liang Bua,7.105427357601002e-15,0.006600000000000001,10,10,NA
-7,21 Liang Bua and 26 experimental peripherally exploited cores,6.38378239159465e-16,NA,NA,NA,NA
+row,n_cores_text,max_abs_diff,n_calls_changed
+1,"58 experimental, 49 Sandinggai, 12 idealised and 21 Liang Bua",1.1102230246251565e-16,NA
+2,as above,1.1102230246251565e-16,NA
+3,"58 experimental, 49 Sandinggai and 12 idealised",1.2212453270876722e-15,0
+4,26 experimental and 13 Sandinggai peripherally exploited cores (734 scars),2.842170943040401e-14,NA
+5,21 Liang Bua and 26 experimental peripherally exploited cores,6.38378239159465e-16,NA

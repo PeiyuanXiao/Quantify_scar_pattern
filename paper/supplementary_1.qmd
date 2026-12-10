@@ -1,6 +1,6 @@
 ---
 title: "Supplementary material"
-subtitle: "Measuring what matters: Spatial geometry and scar-count control in core scar pattern analysis"
+subtitle: "Measuring what matters: Centripetal flaking geometry and scar-count control in core scar pattern analysis"
 author:
   - Pei-Yuan Xiao:
       email: xiaopeiyuan@itpcas.ac.cn
@@ -129,18 +129,6 @@ si_lines[si_ttl] <- sub("^(  title = \\{)([^{:]+)(:)", "\\1{\\2}\\3",
                         si_lines[si_ttl])
 si_lines[si_ttl] <- gsub(" ([A-Z])([ ,}])", " {\\1}\\2", si_lines[si_ttl])
 
-# WdStar has no Date field, so write_bib() falls back to the year of the
-# render; pin it to the release date NEWS.md gives for version 2.4.0.
-WDSTAR_YEAR <- "2026"
-si_wd <- grep("^@Manual\\{R-WdStar", si_lines)
-if (length(si_wd)) {
-  si_end <- which(si_lines == "}" & seq_along(si_lines) > si_wd[1])[1]
-  si_yr  <- si_wd[1] + which(grepl("^  year = ",
-                                   si_lines[si_wd[1]:si_end])) - 1L
-  if (length(si_yr))
-    si_lines[si_yr] <- sprintf("  year = {%s},", WDSTAR_YEAR)
-}
-
 # write_bib() has no DOI field: add the Zenodo DOI of the installed
 # spharmlithic release, only when the installed version is one listed here.
 SPHARMLITHIC_DOI <- c("0.2.0" = "10.5281/zenodo.24452386", "0.2.1" = "10.5281/zenodo.24550843")
@@ -180,7 +168,7 @@ $$
 
 ER is 1 when all scars lie along one axis, whether they run the same way or in opposite directions. IR is 0 when all scars lie in one plane and approaches 1 when they spread evenly in all directions.
 
-CPI and PRA are measured against the plane of intersection and the centre of the core. The plane was fitted by least squares to 64 evenly spaced points on the peripheral outline. The centre is the area centroid of the outline. We used the area centroid rather than the average position of the outline points, because that average shifts towards parts of the outline that happen to be traced with more points. CPI is measured in plan view: the removal direction and the direction from the centre to the starting point are both projected onto the plane before the angle between them is taken. Without this step, a removal aimed straight at the centre but steeply inclined would appear less centripetal than it is, so CPI would partly measure inclination, which PRA already measures.
+CPI and PRA are measured against the plane of intersection and the centre of the core. The plane was fitted by least squares to 64 evenly spaced points on the peripheral outline. The centre is the area centroid of the outline. We used the area centroid because the average position of the outline points shifts towards parts of the outline that happen to be traced with more points. CPI is measured in plan view: the removal direction and the direction from the centre to the starting point are both projected onto the plane before the angle between them is taken. Without this step, a removal aimed straight at the centre but steeply inclined would appear less centripetal than it is, so CPI would partly measure inclination, which PRA already measures.
 
 \newpage
 
@@ -415,7 +403,7 @@ At all three scar-length cutoffs, `r si8_len_disc_beyond` of `r si8_len_disc_cor
 
 With SPI weighted by scar length [@clarkson2006], unidirectional cores still had the highest and discoidal cores the lowest values, but the three intermediate types changed order (@fig-s8-spi). The agreement between the two rankings of types, measured by Kendall's τ (1 for the same order), was `r f(si8_tau[["EXP"]], 2)` for the experimental cores and `r f(si8_tau[["SDG"]], 2)` for the Sandinggai cores.
 
-Calculating the rarefied indices from at most `r MAX_COMB` randomly chosen sets of three scars, rather than from all sets, changed their values by at most `r f(si8_cap_max, 4)`.
+When the rarefied indices were calculated from at most `r MAX_COMB` randomly chosen sets of three scars, their values differed by at most `r f(si8_cap_max, 4)` from those calculated from all sets.
 
 ```{r}
 #| label: tbl-s8-len-lb

@@ -4,7 +4,7 @@ spi_ei_batch EXP/SDG/IM m = 3,message,"25 core(s) have more than 2000 combinatio
 spi_ei_batch LB m = 4,message,"3 core(s) have more than 2000 combinations of 4 scars; their rarefied values average 2000 random combinations (seed 2226): LBA01_BW019, LBA03_BW033, LBA08_BW039."
 spi_ei_batch LB m = 5,message,"9 core(s) have more than 2000 combinations of 5 scars; their rarefied values average 2000 random combinations (seed 2226): LBA01_BW019, LBA02_BW031, LBA03_BW033, LBA05_BW041, LBA06_BW009, LBA08_BW039, LBA10_688, LBA15_166 and 1 more."
 spi_ei_batch LB m = 6,message,"9 core(s) have more than 2000 combinations of 6 scars; their rarefied values average 2000 random combinations (seed 2226): LBA01_BW019, LBA02_BW031, LBA03_BW033, LBA05_BW041, LBA06_BW009, LBA08_BW039, LBA10_688, LBA15_166 and 1 more."
-cpi_pra_batch (a),message,CPI and PRA computed for 44 core(s) with an outline.
-cpi_pra_batch (a),warning,"2 core(s) fail the frame check: their scar starts lie far from the outline (start_dist > 0.03), so scars and outline are probably in different coordinate frames or units: SDG_L3_804, SDG_L3_1066. Check them with plot_core()."
+cpi_pra_batch (a),message,CPI and PRA computed for 39 core(s) with an outline.
+cpi_pra_batch (a),warning,"1 core(s) fail the frame check: their scar starts lie far from the outline (start_dist > 0.03), so scars and outline are probably in different coordinate frames or units: SDG_L3_1066. Check them with plot_core()."
 compare_indices LB seed 502246,message,"IR_raw, ER_raw: raw values shift with the scar count; compare groups with the rarefied values (*_rarefied) instead."
 compare_indices LB seed 2226,message,"IR_raw, ER_raw: raw values shift with the scar count; compare groups with the rarefied values (*_rarefied) instead."

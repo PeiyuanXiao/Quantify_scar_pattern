@@ -1,6 +1,6 @@
 # _targets.R -- {targets} pipeline of the Quantify_scar_pattern research
-# compendium (Measuring what matters: Spatial geometry and scar-count
-# control in core scar pattern analysis).
+# compendium (Measuring what matters: Centripetal flaking geometry and
+# scar-count control in core scar pattern analysis).
 # Run from the project root:
 #
 #   targets::tar_make()
@@ -225,19 +225,7 @@ list(
     description = "Stage 4/9: EXP cores subsampled at smaller scar counts"
   ),
 
-  # ---- 5. Spherical harmonics and pair-mean representation (Fig. 2, S2) ------
-  tar_target(
-    pm_check,
-    unit_pm_check(raw_scar_xlsx, fabric),
-    format = "file",
-    description = "Stage 5/9: pair-mean spectrum identities and random directions"
-  ),
-  tar_target(
-    sh_false_pos,
-    unit_sh_false_pos(raw_scar_xlsx, pm_check),
-    format = "file",
-    description = "Stage 5/9: false positives of SH group tests (22 features vs published)"
-  ),
+  # ---- 5. Scar-count figure (Fig. 2) -----------------------------------------
   tar_target(
     fig_scarcount,
     unit_fig_scarcount(
@@ -249,18 +237,6 @@ list(
     ),
     format = "file",
     description = "Stage 5/9: Fig. 2 -- random intervals, rarefaction and false positives"
-  ),
-  tar_target(
-    sh_type_test,
-    unit_sh_type_test(raw_scar_xlsx, pm_check),
-    format = "file",
-    description = "Stage 5/9: SP-SPHARM 22 features across EXP core types (W*d)"
-  ),
-  tar_target(
-    fig_sh_lda,
-    unit_fig_sh_lda(raw_scar_xlsx),
-    format = "file",
-    description = "Stage 5/9: Figure -- LDA of 58 EXP cores (22 SP-SPHARM features)"
   ),
 
   # ---- 6. Sandinggai case study ----------------------------------------------
@@ -292,12 +268,6 @@ list(
     ),
     format = "file",
     description = "Stage 6/9: random inward reference for mean CPI and start-point concentration"
-  ),
-  tar_target(
-    sdg_jamt_check,
-    unit_sdg_jamt_check(sandinggai_summary, raw_scar_xlsx, raw_sdg_metric, pm_check),
-    format = "file",
-    description = "Stage 6/9: factor tests of JAMT on the Sandinggai cores (NP_dir, PM_dir, PM; PERMANOVA, W*d)"
   ),
   tar_target(
     fig_sandinggai,
@@ -343,28 +313,6 @@ list(
     format = "file",
     description = "Stage 7/9: Fig. 7 -- Liang Bua IR and ER against scar count (raw, rarefied k = 3-6) and d"
   ),
-  tar_target(
-    liangbua_sh_test,
-    unit_liangbua_sh_test(liangbua_vectors, pm_check),
-    format = "file",
-    description = "Stage 7/9: H. floresiensis vs H. sapiens SP-SPHARM 22 features (W*d)"
-  ),
-
-  # ---- 5b. Rarefied SP-SPHARM, direction-only and full versions (added 2026-11-25)
-  # (uses the experimental, Sandinggai and Liang Bua samples, so it follows Stage 7)
-  tar_target(
-    pm_feature_groups,
-    unit_pm_feature_groups(
-      raw_scar_xlsx,
-      raw_sdg_metric,
-      sandinggai_summary,
-      liangbua_vectors,
-      pm_check,
-      sdg_jamt_check
-    ),
-    format = "file",
-    description = "Stage 5/9: rarefied SP-SPHARM, direction-only vs full (EXP pairs and Liang Bua W*d, direction-only; R2 and variance shares on the three data sets)"
-  ),
 
   # ---- S4. Ideal models, rarefied indices (supplementary S4.3, added 2026-11)
   tar_target(
@@ -392,7 +340,6 @@ list(
       scar_angles,
       angle_summary,
       sandinggai_summary,
-      sh_type_test,
       liangbua_vectors,
       liangbua_groups,
       liangbua_subsets
@@ -424,18 +371,6 @@ list(
     description = "Supplementary S8: truncated scar starts and CPI / PRA"
   ),
   tar_target(
-    sens_sh_start_truncation,
-    unit_sens_sh_start_truncation(raw_scar_xlsx, sh_type_test),
-    format = "file",
-    description = "Supplementary S8: truncated scar starts and the SP-SPHARM type tests"
-  ),
-  tar_target(
-    sens_sh_degree,
-    unit_sens_sh_degree(raw_scar_xlsx, sh_type_test),
-    format = "file",
-    description = "Supplementary S8: highest degree L = 4-8 of the SP-SPHARM features"
-  ),
-  tar_target(
     sens_rarefied_cap,
     unit_sens_rarefied_cap(raw_scar_xlsx, raw_sdg_metric, liangbua_vectors),
     format = "file",
@@ -464,12 +399,6 @@ list(
     ),
     format = "file",
     description = "Supplementary S8: scars with CPI < 90 deg, listed for checking"
-  ),
-  tar_target(
-    fig_sens_descriptor,
-    unit_fig_sens_descriptor(sens_sh_start_truncation, sens_sh_degree),
-    format = "file",
-    description = "Supplementary S8: figure -- SP-SPHARM pairwise tests under truncation and degree L"
   ),
   tar_target(
     fig_sens_agreement,
@@ -507,34 +436,24 @@ list(
       false_pos_pool,
       false_pos_tests,
       rarefaction_demo,
-      pm_check,
-      sh_false_pos,
-      sh_type_test,
-      fig_sh_lda,
       sandinggai_summary,
       sandinggai_groups,
       cpi_reference,
-      sdg_jamt_check,
       fig_sandinggai,
       liangbua_vectors,
       liangbua_replication,
       liangbua_groups,
       liangbua_subsets,
       false_pos_lb,
-      liangbua_sh_test,
-      pm_feature_groups,
       raw_sdg_metric,
       ideal_models,
       sens_spi_weighting,
       sens_scar_length,
       sens_angle_jitter,
       sens_start_truncation,
-      sens_sh_start_truncation,
-      sens_sh_degree,
       sens_rarefied_cap,
       sens_reference_frame,
       sens_cpi_below90,
-      fig_sens_descriptor,
       fig_sens_agreement,
       fig_sens_spi
     ),

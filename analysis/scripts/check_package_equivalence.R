@@ -19,9 +19,9 @@
 #     it. Earlier runs checked 0.2.0 (b420411) and 12ffd30, whose R/ code 0.2.0
 #     shares;
 #   * where the baseline holds no such value (per-core rarefied indices of the
-#     experimental cores, rarefied indices at a full enumeration, the 22
-#     SP-SPHARM features, the outline loops and their planes, the raw SPI of
-#     the Liang Bua cores), it is computed by the project's own code in a
+#     experimental cores, rarefied indices at a full enumeration, the outline
+#     loops and their planes, the raw SPI of the Liang Bua cores), it is
+#     computed by the project's own code in a
 #     separate R process. That code calls no spharmlithic function
 #     (par_fabric() in R/null_model.R carries the arithmetic of compute_spi()
 #     and compute_ei() of 0.1.0), and each such block is checked against a
@@ -29,8 +29,8 @@
 #
 # Input : data/raw/ (the scar workbook and outlines.csv), results/
 #         (fabric, sandinggai_summary, ideal_models, liangbua_vectors,
-#         liangbua_groups, liangbua_subsets, liangbua_sh_test, fig_archaeo,
-#         baseline, verdicts, scar_angles, angle_summary, sh_type_test),
+#         liangbua_groups, liangbua_subsets, fig_archaeo,
+#         baseline, verdicts, scar_angles, angle_summary),
 #         _targets/ (analysis_values)
 # Output: results/check_package_equivalence/*.csv, among them si_repro_table.csv,
 #         read by paper/_analysis.R for tbl-repro of supplementary_1.qmd
@@ -44,8 +44,7 @@ NEW_SHA  <- "d6287ab"
 OLD_SHA  <- NEW_SHA                   # the project process sees the same library; its code calls no spharmlithic function
 BASE     <- "results"                 # the baseline: the formal outputs (byte-identical under 4103282 and 0.2.0, checked 2026-11-22)
 NEED_FUN <- c("spi_ei_batch", "random_interval", "fit_intersection_plane",
-              "cpi_pra_batch", "cpi_pra_per_scar", "spharm_rarefied",
-              "compare_groups", "compare_indices")
+              "cpi_pra_batch", "cpi_pra_per_scar", "compare_indices")
 
 # ---- 0. the package and the environment -------------------------------------------
 suppressPackageStartupMessages(library(spharmlithic, lib.loc = NEW_LIB))
@@ -209,24 +208,6 @@ project_side <- function(root, old_sha, per_ids, base) {
     row
   }))
 
-  # SP-SPHARM features: sh_type_test.R (EXP) and liangbua_sh_test.R (LB)
-  meta <- filter_exp(tibble::tibble(ID = names(specs),
-                                    Typology = vapply(specs, function(s) s$Typology, "")))
-  ids <- meta$ID
-  X <- t(vapply(ids, function(i) pair_mean_features(specs[[i]][c("v_hat", "r_hat")]),
-                numeric(length(PM_FEATURES))))
-  colnames(X) <- PM_FEATURES
-  typ <- droplevels(meta$Typology)
-  set.seed(1L)
-  wd_exp <- as.numeric(WdStar::WdS.test(stats::dist(X), typ, nrep = 9)$statistic)
-  dv <- lapply(cores$core, function(cc) derive_scar_vectors(as.data.frame(sel[sel$core == cc, ])))
-  X_lb <- t(vapply(dv, function(x) pair_mean_features(x[c("v_hat", "r_hat")]),
-                   numeric(length(PM_FEATURES))))
-  colnames(X_lb) <- PM_FEATURES
-  rownames(X_lb) <- cores$core
-  wd_lb <- as.numeric(WdStar::WdS.test(stats::dist(X_lb), group_factor(cores$group),
-                                       nrep = 9)$statistic)
-
   # the planes of the peripheral cores as the formal analysis computes them
   # from data/raw/outlines.csv (outline_basis, K = 64) and the frame checks
   bases <- do.call(rbind, lapply(per_ids, function(id) {
@@ -238,8 +219,7 @@ project_side <- function(root, old_sha, per_ids, base) {
   frames <- as.data.frame(outline_frame_check(per_ids, raw = raw))
 
   list(sha = pd$RemoteSha, lib = find.package("spharmlithic"), old = old, rar = rar,
-       lb = lb, X = X, typ = as.character(typ), wd_exp = wd_exp, X_lb = X_lb, wd_lb = wd_lb,
-       bases = bases, frames = frames)
+       lb = lb, bases = bases, frames = frames)
 }
 
 cpi_desc <- readr::read_csv(here::here(BASE, "angle_summary", "cpi_pra_descriptive.csv"),
@@ -273,9 +253,6 @@ lb_fig <- local({
             !anyNA(j), all(ir$n == er$n[j]), setequal(ir$core, lb_cores$core))
   data.frame(core = ir$core, n = ir$n, raw_IR = ir$value, raw_ER = er$value[j])
 })
-pm_type <- readr::read_csv(here::here(BASE, "sh_type_test", "pm_type_test.csv"), show_col_types = FALSE)
-pm_pw <- readr::read_csv(here::here(BASE, "sh_type_test", "pm_type_pairwise.csv"), show_col_types = FALSE)
-pm_lb <- readr::read_csv(here::here(BASE, "liangbua_sh_test", "pm_lb_tests.csv"), show_col_types = FALSE)
 r_sdg <- proj$rar[match(sdg_cores$ID, proj$rar$ID), ]
 r_im <- proj$rar[match(im_rar$ID, proj$rar$ID), ]
 lb3 <- lb_k[lb_k$k == 3, ]
@@ -284,9 +261,7 @@ validation <- data.frame(
             "rarefied (project code) vs results/sandinggai_summary/sdg_cores.csv",
             "rarefied (project code) vs results/ideal_models/ideal_models_rarefied.csv",
             "LB raw IR, ER (project code) vs results/fig_archaeo/fig_archaeo_values.csv",
-            "LB rarefied k = 3 full enumeration vs lb_subset_cores.csv (all enumerated)",
-            "EXP 22 features: W*d statistic vs results/sh_type_test/pm_type_test.csv",
-            "LB 22 features: W*d statistic vs results/liangbua_sh_test/pm_lb_tests.csv"),
+            "LB rarefied k = 3 full enumeration vs lb_subset_cores.csv (all enumerated)"),
   max_abs_diff = c(
     maxabs(unlist(v_old[, c("SPI", "ER", "IR", "lam1", "lam2", "lam3")] -
                   v_old[, paste0(c("SPI", "ER", "IR", "lam1", "lam2", "lam3"), ".re")])),
@@ -298,9 +273,7 @@ validation <- data.frame(
              proj$lb$ER[match(lb_fig$core, proj$lb$core)] - lb_fig$raw_ER)),
     maxabs(c(proj$lb$full_IR_k3[match(lb3$core, proj$lb$core)] - lb3$rarefied_IR,
              proj$lb$full_ER_k3[match(lb3$core, proj$lb$core)] - lb3$rarefied_ER,
-             proj$lb$full_SPI_k3[match(lb3$core, proj$lb$core)] - lb3$rarefied_SPI)),
-    abs(proj$wd_exp - pm_type$value[pm_type$quantity == "W*d Typology alone, statistic"]),
-    abs(proj$wd_lb - pm_lb$statistic)))
+             proj$lb$full_SPI_k3[match(lb3$core, proj$lb$core)] - lb3$rarefied_SPI))))
 validation$ok <- validation$max_abs_diff < TOL
 print(validation, row.names = FALSE, digits = 3)
 save_out(validation, "0_project_side_validation.csv")
@@ -637,99 +610,8 @@ add_summary("2.3a", "frame check: package start_dist vs project resid_frac", nro
                     paste(d23_frame$ID[!d23_frame$package_frame_ok], collapse = ", "),
                     paste(frame_admitted, collapse = ", ")))
 
-# ---- 2.4 SP-SPHARM features -------------------------------------------------------------
-cat("\n=== 2.4 SP-SPHARM features ===\n")
-FEAT <- colnames(proj$X)
-blk <- function(f) sub("_[0-9]+$", "", f)
-pk_sd <- quietly("spharm_rarefied EXP", spharmlithic::spharm_rarefied(scar_tab(raw, exp58)))
-pk_sd <- pk_sd[match(rownames(proj$X), pk_sd$ID), ]
-stopifnot(identical(as.character(pk_sd$ID), rownames(proj$X)), identical(attr(pk_sd, "features"), FEAT) ||
-            identical(FEAT, setdiff(names(pk_sd), c("ID", "n_scar"))))
-pk_sd_lb <- quietly("spharm_rarefied LB", spharmlithic::spharm_rarefied(lb_tab))
-pk_sd_lb <- pk_sd_lb[match(rownames(proj$X_lb), pk_sd_lb$ID), ]
-feat_long <- function(Xp, Xk, ids, sample) {
-  do.call(rbind, lapply(FEAT, function(ft) data.frame(
-    sample = sample, ID = ids, feature = ft, block = blk(ft),
-    project = Xp[, ft], package = Xk[[ft]], diff = Xk[[ft]] - Xp[, ft],
-    ratio = Xk[[ft]] / Xp[, ft])))
-}
-d24 <- rbind(feat_long(proj$X, pk_sd, rownames(proj$X), "EXP (58)"),
-             feat_long(proj$X_lb, pk_sd_lb, rownames(proj$X_lb), "LB (21)"))
-save_out(d24, "2_4_features_per_core.csv")
-d24_f <- do.call(rbind, lapply(split(d24, list(d24$sample, d24$feature), drop = TRUE), function(s)
-  data.frame(sample = s$sample[1], feature = s$feature[1], block = s$block[1], n = nrow(s),
-             max_abs_diff = maxabs(s$diff), mean_diff = mean(s$diff),
-             ratio_median = stats::median(s$ratio), ratio_sd = stats::sd(s$ratio))))
-d24_f <- d24_f[order(d24_f$sample, match(d24_f$feature, FEAT)), ]
-save_out(d24_f, "2_4_features_by_feature.csv")
-for (sm in unique(d24$sample)) for (bk in c("dir", "start", "same", "diff")) {
-  s <- d24[d24$sample == sm & d24$block == bk, ]
-  add_summary("2.4", sprintf("%s features, block %s", sm, bk), nrow(s), maxabs(s$diff), FALSE, FALSE)
-}
-
 # ---- 2.5 group tests ------------------------------------------------------------------
 cat("\n=== 2.5 group tests ===\n")
-typ <- factor(proj$typ, levels = TYPOLOGY_ORDER)
-typ <- droplevels(typ)
-SEED_T <- SEED + 3500L
-cg <- quietly("compare_groups EXP, seed SEED + 3500", spharmlithic::compare_groups(
-  pk_sd, group = typ, features = FEAT, permutations = N_PERM, seed = SEED_T))
-wd_o <- cg$overall[cg$overall$test == "W*d", ]
-pw <- as.data.frame(cg$pairwise)
-pw$pair <- paste(pw$group1, "-", pw$group2)
-pw <- pw[match(pm_pw$pair, pw$pair), ]
-# the same pairs, one call per pair with the formal per-pair seed SEED + 3600 + k
-pw_seed <- do.call(rbind, lapply(seq_len(nrow(pm_pw)), function(k) {
-  ab <- strsplit(pm_pw$pair[k], " - ", fixed = TRUE)[[1]]
-  sel <- typ %in% ab
-  r <- quietly(sprintf("compare_groups pair %d", k), spharmlithic::compare_groups(
-    pk_sd[sel, ], group = droplevels(factor(typ[sel], levels = ab)), features = FEAT,
-    permutations = N_PERM, seed = SEED + 3600L + k))
-  o <- r$overall[r$overall$test == "W*d", ]
-  data.frame(pair = pm_pw$pair[k], Wd_pairseed = o$statistic, Wd_p_pairseed = o$p)
-}))
-pw_seed$Wd_p_adj_pairseed <- stats::p.adjust(pw_seed$Wd_p_pairseed, "holm")
-d25_pw <- data.frame(pair = pm_pw$pair, n_a = pm_pw$n_a, n_b = pm_pw$n_b,
-                     stat_project = pm_pw$stat, stat_package = pw$Wd, stat_diff = pw$Wd - pm_pw$stat,
-                     p_project = pm_pw$p, p_package = pw$Wd_p, p_holm_project = pm_pw$p_holm,
-                     p_holm_package = pw$Wd_p_adj, p_package_pairseed = pw_seed$Wd_p_pairseed,
-                     p_holm_package_pairseed = pw_seed$Wd_p_adj_pairseed,
-                     stat_diff_pairseed = pw_seed$Wd_pairseed - pm_pw$stat,
-                     PERMANOVA_p_adj = pw$PERMANOVA_p_adj, PERMDISP_p_adj = pw$PERMDISP_p_adj, note = pw$note)
-d25_pw$sig_project <- d25_pw$p_holm_project <= 0.05
-d25_pw$sig_package <- d25_pw$p_holm_package <= 0.05
-d25_pw$sig_package_pairseed <- d25_pw$p_holm_package_pairseed <= 0.05
-save_out(d25_pw, "2_5_compare_groups_pairwise.csv")
-
-cg_lb <- quietly("compare_groups LB, seed SEED_LB + 10", spharmlithic::compare_groups(
-  pk_sd_lb, group = lb_group, features = FEAT, permutations = N_PERM, seed = SEED_LB + 10L))
-wd_lb <- cg_lb$overall[cg_lb$overall$test == "W*d", ]
-d25_ov <- data.frame(
-  test = c("EXP five types, overall W*d", "LB two groups, W*d"),
-  stat_project = c(pm_type$value[pm_type$quantity == "W*d Typology alone, statistic"], pm_lb$statistic),
-  stat_package = c(wd_o$statistic, wd_lb$statistic),
-  p_project = c(pm_type$value[pm_type$quantity == "W*d Typology alone, p"], pm_lb$p),
-  p_package = c(wd_o$p, wd_lb$p),
-  seed = c(SEED_T, SEED_LB + 10L),
-  project_routine = "WdStar::WdS.test")
-d25_ov$stat_diff <- d25_ov$stat_package - d25_ov$stat_project
-d25_ov$p_diff <- d25_ov$p_package - d25_ov$p_project
-save_out(d25_ov, "2_5_compare_groups_overall.csv")
-save_out(as.data.frame(cg$overall), "2_5_compare_groups_exp_package_overall_all_tests.csv")
-
-add_summary("2.5", "compare_groups W*d statistic (EXP overall, 10 pairs, LB)", 12,
-            maxabs(c(d25_ov$stat_diff, d25_pw$stat_diff, d25_pw$stat_diff_pairseed)), FALSE, FALSE)
-add_summary("2.5", "compare_groups W*d p (EXP overall, LB)", 2, maxabs(d25_ov$p_diff), TRUE,
-            any((d25_ov$p_package <= 0.05) != (d25_ov$p_project <= 0.05)))
-add_summary("2.5", "compare_groups pairwise W*d p and Holm p (one call, seed SEED + 3500)", 20,
-            maxabs(c(d25_pw$p_package - d25_pw$p_project, d25_pw$p_holm_package - d25_pw$p_holm_project)),
-            TRUE, any(d25_pw$sig_package != d25_pw$sig_project),
-            sprintf("Holm p <= 0.05: project %d/10, package %d/10", sum(d25_pw$sig_project), sum(d25_pw$sig_package)))
-add_summary("2.5", "compare_groups pairwise W*d p and Holm p (per-pair seeds SEED + 3600 + k)", 20,
-            maxabs(c(d25_pw$p_package_pairseed - d25_pw$p_project,
-                     d25_pw$p_holm_package_pairseed - d25_pw$p_holm_project)),
-            TRUE, any(d25_pw$sig_package_pairseed != d25_pw$sig_project),
-            sprintf("Holm p <= 0.05: package %d/10", sum(d25_pw$sig_package_pairseed)))
 
 # compare_indices, Liang Bua
 lb_gt <- readr::read_csv(here::here(BASE, "liangbua_groups", "lb_group_tests.csv"), show_col_types = FALSE)
@@ -849,11 +731,7 @@ tv <- list(
   list("pra_gmd_p", "fp", av$pra_gmd_p, tt_ang("PRA_GMD")[["p"]]),
   list("cpi_mean_p (fig-angles)", "fp", av$cpi_mean_p, tt_ang("CPI_mean")[["p"]]),
   list("cpi_gmd_p (fig-angles)", "fp", av$cpi_gmd_p, tt_ang("CPI_GMD")[["p"]]),
-  list("pra_mean_p (fig-angles)", "fp", av$pra_mean_p, tt_ang("PRA_mean")[["p"]]),
-  list("pm_type_p_alone", "fp", av$pm_type_p_alone, wd_o$p),
-  list("pm_pairs_sig (seed SEED + 3500, one call)", "int", av$pm_pairs_sig, sum(d25_pw$sig_package)),
-  list("pm_pairs_sig (per-pair seeds)", "int", av$pm_pairs_sig, sum(d25_pw$sig_package_pairseed)),
-  list("pm_lb_p (_analysis.R only)", "fp", av$pm_lb_p, wd_lb$p))
+  list("pra_mean_p (fig-angles)", "fp", av$pra_mean_p, tt_ang("PRA_mean")[["p"]]))
 for (nm in c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD")) {
   pv <- rgv(cpi_desc[[nm]][cpi_desc$assemblage == "SDG"]); kv <- rgv(sdg_a[[nm]])
   tv[[length(tv) + 1L]] <- list(sprintf("SDG range of %s (min)", nm), "f0", pv[1], kv[1])
@@ -902,8 +780,6 @@ SUMMARY <- lapply(SUMMARY, function(r) {
     r$note <- sprintf("%d of %d tbl-liangbua CI cells change at 2 dp; cause: seed only (identical with SEED_LB + 20)",
                       sum(d5$text_changes[grepl("seed 2226", d5$variable)]), sum(grepl("seed 2226", d5$variable)))
   }
-  if (grepl("^compare_groups pairwise", r$item) && .txt_chg("^pm_"))
-    r$decision_change <- TRUE
   r
 })
 sm <- do.call(rbind, SUMMARY)
@@ -918,9 +794,9 @@ print(sm[, c("section", "item", "n_compared", "max_abs_diff", "class")], row.nam
 
 # ---- the reproduction table of supplementary_1.qmd S7.1 (tbl-repro) ------------------------
 # One row per table row; paper/_analysis.R builds the text of the table from it.
-# Rows 1-3 and 5-7 summarise the comparisons above (row 7 with the bootstrap
-# seed of the formal analysis; row 6 pairwise p with the formal per-pair seeds).
-# Row 4 (CPI and PRA) is 2.3 (a): the scars of the workbook with
+# Rows 1-3 and 5 summarise the comparisons above (row 5 with the bootstrap
+# seed of the formal analysis). Row 4 (CPI and PRA) is 2.3 (a): the scars of
+# the workbook with
 # data/raw/outlines.csv, per scar and per core.
 .and <- function(x) if (length(x) < 2L) x else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
 .grp_lab <- c("EXP (58)" = "experimental", "SDG (49)" = "Sandinggai", "IM" = "idealised", "LB" = "Liang Bua")
@@ -943,36 +819,26 @@ print(sm[, c("section", "item", "n_compared", "max_abs_diff", "class")], row.nam
   max_abs_diff = maxabs(c(d23_scar$CPI_diff, d23_scar$PRA_diff,
                           unlist(d23_core[, paste0(c("CPI_mean", "CPI_GMD", "PRA_mean", "PRA_GMD", "n_cpi"),
                                                    "_diff")]))))
-.d24_grp <- c("EXP (58)" = "EXP (58)", "LB (21)" = "LB")[d24$sample]
 .text1 <- .cores_of(.r1$ID, .r1$group)
 .text2 <- if (.sig(.r2_ids, .r2_grp) == .sig(.r1$ID, .r1$group)) "as above" else .cores_of(.r2_ids, .r2_grp)
 .text3 <- if (.sig(.v3$specimen, .v3_grp) == .sig(.r2_ids, .r2_grp)) "as above" else .cores_of(.v3$specimen, .v3_grp)
 si_repro <- data.frame(
-  row = 1:7,
+  row = 1:5,
   n_cores_text = c(
     .text1, .text2, .text3,
     sprintf("%s peripherally exploited cores (%d scars)",
             .and(c(paste(.r4$n_exp, "experimental"), paste(.r4$n_sdg, "Sandinggai"))), .r4$n_scars),
-    .cores_of(d24$ID, .d24_grp),
-    .and(c(paste(length(typ), "experimental"), paste(nrow(pk_sd_lb), "Liang Bua"))),
     sprintf("%d Liang Bua and %d experimental peripherally exploited cores", nrow(lb_dat), nrow(ang_dat))),
   max_abs_diff = c(
     maxabs(.r1$diff),
     maxabs(c(.r2$diff, .r2f$diff_full, d21_k$diff, d21_k$diff_full)),
     maxabs(c(.ri3$diff_lower, .ri3$diff_upper, .v3$diff_lower, .v3$diff_upper)),
     .r4$max_abs_diff,
-    maxabs(d24$diff),
-    maxabs(c(d25_ov$stat_diff, d25_pw$stat_diff, d25_pw$stat_diff_pairseed, d25_ov$p_diff)),
     maxabs(c(d25_ci$diff_p, d25_ci$diff_smd, d25_ci$mean1_package - d25_ci$mean1_project,
              d25_ci$mean2_package - d25_ci$mean2_project, d25_ci$diff_ci_formal_seed, d25_ang$diff_p,
              d25_ang$mean_lev_package - d25_ang$mean_lev_project,
              d25_ang$mean_disc_package - d25_ang$mean_disc_project))),
-  p_pair_max_diff = c(rep(NA_real_, 5),
-                      maxabs(c(d25_pw$p_package_pairseed - d25_pw$p_project,
-                               d25_pw$p_holm_package_pairseed - d25_pw$p_holm_project)), NA_real_),
-  n_sig_project = c(rep(NA_integer_, 5), sum(d25_pw$sig_project), NA_integer_),
-  n_sig_package = c(rep(NA_integer_, 5), sum(d25_pw$sig_package_pairseed), NA_integer_),
-  n_calls_changed = c(NA_integer_, NA_integer_, sum(.v3$verdict_changed), rep(NA_integer_, 4)),
+  n_calls_changed = c(NA_integer_, NA_integer_, sum(.v3$verdict_changed), rep(NA_integer_, 2)),
   stringsAsFactors = FALSE)
 stopifnot(!anyNA(si_repro$max_abs_diff), !anyNA(si_repro$n_cores_text))
 save_out(si_repro, "si_repro_table.csv")

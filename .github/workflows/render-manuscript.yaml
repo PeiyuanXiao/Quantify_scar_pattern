@@ -20,9 +20,8 @@
 # units whose code or inputs changed (the file times are set to the time of
 # the last commit that changed each file, so that a fresh checkout does not
 # make unchanged targets rerun). The first run with an empty cache
-# runs every unit and is slow: about 4 to 6 hours on the 2-core runners of a
-# private repository, about 2 to 3 hours on the 4-core runners of a public
-# one. The pipeline step stops after 340 minutes so that the store is still
+# runs every unit; a full run takes about 20 minutes on one core. The
+# pipeline step still stops after 340 minutes, so that the store is
 # saved within the 6-hour limit of a job; the next run then continues from
 # where this one stopped. The cache key has its own prefix
 # (targets-container-), so a store written by the earlier native R job is
@@ -133,7 +132,7 @@ jobs:
 
       # Pull the published image if there is one, otherwise build the
       # environment here. The token is passed as a build secret, for the GitHub
-      # API calls that download spharmlithic and WdStar; it is not stored in
+      # API calls that download spharmlithic; it is not stored in
       # the image.
       - name: Get the compendium image
         env:

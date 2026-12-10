@@ -1,4 +1,0 @@
-dataset,grouping,n_groups,n_cores,groups,r2_dir,r2_full,r2_other16,var_share_16
-experimental,Typology,5,58,"Unidirectional 16, Bidirectional 6, Levallois 21, Discoid 5, Multiplatform 10",0.5001195993712103,0.41059610111877126,0.3168322347172572,0.4884324591684665
-sandinggai,core_type,6,48,"Unifacial_unidirection 7, Unifacial_centripetal 12, Bifacial_adjacent 8, Bifacial_independent 3, Multifacial 13, Core_on_flake 5",0.1737189255619277,0.13917521337734748,0.12335693200846856,0.6859083556315837
-liangbua,group,2,21,"H. floresiensis 10, H. sapiens 11",0.07536654135986118,0.04700927178132519,0.03527257079932418,0.7072701750933208
