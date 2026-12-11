@@ -60,7 +60,7 @@ keywords:
   - Rarefaction
   - Three-dimensional analysis
 abstract: |
-   How hominins organised removals on cores is key evidence for technological traditions and their transmission. Three-dimensional indices such as the Scar Pattern Index (SPI) and the fabric elongation and isotropy ratios (ER and IR) are used to measure this organisation. We show that these indices register how concentrated removal directions are, with two limits. They do not use where scars start on the core, so they cannot register spatial arrangements such as centripetal flaking. Their raw values also shift with scar count. We introduce the Centripetality Index (CPI) and the Plane-Relative Angle (PRA), which measure how consistently removals aim at the core's centre and how steeply they meet its plane of intersection. We demonstrate how averaging SPI, ER and IR over subsets of fixed size removes their dependence on scar count. On controlled gradients, SPI, ER and IR did not change as removals turned from aiming at the centre to running along the edge, whereas CPI did. Under unequal scar counts, raw values gave false positive rates far above 5% in most settings, whereas subset averages did not. At Sandinggai, CPI and PRA showed that removals on cores classified as centripetal varied widely in aim and inclination, variation that the type label obscures. In published data from Liang Bua, controlling for scar count reduced the standardised IR difference between *Homo floresiensis* and *Homo sapiens* by a third to a half. The same checks apply to other archaeological measures that summarise a variable number of observations. Our R package spharmlithic implements the methods presented here.
+   How hominins organised removals on cores is key evidence for technological traditions and their transmission. Three-dimensional indices such as the Scar Pattern Index (SPI) and the fabric elongation (ER) and isotropy (IR) ratios are used to measure this organisation. We show that these indices capture how concentrated removal directions are, with two limitations: they ignore where scars start on the core, so they cannot detect spatial arrangements such as centripetal flaking, and their raw values vary with scar count. We introduce the Centripetality Index (CPI) and the Plane-Relative Angle (PRA), which measure how consistently removals aim towards the core's centre and how steeply they meet its plane of intersection. Averaging SPI, ER and IR over fixed-size subsets removes their dependence on scar count. On controlled gradients, SPI, ER and IR remained unchanged as removals shifted from aiming towards the centre to running along the edge, whereas CPI tracked this shift. Under unequal scar counts, raw values produced false-positive rates far above 5% in most settings, whereas subset averages did not. At Sandinggai, CPI and PRA showed that removals on cores classified as centripetal varied widely in aim and inclination, variation that the type label obscures. In published data from Liang Bua, controlling for scar count reduced the standardised IR difference between *Homo floresiensis* and *Homo sapiens* by a third to a half. The same checks apply to other archaeological measures that summarise a variable number of observations. All methods are implemented in the R package spharmlithic.
 editor_options:
   chunk_output_type: console
 ---
@@ -194,11 +194,11 @@ idx_tbl <- tibble::tribble(
   paste0("Rarefied IR (", f(RL_RAREFIED[["IR"]]), " for random directions, 0 for a single plane)"),
   "@lin2024",
   "Centripetality Index (CPI)", "Spatial", "Whether scars aim at the centre or run along the edge",
-  "Peripherally exploited cores",
+  "Cores with plane of intersection",
   "Mean and Gini's mean difference per core (180° towards the centre, 90° along the edge)",
   "This paper",
   "Plane-Relative Angle (PRA)", "Spatial", "How steeply scars are inclined to the plane of intersection",
-  "Peripherally exploited cores",
+  "Cores with plane of intersection",
   "Mean and Gini's mean difference per core (0° parallel to the plane, 90° perpendicular to it)",
   "This paper (relative to the plane of intersection)"
 )
@@ -310,7 +310,7 @@ Levallois and discoidal cores did not differ detectably in mean CPI (difference 
 
 ```{r}
 #| label: fig-angles
-#| fig-cap: !expr paste0("CPI and PRA of the experimental discoidal (*n* = ", n_disc, ") and Levallois (*n* = ", n_lev, ") cores. (a) Mean and Gini's mean difference (GMD) of CPI and PRA for each core, by type. Each coloured point is one core; black dots and bars show the group mean and its 95% confidence interval. (b) Difference in group means (Levallois minus discoidal) with its 95% confidence interval, and Welch's *t* test; the only interval that excludes 0, for PRA GMD, is shown in black. (c) Two discoidal and two Levallois cores; cores in the same position within each type have similar mean PRA. Each is shown in plan view projected onto the plane fitted to the outline, with the mean and GMD of CPI and PRA. Discoidal cores are viewed from the face with more scars, and Levallois cores from the face with fewer, their main flaking surface. Arrows run from the start to the end of each scar, solid on the face shown and dashed on the other, and are coloured by the PRA of the scar (strip at left); the black dot is the centre of the outline. The cores are not shown to scale.")
+#| fig-cap: !expr paste0("CPI and PRA of experimental discoidal and Levallois cores. (a) Per-core mean and Gini’s mean difference (GMD) by type (black dots and bars: mean and 95% CI). (b) Group mean differences (Levallois − discoidal; 95% CI, Welch’s t-test). (c) Two discoidal and two Levallois cores in plan view on their planes of intersections, with each core’s mean and GMD; corresponding positions across types share similar mean PRA. Arrows run from scar start to end (solid: shown face; dashed: opposite), coloured by scar PRA; black dots mark outline centres.")
 knitr::include_graphics(here::here("figures", "fig_angles.png"))
 ```
 
@@ -318,7 +318,7 @@ At Sandinggai, CPI and PRA showed that cores were flaked towards the centre, but
 
 ```{r}
 #| label: fig-sandinggai
-#| fig-cap: !expr paste0("CPI and PRA of the ", sdg_n_cent, " cores from Sandinggai classified as centripetal by @li2022continuous. (a) Mean CPI against CPI GMD; cores with a higher mean CPI have a lower CPI GMD, because CPI cannot exceed 180°. (b) Mean PRA against PRA GMD; cores with a low mean PRA also have a low PRA GMD, because PRA cannot fall below 0°. Each point is one core. (c) Four of these cores, ordered by mean CPI, each with a view of its 3D model, the plan view projected onto the plane fitted to the outline, and the mean and GMD of CPI and PRA. In the plan view, arrows run from the start to the end of each scar, solid on the face shown and dashed on the other, and are coloured by the PRA of the scar (strip at left); the black dot is the centre of the outline. The cores are not shown to scale.")
+#| fig-cap: !expr paste0("CPI and PRA of Sandinggai cores classified as centripetal by @li2022continuous. (a, b) Mean vs. GMD for CPI (a) and PRA (b) (one point per core); GMD is lower at higher mean CPI (CPI ≤ 180°) and at low mean PRA (PRA ≥ 0°). (c) Four of these cores ordered by mean CPI, each showing its 3D model, plan view, and mean and GMD of CPI and PRA.")
 knitr::include_graphics(here::here("figures", "fig_sandinggai.png"))
 ```
 
@@ -408,7 +408,7 @@ Pei-Yuan Xiao: conceptualization, data curation, formal analysis, investigation,
 
 # Funding {.unnumbered}
 
-This work was financially supported by the Archaeological Talent Promotion Program of China (No. 2025–198, to H.L.), the National Natural Science Foundation of China (Nos. U2574202 and 42471180, to H.L.), and the China Scholarship Council Program for International Students (CSC No. 202504910326, to P.-Y.X.).
+This work was financially supported by the Archaeological Talent Promotion Program of China (No. 2025-198, to H.L.), the National Natural Science Foundation of China (Nos. U2574202 and 42471180, to H.L.), and the China Scholarship Council Program for International Students (CSC No. 202504910326, to P.-Y.X.).
 
 # Declaration of competing interest {.unnumbered}
 
