@@ -31,13 +31,14 @@
 # it is reset to the committed copy; an older copy in the cache would
 # otherwise replace the committed one.
 #
-# Pushes to main, and pull requests to main, that touch the analysis run the
-# container job only. A run started by hand (Actions > Render manuscript >
-# Run workflow) can also run on macOS and Windows: those jobs install R and
-# the packages that DESCRIPTION declares directly on the runner, as this
-# workflow did before the image existed. They check the analysis on other
-# systems with the current CRAN versions of the packages (the locked versions
-# apply to the container job only), and keep a cache of their own per system.
+# Pushes to main, and pull requests to main, that touch the analysis run on
+# all three systems: the container job on Linux, and jobs on macOS and
+# Windows that install R and the packages that DESCRIPTION declares directly
+# on the runner, as this workflow did before the image existed. Those two
+# check the analysis on other systems with the current CRAN versions of the
+# packages (the locked versions apply to the container job only), and keep a
+# cache of their own per system. A run started by hand (Actions > Render
+# manuscript > Run workflow) runs on all three or on the one system chosen.
 
 name: Render manuscript
 
@@ -227,7 +228,7 @@ jobs:
 
   native:
     name: ${{ matrix.os }} (native R)
-    if: github.event_name == 'workflow_dispatch' && inputs.systems != 'linux'
+    if: github.event_name != 'workflow_dispatch' || inputs.systems != 'linux'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 360
     strategy:
@@ -261,7 +262,7 @@ jobs:
           }
 
       - name: Restore the {targets} store
-        if: ${{ !inputs.fresh }}
+        if: github.event_name != 'workflow_dispatch' || !inputs.fresh
         uses: actions/cache/restore@v6
         with:
           path: |
