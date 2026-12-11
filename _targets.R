@@ -258,6 +258,12 @@ list(
     description = "Stage 6/9: four structural groups and peripheral vs EXP comparisons"
   ),
   tar_target(
+    sandinggai_layers,
+    unit_sandinggai_layers(angle_summary, sandinggai_summary),
+    format = "file",
+    description = "Sandinggai: CPI and PRA, Layer 3 against Layer 4 (exploratory)"
+  ),
+  tar_target(
     cpi_reference,
     unit_cpi_reference(
       scar_angles,
@@ -438,6 +444,7 @@ list(
       rarefaction_demo,
       sandinggai_summary,
       sandinggai_groups,
+      sandinggai_layers,
       cpi_reference,
       fig_sandinggai,
       liangbua_vectors,

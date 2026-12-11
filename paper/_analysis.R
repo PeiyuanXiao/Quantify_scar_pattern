@@ -1468,6 +1468,36 @@ sdg_n_bc   <- sum(.sdg_pe$core_type == "Bifacial_centripetal")
 stopifnot(sdg_n_cent == cr_sdgc_n, length(.sdg_cent) == cr_sdgc_n, sdg_n_uc + sdg_n_bc == sdg_n_cent,
           length(unique(.sdg_scar$ID)) == sdg_n_cent)
 
+# Sandinggai, Layer 3 against Layer 4 (Section 4.2; supplementary table tbl-sdg-layers), exploratory:
+# the cores classified as centripetal (analysis/scripts/sandinggai_layers.R), added 2026-12-11
+sdgl_tests <- .rd("sandinggai_layers", "sdg_layer_tests.csv")         # results/sandinggai_layers/sdg_layer_tests.csv
+sdgl_meta  <- .rd("sandinggai_layers", "sdg_layer_meta.csv")          # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_n3        <- as.integer(sdgl_meta$n_L3)                          # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_n4        <- as.integer(sdgl_meta$n_L4)                          # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_scar_med3 <- sdgl_meta$scar_median_L3                            # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_scar_med4 <- sdgl_meta$scar_median_L4                            # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_mde       <- sdgl_meta$mde_d                                     # results/sandinggai_layers/sdg_layer_meta.csv
+sdgl_n_boot    <- as.integer(sdgl_meta$N_BOOT)                        # results/sandinggai_layers/sdg_layer_meta.csv
+.sdgl_lab <- c(CPI_mean = "Mean CPI", CPI_GMD = "CPI GMD", PRA_mean = "Mean PRA", PRA_GMD = "PRA GMD")
+.sdgl_msd <- function(m, s) sprintf("%s ± %s", f(m, 1), f(s, 1))
+si_tbl_sdg_layers <- data.frame(                                      # results/sandinggai_layers/sdg_layer_tests.csv
+  Summary          = unname(.sdgl_lab[sdgl_tests$variable]),
+  `Layer 3`        = .sdgl_msd(sdgl_tests$mean_L3, sdgl_tests$sd_L3),
+  `Layer 4`        = .sdgl_msd(sdgl_tests$mean_L4, sdgl_tests$sd_L4),
+  `*t* (df)`       = sprintf("%s (%s)", fm(sdgl_tests$t), f(sdgl_tests$df, 1)),
+  `*p*`            = f(sdgl_tests$p_welch, 3),
+  `Holm *p*`       = f(sdgl_tests$p_holm, 3),
+  `*d* [95% CI]`   = .si_ci(sdgl_tests$d, sdgl_tests$d_ci_lo, sdgl_tests$d_ci_hi),
+  check.names = FALSE, stringsAsFactors = FALSE)
+.sdgl_layer <- sdg_cores$layer[match(.sdg_pe$ID, sdg_cores$ID)]       # results/sandinggai_summary/sdg_cores.csv
+stopifnot(nrow(sdgl_meta) == 1L, nrow(sdgl_tests) == 4L, identical(sdgl_tests$variable, names(.sdgl_lab)),
+          sdgl_n3 + sdgl_n4 == sdg_n_cent,
+          setequal(.sdgl_layer, c(3, 4)),                             # the layers are exactly 3 and 4
+          sum(.sdgl_layer == 3) == sdgl_n3, sum(.sdgl_layer == 4) == sdgl_n4,
+          all(sdgl_tests$n_L3 == sdgl_n3), all(sdgl_tests$n_L4 == sdgl_n4),
+          all(sdgl_tests$p_welch > 0.05), all(sdgl_tests$p_holm > 0.05),   # "none of the four summaries differed"
+          !anyNA(as.matrix(si_tbl_sdg_layers)))
+
 # S: random inward reference for mean CPI, core by core (supplementary table tbl-cpiref)
 cr_sdg_beyond_s05 <- .crs("SDG peripheral", "beyond_step05")          # results/cpi_reference/cpi_reference_summary.csv
 cr_sdg_beyond_s25 <- .crs("SDG peripheral", "beyond_step25")

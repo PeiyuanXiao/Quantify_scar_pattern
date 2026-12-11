@@ -158,6 +158,12 @@ unit_sandinggai_groups <- .make_unit_fn(
     "results/sandinggai_groups/sdg_peripheral_vs_exp.csv"),
   .S6, "four structural groups and peripheral vs EXP comparisons")
 
+unit_sandinggai_layers <- .make_unit_fn(
+  "analysis/scripts/sandinggai_layers.R",
+  c("results/sandinggai_layers/sdg_layer_tests.csv",
+    "results/sandinggai_layers/sdg_layer_meta.csv"),
+  .S6, "CPI and PRA of the cores classified as centripetal, Layer 3 against Layer 4 (exploratory)")
+
 unit_cpi_reference <- .make_unit_fn(
   "analysis/scripts/cpi_reference.R",
   c("results/cpi_reference/cpi_reference.csv",

@@ -26,7 +26,10 @@
 # where this one stopped. The cache key has its own prefix
 # (targets-container-), so a store written by the earlier native R job is
 # never restored into the container. A run started by hand ignores the cache
-# unless "fresh" is unticked.
+# unless "fresh" is unticked. results/check_package_equivalence is cached with
+# the rest of results/ but is not written by the pipeline, so after a restore
+# it is reset to the committed copy; an older copy in the cache would
+# otherwise replace the committed one.
 #
 # Pushes to main, and pull requests to main, that touch the analysis run the
 # container job only. A run started by hand (Actions > Render manuscript >
@@ -159,6 +162,15 @@ jobs:
           key: targets-container-${{ runner.os }}-${{ github.run_id }}
           restore-keys: targets-container-${{ runner.os }}-
 
+      # results/check_package_equivalence is written by
+      # analysis/scripts/check_package_equivalence.R, which is run by hand, not
+      # by the pipeline; paper/_analysis.R reads it. A restored cache can hold
+      # an older copy, written over the checkout: use the committed one.
+      - name: Use the committed results that the pipeline does not write
+        run: |
+          rm -rf results/check_package_equivalence
+          git checkout HEAD -- results/check_package_equivalence
+
       - name: Run the pipeline and render the manuscript
         timeout-minutes: 340
         env:
@@ -258,6 +270,13 @@ jobs:
             figures/*.png
           key: targets-${{ runner.os }}-${{ github.run_id }}
           restore-keys: targets-${{ runner.os }}-
+
+      # as in the container job above
+      - name: Use the committed results that the pipeline does not write
+        shell: bash
+        run: |
+          rm -rf results/check_package_equivalence
+          git checkout HEAD -- results/check_package_equivalence
 
       - name: Run the pipeline and render the manuscript
         timeout-minutes: 340
