@@ -26,7 +26,7 @@ institute:
   - ALPHA: Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China
   - UCAS: University of Chinese Academy of Sciences, Beijing, China
   - UW: Department of Anthropology, University of Washington, Seattle, WA, USA
-  - MOE: Center for Excellence in Archaeological Science and Cultural Heritage/MOE Key Laboratory of Western China's Environmental System, Lanzhou University, Lanzhou 730000, China
+  - MOE: Center for Excellence in Archaeological Science and Cultural Heritage/MOE Key Laboratory of Western China's Environmental System, Lanzhou University, Lanzhou, China
 title-block-published: "Last updated"
 date: now
 date-format: long
