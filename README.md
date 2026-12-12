@@ -20,14 +20,14 @@ The manuscript and the supplementary material are written in Quarto and are in [
 
 ### 👥 Authors and Affiliations
 
-**Pei-Yuan Xiao**<sup>a,b,c</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0009-0000-9733-5875)✉, **Hao Li**<sup>a,d</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0009-0008-1504-9401)✉, **Ben Marwick**<sup>c</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0000-0001-7879-4531)✉
+**Pei-Yuan Xiao**<sup>a,b,c</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0009-0000-9733-5875), **Hao Li**<sup>a,d</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0009-0008-1504-9401)✉, **Ben Marwick**<sup>c</sup>[<img src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" alt="ORCID iD" width="16" height="16"/>](https://orcid.org/0000-0001-7879-4531)✉
 
 - <sup>a</sup> *Alpine Paleoecology and Human Adaptation Group (ALPHA Group), State Key Laboratory of Tibetan Plateau Earth System, Environment and Resources, Institute of Tibetan Plateau Research, Chinese Academy of Sciences, Beijing, China.*
 - <sup>b</sup> *University of Chinese Academy of Sciences, Beijing, China.*
 - <sup>c</sup> *Department of Anthropology, University of Washington, Seattle, WA, USA.*
-- <sup>d</sup> *MOE Key Laboratory of Western China's Environmental System, Center for Excellence in Archaeological Science and Cultural Heritage, Lanzhou University, Lanzhou, China.*
+- <sup>d</sup> *Center for Excellence in Archaeological Science and Cultural Heritage/MOE Key Laboratory of Western China's Environmental System, Lanzhou University, Lanzhou 730000, China.*
 
-**✉ Corresponding Authors:** Pei-Yuan Xiao ([xiaopeiyuan\@itpcas.ac.cn](mailto:xiaopeiyuan@itpcas.ac.cn)) \* Hao Li ([lihao\@itpcas.ac.cn](mailto:lihao@itpcas.ac.cn)) \* Ben Marwick ([bmarwick\@uw.edu](mailto:bmarwick@uw.edu))
+**✉ Corresponding Authors:** Hao Li ([lihao\@itpcas.ac.cn](mailto:lihao@itpcas.ac.cn)) \* Ben Marwick ([bmarwick\@uw.edu](mailto:bmarwick@uw.edu))
 
 🔧 **Maintainers:** [Pei-Yuan Xiao](mailto:xiaopeiyuan@itpcas.ac.cn) & [Ben Marwick](mailto:bmarwick@uw.edu)
 
