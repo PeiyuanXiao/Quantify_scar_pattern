@@ -13,9 +13,7 @@ authors:
     given-names: Ben
     orcid: "https://orcid.org/0000-0001-7879-4531"
 repository-code: "https://github.com/PeiyuanXiao/Quantify_scar_pattern"
-license:
-  - MIT
-  - CC-BY-4.0
+license: MIT
 keywords:
   - Computational archaeology
   - Lithic technology
