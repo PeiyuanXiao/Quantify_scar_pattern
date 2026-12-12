@@ -344,8 +344,8 @@ The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respecti
 
 ```{r}
 #| label: tbl-sdgcores
-#| tbl-colwidths: [10, 6, 6, 9, 4, 5, 5, 5, 8, 8, 8, 7, 6, 7, 6]
-#| tbl-cap: "Sandinggai cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and GMD in degrees, given only for the cores classified as centripetal, UC and BC (– elsewhere). Types: UU, unifacial unidirectional; UC, unifacial centripetal; BA, bifacial adjacent; BI, bifacial independent; BC, bifacial centripetal; MF, multifacial; CF, core-on-flake."
+#| tbl-colwidths: [12, 6, 6, 8, 4, 5, 5, 5, 8, 8, 8, 7, 6, 6, 6]
+#| tbl-cap: "Sandinggai cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and GMD in degrees, given only for the cores classified as centripetal, UC and BC (– elsewhere). Types: UU, unifacial unidirectional; UC, unifacial centripetal; BA, bifacial adjacent; BI, bifacial independent; BC, bifacial centripetal; MF, multifacial; CoF, core-on-flake."
 
 knitr::kable(si_tbl_sdgcores, row.names = FALSE,
              col.names = c("ID", "Layer", "Type", "Raw material", "n", "SPI", "ER", "IR",

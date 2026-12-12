@@ -182,26 +182,26 @@ We quantified scar patterns using five indices (@tbl-indices; @fig-indices). The
 ```{r}
 #| label: tbl-indices
 #| tbl-colwidths: [16, 16, 17, 14, 21, 16]
-#| tbl-cap: "Scar pattern measures used in this paper. Spatial relationships capture how removals are oriented relative to the core's centre and plane of intersection. Rarefied baselines for random directions, shown for SPI, ER and IR, are for subsets of three scars (*k* = 3)."
+#| tbl-cap: "Scar pattern measures used in this paper. Spatial relationships capture how removals are oriented relative to the core's centre and plane of intersection."
 idx_tbl <- tibble::tribble(
   ~`Measure`, ~`Relationships measured`, ~`What it measures`, ~`Applies to`, ~`Form used for comparison`, ~`Source`,
   "Scar Pattern Index (SPI)", "Directional", "Whether scars run in the same direction", "All cores",
-  paste0("Rarefied SPI (", f(RL_RAREFIED[["SPI"]]), " for random directions, 1 for a single direction)"),
+  "Rarefied SPI",
   "@clarkson2006",
   "Elongation Ratio (ER)", "Directional", "Whether scars are aligned along the same axis", "All cores",
-  paste0("Rarefied ER (", f(RL_RAREFIED[["ER"]]), " for random directions, 1 for a single axis)"),
+  "Rarefied ER",
   "@lin2024",
   "Isotropy Ratio (IR)", "Directional", "Whether scar directions are concentrated in one plane", "All cores",
-  paste0("Rarefied IR (", f(RL_RAREFIED[["IR"]]), " for random directions, 0 for a single plane)"),
+  "Rarefied IR",
   "@lin2024",
   "Centripetality Index (CPI)", "Spatial", "Whether scars aim at the centre or run along the edge",
   "Cores with plane of intersection",
-  "Mean and Gini's mean difference per core (180° towards the centre, 90° along the edge)",
+  "Mean and Gini's mean difference per core",
   "This paper",
   "Plane-Relative Angle (PRA)", "Spatial", "How steeply scars are inclined to the plane of intersection",
   "Cores with plane of intersection",
-  "Mean and Gini's mean difference per core (0° parallel to the plane, 90° perpendicular to it)",
-  "This paper (relative to the plane of intersection)"
+  "Mean and Gini's mean difference per core",
+  "This paper"
 )
 knitr::kable(idx_tbl, align = c("l", "l", "l", "l", "l", "l"))
 ```
@@ -232,7 +232,7 @@ Because finite random vectors rarely cancel completely, raw SPI, ER and IR shift
 
 For a single core, an index value cannot show directional concentration without a reference null interval generated from uniformly random 3D scar directions for its scar count [@gotelli2012statistical]. For single cores, we simulated `r N_REP_NULL` cores with uniformly random directions on the sphere at each scar count (`r N_BASE[1]`–`r N_BASE[2]`) and extracted central 95% random intervals (`r si("tbl-baseline")`). Values beyond the concentrated bound (above the upper bound for SPI or ER; below the lower bound for IR) indicate stronger concentration than random directions produce at that scar count. Values inside the interval indicate only that the index fails to detect concentration, because other patterns such as opposed or centripetal flaking also fall within it.
 
-For comparisons across cores with different scar counts, we computed every directional index as an average over scar subsets of fixed size, following ecological rarefaction [@hurlbert1971nonconcept] and U-statistic theory [@hoeffding1948class]. When scars on a core behave as draws from one flaking pattern, the expected value of an average over subsets of fixed size is independent of scar count while still using every scar. For SPI, ER and IR, the default subset size (*k*) is three scars, the smallest at which all three indices can vary (e.g., `r choose(5, 3)` combinations on a core with 5 scars). On cores with more than `r MAX_COMB` combinations, the average is taken over `r MAX_COMB` random combinations (`r si("sec-si-sens-directional")`). Because each subset size defines its own scale, comparisons must share one subset size, as in ecological rarefaction [@gotelli2001quantifying]. We keep three scars as a common default so that values can be compared between studies and with the random baselines in @tbl-indices, and we report larger sizes as a check where every core permits them (three to six scars at Liang Bua).
+For comparisons across cores with different scar counts, we computed every directional index as an average over scar subsets of fixed size, following ecological rarefaction [@hurlbert1971nonconcept] and U-statistic theory [@hoeffding1948class]. When scars on a core behave as draws from one flaking pattern, the expected value of an average over subsets of fixed size is independent of scar count while still using every scar. For SPI, ER and IR, the default subset size (*k*) is three scars, the smallest at which all three indices can vary (e.g., `r choose(5, 3)` combinations on a core with 5 scars). On cores with more than `r MAX_COMB` combinations, the average is taken over `r MAX_COMB` random combinations (`r si("sec-si-sens-directional")`). Because each subset size defines its own scale, comparisons must share one subset size, as in ecological rarefaction [@gotelli2001quantifying]. We keep three scars as a common default so that values can be compared between studies and with the values that random directions give at this subset size (`r f(RL_RAREFIED[["SPI"]])` for SPI, `r f(RL_RAREFIED[["ER"]])` for ER and `r f(RL_RAREFIED[["IR"]])` for IR), and we report larger sizes as a check where every core permits them (three to six scars at Liang Bua).
 
 ## Validation simulations
 

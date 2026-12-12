@@ -339,7 +339,7 @@ si_tbl_fp <- fpg %>%
 # S6, S7: Sandinggai
 SDG_ABBR <- c(Unifacial_unidirection = "UU", Unifacial_centripetal = "UC",
               Bifacial_adjacent = "BA", Bifacial_independent = "BI",
-              Bifacial_centripetal = "BC", Multifacial = "MF", Core_on_flake = "CF")
+              Bifacial_centripetal = "BC", Multifacial = "MF", Core_on_flake = "CoF")
 .sm <- function(v, verdict) paste0(f(v), ifelse(verdict == "above", "^+^",
                                             ifelse(verdict == "below", "^−^", "")))
 si_tbl_sdg <- sdg_cores %>%
