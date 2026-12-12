@@ -1258,7 +1258,7 @@ si_tbl_worked2$reading <- unname(.si_rd[si_tbl_worked$reading])
   r <- .si_ag[i, ]
   k <- match(r$column, names(.si_rb_cols))
   if (r$kind == "na") {
-    txt <- "—"; bold <- FALSE
+    txt <- "–"; bold <- FALSE
   } else if (r$kind == "random") {
     txt <- if (r$exact) .si_rb_pct(r$agree_lo) else
       paste0(sub("%$", "", .si_rb_pct(r$agree_lo)), "–", .si_rb_pct(r$agree_hi))

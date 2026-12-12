@@ -181,6 +181,7 @@ We quantified scar patterns using five indices (@tbl-indices; @fig-indices). The
 
 ```{r}
 #| label: tbl-indices
+#| tbl-colwidths: [16, 16, 17, 14, 21, 16]
 #| tbl-cap: "Scar pattern measures used in this paper. Spatial relationships capture how removals are oriented relative to the core's centre and plane of intersection. Rarefied baselines for random directions, shown for SPI, ER and IR, are for subsets of three scars (*k* = 3)."
 idx_tbl <- tibble::tribble(
   ~`Measure`, ~`Relationships measured`, ~`What it measures`, ~`Applies to`, ~`Form used for comparison`, ~`Source`,
@@ -239,6 +240,7 @@ Following recent simulation studies of archaeological methods [@cortellnicolau20
 
 ```{r}
 #| label: tbl-simulations
+#| tbl-colwidths: [15, 23, 36, 26]
 #| tbl-cap: "Design of the validation simulations."
 .rng2 <- gsub("-", "–", sub(" vs ", " vs ", unique(fpg$ranges[fpg$design == "two"])))
 .r4   <- gsub("-", "–", strsplit(unique(fpg$ranges[fpg$design == "four"]), " vs ")[[1]])

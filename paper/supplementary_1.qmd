@@ -178,6 +178,7 @@ All simulations are Monte Carlo simulations [@manly2007randomization]. @tbl-s3-g
 
 ```{r}
 #| label: tbl-s3-gradients
+#| tbl-colwidths: [20, 9, 25, 29, 9, 8]
 #| tbl-cap: !expr |
 #|   paste0("Controlled gradient models. Each gradient changes one feature of the scar pattern step by step, over the Range shown and in Steps evenly spaced positions; Target is the index expected to respond. At each position, ", si_grad_r_real, " realisations of ", si_grad_n_real, " scars were generated, and the indices were calculated on ", si_grad_d_draws, " draws, each taking ", si_grad_n_matrix, " scars at random from one realisation. CPI and PRA were measured against the known centre and plane of the synthetic core.")
 
@@ -187,6 +188,7 @@ knitr::kable(si_tbl_s3_gradients, row.names = FALSE,
 
 ```{r}
 #| label: tbl-s3-designs
+#| tbl-colwidths: [16, 84]
 #| tbl-cap: "Designs of the other simulations."
 
 si_tbl_s3_designs <- tibble::tribble(
@@ -276,6 +278,7 @@ When groups share the same scar pattern but differ in scar count, any significan
 
 ```{r}
 #| label: tbl-falsepos
+#| tbl-colwidths: [13, 16, 10, 13, 14, 16, 18]
 #| tbl-cap: !expr |
 #|   paste0("False-positive rates (%) when groups with the same scar pattern differ only in scar count. Rank, Wilcoxon rank-sum test (two groups) or Kruskal–Wallis test (four groups); Welch, Welch's t test or Welch's ANOVA. Weak and strong, two levels of concentration of the scar directions. ", n_fmt(fp_rep), " replicates per setting, ", fp_group, " cores per group (@tbl-s3-designs).")
 
@@ -302,6 +305,7 @@ knitr::kable(si_tbl_fp_lb, row.names = FALSE, align = c("l", "l", "r", "r", "r",
 
 ```{r}
 #| label: tbl-s4-ideal
+#| tbl-colwidths: [15, 5, 7, 7, 7, 10, 10, 10, 8, 7, 8, 7]
 #| tbl-cap: "Values of the indices for the idealised virtual cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and Gini's mean difference (GMD) in degrees, given only for the discoidal and Levallois models (– elsewhere)."
 
 knitr::kable(si_tbl_s4_ideal, row.names = FALSE,
@@ -333,8 +337,14 @@ knitr::kable(ang_tbl, row.names = FALSE, align = c("l", "r", "r", "r", "r", "r")
 
 The `r n_sdg` cores from Layers 3 and 4 (`r n_sdg_L3` and `r n_sdg_L4`, respectively) are the same as in @spharmlithic2027, with the core types of @li2022continuous. All have at least `r sdg_scar_min` scars.
 
+<!-- Table S11 is set on a landscape page: this block ends the portrait section before it -->
+```{=openxml}
+<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:lnNumType w:countBy="1" w:restart="continuous"/><w:cols w:space="720"/></w:sectPr></w:pPr></w:p>
+```
+
 ```{r}
 #| label: tbl-sdgcores
+#| tbl-colwidths: [10, 6, 6, 9, 4, 5, 5, 5, 8, 8, 8, 7, 6, 7, 6]
 #| tbl-cap: "Sandinggai cores. n, number of scars; ^+^ and ^−^, above and below the 95% random interval for the same number of scars; rarefied values are averages over all sets of three scars; CPI and PRA, core-level mean and GMD in degrees, given only for the cores classified as centripetal, UC and BC (– elsewhere). Types: UU, unifacial unidirectional; UC, unifacial centripetal; BA, bifacial adjacent; BI, bifacial independent; BC, bifacial centripetal; MF, multifacial; CF, core-on-flake."
 
 knitr::kable(si_tbl_sdgcores, row.names = FALSE,
@@ -343,10 +353,16 @@ knitr::kable(si_tbl_sdgcores, row.names = FALSE,
                            "PRA mean", "PRA GMD"))
 ```
 
+<!-- this block ends the landscape section of Table S11 -->
+```{=openxml}
+<w:p><w:pPr><w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:lnNumType w:countBy="1" w:restart="continuous"/><w:cols w:space="720"/></w:sectPr></w:pPr></w:p>
+```
+
 The `r sdg_n_cent` cores classified as centripetal come from Layer 3 (`r sdgl_n3` cores, median `r sdgl_scar_med3` scars) and Layer 4 (`r sdgl_n4` cores, median `r sdgl_scar_med4` scars). @tbl-sdg-layers compares the mean and GMD of CPI and PRA between the two layers. With so few cores, only differences of about *d* = `r f(sdgl_mde, 1)` or more could be detected with 80% power, so the comparison is exploratory, and differences between layers can be tested only with larger samples.
 
 ```{r}
 #| label: tbl-sdg-layers
+#| tbl-colwidths: [14, 16, 14, 14, 9, 11, 22]
 #| tbl-cap: !expr |
 #|   paste0("Mean and GMD of CPI and PRA (°) on the Sandinggai cores classified as centripetal, by layer. Layer columns give mean ± SD across cores; *t* (df) and *p*, Welch's *t* test; Holm *p*, the four *p* values adjusted together by Holm's method; *d*, Cohen's *d* (Layer 3 minus Layer 4) with a 95% bootstrap interval (", n_fmt(sdgl_n_boot), " resamples, stratified by layer).")
 
@@ -361,6 +377,7 @@ To check how much outline shape contributes to mean CPI (main text, `r mt("sec-c
 
 ```{r}
 #| label: tbl-cpiref
+#| tbl-colwidths: [14, 14, 13, 5, 9, 12, 14, 9, 10]
 #| tbl-cap: !expr |
 #|   paste0("Mean CPI of the experimental discoidal and Levallois cores and the Sandinggai cores classified as centripetal against a random inward reference. n, scars with a defined CPI; reference mean and 95% interval, from ", cr_n_rep, " random draws per core that keep the observed starting points; ^+^, mean CPI above the upper bound; *p*, share of draws at or above the observed mean; centre-facing upper bound, the 97.5% quantile when only centre-facing directions are admitted, with ^\\*^ where mean CPI exceeds it. Sandinggai types: UC, unifacial centripetal; BC, bifacial centripetal.")
 
@@ -374,6 +391,7 @@ knitr::kable(si_tbl_cpiref[, .cr_keep], row.names = FALSE, col.names = si_cpiref
 
 ```{r}
 #| label: tbl-s7-lb
+#| tbl-colwidths: [14, 4, 13, 11, 19, 12, 9, 9, 9]
 #| tbl-cap: !expr |
 #|   paste0("Liang Bua: full comparison of the *H. floresiensis* (", fp_lb_n_hf, ") and *H. sapiens* (", fp_lb_n_hs, ") cores, using scars at least 5 mm long. *k*, number of scars in each subset for the rarefied indices; *d*, standardised mean difference (*H. floresiensis* minus *H. sapiens*) with a 95% bootstrap interval (", n_fmt(si_lb_n_boot), " resamples, stratified by group); *t* (df) and Welch *p*, Welch's *t* test; Holm *p*, Welch *p* adjusted by Holm's method across the four subset sizes of each index; MW *p*, Mann–Whitney *U* test.")
 
@@ -399,6 +417,7 @@ These analyses used the 26 experimental cores and the `r si8_n_sdg_periph` Sandi
 
 ```{r}
 #| label: tbl-s8-robust
+#| tbl-colwidths: [17, 16, 16, 17, 16, 18]
 #| tbl-cap: !expr |
 #|   paste0("Whether the main-text conclusions remain valid under each perturbation. The columns are the conclusions: experimental Levallois and discoidal cores did not differ detectably in mean CPI, CPI GMD or mean PRA (Welch p ≥ 0.05); Levallois cores had a higher PRA GMD (p < 0.05); and removals on every Sandinggai core classified as centripetal were directed towards the centre on average (mean CPI above 90°). For random perturbations, each cell gives the share of replicates in which the conclusion remained valid (", si8_jit_rep, " replicates per setting for direction error, ", si8_trunc_rep, " for truncation and ", si8_frame_rep, " for centre shift and tilt); where only quantiles were stored, the share is given as a range bounded by them. For single calculations (length cutoffs and other centres), each cell gives the Welch p value or the smallest mean CPI. Truncation and centre shifts do not change PRA. Bold, the conclusion remained valid in fewer than 95% of replicates or, for a single calculation, did not remain valid (in the first three columns, a significant difference, p < 0.05); –, not applicable.")
 
@@ -439,7 +458,7 @@ All analyses were run in `r R.version.string` [@R-base] with the packages listed
 
 ```{r}
 #| label: tbl-software
-#| tbl-cap: "R packages, versions at run time, citations and purposes. The full session information is in the Colophon of the main text."
+#| tbl-cap: "R packages, versions at run time, citations and purposes."
 
 pad <- function(x, n) formatC(x, width = n, flag = "-")
 
@@ -454,6 +473,7 @@ knitr::kable(si_pkg_tbl, row.names = FALSE, align = c("l", "l", "l", "l"),
 
 ```{r}
 #| label: tbl-repro
+#| tbl-colwidths: [27, 32, 22, 19]
 #| tbl-cap: "Each row was recomputed with the exported functions of spharmlithic using the same inputs and settings as the analysis reported here."
 
 knitr::kable(si_tbl_repro, row.names = FALSE, col.names = si_repro_colnames)
